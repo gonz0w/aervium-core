@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
 """Check complete working-tree content, including committed files in CI."""
 import json
 import re

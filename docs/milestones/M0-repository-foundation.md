@@ -7,7 +7,7 @@
 ### M0.1 Project identity and legal
 
 - Decide project/organization names.
-- Select open-source license; current recommendation to evaluate first is Apache-2.0 because it is permissive and aligns well with much of the surrounding ecosystem, but this is a legal/project decision.
+- License decision: BSD-3-Clause, selected by the maintainer on 2026-10-01.
 - Add LICENSE after decision.
 - Establish copyright/header policy.
 - Add Code of Conduct.
@@ -27,8 +27,8 @@ Enable Issues/Discussions only where they serve a clear purpose.
 For `main`:
 
 - PR required.
-- at least one approval initially; two for security-sensitive paths when team size permits.
-- CODEOWNERS review.
+- solo phase: maintainer reviews and merges after required CI; require one independent approval when a reviewer joins, then two for sensitive paths when team size permits.
+- CODEOWNERS ownership; required CODEOWNERS review begins when a distinct reviewer joins.
 - required status checks.
 - conversation resolution.
 - linear history.

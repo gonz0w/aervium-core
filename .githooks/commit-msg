@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: BSD-3-Clause
 set -eu
 msgfile="$1"
 first=$(sed -n '1p' "$msgfile")

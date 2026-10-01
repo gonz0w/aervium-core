@@ -1,3 +1,5 @@
 # Templates
 
-Copy the approved program PRD/EDD/TDD/ADR/research templates here during M0 so each repo owns the exact version it uses.
+The PRD, EDD, Test Design, ADR, research, spike, and release templates in this
+folder are the initial M0 baseline. Copy them into milestone folders when that
+milestone begins; update the relevant templates through reviewed PRs.

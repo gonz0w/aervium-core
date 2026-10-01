@@ -92,3 +92,28 @@ Enable merge queue only if repository concurrency makes it beneficial; do not ad
 - Pre-1.0 releases may change quickly but still document breaking behavior.
 - Annotated, verified/signed tags.
 - Release notes include compatibility matrix changes, migrations, security notes, known limitations, and rollback instructions.
+
+## Bootstrap identity and source headers
+
+Canonical commits and release tags use verified SSH signatures. Git configuration
+is per clone; install the maintainer's signing public key through GitHub Settings
+and load its private key into the local agent. Private keys stay outside the repo.
+DCO trailers are required in addition to signatures, including on squash commits.
+
+The project license is BSD-3-Clause. New source files use an SPDX-License-Identifier
+header where the file format permits; preserve third-party notices and identify
+generated code's inputs rather than overwriting upstream copyright statements.
+
+## Initial solo-maintainer review policy
+
+The sole maintainer is @gonz0w. Every change after initial bootstrap uses a pull
+request, must pass required CI, and must resolve review conversations. Agents
+leave PRs open for the maintainer to review and merge. The maintainer's deliberate
+merge is the approval step while PRs are authored under the same GitHub account.
+GitHub does not permit a PR author to submit an approving review on their own PR.
+
+Required approving-review count is zero and required CODEOWNERS review is off
+during this documented solo phase. CODEOWNERS still identifies ownership. There
+is no automatic merge or blanket bypass. Require at least one independent
+approval and CODEOWNERS review once a distinct reviewer joins; raise the count
+for security-sensitive work when the team permits it.

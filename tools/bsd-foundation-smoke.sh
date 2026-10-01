@@ -1,8 +1,11 @@
 #!/bin/sh
+# SPDX-License-Identifier: BSD-3-Clause
 set -eu
 [ "$(uname -s)" = "$1" ]
 cd "$(dirname "$0")/.."
-sh -n tools/check-repo.sh .githooks/commit-msg .githooks/pre-commit
+for script in tools/check-repo.sh .githooks/commit-msg .githooks/pre-commit; do
+    sh -n "$script"
+done
 export GIT_AUTHOR_NAME='BSD smoke'
 export GIT_AUTHOR_EMAIL='bsd-smoke@example.invalid'
 message=$(mktemp)

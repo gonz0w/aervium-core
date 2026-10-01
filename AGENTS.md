@@ -14,3 +14,10 @@ Instructions for coding agents and automated contributors.
 10. Keep changes small and coherent; do not perform unrelated cleanup.
 11. Never commit secrets, credentials, private keys, generated cloud tokens, or captured customer data.
 12. Treat research notes as evidence, not architecture, until adopted by an ADR/EDD.
+
+## Solo-maintainer review gate
+
+Leave pull requests open for @gonz0w to review and merge. Do not merge a PR unless
+the user explicitly authorizes that PR's merge. The initial solo policy requires
+PRs, signed history, required CI, and resolved conversations; independent
+approving reviews become required when a distinct reviewer joins.

@@ -2,29 +2,29 @@
 
 ## Organization
 
-- [ ] choose final project/org/repo names
-- [ ] choose license and add LICENSE
-- [ ] configure maintainer/security contacts
+- [x] choose final project/org/repo names
+- [x] choose license and add LICENSE
+- [x] configure maintainer/security contacts
 
 ## Repositories
 
-- [ ] create core repo from `repos/bsdcloud-core`
-- [ ] create console repo from `repos/bsdcloud-console`
-- [ ] create conformance repo from `repos/bsdcloud-conformance`
-- [ ] replace `@PROJECT-MAINTAINERS` in CODEOWNERS
-- [ ] run `make hooks` in each clone
-- [ ] run `make check`
+- [x] create core repo from `repos/bsdcloud-core`
+- [x] create console repo from `repos/bsdcloud-console`
+- [x] create conformance repo from `repos/bsdcloud-conformance`
+- [x] replace `@PROJECT-MAINTAINERS` in CODEOWNERS
+- [x] run `make hooks` in each clone
+- [x] run `make check`
 
 ## Git host security
 
-- [ ] enable rulesets on `main`
-- [ ] require PR/review/status checks/conversation resolution
-- [ ] require linear protected history / block force push and deletion
+- [x] enable rulesets on `main`
+- [ ] require PR/status checks/conversation resolution; solo maintainer reviews and merges
+- [x] require linear protected history / block force push and deletion
 - [ ] enable dependency graph/review
 - [ ] enable secret scanning + push protection where available
-- [ ] configure private vulnerability reporting
-- [ ] configure Dependabot
-- [ ] set Actions default token permissions to read-only
+- [ ] configure confidential email reporting (admin@fungalo.co)
+- [x] configure Dependabot
+- [x] set Actions default token permissions to read-only
 
 ## Documentation/process
 
@@ -37,16 +37,19 @@
 
 ## CI
 
-- [ ] pin all external actions by immutable SHA
-- [ ] enable repo hygiene workflow
-- [ ] enable PR-title convention check
-- [ ] enable dependency review workflow
-- [ ] plan FreeBSD/OpenBSD VM CI pins
-- [ ] document lab gate path
+- [x] pin all external actions by immutable SHA
+- [x] enable repo hygiene workflow
+- [x] enable PR-title convention check
+- [ ] enable dependency review workflow when private-repo capability is available
+- [x] plan FreeBSD/OpenBSD VM CI pins
+- [x] document lab gate path
 
 ## M1 readiness
 
-- [ ] open M1 research issue
-- [ ] create M1 research folder/manifest
+- [x] open M1 research issue
+- [x] create M1 research folder/manifest
 - [ ] pin current AWS models/tool versions and BSD releases
 - [ ] only then draft M1 PRD/EDD/TDD
+
+See [observed bootstrap status](../engineering/bootstrap-status.md) for verified
+controls, subscription-dependent limitations, and pending maintainer review.
