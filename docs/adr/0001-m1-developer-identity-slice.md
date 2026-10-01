@@ -1,6 +1,6 @@
 # ADR-0001 — M1 developer identity slice and runtime boundary
 
-Status: Proposed. Date: 2026-10-01. Owner: @gonz0w.
+Status: Accepted by [design PR #4](https://github.com/gonz0w/bsdcloud-core/pull/4). Date: 2026-10-01. Owner: @gonz0w.
 
 ## Context
 
@@ -18,7 +18,7 @@ hand-written typed Query adapters for a declared subset with generating broad
 service handlers from every upstream model operation. Terraform's IAM provider
 needs extra reads/cleanup calls beyond the candidate CLI/SDK workflows.
 
-## Proposed decision
+## Decision
 
 Adopt the [M1 PRD](../milestones/M1-compatibility-identity/PRD.md),
 [EDD](../milestones/M1-compatibility-identity/EDD.md) and
@@ -55,4 +55,4 @@ scope change updates the PRD/EDD/TDD before new implementation work.
 
 ## Supersedes
 
-None. This is proposed until the maintainer merges its design review PR.
+None. Accepted by the maintainer merge of design PR #4.

@@ -7,7 +7,7 @@ check:
 	sh tools/check-repo.sh
 
 lint:
-	.tools/bin/shellcheck tools/check-repo.sh tools/bsd-foundation-smoke.sh .githooks/commit-msg .githooks/pre-commit
+	.tools/bin/shellcheck tools/check-repo.sh tools/bsd-foundation-smoke.sh tools/go.sh tools/bootstrap-go-tools.sh tools/go-quality.sh .githooks/commit-msg .githooks/pre-commit
 	.tools/bin/actionlint
 
 test:
@@ -19,3 +19,17 @@ secrets:
 hooks:
 	git config core.hooksPath .githooks
 	@echo "Git hooks enabled for this clone"
+
+.PHONY: go-toolchain go-tools go-quality go-build
+
+go-toolchain:
+	python3 tools/bootstrap-go.py
+
+go-tools: go-toolchain
+	sh tools/bootstrap-go-tools.sh
+
+go-quality:
+	sh tools/go-quality.sh
+
+go-build:
+	sh tools/go.sh build -trimpath -o bin/bsdcloud-dev ./cmd/bsdcloud-dev

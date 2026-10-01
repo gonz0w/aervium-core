@@ -22,7 +22,7 @@ REQUIRED = (
     ".github/workflows/repository.yml", "docs/templates/TDD_TEMPLATE.md",
 )
 EXCLUDED = {".git", ".tools", "__pycache__"}
-TEXT_SUFFIXES = {".md", ".py", ".sh", ".yml", ".yaml", ".json", ".txt", ".toml"}
+TEXT_SUFFIXES = {".md", ".py", ".sh", ".yml", ".yaml", ".json", ".txt", ".toml", ".go", ".mod", ".sum"}
 errors = []
 
 
@@ -62,7 +62,7 @@ for path in sorted(ROOT.rglob("*")):
         error(rel, "private-key or secret-file pattern")
     is_text = path.suffix in TEXT_SUFFIXES or path.name in {
         "Makefile", "LICENSE", "CODEOWNERS", "commit-msg", "pre-commit",
-        ".gitignore", ".gitattributes", ".editorconfig", ".python-version",
+        ".gitignore", ".gitattributes", ".editorconfig", ".python-version", ".go-version",
     }
     if not is_text:
         continue

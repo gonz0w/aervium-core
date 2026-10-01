@@ -17,7 +17,7 @@ jobs:
   hygiene:
     name: repo-hygiene
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,6 +31,10 @@ jobs:
         run: make tools
       - name: Repository checks
         run: make check lint test secrets
+      - name: Install pinned Go toolchain and analysis tools
+        run: make go-tools
+      - name: Go checks, fuzzing and BSD cross-builds
+        run: make go-quality
 
   pr-title:
     name: pr-title

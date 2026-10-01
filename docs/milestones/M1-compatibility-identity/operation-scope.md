@@ -1,6 +1,6 @@
 # M1 operation and field contract
 
-Status: Review proposal, 2026-10-01. No operations are implemented yet.
+Status: Approved, 2026-10-01; adopted by [design PR #4](https://github.com/gonz0w/bsdcloud-core/pull/4). The [implementation matrix](../../compatibility/M1-identity-probe.md) records the first GetCallerIdentity slice; other operations remain planned.
 Requirement IDs and [test gates](TDD.md) govern every row. The pinned upstream
 [model records](../../research/M1-compatibility-identity/artifacts.json) remain
 authoritative for shape names, required fields and validation traits.

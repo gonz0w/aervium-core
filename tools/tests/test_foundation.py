@@ -16,7 +16,7 @@ class FoundationTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(prefix="bsdcloud-foundation-")
         self.addCleanup(self.temp.cleanup)
         self.repo = Path(self.temp.name) / "repo"
-        shutil.copytree(SOURCE, self.repo, ignore=shutil.ignore_patterns(".git", ".tools", "__pycache__"))
+        shutil.copytree(SOURCE, self.repo, ignore=shutil.ignore_patterns(".git", ".tools", "__pycache__", "bin", "dist"))
         self.git("init", "-b", "main")
         self.git("config", "user.name", "Test Author")
         self.git("config", "user.email", "author@example.invalid")
@@ -50,6 +50,27 @@ class FoundationTests(unittest.TestCase):
         result = self.check()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("probe.py: line 1: trailing whitespace", result.stderr)
+
+    def test_go_source_is_text_and_not_yaml(self):
+        probe = self.repo / "probe.go"
+        probe.write_text("package probe\n\nfunc Value() int { return 1 }\n")
+        self.assertEqual(self.check().returncode, 0)
+        probe.write_text("package probe   \n")
+        self.assertIn("probe.go: line 1: trailing whitespace", self.check().stderr)
+
+    def test_only_exact_synthetic_signature_is_allowlisted(self):
+        scanner = SOURCE / ".tools/bin/gitleaks"
+        if not scanner.exists():
+            self.fail("make tools must install the pinned secret scanner")
+        args = (str(scanner), "dir", "--redact", "--no-banner", "--config", ".gitleaks.toml", ".")
+        self.assertEqual(self.command(*args).returncode, 0)
+        fixture = self.repo / "internal/sigv4/testdata/sdk-vectors.json"
+        data = fixture.read_text()
+        original = "60d62a606ebc8683413cfb1dbc4a500b3cbfab0774258207d357ecb041e20e11"
+        self.assertIn(original, data)
+        fixture.write_text(data.replace(original, original[:-1] + "2"))
+        result = self.command(*args)
+        self.assertNotEqual(result.returncode, 0, "changed signature bypassed scanning")
 
     def test_license_is_required(self):
         (self.repo / "LICENSE").unlink()
