@@ -10,3 +10,13 @@ paths = [
   '(^|/)\.tools/',
   '(^|/)__pycache__/',
 ]
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Exact public synthetic SDK session-vector signature only"
+condition = "AND"
+regexTarget = "line"
+paths = ['''internal/sigv4/testdata/sdk-vectors\.json$''']
+regexes = ['''Credential=TESTKEY00000000000001/20261001/us-east-1/sts/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-security-token, Signature=60d62a606ebc8683413cfb1dbc4a500b3cbfab0774258207d357ecb041e20e11''']

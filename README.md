@@ -2,7 +2,7 @@
 
 AWS API-compatible cloud control plane and BSD-native infrastructure orchestration.
 
-**Current phase:** M1 compatibility and identity research. M0 exited on 2026-10-01. Production service implementation requires approved M1 PRD/EDD/TDD documents.
+**Current phase:** M1 implementation. M0 exited and the M1 design was approved on 2026-10-01. The first executable slice is a loopback TLS, signed developer identity probe.
 
 ## Responsibilities
 
@@ -18,18 +18,23 @@ AWS API-compatible cloud control plane and BSD-native infrastructure orchestrati
 
 See `docs/` and the program foundation package.
 
-The [M1 scope, design and test proposal](docs/milestones/M1-compatibility-identity/README.md)
-is ready for maintainer review. It proposes a single-account developer identity
-slice; implementation remains gated on that review.
+The [approved M1 design](docs/milestones/M1-compatibility-identity/README.md)
+defines the full milestone. The first slice implements authenticated STS
+`GetCallerIdentity`; IAM state and AssumeRole follow in later PRs.
 
 ## Development
 
 ```sh
-make hooks
-make check
+make tools go-tools hooks
+make check lint test secrets go-quality
+make go-build
+bin/bsdcloud-dev
 ```
 
-Product build/test commands are added when M1 implementation begins.
+The process prints endpoint metadata and an owner-only temporary bundle path.
+[Run the independent SDK probe](docs/testing/developer-identity-probe.md) using
+that path. The [support matrix](docs/compatibility/M1-identity-probe.md) records
+current evidence and limitations.
 
 ## Foundation checks
 

@@ -1,6 +1,6 @@
 # PRD — M1 compatibility spine and identity
 
-Status: Review proposal. Milestone: M1. Owner: @gonz0w. Date: 2026-10-01.
+Status: Approved by [design PR #4](https://github.com/gonz0w/bsdcloud-core/pull/4). Milestone: M1. Owner: @gonz0w. Date: 2026-10-01.
 Related [EDD](EDD.md), [Test Design](TDD.md), [research](../../research/M1-compatibility-identity/manifest.md).
 
 ## 1. Problem and user outcome

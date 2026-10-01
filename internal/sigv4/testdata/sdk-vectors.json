@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "sdk_module": "github.com/aws/aws-sdk-go-v2@v1.47.1",
+  "signer_module": "github.com/aws/smithy-go@v1.28.1",
+  "date": "2026-10-01T12:00:00Z",
+  "key_id": "TESTKEY00000000000001",
+  "secret": "synthetic-fixture-secret",
+  "vectors": [
+    {
+      "name": "post",
+      "service": "sts",
+      "method": "POST",
+      "url": "https://sts.bsdcloud.test:9444/",
+      "body": "Action=GetCallerIdentity\u0026Version=2011-06-15",
+      "headers": {
+        "Authorization": [
+          "AWS4-HMAC-SHA256 Credential=TESTKEY00000000000001/20261001/us-east-1/sts/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date, Signature=03aebf42d347180a0df0c65f9598f077b1daf26cfbd3d3b3ac2b384968817238"
+        ],
+        "Content-Type": [
+          "application/x-www-form-urlencoded"
+        ],
+        "X-Amz-Date": [
+          "20261001T120000Z"
+        ]
+      }
+    },
+    {
+      "name": "get",
+      "service": "sts",
+      "method": "GET",
+      "url": "https://sts.bsdcloud.test:9444/?Action=GetCallerIdentity\u0026Version=2011-06-15",
+      "body": "",
+      "headers": {
+        "Authorization": [
+          "AWS4-HMAC-SHA256 Credential=TESTKEY00000000000001/20261001/us-east-1/sts/aws4_request, SignedHeaders=host;x-amz-date, Signature=bf512c33c9fa829875a225f4d328cf202edae9888c7da586eaa8b241db43dc7b"
+        ],
+        "X-Amz-Date": [
+          "20261001T120000Z"
+        ]
+      }
+    },
+    {
+      "name": "whitespace",
+      "service": "sts",
+      "method": "POST",
+      "url": "https://sts.bsdcloud.test:9444/",
+      "body": "Action=GetCallerIdentity\u0026Version=2011-06-15",
+      "headers": {
+        "Authorization": [
+          "AWS4-HMAC-SHA256 Credential=TESTKEY00000000000001/20261001/us-east-1/sts/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-fixture, Signature=bf520b3d62dd8ff11cb13c792141e669dc79dbf480877023aa9817b766a699be"
+        ],
+        "Content-Type": [
+          "application/x-www-form-urlencoded"
+        ],
+        "X-Amz-Date": [
+          "20261001T120000Z"
+        ],
+        "X-Fixture": [
+          "  one   two  ",
+          "three"
+        ]
+      }
+    },
+    {
+      "name": "query-encoding",
+      "service": "sts",
+      "method": "GET",
+      "url": "https://sts.bsdcloud.test:9444/?Action=GetCallerIdentity\u0026Empty=\u0026Extra=two%20words\u0026Extra=two%2Fwords\u0026UTF8=%CE%B2\u0026Version=2011-06-15",
+      "body": "",
+      "headers": {
+        "Authorization": [
+          "AWS4-HMAC-SHA256 Credential=TESTKEY00000000000001/20261001/us-east-1/sts/aws4_request, SignedHeaders=host;x-amz-date, Signature=590155075c7643f6dbe2d937726aa6a024d39dbd8e4d8b7d30cff7da586a1a7c"
+        ],
+        "X-Amz-Date": [
+          "20261001T120000Z"
+        ]
+      }
+    },
+    {
+      "name": "session",
+      "service": "sts",
+      "method": "POST",
+      "url": "https://sts.bsdcloud.test:9444/",
+      "body": "Action=GetCallerIdentity\u0026Version=2011-06-15",
+      "headers": {
+        "Authorization": [
+          "AWS4-HMAC-SHA256 Credential=TESTKEY00000000000001/20261001/us-east-1/sts/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-security-token, Signature=60d62a606ebc8683413cfb1dbc4a500b3cbfab0774258207d357ecb041e20e11"
+        ],
+        "Content-Type": [
+          "application/x-www-form-urlencoded"
+        ],
+        "X-Amz-Date": [
+          "20261001T120000Z"
+        ],
+        "X-Amz-Security-Token": [
+          "synthetic-session-token"
+        ]
+      },
+      "token": "synthetic-session-token"
+    },
+    {
+      "name": "iam",
+      "service": "iam",
+      "method": "POST",
+      "url": "https://iam.bsdcloud.test:9443/",
+      "body": "Action=GetUser\u0026Version=2010-05-08",
+      "headers": {
+        "Authorization": [
+          "AWS4-HMAC-SHA256 Credential=TESTKEY00000000000001/20261001/us-east-1/iam/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date, Signature=020416ee457151ef0b54adb7cb5f280bde3282f230f4ffd47e82a1fd14edfd5e"
+        ],
+        "Content-Type": [
+          "application/x-www-form-urlencoded"
+        ],
+        "X-Amz-Date": [
+          "20261001T120000Z"
+        ]
+      }
+    }
+  ]
+}

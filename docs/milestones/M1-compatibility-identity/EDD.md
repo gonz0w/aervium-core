@@ -1,6 +1,6 @@
 # EDD — M1 compatibility spine and identity
 
-Status: Review proposal, 2026-10-01. Owner: @gonz0w.
+Status: Approved, 2026-10-01; adopted by [design PR #4](https://github.com/gonz0w/bsdcloud-core/pull/4). Owner: @gonz0w.
 [PRD](PRD.md), [TDD](TDD.md), [research](../../research/M1-compatibility-identity/manifest.md),
 [ADR-0001](../../adr/0001-m1-developer-identity-slice.md).
 
@@ -9,7 +9,7 @@ Status: Review proposal, 2026-10-01. Owner: @gonz0w.
 Implement a small Go developer process with shared signing, account-scoped
 identity state and authorization, plus two explicit Query endpoint adapters.
 The operation/field/policy contract is [operation-scope.md](operation-scope.md).
-All architecture here is proposed; no implementation is approved yet.
+Architecture was approved in design PR #4. Implementation proceeds through the signed, maintainer-reviewed sequence in the milestone README.
 
 ## 2. Constraints
 
