@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
 """Install checksum-pinned development tools inside the ignored .tools directory."""
 import hashlib
 import io

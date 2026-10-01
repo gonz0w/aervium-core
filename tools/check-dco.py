@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
 """Require the author identity's DCO trailer on every contributor commit."""
 import re
 import subprocess

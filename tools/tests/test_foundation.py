@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """Regression coverage for foundation gates, using disposable Git repositories."""
 import os
 import shutil
