@@ -18,6 +18,10 @@ AWS API-compatible cloud control plane and BSD-native infrastructure orchestrati
 
 See `docs/` and the program foundation package.
 
+The [M1 scope, design and test proposal](docs/milestones/M1-compatibility-identity/README.md)
+is ready for maintainer review. It proposes a single-account developer identity
+slice; implementation remains gated on that review.
+
 ## Development
 
 ```sh

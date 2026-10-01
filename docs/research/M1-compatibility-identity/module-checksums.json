@@ -1,0 +1,56 @@
+{
+  "retrieved_date": "2026-10-01",
+  "verification": "Go module download with sum.golang.org verification; clients not executed",
+  "modules": [
+    {
+      "Path": "github.com/aws/aws-sdk-go-v2",
+      "Version": "v1.47.1",
+      "Sum": "h1:uOIZnp4PK3ZhKI0dNrJrhTEsLxbpXHTAJlwoS1pvAtw=",
+      "GoModSum": "h1:bttEH6JqnUL8LepvDVfdrds/fZ5bCIxzpe3abyUrhDU=",
+      "Origin": {
+        "VCS": "git",
+        "URL": "https://github.com/aws/aws-sdk-go-v2",
+        "Hash": "52ba2565aefa81106ba8aca112e7c42176cc28a7",
+        "Ref": "refs/tags/v1.47.1"
+      }
+    },
+    {
+      "Path": "github.com/aws/aws-sdk-go-v2/service/iam",
+      "Version": "v1.64.1",
+      "Sum": "h1:Uwitin0mXJ7iG5rFuuja3aG9/c84LpyyZUhaTiwZj7w=",
+      "GoModSum": "h1:UUmRA59lum0YCVY7b8pz1Qaxa2Jx0rWFm0vX6YZPGfU=",
+      "Origin": {
+        "VCS": "git",
+        "URL": "https://github.com/aws/aws-sdk-go-v2",
+        "Subdir": "service/iam",
+        "Hash": "52ba2565aefa81106ba8aca112e7c42176cc28a7",
+        "Ref": "refs/tags/service/iam/v1.64.1"
+      }
+    },
+    {
+      "Path": "github.com/aws/aws-sdk-go-v2/service/sts",
+      "Version": "v1.51.1",
+      "Sum": "h1:0HOqZXRvMytH6bFHVIc0oJX07sZjfhz0zXtjs6gdE8s=",
+      "GoModSum": "h1:26zA0GhDrLo+yiLI2yXWxqB1PdsShfLikoI7GOEgugM=",
+      "Origin": {
+        "VCS": "git",
+        "URL": "https://github.com/aws/aws-sdk-go-v2",
+        "Subdir": "service/sts",
+        "Hash": "52ba2565aefa81106ba8aca112e7c42176cc28a7",
+        "Ref": "refs/tags/service/sts/v1.51.1"
+      }
+    },
+    {
+      "Path": "github.com/aws/smithy-go",
+      "Version": "v1.28.1",
+      "Sum": "h1:R/nXH00c8qcfCzQVELtRw+eLQWtzv+VAIEFJ1/xxXlQ=",
+      "GoModSum": "h1:YE2RhdIuDbA5E5bTdciG9KrW3+TiEONeUWCqxX9i1Fc=",
+      "Origin": {
+        "VCS": "git",
+        "URL": "https://github.com/aws/smithy-go",
+        "Hash": "73ba51d486a810a87e398d427b3b48c6927c30bd",
+        "Ref": "refs/tags/v1.28.1"
+      }
+    }
+  ]
+}

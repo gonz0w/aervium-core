@@ -1,0 +1,156 @@
+[
+  {
+    "repository": "aws/aws-sdk-go-v2",
+    "commit": "55377d1abe8000067ce1f8c8dd25752ef89f49ea",
+    "path": "service/iam/endpoints.go",
+    "blob_sha": "f28b2dfcfcc99d0ef21b86a3730842de20fea02d",
+    "sha256": "44610e059fe7d41288eaeec46746c3b373b601217460d10d01bcc0f5656e022d"
+  },
+  {
+    "repository": "aws/aws-sdk-go-v2",
+    "commit": "55377d1abe8000067ce1f8c8dd25752ef89f49ea",
+    "path": "service/sts/endpoints.go",
+    "blob_sha": "52e7a1fd63b894e1b7e66241d8291023151ed88b",
+    "sha256": "a17698ae5503fbb578cb4d127eee0d21eab384c8fe0a0d64d9ccf1000bb6d301"
+  },
+  {
+    "repository": "aws/aws-sdk-go-v2",
+    "commit": "55377d1abe8000067ce1f8c8dd25752ef89f49ea",
+    "path": "service/sts/api_op_GetCallerIdentity.go",
+    "blob_sha": "56dbdbf574f9b33037f93248f5ad718fcd7319bc",
+    "sha256": "b3a7650806197a79e2b335ff8e13baa27e9c6dba7daaffed71759a1d9ddab5b2"
+  },
+  {
+    "repository": "aws/aws-sdk-go-v2",
+    "commit": "55377d1abe8000067ce1f8c8dd25752ef89f49ea",
+    "path": "service/sts/serializers.go",
+    "blob_sha": "e361a3661e01106398770b628033c93bc96d0a43",
+    "sha256": "c9f03811736100350c7de87ab04bf2d09144c54fc008b1e75d6fcbed0c244ff4"
+  },
+  {
+    "repository": "aws/aws-sdk-go-v2",
+    "commit": "55377d1abe8000067ce1f8c8dd25752ef89f49ea",
+    "path": "aws/signer/v4/v4.go",
+    "blob_sha": "7ed91d5bac17486a3525a93d038274a444513349",
+    "sha256": "2610f74d556baaf502b9a640f63fc81aaa1d98a1a00775cbac26e458609e0704"
+  },
+  {
+    "repository": "aws/aws-sdk-go-v2",
+    "commit": "55377d1abe8000067ce1f8c8dd25752ef89f49ea",
+    "path": "aws/signer/v4/v4_test.go",
+    "blob_sha": "443a1471dc4a93275c0aa5877478297e9d707c67",
+    "sha256": "59e31c00998e0310c60c3bddf90de65766325a476890f473d8cc21aa503ec4aa"
+  },
+  {
+    "repository": "aws/aws-sdk-go-v2",
+    "commit": "55377d1abe8000067ce1f8c8dd25752ef89f49ea",
+    "path": "service/iam/go.mod",
+    "blob_sha": "b8dbf46485abfe485ae00391755d0dcf403a8917",
+    "sha256": "4be8e4e3cb2193fec84541c70f0b8c99fcfc06faa5a62ccd18390693d89f1198"
+  },
+  {
+    "repository": "aws/aws-sdk-go-v2",
+    "commit": "55377d1abe8000067ce1f8c8dd25752ef89f49ea",
+    "path": "service/sts/go.mod",
+    "blob_sha": "c877c78f485c52c3045380b00b182879f248880b",
+    "sha256": "5b3c63eb4a6614a8982a620a59113699fc2de329712eead42b8fd1e342552efa"
+  },
+  {
+    "repository": "aws/aws-sdk-go-v2",
+    "commit": "55377d1abe8000067ce1f8c8dd25752ef89f49ea",
+    "path": "go.mod",
+    "blob_sha": "c07806e199704084e7306eb607918f54697d6c24",
+    "sha256": "d839da36554f1aafa9e9944ed9d979b88952e233c2f39a0a9a7264be29e957b6"
+  },
+  {
+    "repository": "aws/aws-sdk-go-v2",
+    "commit": "55377d1abe8000067ce1f8c8dd25752ef89f49ea",
+    "path": "LICENSE.txt",
+    "blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "repository": "hashicorp/terraform-provider-aws",
+    "commit": "e449e05eb24b58213c3c4b2bd07d22b0ca9be443",
+    "path": "internal/service/iam/user.go",
+    "blob_sha": "865dddf58b72b43bd64aea01fadc4945a200f7ea",
+    "sha256": "3af50033e88d5c0c34925f1a0ffa5d16eb6c7e7d4c76051a4841189f3e33a69c"
+  },
+  {
+    "repository": "hashicorp/terraform-provider-aws",
+    "commit": "e449e05eb24b58213c3c4b2bd07d22b0ca9be443",
+    "path": "internal/service/iam/access_key.go",
+    "blob_sha": "65e099dacc9645d1cbc6213242f23b7a882ec953",
+    "sha256": "2190ecf6d802b7538163656c505c1ecc856551f16ed31306b32307ecd9eb25af"
+  },
+  {
+    "repository": "hashicorp/terraform-provider-aws",
+    "commit": "e449e05eb24b58213c3c4b2bd07d22b0ca9be443",
+    "path": "internal/service/iam/user_policy.go",
+    "blob_sha": "6b45383aa2a33043fd133a9c1d1d2c3c467d1470",
+    "sha256": "10aa1078c333896509e0a9b0358da730a0fb9d41091f21ab9c6fa9c5392d0227"
+  },
+  {
+    "repository": "hashicorp/terraform-provider-aws",
+    "commit": "e449e05eb24b58213c3c4b2bd07d22b0ca9be443",
+    "path": "internal/service/iam/role.go",
+    "blob_sha": "19548ec33a19e8d2b2f7c687aa3db3f230cef576",
+    "sha256": "940f1aba906f57b83dcbee6c3207f470ad36a714fc99f622d7057ec97bc01b09"
+  },
+  {
+    "repository": "hashicorp/terraform-provider-aws",
+    "commit": "e449e05eb24b58213c3c4b2bd07d22b0ca9be443",
+    "path": "internal/service/iam/role_policy.go",
+    "blob_sha": "ebead6a1fdb8f623d0752d72869dc294e3eee1e5",
+    "sha256": "603c8899378ff006d9702782ba260dcc13473f8292339ba75386e4a18fdba7fd"
+  },
+  {
+    "repository": "hashicorp/terraform-provider-aws",
+    "commit": "e449e05eb24b58213c3c4b2bd07d22b0ca9be443",
+    "path": "internal/conns/config.go",
+    "blob_sha": "e32fb65dd1c6db0ab279f9e4bf1ac82dcb28a461",
+    "sha256": "d95b01cbf9db56faaa223398813f9c52dd326bc0e65627ce8b7c5e2964ceae4f"
+  },
+  {
+    "repository": "hashicorp/terraform-provider-aws",
+    "commit": "e449e05eb24b58213c3c4b2bd07d22b0ca9be443",
+    "path": "website/docs/guides/custom-service-endpoints.html.markdown",
+    "blob_sha": "d08ed27c0d8725c310c842dbdcdb0505fa3c9262",
+    "sha256": "a12c0fff49c6a74cfa6a794b3a96541416cb2ef47f0a05a2cfba0f38b351ffb5"
+  },
+  {
+    "repository": "hashicorp/terraform-provider-aws",
+    "commit": "e449e05eb24b58213c3c4b2bd07d22b0ca9be443",
+    "path": "go.mod",
+    "blob_sha": "851410d16cc66995f8f81f9171fe0ce2e25d84f5",
+    "sha256": "8c99d5f0ca9269d1b4e06f57e71d35013fcbc119cccab44acf6ab25b09c56efa"
+  },
+  {
+    "repository": "hashicorp/terraform-provider-aws",
+    "commit": "e449e05eb24b58213c3c4b2bd07d22b0ca9be443",
+    "path": "LICENSE",
+    "blob_sha": "e844cd4003a607ba31bbbd7613804ec14b772618",
+    "sha256": "588768dc819dc773d6914c22df7de8932cc7899c24188f5b09b013d86457e115"
+  },
+  {
+    "repository": "aws/aws-cli",
+    "commit": "fffdb0dc11add582b4451374e03fdd885ca75240",
+    "path": "awscli/customizations/globalargs.py",
+    "blob_sha": "2db62874552c26302460e3fc94e03ffc9a23d114",
+    "sha256": "3c37359057fe9da67627915980fa666c51a8e8e4534ff34990441f839391e046"
+  },
+  {
+    "repository": "aws/aws-cli",
+    "commit": "fffdb0dc11add582b4451374e03fdd885ca75240",
+    "path": "awscli/data/cli.json",
+    "blob_sha": "312d46b9e1924a65b36e9035a0bfc0450db682f9",
+    "sha256": "59a3b7eecc34a37459588f8c5c6549d8a02f16b44e954d83d7e607e88bd42330"
+  },
+  {
+    "repository": "aws/aws-cli",
+    "commit": "fffdb0dc11add582b4451374e03fdd885ca75240",
+    "path": "LICENSE.txt",
+    "blob_sha": "014261a88a8806114bf70dfbbabfb3ff8d8028a5",
+    "sha256": "9b3a0d5c384b013bfc56f2f265afdbbe5c2fb674b1d6ee54190d235f284a1af0"
+  }
+]
