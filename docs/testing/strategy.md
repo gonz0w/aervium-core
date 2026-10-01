@@ -1,0 +1,129 @@
+# Testing and Conformance Strategy
+
+Testing is part of the product contract. A cloud that provisions infrastructure but cannot demonstrate repeatable behavior under failure is not finished.
+
+## 1. Test levels
+
+### T0 — Static/repository checks
+
+- formatting;
+- generated-file consistency;
+- configuration validation;
+- forbidden dependency/import rules;
+- license/security metadata;
+- docs/link checks where practical.
+
+### T1 — Unit tests
+
+Pure logic: parsers, policy evaluation, state transitions, validation, pagination, filters, ID handling, normalization.
+
+### T2 — Component tests
+
+One service/controller with controlled fakes or ephemeral local dependencies. Verify reconciliation, job retries, idempotency, and error mapping.
+
+### T3 — Native OS integration tests
+
+Run on actual FreeBSD/OpenBSD VMs or lab hosts. Exercise system facilities rather than mocks: ZFS, PF/IPFW, bhyve where hardware permits, relayd, NSD, etc.
+
+### T4 — API conformance tests
+
+Black-box tests through supported AWS endpoints using official clients. No direct database or agent access.
+
+### T5 — Workflow/tool compatibility tests
+
+- AWS CLI scenarios.
+- Official SDK scenarios.
+- Terraform AWS Provider plan/apply/destroy.
+- CI/CD representative workflows.
+
+### T6 — System/E2E tests
+
+Multi-service user flows across real control-plane and data-plane nodes.
+
+### T7 — Failure/chaos/recovery tests
+
+Kill controller nodes, drop storage paths, restart edge nodes, expire leases, interrupt jobs, corrupt/invalidate requests, and verify recovery/fencing.
+
+### T8 — Upgrade/rollback tests
+
+State migration forward/backward where supported, mixed-version windows, failed upgrade recovery, data compatibility.
+
+### T9 — Performance/regression tests
+
+API latency, reconcile time, rule-update scale, instance launch time, IOPS/throughput classes, memory/CPU budgets, console response/asset budgets.
+
+## 2. Golden AWS compatibility loop
+
+For safe/low-cost operations:
+
+1. Pin exact AWS API model and client versions.
+2. Execute a scenario against AWS reference infrastructure.
+3. Capture normalized request/response/state-transition observations.
+4. Execute the same scenario against BSD Cloud.
+5. Compare behavior, not nondeterministic IDs/timestamps.
+6. Record intentional differences.
+7. Add regression coverage before declaring operation support.
+
+Reference tests must use disposable accounts/resources, budget caps, explicit allowlists, and automatic cleanup.
+
+## 3. Compatibility levels
+
+| Level | Meaning | Required evidence |
+|---|---|---|
+| C0 Protocol | request parses/response serializes | protocol tests |
+| C1 Operation | documented operation/fields work | unit + component + API test |
+| C2 Workflow | common multi-call lifecycle converges | SDK/CLI scenario |
+| C3 Tool | named external tool works without custom provider/plugin | pinned Terraform/CI acceptance |
+| C4 Production | HA, failures, upgrades, quotas, audit and performance validated | system + failure + upgrade + perf gates |
+
+Public documentation must state the level actually achieved.
+
+## 4. Test Design Documents
+
+Every implementation milestone creates a TDD before implementation begins. Each requirement should map to one or more stable test IDs, for example:
+
+- `IAM-SIGV4-001`
+- `VPC-SG-STATEFUL-003`
+- `EC2-LIFECYCLE-STOPSTART-002`
+- `EBS-FENCE-FAILOVER-004`
+- `S3-MPU-ABORT-006`
+
+Bug fixes add regression tests with traceability to the issue.
+
+## 5. Native BSD CI strategy
+
+GitHub's official hosted/self-hosted runner support does not provide FreeBSD/OpenBSD runners directly. The initial plan is:
+
+- Linux-hosted GitHub Actions for repo/static/cross-build tasks.
+- QEMU-backed FreeBSD/OpenBSD GitHub Actions using a pinned VM action for native userland tests.
+- A project lab/bare-metal gate for bhyve, ZFS failover, physical NIC/network, storage, and edge-failover tests that cannot be trusted under nested virtualization.
+
+Cirrus CI is not selected: its service announced shutdown in 2026. The BSD test plan must not depend on it.
+
+## 6. Fuzzing
+
+Go's native fuzzing should be used for high-risk parsers and protocol boundaries, especially:
+
+- SigV4 canonicalization;
+- query/XML/JSON protocol parsing;
+- IAM policy parsing/evaluation;
+- ID/ARN parsing;
+- filters and pagination tokens;
+- metadata service input;
+- admin/public API decoders.
+
+Seed corpora include captured valid/invalid reference cases.
+
+## 7. Console tests
+
+The Console adds:
+
+- Go handler/template tests;
+- API-client contract tests;
+- CSRF/session/authz tests;
+- HTML response and HTMX fragment tests;
+- browser workflow tests for critical paths;
+- accessibility checks;
+- performance budgets for response size, static assets, server latency, and memory.
+
+The browser test never becomes the authorization test; API denial cases are tested directly.

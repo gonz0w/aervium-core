@@ -1,0 +1,98 @@
+# CI/CD Plan
+
+## Philosophy
+
+CI should provide fast feedback first, then progressively more expensive confidence. Release automation must be reproducible and minimally privileged.
+
+## Pull request pipeline
+
+### Gate A — Repository hygiene
+
+- `git diff --check`;
+- required files/docs present;
+- PR title/metadata convention;
+- generated files unchanged unless regeneration is expected;
+- docs/config syntax checks.
+
+### Gate B — Go quality (once code exists)
+
+- `gofmt` check;
+- `go vet`;
+- unit/component tests;
+- staticcheck;
+- govulncheck;
+- security scanner selected by M0/M1.
+
+### Gate C — Build matrix
+
+At minimum:
+
+- FreeBSD amd64 build;
+- FreeBSD arm64 build when supported by component;
+- OpenBSD amd64 build for edge components;
+- Linux build only for developer/conformance tooling that intentionally supports it.
+
+### Gate D — Native BSD runtime smoke
+
+Run selected tests inside real FreeBSD/OpenBSD VMs using a pinned QEMU VM GitHub Action initially. These tests prove behavior that cross-compilation cannot.
+
+### Gate E — Integration/conformance
+
+Enabled as services mature:
+
+- ephemeral control dependencies;
+- black-box API tests;
+- Terraform apply/destroy scenarios;
+- lab gate for bhyve/network/storage/failover.
+
+## GitHub Actions security
+
+- Default workflow permissions are read-only.
+- Elevate permissions at the job level only when required.
+- Third-party actions are pinned to immutable commit SHAs; Dependabot proposes updates.
+- Do not execute untrusted fork code in privileged `pull_request_target`-style contexts.
+- Secrets are not exposed to fork PRs.
+- Release jobs use protected environments/approval if credentials are required.
+
+## Native BSD CI reality
+
+GitHub's official runner application supports Linux, Windows, and macOS—not BSD. Initial BSD VM jobs can use `vmactions/freebsd-vm` / `vmactions/openbsd-vm` pinned to reviewed commits. Critical hypervisor/storage/physical-network testing belongs in the project lab, not nested CI.
+
+## Release pipeline
+
+Release candidate pipeline eventually produces:
+
+- FreeBSD/OpenBSD binaries/packages as applicable;
+- checksums;
+- SBOM;
+- provenance/artifact attestation;
+- signed tag/release notes;
+- compatibility matrix snapshot;
+- upgrade/rollback notes.
+
+GitHub artifact attestations can provide cryptographically signed build provenance and can associate an SBOM with built artifacts. Evaluate and enable this during the first binary release milestone.
+
+## Continuous security
+
+- Dependabot/security updates.
+- dependency review on PRs.
+- secret scanning/push protection when available.
+- scheduled OpenSSF Scorecard for public repos.
+- scheduled vulnerability checks.
+
+## M0 implementation notes
+
+`repo-hygiene` runs full-tree checks, strict YAML/JSON/TOML parsing, action pin
+validation, ShellCheck, actionlint, foundation regression tests, and Gitleaks.
+`pr-title` and `dco` run on pull requests. Tool binaries and Python dependencies
+are version- and checksum-pinned; installation stays inside ignored `.tools/`.
+
+The private repository's dependency-review API returned HTTP 403 during bootstrap.
+`DEPENDENCY_REVIEW_ENABLED=false` prevents treating an unavailable feature as a
+passing security gate. Do not require `dependency-review` until capability is
+confirmed and the variable is enabled. Dependabot alerts and security updates
+are enabled. Until dependency review is available, reviewers inspect every
+dependency change and its license/vulnerability evidence manually.
+
+`BSD foundation smoke` is manually dispatched and validates native shell/hook
+behavior only. See [lab gate](../testing/lab-gate.md) for stronger evidence.
