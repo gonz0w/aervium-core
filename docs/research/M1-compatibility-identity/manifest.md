@@ -1,7 +1,8 @@
 # M1 research manifest
 
-Status: initial source snapshot captured on 2026-10-01 after M0 exit.
-Research is in progress. No service design or runtime dependency is approved.
+Status: source and client follow-up captured on 2026-10-01 after M0 exit.
+Research supports a [restricted design proposal](../../milestones/M1-compatibility-identity/README.md).
+Runtime interoperability remains unproven. No service design is approved yet.
 
 ## Scope
 
@@ -16,7 +17,7 @@ operations and compatibility targets before the PRD/EDD/TDD are drafted.
 |---|---|---|
 | AWS Smithy/API models | `a0767ac42e279dfc8b311564c33436f8abfd3031` | [Official source](https://github.com/aws/api-models-aws/tree/a0767ac42e279dfc8b311564c33436f8abfd3031), Apache-2.0; IAM/STS blob IDs and raw SHA256 recorded |
 | AWS CLI | `2.37.7`, `fffdb0dc11add582b4451374e03fdd885ca75240` | [Source snapshot](https://github.com/aws/aws-cli/tree/fffdb0dc11add582b4451374e03fdd885ca75240); executable digest pending |
-| AWS SDK for Go v2 | `release-2026-09-30`, `55377d1abe8000067ce1f8c8dd25752ef89f49ea` | [Aggregate release](https://github.com/aws/aws-sdk-go-v2/releases/tag/release-2026-09-30); IAM changelog v1.64.1, STS v1.51.1; module checksums pending |
+| AWS SDK for Go v2 | `release-2026-09-30`, `55377d1abe8000067ce1f8c8dd25752ef89f49ea` | [Aggregate release](https://github.com/aws/aws-sdk-go-v2/releases/tag/release-2026-09-30); IAM v1.64.1, STS v1.51.1, root v1.47.1, Smithy v1.28.1; selected [module checksums verified](module-checksums.json) |
 | Terraform AWS Provider | `v6.67.0`, `e449e05eb24b58213c3c4b2bd07d22b0ca9be443` | [Official release](https://github.com/hashicorp/terraform-provider-aws/releases/tag/v6.67.0); acceptance behavior pending |
 | Terraform CLI | `v1.16.4`, `6ee8af215a535cfca08bf729ff1017d4221d6667` | [Official release](https://github.com/hashicorp/terraform/releases/tag/v1.16.4); executable digest pending |
 | FreeBSD | 15.1-RELEASE candidate | [Security support table](https://www.freebsd.org/security/): release 2026-06-16, expected EoL 2027-03-31; patch level/advisories pending |
@@ -33,11 +34,12 @@ bytes were retrieved through the GitHub Git blob API and checked against their
 Git blob IDs. Go archive hashes are publisher metadata; no archives were fetched
 or executed. Clients have not been run against AWS or BSD Cloud.
 
-The aggregate SDK release tag is not a Go module version. Individual module
-versions and dependency checksums must be verified before a conformance harness
-adopts them. Upstream versions and published operation counts do not promise
-that BSD Cloud supports those operations.
+The aggregate SDK release tag is not a Go module version. Selected individual
+module tags/checksums are now verified; the complete transitive lock still must
+be reviewed before harness execution. Upstream versions and published operation
+counts do not promise that BSD Cloud supports those operations.
 
-See [initial findings and remaining questions](findings.md). This snapshot is
-the first part of the research pass required by the
+See [initial findings](findings.md), [client/policy/native follow-up](client-findings.md),
+and [hashed client source inventory](client-source-artifacts.json). This is the
+source portion of the research pass required by the
 [research process](../../process/research-process.md).
