@@ -2,7 +2,7 @@
 
 AWS API-compatible cloud control plane and BSD-native infrastructure orchestration.
 
-**Current phase:** M0 repository foundation. No production service implementation should merge until M0 exits and the M1 PRD/EDD/TDD are approved.
+**Current phase:** M1 compatibility and identity research. M0 exited on 2026-10-01. Production service implementation requires approved M1 PRD/EDD/TDD documents.
 
 ## Responsibilities
 
@@ -38,7 +38,7 @@ make hooks
 make check lint test secrets
 ```
 
-See [bootstrap status](docs/engineering/bootstrap-status.md) for outstanding M0 gates.
+See [bootstrap status](docs/engineering/bootstrap-status.md) for M0 closure evidence and current limitations.
 
 ## License
 

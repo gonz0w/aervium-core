@@ -18,22 +18,22 @@
 ## Git host security
 
 - [x] enable rulesets on `main`
-- [ ] require PR/status checks/conversation resolution; solo maintainer reviews and merges
+- [x] require PR/status checks/conversation resolution; solo maintainer reviews and merges
 - [x] require linear protected history / block force push and deletion
 - [ ] enable dependency graph/review
 - [ ] enable secret scanning + push protection where available
-- [ ] configure confidential email reporting (admin@fungalo.co)
+- [x] configure confidential email reporting (admin@fungalo.co)
 - [x] configure Dependabot
 - [x] set Actions default token permissions to read-only
 
 ## Documentation/process
 
-- [ ] approve project principles
-- [ ] approve milestone roadmap
-- [ ] approve PRD/EDD/TDD definitions/templates
-- [ ] approve compatibility levels/test environments
-- [ ] approve commit/branch/release policy
-- [ ] approve runtime dependency policy
+- [x] approve project principles
+- [x] approve milestone roadmap
+- [x] approve PRD/EDD/TDD definitions/templates
+- [x] approve compatibility levels/test environments
+- [x] approve commit/branch/release policy
+- [x] approve runtime dependency policy
 
 ## CI
 
@@ -48,8 +48,9 @@
 
 - [x] open M1 research issue
 - [x] create M1 research folder/manifest
-- [ ] pin current AWS models/tool versions and BSD releases
+- [x] capture initial AWS model/tool source versions and BSD release references
+- [ ] verify executable/module checksums, client behavior, OS patch levels and advisory applicability
 - [ ] only then draft M1 PRD/EDD/TDD
 
 See [observed bootstrap status](../engineering/bootstrap-status.md) for verified
-controls, subscription-dependent limitations, and pending maintainer review.
+controls, subscription-dependent limitations, and completed maintainer review.
