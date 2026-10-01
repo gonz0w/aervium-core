@@ -35,3 +35,13 @@ Dependabot monitors root and isolated tool modules weekly. License/source eviden
 [gosec](https://github.com/securego/gosec),
 [AWS SDK Go v2](https://github.com/aws/aws-sdk-go-v2),
 [Smithy Go](https://github.com/aws/smithy-go).
+
+## Development tooling security patch
+
+The development-only gRPC dependency is pinned to v1.83.2 to address
+[CVE-2026-84445 / GHSA-2v4p-qf9q-27wj](https://github.com/grpc/grpc-go/security/advisories/GHSA-2v4p-qf9q-27wj).
+The upstream patch fixes a missing-authority panic in xDS servers. The analyzer
+binaries do not run xDS servers, and this module is absent from both runtime
+graphs. The patch retains gRPC's Apache-2.0 license and existing analyzer versions;
+Go's checksum database verifies the replacement lockfile entries. Rebuild and
+rerun the three locked analyzers after updating the tooling graph.
