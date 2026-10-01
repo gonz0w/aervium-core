@@ -73,8 +73,8 @@ Recommended policy:
 Configure a repository ruleset to require:
 
 - pull request before merge;
-- required approvals (increase for security-sensitive paths);
-- CODEOWNERS review for owned areas;
+- independent approvals once a distinct reviewer joins; maintainer review and merge during the solo phase;
+- CODEOWNERS ownership; require independent CODEOWNERS review when a distinct reviewer joins;
 - all required status checks;
 - conversation resolution;
 - linear history;
@@ -117,3 +117,7 @@ during this documented solo phase. CODEOWNERS still identifies ownership. There
 is no automatic merge or blanket bypass. Require at least one independent
 approval and CODEOWNERS review once a distinct reviewer joins; raise the count
 for security-sensitive work when the team permits it.
+
+When squash-merging, preserve contributor DCO trailers and include the final
+maintainer author's `Signed-off-by` trailer in the squash commit message. The
+PR body includes that trailer for these bootstrap follow-up changes.

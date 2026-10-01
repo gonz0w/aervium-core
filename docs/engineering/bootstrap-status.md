@@ -27,9 +27,9 @@ On 2026-10-01 the maintainer selected:
 - Checksum-pinned PyYAML 6.0.3, actionlint 1.7.11, ShellCheck 0.11.0, and Gitleaks
   8.30.1; isolated ignored `.tools/` installation.
 - Nine foundation regression tests pass in each repo; local lint and Gitleaks pass.
-- Initial GitHub `repo-hygiene` checks passed in all three repositories. PR-title
-  and contributor-author DCO checks are configured and will be verified on the
-  bootstrap follow-up PRs.
+- Initial GitHub `repo-hygiene` checks passed in all three repositories. The
+  bootstrap follow-up PRs also passed `repo-hygiene`, `pr-title`, and `dco`; their
+  signed heads are verified by GitHub and the PRs are mergeable.
 - Active main rulesets require PRs, signed commits, linear history, resolved
   conversations, and `repo-hygiene`, `pr-title`, and `dco` from GitHub Actions.
   Force pushes and deletion are blocked; no bypass actors are configured.
@@ -49,7 +49,6 @@ On 2026-10-01 the maintainer selected:
 
 - The maintainer reviews the bootstrap follow-up PRs and adopts the documented
   process, test-level/conformance-level, dependency, and release baseline.
-- Observe passing PR-title and DCO checks on all three follow-up PRs before merge.
 - GitHub's dependency-review API returned HTTP 403 for the private repository.
   `DEPENDENCY_REVIEW_ENABLED=false` keeps the unavailable action disabled.
   Dependabot and manual dependency/license review remain active; do not claim
