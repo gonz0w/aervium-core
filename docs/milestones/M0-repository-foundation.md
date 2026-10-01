@@ -101,17 +101,21 @@ Milestones in the Git host should correspond to real roadmap milestones, not arb
 
 M0 is done only when:
 
-- [ ] all three repos exist;
-- [ ] license decision is resolved and license present;
-- [ ] rulesets protect `main`;
-- [ ] CODEOWNERS and PR template are active;
-- [ ] required initial CI checks pass on all repos;
-- [ ] security/dependency settings are enabled as applicable;
-- [ ] docs/template structure is committed;
-- [ ] TDD/test-level/conformance-level policy is approved;
-- [ ] release/version policy is approved;
-- [ ] no production service code has been merged yet;
-- [ ] M1 research issue is ready.
+- [x] all three repos exist;
+- [x] license decision is resolved and license present;
+- [x] rulesets protect `main`;
+- [x] CODEOWNERS and PR template are active;
+- [x] required initial CI checks pass on all repos;
+- [x] security/dependency settings are enabled as applicable;
+- [x] docs/template structure is committed;
+- [x] TDD/test-level/conformance-level policy is approved;
+- [x] release/version policy is approved;
+- [x] no production service code has been merged yet;
+- [x] M1 research issue is ready.
+
+The maintainer merged the three bootstrap review PRs on 2026-10-01. See
+[closure evidence](../engineering/bootstrap-status.md) for merge commits, passing
+checks, and subscription-dependent security limitations.
 
 ## Suggested initial commit sequence
 

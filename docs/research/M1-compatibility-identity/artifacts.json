@@ -1,0 +1,130 @@
+{
+  "retrieved_date": "2026-10-01",
+  "status": "initial source snapshot; clients not executed; no production dependencies adopted",
+  "models": {
+    "repository": "https://github.com/aws/api-models-aws",
+    "commit": "a0767ac42e279dfc8b311564c33436f8abfd3031",
+    "license": "Apache-2.0",
+    "artifacts": [
+      {
+        "path": "models/iam/service/2010-05-08/iam-2010-05-08.json",
+        "blob_sha": "f5f522bc4f531b7b20ef1f3c6a88e9cdc6e7d40b",
+        "sha256": "c1f74d3eda269e4fa2f00b57d57ed19c0e0a6d7fc7c70d4e351e319d178430f9",
+        "service": "com.amazonaws.iam#AWSIdentityManagementV20100508",
+        "api_version": "2010-05-08",
+        "operation_count": 180,
+        "protocol": "awsQuery",
+        "signing_name": "iam"
+      },
+      {
+        "path": "models/sts/service/2011-06-15/sts-2011-06-15.json",
+        "blob_sha": "60e76ae03170e9990997c55aad690ac989547ca6",
+        "sha256": "794c8b2142e3a65bc6cc7922005eb85d6b71b02353fef03c0f395e8f902ee2d0",
+        "service": "com.amazonaws.sts#AWSSecurityTokenServiceV20110615",
+        "api_version": "2011-06-15",
+        "operation_count": 11,
+        "protocol": "awsQuery",
+        "signing_name": "sts"
+      }
+    ]
+  },
+  "client_sources": {
+    "aws_cli": {
+      "tag": "2.37.7",
+      "commit": "fffdb0dc11add582b4451374e03fdd885ca75240",
+      "url": "https://github.com/aws/aws-cli/tree/fffdb0dc11add582b4451374e03fdd885ca75240"
+    },
+    "go_sdk": {
+      "tag": "release-2026-09-30",
+      "commit": "55377d1abe8000067ce1f8c8dd25752ef89f49ea",
+      "url": "https://github.com/aws/aws-sdk-go-v2/releases/tag/release-2026-09-30",
+      "published_at": "2026-09-30T18:59:38Z"
+    },
+    "terraform_aws_provider": {
+      "tag": "v6.67.0",
+      "commit": "e449e05eb24b58213c3c4b2bd07d22b0ca9be443",
+      "url": "https://github.com/hashicorp/terraform-provider-aws/releases/tag/v6.67.0",
+      "published_at": "2026-09-30T20:37:40Z"
+    },
+    "terraform_cli": {
+      "tag": "v1.16.4",
+      "commit": "6ee8af215a535cfca08bf729ff1017d4221d6667",
+      "url": "https://github.com/hashicorp/terraform/releases/tag/v1.16.4",
+      "published_at": "2026-09-23T12:44:16Z"
+    }
+  },
+  "sdk_changelogs": [
+    {
+      "path": "service/iam/CHANGELOG.md",
+      "heading": "# v1.64.1 (2026-09-24)",
+      "blob_sha": "1a97606dd43cc4cec8274970934ea1e3741f37f4",
+      "sha256": "1c240561bba375dcbc5a8c06d5c3eccc4cb17ea968f8329891721c5645105861"
+    },
+    {
+      "path": "service/sts/CHANGELOG.md",
+      "heading": "# v1.51.1 (2026-09-24)",
+      "blob_sha": "410a4aea7678c68f51be74199d682587f2d7e0b5",
+      "sha256": "92a61467ab338bd99c90826e980cb48f40d196c653086a35f549e491dd486534"
+    }
+  ],
+  "go_download_metadata": {
+    "version": "go1.27.1",
+    "stable": true,
+    "files": [
+      {
+        "filename": "go1.27.1.src.tar.gz",
+        "os": "",
+        "arch": "",
+        "version": "go1.27.1",
+        "sha256": "4e408abae126d916b6164627193f2c54f0e3ca1312d693b86db45f862ab238b1",
+        "size": 35109201,
+        "kind": "source"
+      },
+      {
+        "filename": "go1.27.1.darwin-arm64.tar.gz",
+        "os": "darwin",
+        "arch": "arm64",
+        "version": "go1.27.1",
+        "sha256": "ee215d57e0ec269c60cc9ceca68e6bda321ba9ee5afe24f4b0988703c2d87d12",
+        "size": 68100347,
+        "kind": "archive"
+      },
+      {
+        "filename": "go1.27.1.freebsd-amd64.tar.gz",
+        "os": "freebsd",
+        "arch": "amd64",
+        "version": "go1.27.1",
+        "sha256": "9761194512938a640948ae5ba273df73a441f4229ea21a1503937e55c69bf107",
+        "size": 70221912,
+        "kind": "archive"
+      },
+      {
+        "filename": "go1.27.1.freebsd-arm64.tar.gz",
+        "os": "freebsd",
+        "arch": "arm64",
+        "version": "go1.27.1",
+        "sha256": "8b155a723a584fb29125c6b36fc9cb0d5489a3f7fb76670508a2c51af718074d",
+        "size": 66695818,
+        "kind": "archive"
+      },
+      {
+        "filename": "go1.27.1.linux-amd64.tar.gz",
+        "os": "linux",
+        "arch": "amd64",
+        "version": "go1.27.1",
+        "sha256": "63d339f0da5ab53635a56f2490a7984dfe12dfcff22ad749f63edaf590168445",
+        "size": 70553950,
+        "kind": "archive"
+      },
+      {
+        "filename": "go1.27.1.openbsd-amd64.tar.gz",
+        "os": "openbsd",
+        "arch": "amd64",
+        "version": "go1.27.1",
+        "sha256": "db0566b3b3ddf6eda09cb3434a9401eb2583ffa539475e45592812813f11c792",
+        "size": 69940082,
+        "kind": "archive"
+      }
+    ]
+  }
+}
