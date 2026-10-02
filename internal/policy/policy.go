@@ -33,45 +33,12 @@ type Document struct {
 
 // Parse rejects unknown/duplicate keys and unsupported constructs as one unit.
 func Parse(text, account string) (Document, error) {
-	var empty Document
-	if !utf8.ValidString(text) || utf8.RuneCountInString(text) < 1 || utf8.RuneCountInString(text) > 131072 {
-		return empty, errors.New("invalid policy")
+	raw, size, err := parseRoot(text)
+	if err != nil {
+		return Document{}, err
 	}
-	for _, r := range text {
-		if r != '\t' && r != '\n' && r != '\r' && (r < 0x20 || r > 0xff) {
-			return empty, errors.New("invalid policy")
-		}
-	}
-	if err := uniqueJSON([]byte(text)); err != nil {
-		return empty, errors.New("invalid policy")
-	}
-	var root map[string]json.RawMessage
-	if err := json.Unmarshal([]byte(text), &root); err != nil || root == nil || !keys(root, "Version", "Id", "Statement") {
-		return empty, errors.New("invalid policy")
-	}
-	var version string
-	if json.Unmarshal(root["Version"], &version) != nil || version != "2012-10-17" || !optionalString(root, "Id") {
-		return empty, errors.New("invalid policy")
-	}
-	var raw []json.RawMessage
-	statement := bytes.TrimSpace(root["Statement"])
-	if len(statement) == 0 {
-		return empty, errors.New("invalid policy")
-	}
-	if statement[0] == '{' {
-		raw = []json.RawMessage{statement}
-	} else if json.Unmarshal(statement, &raw) != nil {
-		return empty, errors.New("invalid policy")
-	}
-	if len(raw) == 0 || len(raw) > 64 {
-		return empty, errors.New("invalid policy")
-	}
-	result := Document{}
-	for _, r := range text {
-		if !strings.ContainsRune(" \t\r\n", r) {
-			result.Size++
-		}
-	}
+	empty := Document{}
+	result := Document{Size: size}
 	for _, entry := range raw {
 		var fields map[string]json.RawMessage
 		if json.Unmarshal(entry, &fields) != nil || fields == nil || !keys(fields, "Sid", "Effect", "Action", "Resource") || !optionalString(fields, "Sid") {
@@ -103,6 +70,48 @@ func Parse(text, account string) (Document, error) {
 		result.Statements = append(result.Statements, Statement{Deny: effect == "Deny", Actions: aa, Resources: rr})
 	}
 	return result, nil
+}
+func parseRoot(text string) ([]json.RawMessage, int, error) {
+	var empty []json.RawMessage
+	if !utf8.ValidString(text) || utf8.RuneCountInString(text) < 1 || utf8.RuneCountInString(text) > 131072 {
+		return empty, 0, errors.New("invalid policy")
+	}
+	for _, r := range text {
+		if r != '\t' && r != '\n' && r != '\r' && (r < 0x20 || r > 0xff) {
+			return empty, 0, errors.New("invalid policy")
+		}
+	}
+	if err := uniqueJSON([]byte(text)); err != nil {
+		return empty, 0, errors.New("invalid policy")
+	}
+	var root map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(text), &root); err != nil || root == nil || !keys(root, "Version", "Id", "Statement") {
+		return empty, 0, errors.New("invalid policy")
+	}
+	var version string
+	if json.Unmarshal(root["Version"], &version) != nil || version != "2012-10-17" || !optionalString(root, "Id") {
+		return empty, 0, errors.New("invalid policy")
+	}
+	var raw []json.RawMessage
+	statement := bytes.TrimSpace(root["Statement"])
+	if len(statement) == 0 {
+		return empty, 0, errors.New("invalid policy")
+	}
+	if statement[0] == '{' {
+		raw = []json.RawMessage{statement}
+	} else if json.Unmarshal(statement, &raw) != nil {
+		return empty, 0, errors.New("invalid policy")
+	}
+	if len(raw) == 0 || len(raw) > 64 {
+		return empty, 0, errors.New("invalid policy")
+	}
+	size := 0
+	for _, r := range text {
+		if !strings.ContainsRune(" \t\r\n", r) {
+			size++
+		}
+	}
+	return raw, size, nil
 }
 func keys(fields map[string]json.RawMessage, allowed ...string) bool {
 	for name := range fields {
@@ -183,6 +192,12 @@ func ResourceARN(value, account string) bool {
 
 // Decision returns an allow only when no applicable explicit deny exists.
 func Decision(documents []Document, action, resource string) bool {
+	allowed, denied := Evaluate(documents, action, resource)
+	return allowed && !denied
+}
+
+// Evaluate distinguishes implicit deny from an applicable explicit deny.
+func Evaluate(documents []Document, action, resource string) (bool, bool) {
 	allowed := false
 	action = strings.ToLower(action)
 	service, _, _ := strings.Cut(action, ":")
@@ -198,13 +213,13 @@ func Decision(documents []Document, action, resource string) bool {
 			}
 			if actionMatch && resourceMatch {
 				if s.Deny {
-					return false
+					return false, true
 				}
 				allowed = true
 			}
 		}
 	}
-	return allowed
+	return allowed, false
 }
 
 func uniqueJSON(data []byte) error {

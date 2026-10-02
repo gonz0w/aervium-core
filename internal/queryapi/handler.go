@@ -131,7 +131,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return h.recordPhase(id, action, principal, "", phase, resourceID, started)
 	}
 	if h.config.Verifier.Service == "iam" {
-		if !identity.Supported(requested) || h.config.Identity == nil {
+		if requested == "AssumeRole" || !identity.Supported(requested) || h.config.Identity == nil {
 			action = "unsupported"
 			finishError(apiError("InvalidAction", "The requested action is not implemented in this slice.", 400))
 			return
@@ -149,14 +149,27 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.writeIAM(w, id, action, result)
 		return
 	}
-	if requested != "GetCallerIdentity" {
+	if requested != "GetCallerIdentity" && requested != "AssumeRole" {
 		action = "unsupported"
 		finishError(apiError("InvalidAction", "The requested action is not implemented in this slice.", 400))
 		return
 	}
-	action = "GetCallerIdentity"
+	action = requested
 	if parameters.Get("Version") != "2011-06-15" {
 		finishError(apiError("ValidationError", "The API version is unsupported.", 400))
+		return
+	}
+	if action == "AssumeRole" {
+		if h.config.Identity == nil {
+			finishError(apiError("InvalidAction", "Sessions are unavailable.", 400))
+			return
+		}
+		result, err := h.config.Identity.Execute(r.Context(), principal, action, parameters, admit)
+		if err != nil {
+			finishError(err)
+			return
+		}
+		h.writeXML(w, id, 200, assumeResponse{Namespace: "https://sts.amazonaws.com/doc/2011-06-15/", Result: result.Session, Metadata: metadata{RequestID: id}})
 		return
 	}
 	if h.config.Identity != nil {
@@ -204,7 +217,7 @@ func decode(r *http.Request, body []byte) (url.Values, *sigv4.Error) {
 		return nil, apiError("InvalidQueryParameter", "Query parameters are malformed.", 400)
 	}
 	for name, values := range parameters {
-		if (name != "Action" && name != "Version" && !identity.FieldSupported(parameters.Get("Action"), name)) || len(values) != 1 || values[0] == "" || !utf8.ValidString(values[0]) {
+		if (name != "Action" && name != "Version" && !identity.FieldSupported(parameters.Get("Action"), name)) || len(values) != 1 || values[0] == "" && !(parameters.Get("Action") == "CreateRole" && name == "Description") || !utf8.ValidString(values[0]) {
 			return nil, apiError("ValidationError", "A parameter is ambiguous or unsupported.", 400)
 		}
 	}
@@ -266,6 +279,13 @@ type identityResponse struct {
 	Namespace string         `xml:"xmlns,attr"`
 	Result    identityResult `xml:"GetCallerIdentityResult"`
 	Metadata  metadata       `xml:"ResponseMetadata"`
+}
+
+type assumeResponse struct {
+	XMLName   xml.Name                `xml:"AssumeRoleResponse"`
+	Namespace string                  `xml:"xmlns,attr"`
+	Result    *identity.SessionResult `xml:"AssumeRoleResult"`
+	Metadata  metadata                `xml:"ResponseMetadata"`
 }
 
 type errorBody struct {

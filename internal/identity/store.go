@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Package identity owns the account-scoped, ephemeral M1 user/key/policy state.
+// Package identity owns the account-scoped, ephemeral M1 identity and session state.
 package identity
 
 import (
@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/base32"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"io"
@@ -46,14 +47,17 @@ type AccessKey struct {
 	Secret string `xml:"SecretAccessKey"`
 }
 type Result struct {
-	User                                 *User
-	Users                                []User
-	Key                                  *AccessKey
-	Keys                                 []KeyMetadata
-	UserName, PolicyName, PolicyDocument string
-	PolicyNames                          []string
-	IsTruncated                          bool
-	Marker                               string
+	User                                           *User
+	Users                                          []User
+	Key                                            *AccessKey
+	Keys                                           []KeyMetadata
+	UserName, RoleName, PolicyName, PolicyDocument string
+	Role                                           *Role
+	Roles                                          []Role
+	Session                                        *SessionResult
+	PolicyNames                                    []string
+	IsTruncated                                    bool
+	Marker                                         string
 }
 type userRecord struct {
 	User
@@ -82,6 +86,8 @@ type Store struct {
 	config     Config
 	users      map[string]*userRecord
 	keys       map[string]*keyRecord
+	roles      map[string]*roleRecord
+	sessions   map[string]*sessionRecord
 	markerKey  [32]byte
 }
 
@@ -93,6 +99,9 @@ var accountPattern = regexp.MustCompile(`^[0-9]{12}$`)
 var fields = map[string][]string{
 	"CreateUser": {"UserName", "Path"}, "GetUser": {"UserName"}, "ListUsers": {"PathPrefix", "Marker", "MaxItems"}, "DeleteUser": {"UserName"},
 	"CreateAccessKey": {"UserName"}, "ListAccessKeys": {"UserName", "Marker", "MaxItems"}, "UpdateAccessKey": {"UserName", "AccessKeyId", "Status"}, "DeleteAccessKey": {"UserName", "AccessKeyId"},
+	"CreateRole": {"RoleName", "AssumeRolePolicyDocument", "Path", "Description", "MaxSessionDuration"}, "GetRole": {"RoleName"}, "ListRoles": {"PathPrefix", "Marker", "MaxItems"}, "DeleteRole": {"RoleName"},
+	"UpdateAssumeRolePolicy": {"RoleName", "PolicyDocument"}, "PutRolePolicy": {"RoleName", "PolicyName", "PolicyDocument"}, "GetRolePolicy": {"RoleName", "PolicyName"}, "ListRolePolicies": {"RoleName", "Marker", "MaxItems"}, "DeleteRolePolicy": {"RoleName", "PolicyName"},
+	"AssumeRole":    {"RoleArn", "RoleSessionName", "DurationSeconds", "ExternalId"},
 	"PutUserPolicy": {"UserName", "PolicyName", "PolicyDocument"}, "GetUserPolicy": {"UserName", "PolicyName"}, "ListUserPolicies": {"UserName", "Marker", "MaxItems"}, "DeleteUserPolicy": {"UserName", "PolicyName"},
 }
 
@@ -110,15 +119,18 @@ func New(config Config) (*Store, error) {
 	if !accountPattern.MatchString(config.Account) || config.Clock == nil || config.Random == nil || config.BootstrapUserID == "" || config.BootstrapKeyID == "" || config.BootstrapSecret == "" {
 		return nil, errors.New("invalid identity configuration")
 	}
-	s := &Store{config: config, users: map[string]*userRecord{}, keys: map[string]*keyRecord{}}
+	s := &Store{config: config, users: map[string]*userRecord{}, keys: map[string]*keyRecord{}, roles: map[string]*roleRecord{}, sessions: map[string]*sessionRecord{}}
 	if _, err := io.ReadFull(config.Random, s.markerKey[:]); err != nil {
 		return nil, errors.New("identity randomness unavailable")
 	}
 	// The bootstrap actor goes through the same policy evaluation as every user.
 	actions := make([]string, 0, len(fields))
 	for action := range fields {
-		actions = append(actions, "iam:"+action)
+		if action != "AssumeRole" {
+			actions = append(actions, "iam:"+action)
+		}
 	}
+	actions = append(actions, "sts:AssumeRole")
 	sort.Strings(actions)
 	data, err := json.Marshal(struct {
 		Version   string
@@ -154,6 +166,13 @@ func (s *Store) userARN(path, name string) string {
 func (s *Store) Lookup(_ context.Context, id string) (sigv4.Credential, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if session := s.sessions[id]; session != nil {
+		role := s.roles[strings.ToLower(session.roleName)]
+		if role == nil || role.RoleID != session.principal.RoleID {
+			return sigv4.Credential{}, false
+		}
+		return sigv4.Credential{Principal: session.principal, Secret: session.secret, Active: true, Temporary: true, TokenHash: session.tokenHash, Expires: session.expires}, true
+	}
 	key, ok := s.keys[id]
 	if !ok {
 		return sigv4.Credential{}, false
@@ -167,7 +186,7 @@ func (s *Store) Lookup(_ context.Context, id string) (sigv4.Credential, bool) {
 
 // Execute revalidates credentials, authorization and quotas before audit/commit.
 // No network serialization occurs while holding the lock. Audit callbacks receive
-// only a phase; the Query boundary owns redacted event construction.
+// only phase and stable resource ID; the Query boundary owns redacted event construction.
 func (s *Store) Execute(ctx context.Context, principal sigv4.Principal, action string, p url.Values, admit func(string, string) bool) (Result, *sigv4.Error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -176,6 +195,9 @@ func (s *Store) Execute(ctx context.Context, principal sigv4.Principal, action s
 	if actor == nil {
 		return empty, apiError("UnrecognizedClientException", 403)
 	}
+	if action == "AssumeRole" || roleAction(action) {
+		return s.executeRole(ctx, principal, actor, action, p, admit)
+	}
 	if err := validate(action, p); err != nil {
 		return empty, err
 	}
@@ -183,6 +205,9 @@ func (s *Store) Execute(ctx context.Context, principal sigv4.Principal, action s
 		return empty, apiError("RequestExpired", 400)
 	}
 	name := p.Get("UserName")
+	if name == "" && principal.RoleID != "" && action != "ListUsers" {
+		return empty, apiError("ValidationError", 400)
+	}
 	if name == "" {
 		name = actor.UserName
 	}
@@ -232,6 +257,9 @@ func (s *Store) Execute(ctx context.Context, principal sigv4.Principal, action s
 	if ctx.Err() != nil {
 		return empty, apiError("RequestExpired", 400)
 	}
+	if s.actor(principal) == nil {
+		return empty, apiError("UnrecognizedClientException", 403)
+	}
 	commit()
 	if !safeAdmit(admit, "result", auditResource) {
 		undo()
@@ -239,7 +267,24 @@ func (s *Store) Execute(ctx context.Context, principal sigv4.Principal, action s
 	}
 	return result, nil
 }
-func (s *Store) actor(principal sigv4.Principal) *userRecord {
+
+type actorRecord struct {
+	UserID, UserName, ARN string
+	policies              map[string]savedPolicy
+}
+
+func (s *Store) actor(principal sigv4.Principal) *actorRecord {
+	if principal.RoleID != "" {
+		session := s.sessions[principal.CredentialID]
+		if session == nil || session.principal != principal || !s.config.Clock().Before(session.expires) {
+			return nil
+		}
+		role := s.roles[strings.ToLower(session.roleName)]
+		if role == nil || role.RoleID != principal.RoleID {
+			return nil
+		}
+		return &actorRecord{UserID: principal.UserID, ARN: principal.ARN, policies: role.policies}
+	}
 	key := s.keys[principal.CredentialID]
 	if key == nil || key.Status != "Active" || key.userID != principal.UserID || key.generation != principal.CredentialGeneration || principal.Account != s.config.Account {
 		return nil
@@ -248,7 +293,7 @@ func (s *Store) actor(principal sigv4.Principal) *userRecord {
 	if actor == nil || actor.UserID != principal.UserID || actor.ARN != principal.ARN {
 		return nil
 	}
-	return actor
+	return &actorRecord{UserID: actor.UserID, UserName: actor.UserName, ARN: actor.ARN, policies: actor.policies}
 }
 
 // CallerIdentity still revalidates a live key, while bypassing action policy denial.
@@ -276,7 +321,7 @@ func safeAdmit(admit func(string, string) bool, phase, resourceID string) (accep
 	return admit != nil && admit(phase, resourceID)
 }
 func apiError(code string, status int) *sigv4.Error {
-	messages := map[string]string{"UnrecognizedClientException": "The supplied credentials are invalid.", "AccessDenied": "The requested action is not permitted.", "NoSuchEntity": "The requested entity does not exist.", "EntityAlreadyExists": "The entity already exists.", "DeleteConflict": "Remove subordinate keys and policies before deletion.", "LimitExceeded": "A developer identity quota was exceeded.", "MalformedPolicyDocument": "The policy document is malformed or unsupported.", "ValidationError": "A parameter is invalid or unsupported.", "InvalidAction": "The requested action is unsupported.", "InternalFailure": "Identity handling or audit is unavailable.", "RequestExpired": "The request was canceled."}
+	messages := map[string]string{"UnrecognizedClientException": "The supplied credentials are invalid.", "AccessDenied": "The requested action is not permitted.", "NoSuchEntity": "The requested entity does not exist.", "EntityAlreadyExists": "The entity already exists.", "DeleteConflict": "Remove subordinate keys and policies before deletion.", "LimitExceeded": "A developer identity quota was exceeded.", "MalformedPolicyDocument": "The policy document is malformed or unsupported.", "ValidationError": "A parameter is invalid or unsupported.", "InvalidAction": "The requested action is unsupported.", "InternalFailure": "Identity handling or audit is unavailable.", "RequestExpired": "The request was canceled.", "ExpiredTokenException": "The supplied session has expired."}
 	return &sigv4.Error{Code: code, Message: messages[code], Status: status}
 }
 func validate(action string, p url.Values) *sigv4.Error {
@@ -287,7 +332,7 @@ func validate(action string, p url.Values) *sigv4.Error {
 		if n == "Action" || n == "Version" {
 			continue
 		}
-		if !FieldSupported(action, n) || len(v) != 1 || v[0] == "" {
+		if !FieldSupported(action, n) || len(v) != 1 || v[0] == "" && !(action == "CreateRole" && n == "Description") {
 			return apiError("ValidationError", 400)
 		}
 	}
@@ -303,6 +348,18 @@ func validate(action string, p url.Values) *sigv4.Error {
 		required = []string{"UserName", "PolicyName", "PolicyDocument"}
 	case "GetUserPolicy", "DeleteUserPolicy":
 		required = []string{"UserName", "PolicyName"}
+	case "CreateRole":
+		required = []string{"RoleName", "AssumeRolePolicyDocument"}
+	case "GetRole", "DeleteRole", "ListRolePolicies":
+		required = []string{"RoleName"}
+	case "UpdateAssumeRolePolicy":
+		required = []string{"RoleName", "PolicyDocument"}
+	case "PutRolePolicy":
+		required = []string{"RoleName", "PolicyName", "PolicyDocument"}
+	case "GetRolePolicy", "DeleteRolePolicy":
+		required = []string{"RoleName", "PolicyName"}
+	case "AssumeRole":
+		required = []string{"RoleArn", "RoleSessionName"}
 	case "ListUserPolicies":
 		required = []string{"UserName"}
 	}
@@ -311,9 +368,37 @@ func validate(action string, p url.Values) *sigv4.Error {
 			return apiError("ValidationError", 400)
 		}
 	}
-	for n, max := range map[string]int{"UserName": 64, "PolicyName": 128} {
+	for n, max := range map[string]int{"UserName": 64, "PolicyName": 128, "RoleName": 64, "RoleSessionName": 64} {
 		if v, ok := p[n]; ok && (len(v[0]) > max || !namePattern.MatchString(v[0])) {
 			return apiError("ValidationError", 400)
+		}
+	}
+	if v, ok := p["RoleSessionName"]; ok && len(v[0]) < 2 {
+		return apiError("ValidationError", 400)
+	}
+	if v, ok := p["ExternalId"]; ok && !policy.ExternalID(v[0]) {
+		return apiError("ValidationError", 400)
+	}
+	if v, ok := p["Description"]; ok {
+		if len([]rune(v[0])) > 1000 {
+			return apiError("ValidationError", 400)
+		}
+		for _, c := range v[0] {
+			if c != '\t' && c != '\n' && c != '\r' && (c < 0x20 || c > 0xff) {
+				return apiError("ValidationError", 400)
+			}
+		}
+	}
+	for _, n := range []string{"MaxSessionDuration", "DurationSeconds"} {
+		if v, ok := p[n]; ok {
+			size, err := strconv.Atoi(v[0])
+			min := 900
+			if n == "MaxSessionDuration" {
+				min = 3600
+			}
+			if err != nil || size < min || size > 43200 {
+				return apiError("ValidationError", 400)
+			}
 		}
 	}
 	if v, ok := p["AccessKeyId"]; ok && (len(v[0]) < 16 || len(v[0]) > 128 || !keyPattern.MatchString(v[0])) {
@@ -360,6 +445,25 @@ func validPath(value string, prefix bool) bool {
 	}
 	return true
 }
+
+// Stable IDs combine random bits with a never-reused process allocation sequence.
+// Sequence gaps on aborted allocations are intentional; IDs are not credentials.
+func (s *Store) stableID(prefix string) (string, error) {
+	var raw [11]byte
+	if _, err := io.ReadFull(s.config.Random, raw[:]); err != nil {
+		return "", err
+	}
+	if s.generation == ^uint64(0) {
+		return "", errors.New("allocation sequence exhausted")
+	}
+	s.generation++
+	binary.BigEndian.PutUint64(raw[:8], s.generation)
+	id := prefix + base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(raw[:])[:17]
+	if id == s.config.BootstrapUserID {
+		return "", errors.New("reserved identity collision")
+	}
+	return id, nil
+}
 func (s *Store) randomName(prefix string, bytes, chars int) (string, error) {
 	data := make([]byte, bytes)
 	if _, err := io.ReadFull(s.config.Random, data); err != nil {
@@ -382,7 +486,7 @@ func (s *Store) plan(action string, p url.Values, name string, target *userRecor
 		if len(s.users) >= MaxUsers {
 			return fail("LimitExceeded", 409)
 		}
-		id, err := s.randomName("AIDA", 11, 17)
+		id, err := s.stableID("AIDA")
 		if err != nil {
 			return fail("InternalFailure", 500)
 		}

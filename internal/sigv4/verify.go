@@ -18,6 +18,7 @@ import (
 
 // Principal is server-resolved identity, never request-supplied identity data.
 type Principal struct {
+	RoleID               string // Nonempty only for a server-issued role session.
 	CredentialGeneration uint64 // Server-resolved allocation generation.
 	CredentialID         string // Verified signing-key binding for atomic state revalidation.
 	Account              string

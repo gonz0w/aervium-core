@@ -38,7 +38,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintln(os.Stderr, "Developer probe only: identity state resets on restart; user/key/inline-policy IAM operations and STS GetCallerIdentity are implemented.")
+	fmt.Fprintln(os.Stderr, "Developer probe only: identity state resets on restart; all 23 scoped IAM/STS operations are implemented; users, roles, keys and sessions are ephemeral.")
 	var runErr error
 	if err := json.NewEncoder(os.Stdout).Encode(server.Info); err != nil {
 		runErr = fmt.Errorf("cannot report developer readiness")
