@@ -71,6 +71,7 @@ func TestIndependentSDKVectors(t *testing.T) {
 		t.Run(item.Name, func(t *testing.T) {
 			v, credential := fixtureVerifier(t, f, item)
 			principal, err := v.Verify(fixtureRequest(t, item), []byte(item.Body))
+			credential.Principal.CredentialID = f.KeyID
 			if err != nil || principal != credential.Principal {
 				t.Fatalf("independent signature rejected: %v", err)
 			}

@@ -27,6 +27,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/gonz0w/bsdcloud-core/internal/identity"
 	"github.com/gonz0w/bsdcloud-core/internal/queryapi"
 	"github.com/gonz0w/bsdcloud-core/internal/sigv4"
 )
@@ -128,8 +129,10 @@ func Start(config Config) (*Server, error) {
 		CAFile: filepath.Join(dir, "ca.pem"), AccessKeyID: keyID,
 		SecretAccessKey: base64.StdEncoding.EncodeToString(secret[:]), UserID: userID,
 		ARN: "arn:aws:iam::" + config.Account + ":user/bootstrap"}
-	credential := sigv4.Credential{Principal: sigv4.Principal{Account: bundle.Account, UserID: bundle.UserID, ARN: bundle.ARN},
-		Secret: bundle.SecretAccessKey, Active: true}
+	state, err := identity.New(identity.Config{Account: bundle.Account, Clock: time.Now, Random: rand.Reader, BootstrapUserID: bundle.UserID, BootstrapKeyID: bundle.AccessKeyID, BootstrapSecret: bundle.SecretAccessKey})
+	if err != nil {
+		return nil, errors.New("cannot create the developer identity state")
+	}
 	errorChannel := make(chan error, 2)
 	s.Errors = errorChannel
 	sharedAudit := &synchronizedWriter{writer: config.Audit}
@@ -147,11 +150,9 @@ func Start(config Config) (*Server, error) {
 			service = "sts"
 			bundle.STSEndpoint = endpoint
 		}
-		handler, err := queryapi.New(queryapi.Config{Audit: sharedAudit, Verifier: sigv4.Verifier{
+		handler, err := queryapi.New(queryapi.Config{Audit: sharedAudit, Identity: state, Verifier: sigv4.Verifier{
 			Service: service, Region: bundle.Region, Host: listener.Addr().String(), Account: bundle.Account, Clock: time.Now,
-			Lookup: func(_ context.Context, suppliedID string) (sigv4.Credential, bool) {
-				return credential, suppliedID == keyID
-			},
+			Lookup: state.Lookup,
 		}})
 		if err != nil {
 			return nil, err

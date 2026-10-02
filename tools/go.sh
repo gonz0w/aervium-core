@@ -16,6 +16,7 @@ export PATH="$task_root/.tools/go/bin:$task_root/.tools/bin:$PATH"
 export GOTOOLCHAIN=local GOENV=off GOWORK=off
 export GOMAXPROCS=4
 export GOFLAGS=-mod=readonly
+export STATICCHECK_CACHE="$task_root/.tools/staticcheck-cache"
 export GOCACHE="$task_root/.tools/go-build-cache"
 export GOMODCACHE="$task_root/.tools/go-mod-cache"
 export GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org

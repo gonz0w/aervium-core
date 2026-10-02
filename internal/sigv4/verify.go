@@ -18,9 +18,11 @@ import (
 
 // Principal is server-resolved identity, never request-supplied identity data.
 type Principal struct {
-	Account string
-	UserID  string
-	ARN     string
+	CredentialGeneration uint64 // Server-resolved allocation generation.
+	CredentialID         string // Verified signing-key binding for atomic state revalidation.
+	Account              string
+	UserID               string
+	ARN                  string
 }
 
 // Credential belongs to one principal. Temporary keys require a bound token.
@@ -157,7 +159,9 @@ func (v Verifier) Verify(r *http.Request, body []byte) (Principal, *Error) {
 	if err != nil || !hmac.Equal(expected, supplied) {
 		return empty, failure("SignatureDoesNotMatch", "The request signature is invalid.", 403)
 	}
-	return credential.Principal, nil
+	principal := credential.Principal
+	principal.CredentialID = auth.keyID
+	return principal, nil
 }
 
 func parseAuthorization(value string) (authorization, bool) {
