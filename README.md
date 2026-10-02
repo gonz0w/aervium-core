@@ -2,7 +2,7 @@
 
 AWS API-compatible cloud control plane and BSD-native infrastructure orchestration.
 
-**Current phase:** M1 implementation. M0 exited and the M1 design was approved on 2026-10-01. The first executable slice is a loopback TLS, signed developer identity probe.
+**Current phase:** M1 implementation. M0 exited and the M1 design was approved on 2026-10-01. The developer process supports users, access keys, inline policies and signed STS identity over loopback TLS.
 
 ## Responsibilities
 
@@ -19,8 +19,7 @@ AWS API-compatible cloud control plane and BSD-native infrastructure orchestrati
 See `docs/` and the program foundation package.
 
 The [approved M1 design](docs/milestones/M1-compatibility-identity/README.md)
-defines the full milestone. The first slice implements authenticated STS
-`GetCallerIdentity`; IAM state and AssumeRole follow in later PRs.
+defines the full milestone. Steps 1 and 2 implement authenticated STS `GetCallerIdentity` plus 12 user/key/inline-policy IAM operations. Role/trust/session operations follow in step 3.
 
 ## Development
 

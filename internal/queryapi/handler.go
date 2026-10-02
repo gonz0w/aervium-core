@@ -16,6 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/gonz0w/bsdcloud-core/internal/identity"
 	"github.com/gonz0w/bsdcloud-core/internal/sigv4"
 )
 
@@ -25,6 +26,7 @@ const MaxHeaderBytes = 16 << 10
 type Config struct {
 	Verifier sigv4.Verifier
 	Audit    io.Writer
+	Identity *identity.Store
 }
 
 type Handler struct {
@@ -49,6 +51,8 @@ type auditEvent struct {
 	PrincipalID string    `json:"principal_id,omitempty"`
 	Result      string    `json:"result"`
 	Code        string    `json:"code,omitempty"`
+	ResourceID  string    `json:"resource_id,omitempty"`
+	Phase       string    `json:"phase,omitempty"`
 	LatencyUS   int64     `json:"latency_us"`
 }
 
@@ -122,7 +126,30 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		finishError(apiError("RequestExpired", "The request was canceled.", 400))
 		return
 	}
-	if parameters.Get("Action") != "GetCallerIdentity" || h.config.Verifier.Service != "sts" {
+	requested := parameters.Get("Action")
+	admit := func(phase, resourceID string) bool {
+		return h.recordPhase(id, action, principal, "", phase, resourceID, started)
+	}
+	if h.config.Verifier.Service == "iam" {
+		if !identity.Supported(requested) || h.config.Identity == nil {
+			action = "unsupported"
+			finishError(apiError("InvalidAction", "The requested action is not implemented in this slice.", 400))
+			return
+		}
+		action = requested
+		if parameters.Get("Version") != "2010-05-08" {
+			finishError(apiError("ValidationError", "The API version is unsupported.", 400))
+			return
+		}
+		result, err := h.config.Identity.Execute(r.Context(), principal, action, parameters, admit)
+		if err != nil {
+			finishError(err)
+			return
+		}
+		h.writeIAM(w, id, action, result)
+		return
+	}
+	if requested != "GetCallerIdentity" {
 		action = "unsupported"
 		finishError(apiError("InvalidAction", "The requested action is not implemented in this slice.", 400))
 		return
@@ -132,7 +159,12 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		finishError(apiError("ValidationError", "The API version is unsupported.", 400))
 		return
 	}
-	if !h.record(id, action, principal, "", started) {
+	if h.config.Identity != nil {
+		if err := h.config.Identity.CallerIdentity(r.Context(), principal, admit); err != nil {
+			finishError(err)
+			return
+		}
+	} else if !admit("result", principal.UserID) {
 		h.writeError(w, id, apiError("InternalFailure", "Audit is unavailable.", 500))
 		return
 	}
@@ -172,7 +204,7 @@ func decode(r *http.Request, body []byte) (url.Values, *sigv4.Error) {
 		return nil, apiError("InvalidQueryParameter", "Query parameters are malformed.", 400)
 	}
 	for name, values := range parameters {
-		if (name != "Action" && name != "Version") || len(values) != 1 || values[0] == "" || !utf8.ValidString(values[0]) {
+		if (name != "Action" && name != "Version" && !identity.FieldSupported(parameters.Get("Action"), name)) || len(values) != 1 || values[0] == "" || !utf8.ValidString(values[0]) {
 			return nil, apiError("ValidationError", "A parameter is ambiguous or unsupported.", 400)
 		}
 	}
@@ -189,19 +221,25 @@ func apiError(code, message string, status int) *sigv4.Error {
 	return &sigv4.Error{Code: code, Message: message, Status: status}
 }
 
-func (h *Handler) record(id, action string, principal sigv4.Principal, code string, started time.Time) (accepted bool) {
+func (h *Handler) record(id, action string, principal sigv4.Principal, code string, started time.Time) bool {
+	return h.recordPhase(id, action, principal, code, "result", "", started)
+}
+func (h *Handler) recordPhase(id, action string, principal sigv4.Principal, code, phase, resourceID string, started time.Time) (accepted bool) {
 	defer func() {
 		if recover() != nil {
 			accepted = false
 		}
 	}()
 	result := "success"
+	if phase == "attempt" {
+		result = "attempt"
+	}
 	if code != "" {
 		result = "error"
 	}
 	event := auditEvent{Time: h.config.Verifier.Clock().UTC(), RequestID: id, Service: h.config.Verifier.Service,
 		Action: action, Account: h.config.Verifier.Account, PrincipalID: principal.UserID, Result: result,
-		Code: code, LatencyUS: time.Since(started).Microseconds()}
+		Code: code, Phase: phase, ResourceID: resourceID, LatencyUS: time.Since(started).Microseconds()}
 	h.audit.Lock()
 	defer h.audit.Unlock()
 	data, err := json.Marshal(event)
