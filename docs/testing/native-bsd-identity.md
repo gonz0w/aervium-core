@@ -15,17 +15,21 @@ remains a cross-build target.
 The Conformance lane checks out an exact Core commit and runs those checks plus
 the independently locked SDK harness tests, native probe builds, all 180
 SDK/diagnostic, 60 process-reset, 181 independent-fixture isolation, 77
-response-recovery and 170 unprivileged startup operator cases against native Core
-processes. The paired Conformance candidate must include `cmd/reset-probe`,
-`cmd/isolation-probe`, `cmd/recovery-probe` and `cmd/startup-probe`; missing or
-incomplete operator execution fails this updated lane. It uses the existing
+response-recovery, 170 unprivileged startup and 120 upgrade/rollback operator cases
+against native Core processes. The paired Conformance candidate must include `cmd/reset-probe`,
+`cmd/isolation-probe`, `cmd/recovery-probe`, `cmd/startup-probe` and
+`cmd/upgrade-probe`; missing or incomplete operator execution fails this updated
+lane. It uses the existing
 operator runner,
 including its private audit redaction scan and shutdown/fixture
 cleanup finalizer. The separate reset executable exercises SIGTERM and SIGKILL,
 rebinds the same authorities with a new CA, checks modeled rejection of old
 credentials and verifies fresh public state and operator-root cleanup. It covers
-same-binary restart; distinct-revision upgrade/rollback remains open. The isolation
-probe runs two different-account processes and two same-account processes, with
+same-binary restart. A separate 120-case probe covers upgrade and rollback
+between two reviewed product binaries after both SIGTERM and SIGKILL, reusing
+the public reset assertions. Both source revisions and executable hashes must
+differ; rollback discards identities rather than restoring persisted state. The
+isolation probe runs two different-account processes and two same-account processes, with
 bidirectional credential/token/key/marker rejection,
 local ARN resolution, unchanged public reads and independent revocation/deletion
 controls. The recovery probe sends signed truncated TLS requests, withholds
@@ -47,7 +51,19 @@ bind during initialization is made.
 
 Host staging requires clean tracked sources and records each candidate's full
 commit SHA and SHA-256 of every tracked file. The guest verifies those files
-before execution. Go 1.27.1 uses the reviewed native archives in
+before execution. Full SDK acceptance also requires a clean earlier Core checkout
+via `--previous-core`: the default workflow input is the approved role/session
+revision `358c34b09c76031344c9ce579897ef0bab9cfef7` from Core PR #11. It supports all
+23 scoped APIs and precedes the current diagnostics implementation. This is a
+developer test baseline, not a released supported-upgrade matrix. Require different
+product source and equal reviewed Go version/module-lock/archive pins. The current
+verified tool wrapper runs the earlier native module verification, vet, component
+tests and FreeBSD race tests, then builds both binaries with VCS metadata disabled.
+Older bootstrap/build scripts are not executed. Record the earlier SHA, module
+digest, tests/race outcomes and binary hash separately; equal executable hashes
+reject. Changed dependency/toolchain pins require separate review.
+
+Go 1.27.1 uses the reviewed native archives in
 `tools/go-artifacts.json`; the bootstrap verifies their SHA-256.
 
 The VM actions are commit-pinned (FreeBSD v1.5.8, OpenBSD v1.4.8). Their release
@@ -72,7 +88,7 @@ and [OpenBSD syspatch](https://man.openbsd.org/syspatch). A bounded host SSH loo
 requires a changed boot time after patching before tests run. Evidence includes
 `uname -a`, `freebsd-version -ku` or `syspatch -l`, package versions, Go version
 and archive hash, exact candidate commits, source-manifest digest, binary hashes,
-terminal package/test outcomes, sanitized SDK/reset/isolation/recovery/startup case
+terminal package/test outcomes, sanitized SDK/reset/isolation/recovery/startup/upgrade case
 outcomes and all Conformance executable hashes. The reset report requires all 60
 distinct passing cases, stable M1-RESET-001 IDs, positive controls, old-credential
 denials and
@@ -84,6 +100,9 @@ IAM-ATOMIC-001 cases covering all eight pre/post-commit operation boundaries,
 read reconciliation, secret non-redisclosure, quota, revocation and cleanup.
 The startup report requires exactly all 170 named M1-RESET-001 assertions, including
 actual unprivileged permission-fault controls and per-scenario positive controls.
+The transition report requires all 120 distinct named M1-RESET-001 cases in both
+directions and shutdown modes, old-credential/state rejection, positive controls
+and cleanup. The combined full lane requires 788 cases.
 
 Only the exact `.tools/native-report/<os>.json` is uploaded, for 30 days. Raw Go
 test output is captured privately and discarded; assertion output is never
@@ -104,7 +123,8 @@ gh workflow run bsd-smoke.yml --repo gonz0w/bsdcloud-core --ref <trusted-branch>
 ```
 
 For full native SDK evidence, the Conformance workflow requires `core_sha` as a
-full 40-character commit containing this harness. Dispatch a trusted Conformance
+full 40-character commit containing this harness, and `previous_core_sha` as
+a distinct reviewed earlier Core commit. Dispatch a trusted Conformance
 branch; its own exact `github.sha` is recorded automatically. The repository
 secret `BSDCLOUD_CORE_READ_TOKEN` must be a fine-grained token with only Contents:
 read on `gonz0w/bsdcloud-core`. It is used by the Core checkout step with
@@ -114,7 +134,8 @@ private repository. Never paste the token into an issue, PR or chat.
 
 ```sh
 gh workflow run bsd-smoke.yml --repo gonz0w/bsdcloud-conformance \
-  --ref <trusted-conformance-branch> -f core_sha=<exact-core-commit>
+  --ref <trusted-conformance-branch> -f core_sha=<exact-core-commit> \
+  -f previous_core_sha=<reviewed-earlier-core-commit>
 ```
 
 Review both OS artifacts and link their run/candidate provenance in the matrix.
