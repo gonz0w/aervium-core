@@ -156,6 +156,53 @@ class NativeEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 NATIVE.isolation_summary(changed)
 
+    def test_recovery_report_rejects_missing_fault_boundaries_and_secret_checks(self):
+        names = {'bootstrap-positive-control', 'user-policy-positive-control',
+                 'role-policy-positive-control', 'public-object-cleanup',
+                 'process-stop', 'fixture-removal', 'operator-root-cleanup'}
+        for action in ('CreateUser', 'CreateRole', 'CreateAccessKey', 'PutUserPolicy',
+                       'PutRolePolicy', 'UpdateAssumeRolePolicy', 'DeleteUser', 'DeleteRole'):
+            names.update('precommit-' + action + '-' + suffix for suffix in (
+                'truncated-wire-rejected', 'public-state-preserved'))
+            names.add('postcommit-' + action + '-withheld-once')
+            if action != 'CreateAccessKey':
+                names.add('postcommit-' + action + '-reconciled')
+        for action in ('PutUserPolicy', 'PutRolePolicy', 'UpdateAssumeRolePolicy'):
+            names.update('postcommit-' + action + '-' + suffix for suffix in (
+                'deny-observed', 'restored', 'positive-control'))
+        names.update(('postcommit-CreateUser-retry-is-duplicate',
+                      'postcommit-CreateRole-retry-is-duplicate',
+                      'postcommit-DeleteUser-recreate-new-id',
+                      'postcommit-DeleteRole-recreate-new-id',
+                      'lost-key-identified-by-metadata', 'lost-key-commit-positive-control',
+                      'lost-key-secret-not-redisclosed', 'retry-create-allocates-distinct-key',
+                      'lost-and-retry-consume-two-slots', 'lost-key-counts-toward-quota',
+                      'orphan-key-deleted', 'retry-key-deleted', 'orphan-key-now-rejected',
+                      'retry-key-now-rejected', 'fresh-key-rotation',
+                      'fresh-key-does-not-reuse-secret', 'fresh-key-positive-control',
+                      'fresh-key-list-still-no-secret'))
+        names.update('setup-' + str(i) for i in range(77 - len(names)))
+        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+                  'response': 'discard-me', 'cases': [
+                      {'id': 'IAM-ATOMIC-001', 'name': name, 'passed': True, 'secret': 'discard-me'}
+                      for name in sorted(names)]}
+        self.assertNotIn('discard-me', json.dumps(NATIVE.recovery_summary(report)))
+        for changed in (
+                {**report, 'passed': False},
+                {**report, 'cases': report['cases'][:-1]},
+                {**report, 'cases': [report['cases'][0]] * 77},
+                {**report, 'cases': [{**case, 'id': 'OTHER-001'} for case in report['cases']]},
+                {**report, 'cases': [{**case, 'passed': False} for case in report['cases']]},
+                {**report, 'cases': [{**case, 'name': 'missing-control'}
+                                     if case['name'] == 'lost-key-secret-not-redisclosed' else case
+                                     for case in report['cases']]},
+                {**report, 'cases': [{**case, 'name': 'missing-control'}
+                                     if case['name'] == 'precommit-CreateAccessKey-truncated-wire-rejected'
+                                     else case for case in report['cases']]},
+        ):
+            with self.assertRaises(ValueError):
+                NATIVE.recovery_summary(changed)
+
 
 if __name__ == '__main__':
     unittest.main()
