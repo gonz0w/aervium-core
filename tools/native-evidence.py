@@ -239,6 +239,48 @@ def startup_summary(report):
     return summary
 
 
+def upgrade_summary(report):
+    summary = client_summary(report, 120)
+    required = {'distinct-reviewed-binaries', 'operator-root-cleanup'}
+    for direction in ('upgrade', 'rollback'):
+        for mode in ('graceful', 'killed'):
+            prefix = direction + '-' + mode + '-'
+            required.update(prefix + name for name in (
+                'initial-start', 'bootstrap-positive-control', 'seed-user', 'seed-user-key',
+                'seed-user-policy', 'seed-bootstrap-extra-policy', 'seed-role', 'seed-role-policy',
+                'user-key-positive-control', 'seed-session', 'session-positive-control', 'seed-marker',
+                'process-stop', 'restart-same-authorities', 'unchanged-endpoints',
+                'fresh-bootstrap-and-ca', 'new-bootstrap-positive-control',
+                'old-bootstrap-modeled-rejection', 'old-user-key-modeled-rejection',
+                'old-session-modeled-rejection', 'only-fresh-bootstrap-user',
+                'only-fresh-bootstrap-key', 'no-previous-roles', 'only-fresh-bootstrap-policy',
+                'previous-user-missing', 'previous-role-missing', 'previous-marker-rejected',
+                'replacement-stop', 'replacement-fixture-removal'))
+            if mode == 'graceful':
+                required.add(prefix + 'graceful-fixture-removal')
+    if ({case['name'] for case in summary['cases']} != required
+            or any(case['id'] != 'M1-RESET-001' for case in summary['cases'])):
+        raise GateError('incomplete native upgrade-rollback evidence')
+    return summary
+
+
+def verify_revision_pair(current, previous):
+    if (not all(re.fullmatch('[0-9a-f]{40}', candidate['sha']) for candidate in (current, previous))
+            or current['sha'] == previous['sha']):
+        raise GateError('upgrade requires distinct source revisions')
+    for name in ('.go-version', 'go.mod', 'go.sum', 'tools/go-artifacts.json'):
+        expected = current['files'].get(name)
+        optional_absent = name == 'go.sum' and expected is None
+        valid_digest = isinstance(expected, str) and re.fullmatch('[0-9a-f]{64}', expected)
+        if expected != previous['files'].get(name) or not (optional_absent or valid_digest):
+            raise GateError('previous candidate requires separate dependency-toolchain review')
+    product = {name for candidate in (current, previous) for name in candidate['files']
+               if name.startswith(('cmd/', 'internal/')) and name.endswith('.go')
+               and not name.endswith('_test.go')}
+    if not any(current['files'].get(name) != previous['files'].get(name) for name in product):
+        raise GateError('upgrade requires different product source')
+
+
 def startup_capture(companion):
     """Drop root only for this probe; its own fixture loader retains UID checks.
 
@@ -278,9 +320,13 @@ def startup_capture(companion):
 
 
 def stage(args):
-    document = {'core': snapshot(ROOT), 'conformance': None}
+    document = {'core': snapshot(ROOT), 'conformance': None, 'previous_core': None}
+    if bool(args.conformance) != bool(args.previous_core):
+        raise GateError('paired lane requires a reviewed previous Core candidate')
     if args.conformance:
         document['conformance'] = snapshot(args.conformance.resolve())
+        document['previous_core'] = snapshot(args.previous_core.resolve())
+        verify_revision_pair(document['core'], document['previous_core'])
     destination = ROOT / '.tools/native-input.json'
     destination.parent.mkdir(exist_ok=True)
     destination.write_text(json.dumps(document) + '\n')
@@ -298,7 +344,9 @@ def guest(args):
     document = json.loads((ROOT / '.tools/native-input.json').read_text())
     PHASE = 'guest-source-manifest'
     verify_snapshot(ROOT, document['core'])
-    if bool(args.conformance) != bool(document['conformance']):
+    if (bool(args.conformance) != bool(document['conformance'])
+            or bool(args.previous_core) != bool(document['previous_core'])
+            or bool(args.conformance) != bool(args.previous_core)):
         raise GateError('missing conformance candidate')
     private = ROOT / '.tools/native-private'
     private.mkdir(exist_ok=True)
@@ -337,9 +385,31 @@ def guest(args):
     else:
         report['core_race_tests'] = {'supported': False, 'reason': 'Go race detector unavailable for openbsd/amd64'}
     PHASE = 'guest-core-build'
-    capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/bsdcloud-dev', './cmd/bsdcloud-dev'])
+    capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-buildvcs=false', '-o', 'bin/bsdcloud-dev', './cmd/bsdcloud-dev'])
     report['core_binary_sha256'] = digest(ROOT / 'bin/bsdcloud-dev')
     if args.conformance:
+        PHASE = 'guest-previous-core-verification'
+        previous = args.previous_core.resolve()
+        verify_snapshot(previous, document['previous_core'])
+        verify_revision_pair(document['core'], document['previous_core'])
+        report['previous_core_sha'] = document['previous_core']['sha']
+        report['previous_core_go_mod_sha256'] = digest(previous / 'go.mod')
+        # Use this reviewed toolchain wrapper in the previous checkout; do not
+        # execute older bootstrap/build scripts or modify its tracked source.
+        go = str(ROOT / 'tools/go.sh')
+        capture(['sh', go, 'mod', 'verify'], previous)
+        capture(['sh', go, 'vet', './...'], previous)
+        PHASE = 'guest-previous-core-tests'
+        report['previous_core_tests'] = test_summary(capture(['sh', go, 'test', '-count=1', '-json', './...'], previous))
+        if target == 'FreeBSD':
+            report['previous_core_race_tests'] = test_summary(capture(['sh', go, 'test', '-race', '-count=1', '-json', './...'], previous))
+        else:
+            report['previous_core_race_tests'] = {'supported': False, 'reason': 'Go race detector unavailable for openbsd/amd64'}
+        PHASE = 'guest-previous-core-build'
+        capture(['sh', go, 'build', '-trimpath', '-buildvcs=false', '-o', 'bin/bsdcloud-dev', './cmd/bsdcloud-dev'], previous)
+        report['previous_core_binary_sha256'] = digest(previous / 'bin/bsdcloud-dev')
+        if report['previous_core_binary_sha256'] == report['core_binary_sha256']:
+            raise GateError('upgrade requires different product binaries')
         PHASE = 'guest-sdk-tests-build'
         companion = args.conformance.resolve()
         verify_snapshot(companion, document['conformance'])
@@ -371,9 +441,15 @@ def guest(args):
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/startup-probe', './cmd/startup-probe'], companion)
         report['startup_binary_sha256'] = digest(companion / 'bin/startup-probe')
         report['startup'] = startup_summary(json.loads(startup_capture(companion)))
+        PHASE = 'guest-upgrade-build-probe'
+        capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/upgrade-probe', './cmd/upgrade-probe'], companion)
+        report['upgrade_binary_sha256'] = digest(companion / 'bin/upgrade-probe')
+        report['upgrade'] = upgrade_summary(json.loads(capture([
+            str(companion / 'bin/upgrade-probe'), '-server', str(ROOT / 'bin/bsdcloud-dev'),
+            '-previous-server', str(previous / 'bin/bsdcloud-dev')], companion, timeout=300)))
         report['conformance_sha'] = document['conformance']['sha']
         report['sdk_go_sum_sha256'] = digest(companion / 'go.sum')
-        report['scope'] = 'core-components-sdk-operator-reset-isolation-recovery-startup'
+        report['scope'] = 'core-components-sdk-operator-reset-isolation-recovery-startup-upgrade'
     report['passed'] = True
     (ROOT / '.tools/native-guest.json').write_text(json.dumps(report) + '\n')
 
@@ -433,6 +509,7 @@ def execute(args):
     transfer(args.os, ROOT, manifest['core'], manifest)
     if args.conformance:
         transfer(args.os, args.conformance, manifest['conformance'])
+        transfer(args.os, args.previous_core, manifest['previous_core'])
     PHASE = 'host-native-preparation'
     ssh(args.os, 'cd ' + shlex.quote(str(ROOT)) + ' && sh tools/bsd-native-prepare.sh')
     before = ssh(args.os, '/sbin/sysctl -n kern.boottime', timeout=30).stdout
@@ -448,7 +525,7 @@ def execute(args):
         raise GateError('patched VM did not reboot before deadline')
     command = [TARGETS[args.os]['python'], str(ROOT / 'tools/native-evidence.py'), 'guest', '--os', args.os]
     if args.conformance:
-        command += ['--conformance', str(args.conformance.resolve())]
+        command += ['--conformance', str(args.conformance.resolve()), '--previous-core', str(args.previous_core.resolve())]
     PHASE = 'host-guest-execution'
     ssh(args.os, 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; cd '
         + shlex.quote(str(ROOT)) + ' && ' + shlex.join(command))
@@ -459,7 +536,8 @@ def execute(args):
     manifest = json.loads((ROOT / '.tools/native-input.json').read_text())
     if (report.get('passed') is not True or report.get('os') != args.os
             or report.get('core_sha') != manifest['core']['sha']
-            or report.get('conformance_sha') != (manifest['conformance'] or {}).get('sha')):
+            or report.get('conformance_sha') != (manifest['conformance'] or {}).get('sha')
+            or report.get('previous_core_sha') != (manifest['previous_core'] or {}).get('sha')):
         raise GateError('native evidence does not match candidates')
     report['vm'] = host
     report['source_manifest_sha256'] = digest(ROOT / '.tools/native-input.json')
@@ -475,6 +553,7 @@ def main():
     parser.add_argument('mode', choices=['stage', 'guest', 'execute'])
     parser.add_argument('--os', choices=list(TARGETS))
     parser.add_argument('--conformance', type=Path)
+    parser.add_argument('--previous-core', type=Path)
     parser.add_argument('--vm-data', type=Path)
     parser.add_argument('--actions-dir', type=Path)
     args = parser.parse_args()

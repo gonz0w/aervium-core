@@ -272,5 +272,66 @@ class NativeEvidenceTests(unittest.TestCase):
                     NATIVE.startup_capture(companion)
 
 
+    def test_upgrade_report_requires_both_directions_signals_controls_and_cleanup(self):
+        names = {'distinct-reviewed-binaries', 'operator-root-cleanup'}
+        for direction in ('upgrade', 'rollback'):
+            for mode in ('graceful', 'killed'):
+                prefix = direction + '-' + mode + '-'
+                names.update(prefix + name for name in (
+                    'initial-start', 'bootstrap-positive-control', 'seed-user', 'seed-user-key',
+                    'seed-user-policy', 'seed-bootstrap-extra-policy', 'seed-role', 'seed-role-policy',
+                    'user-key-positive-control', 'seed-session', 'session-positive-control', 'seed-marker',
+                    'process-stop', 'restart-same-authorities', 'unchanged-endpoints',
+                    'fresh-bootstrap-and-ca', 'new-bootstrap-positive-control',
+                    'old-bootstrap-modeled-rejection', 'old-user-key-modeled-rejection',
+                    'old-session-modeled-rejection', 'only-fresh-bootstrap-user',
+                    'only-fresh-bootstrap-key', 'no-previous-roles', 'only-fresh-bootstrap-policy',
+                    'previous-user-missing', 'previous-role-missing', 'previous-marker-rejected',
+                    'replacement-stop', 'replacement-fixture-removal'))
+                if mode == 'graceful':
+                    names.add(prefix + 'graceful-fixture-removal')
+        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+                  'private': 'discard-me', 'cases': [
+                      {'id': 'M1-RESET-001', 'name': name, 'passed': True, 'response': 'discard-me'}
+                      for name in sorted(names)]}
+        self.assertEqual(len(names), 120)
+        self.assertNotIn('discard-me', json.dumps(NATIVE.upgrade_summary(report)))
+        for changed in (
+                {**report, 'passed': False},
+                {**report, 'cases': report['cases'][:-1]},
+                {**report, 'cases': [report['cases'][0]] * 120},
+                {**report, 'cases': [{**case, 'id': 'OTHER-001'} for case in report['cases']]},
+                {**report, 'cases': [{**case, 'passed': False} for case in report['cases']]},
+                {**report, 'cases': [{**case, 'name': 'missing-control'}
+                                     if case['name'] == 'rollback-killed-old-session-modeled-rejection' else case
+                                     for case in report['cases']]},
+                {**report, 'cases': [{**case, 'name': 'missing-control'}
+                                     if case['name'] == 'upgrade-graceful-graceful-fixture-removal' else case
+                                     for case in report['cases']]},
+        ):
+            with self.assertRaises(ValueError):
+                NATIVE.upgrade_summary(changed)
+
+    def test_revision_pair_rejects_equal_docs_only_and_unreviewed_modules(self):
+        files = {name: 'c' * 64 for name in ('.go-version', 'go.mod', 'tools/go-artifacts.json',
+                                            'internal/server.go', 'README.md')}
+        current = {'sha': 'a' * 40, 'files': files}
+        previous = {'sha': 'b' * 40, 'files': {**files, 'internal/server.go': 'd' * 64}}
+        NATIVE.verify_revision_pair(current, previous)
+        for changed in (
+                {**previous, 'sha': current['sha']},
+                {**previous, 'sha': 'main'},
+                {**previous, 'files': {**files, 'README.md': 'd' * 64}},
+                {**previous, 'files': {**files, 'internal/server_test.go': 'd' * 64}},
+                {**previous, 'files': {**previous['files'], 'go.mod': 'e' * 64}},
+                {**previous, 'files': {**previous['files'], 'go.sum': 'e' * 64}},
+                {**previous, 'files': {**previous['files'], '.go-version': 'e' * 64}},
+                {**previous, 'files': {**previous['files'], 'tools/go-artifacts.json': 'e' * 64}},
+                {**previous, 'files': {k:v for k,v in previous['files'].items() if k != 'go.mod'}},
+        ):
+            with self.assertRaises(ValueError):
+                NATIVE.verify_revision_pair(current, changed)
+
+
 if __name__ == '__main__':
     unittest.main()
