@@ -113,6 +113,49 @@ class NativeEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 NATIVE.reset_summary(changed)
 
+    def test_isolation_report_requires_both_accounts_directions_controls_and_cleanup(self):
+        names = {'operator-root-cleanup'}
+        for mode in ('different-account', 'same-account'):
+            names.update(mode + '-' + name for name in (
+                'independent-fixtures', 'distinct-immutable-identities',
+                'configured-account-and-arn-relationship', 'concurrent-revocation-isolation',
+                'a-old-trust-does-not-rebind', 'b-original-trust-unaffected',
+                'a-deleted-role-session-rejected', 'b-original-session-unaffected',
+                'a-recreated-user-new-id', 'a-recreated-role-new-id',
+                'a-recreated-role-positive-control'))
+            for side in ('a', 'b'):
+                names.update(mode + '-' + side + '-' + name for name in (
+                    'bootstrap-positive-control', 'user-positive-control', 'session-positive-control',
+                    'foreign-bootstrap-rejected', 'foreign-user-key-rejected', 'foreign-session-rejected',
+                    'foreign-secret-rejected', 'foreign-token-rejected', 'foreign-key-update-rejected',
+                    'foreign-key-delete-rejected', 'foreign-user-marker-rejected',
+                    'foreign-role-marker-rejected', 'own-user-marker-positive-control',
+                    'own-role-marker-positive-control', 'foreign-account-id-rejected',
+                    'role-arn-account-binding', 'trust-principal-account-binding',
+                    'own-trust-positive-control', 'unknown-policy-key-rejected', 'policy-preserved',
+                    'own-user-policy-positive-control', 'own-policy-does-not-expand',
+                    'public-state-unchanged', 'stop', 'fixture-removal'))
+        names.update('setup-case-' + str(i) for i in range(181 - len(names)))
+        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+                  'credentials': 'discard-me', 'cases': [
+                      {'id': 'IAM-ISOLATION-001', 'name': name, 'passed': True, 'response': 'discard-me'}
+                      for name in sorted(names)]}
+        self.assertNotIn('discard-me', json.dumps(NATIVE.isolation_summary(report)))
+        for changed in (
+                {**report, 'passed': False},
+                {**report, 'cases': report['cases'][:-1]},
+                {**report, 'cases': [report['cases'][0]] * 181},
+                {**report, 'cases': [{**case, 'id': 'OTHER-001'} for case in report['cases']]},
+                {**report, 'cases': [{**case, 'passed': False} for case in report['cases']]},
+                {**report, 'cases': [{**case, 'name': 'setup-' + str(i)}
+                                     for i, case in enumerate(report['cases'])]},
+                {**report, 'cases': [{**case, 'name': 'replacement-control'}
+                                     if case['name'] == 'same-account-b-foreign-token-rejected' else case
+                                     for case in report['cases']]},
+        ):
+            with self.assertRaises(ValueError):
+                NATIVE.isolation_summary(changed)
+
 
 if __name__ == '__main__':
     unittest.main()
