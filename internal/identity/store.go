@@ -306,7 +306,11 @@ func (s *Store) CallerIdentity(ctx context.Context, principal sigv4.Principal, a
 	if ctx.Err() != nil {
 		return apiError("RequestExpired", 400)
 	}
-	if !safeAdmit(admit, "result", principal.UserID) {
+	resourceID := principal.UserID
+	if principal.RoleID != "" {
+		resourceID = principal.RoleID
+	}
+	if !safeAdmit(admit, "result", resourceID) {
 		return apiError("InternalFailure", 500)
 	}
 	return nil

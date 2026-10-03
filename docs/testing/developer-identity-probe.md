@@ -58,8 +58,74 @@ For an automated operator run, from Conformance:
 python3 tools/run-local-probe.py --roles --server /absolute/path/to/bsdcloud-core/bin/bsdcloud-dev
 ```
 
-The runner starts Core, runs the probe, stops Core and verifies fixture cleanup.
+The runner starts Core, runs the probe, stops Core and verifies fixture cleanup
+before publishing the report.
 This is an explicitly categorized local operator test. It never calls AWS.
+
+## Operator health and diagnostic acceptance
+
+Both TLS listeners accept an unsigned `GET /health` at their exact configured
+host/port, using the fixture CA. This is an operator surface under the approved
+M1 observability design. The root IAM/STS Query endpoints retain their signed
+request contract. Health rejects bodies, query parameters, encoded aliases,
+foreign hosts and non-GET methods; no names, resource lists, IDs, credentials,
+policies, certificate paths or bundle locations are returned.
+
+Health JSON schema version 1 reports configured `account`, `region`, `service`,
+`ready`, `audit`, aggregate `objects`, and per-listener `counters`. Readiness is
+false during shutdown, after a listener failure, or when the last audit write
+failed. `audit` starts `unproven`, becomes `accepted` after a complete write, and
+becomes `failed` after an error, short write or panic. An accepted later write
+restores audit readiness. This describes the latest observed admission, not
+durable audit, retention or a guarantee that the next write will succeed.
+
+Object counts cover non-deleted users/roles, stored access keys (including
+inactive keys), unexpired role-bound `live_sessions`, and `retained_sessions`
+including expired records. Health never sweeps or mutates the store. Thus live
+sessions may be zero while retained records still occupy quota; the next
+authorized AssumeRole reclaims expired sessions. Reads use the operation lock,
+so health can wait for an in-flight operation or audit write. Object/counter
+snapshots are separate reads, not a cross-listener transaction.
+
+Counters count completed Query handler calls once, including rejection and
+recovered panic; mutation attempt/result audit events do not inflate them.
+They exclude health polls, TLS/header-parser rejection before handler entry, and
+any claim that a successful response reached the client. Action labels are the
+implemented operations plus `unknown`/`unsupported`; unauthenticated or undecoded
+requests use `unknown`. Rejections use nine fixed categories: authentication,
+authorization, validation, unsupported, conflict, quota, cancellation, capacity,
+and internal. `RequestExpired` covers both timestamp expiry and cancellation.
+Quota totals count returned LimitExceeded outcomes; audit refusal replaces the
+outcome with InternalFailure. Integer counters saturate instead of wrapping.
+
+Latency uses elapsed wall time through handler completion, including audit and
+response writes: count, total/max microseconds and disjoint buckets ending at
+1,000 / 5,000 / 10,000 / 50,000 / 100,000 / 1,000,000 microseconds; the final
+`upper_bound_us: -1` bucket is unbounded. These aggregates are diagnostics, not
+the TDD's separate FreeBSD p95/RSS measurement. Health shares the listener's
+64-slot pool; saturation returns 503 without entering Query counters/audit.
+
+From Conformance, the demonstrated combined acceptance command is:
+
+```sh
+python3 tools/run-local-probe.py --roles --diagnostics --server /absolute/path/to/bsdcloud-core/bin/bsdcloud-dev
+```
+
+This passes 180 local cases: the 161 SDK cases, 17 operator endpoint/workflow
+checks and two private runtime audit checks. `-diagnostics` on identity-probe
+adds endpoint/workflow checks only; `--diagnostics` on the runner also validates
+its bounded private stderr capture after shutdown. It checks known credential
+and session-name/token canaries, fixed schema/labels, immutable audit IDs, and
+complete per-request attempt/result pairs. Raw audit and secrets are never
+published. Wire response/header request-ID correlation remains independently
+tested; the capture check does not pair every audit ID to a client response.
+
+Run these checks against a clean ephemeral fixture. The operator workflow adds
+one bootstrap key, verifies the two-key quota, creates one role and one session,
+then deletes the role/key through public APIs and verifies baseline counts.
+Session names are excluded from both audit principal and resource IDs; role
+sessions use the immutable role ID. This prevents caller-selected names from
+injecting secret values into otherwise redacted audit fields.
 
 ## Request and audit contract
 

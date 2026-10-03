@@ -30,16 +30,17 @@ type Config struct {
 }
 
 type Handler struct {
-	config Config
-	slots  chan struct{}
-	audit  sync.Mutex
+	config   Config
+	counters *counterState
+	slots    chan struct{}
+	audit    sync.Mutex
 }
 
 func New(config Config) (*Handler, error) {
 	if (config.Verifier.Service != "iam" && config.Verifier.Service != "sts") || config.Audit == nil || config.Verifier.Clock == nil || config.Verifier.Lookup == nil || config.Verifier.Host == "" || config.Verifier.Region == "" || config.Verifier.Account == "" {
 		return nil, &sigv4.Error{Code: "InvalidConfiguration", Message: "An explicit service, clock, credential lookup and audit sink are required.", Status: 500}
 	}
-	return &Handler{config: config, slots: make(chan struct{}, 64)}, nil
+	return &Handler{config: config, slots: make(chan struct{}, 64), counters: newCounters(config.Verifier.Service)}, nil
 }
 
 type auditEvent struct {
@@ -56,20 +57,37 @@ type auditEvent struct {
 	LatencyUS   int64     `json:"latency_us"`
 }
 
+// ServeHealth shares the Query listener's bounded handler pool. Operator polls
+// are deliberately excluded from Query counters and credential-bearing audit.
+func (h *Handler) ServeHealth(w http.ResponseWriter, r *http.Request, health http.Handler) {
+	select {
+	case h.slots <- struct{}{}:
+		defer func() { <-h.slots }()
+		health.ServeHTTP(w, r)
+	default:
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = w.Write([]byte("{\"error\":\"the request limit was reached\"}\n"))
+	}
+}
+
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	started := time.Now()
+	action, outcome := "unknown", "InternalFailure"
+	defer func() { h.counters.observe(action, outcome, time.Since(started)) }()
 	var randomID [16]byte
 	if _, err := rand.Read(randomID[:]); err != nil {
 		h.writeError(w, "", apiError("InternalFailure", "Request handling is unavailable.", 500))
 		return
 	}
 	id := hex.EncodeToString(randomID[:])
-	action := "unknown"
 	var principal sigv4.Principal
 	finishError := func(e *sigv4.Error) {
 		if !h.record(id, action, principal, e.Code, started) {
 			e = apiError("InternalFailure", "Audit is unavailable.", 500)
 		}
+		outcome = e.Code
 		h.writeError(w, id, e)
 	}
 	defer func() {
@@ -147,6 +165,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		h.writeIAM(w, id, action, result)
+		outcome = ""
 		return
 	}
 	if requested != "GetCallerIdentity" && requested != "AssumeRole" {
@@ -170,6 +189,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		h.writeXML(w, id, 200, assumeResponse{Namespace: "https://sts.amazonaws.com/doc/2011-06-15/", Result: result.Session, Metadata: metadata{RequestID: id}})
+		outcome = ""
 		return
 	}
 	if h.config.Identity != nil {
@@ -177,7 +197,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			finishError(err)
 			return
 		}
-	} else if !admit("result", principal.UserID) {
+	} else if !admit("result", auditPrincipalID(principal)) {
 		h.writeError(w, id, apiError("InternalFailure", "Audit is unavailable.", 500))
 		return
 	}
@@ -187,6 +207,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		Metadata:  metadata{RequestID: id},
 	}
 	h.writeXML(w, id, http.StatusOK, response)
+	outcome = ""
 }
 
 func decode(r *http.Request, body []byte) (url.Values, *sigv4.Error) {
@@ -237,6 +258,14 @@ func apiError(code, message string, status int) *sigv4.Error {
 func (h *Handler) record(id, action string, principal sigv4.Principal, code string, started time.Time) bool {
 	return h.recordPhase(id, action, principal, code, "result", "", started)
 }
+
+func auditPrincipalID(principal sigv4.Principal) string {
+	// Role session names are caller-controlled; the immutable role ID is safe.
+	if principal.RoleID != "" {
+		return principal.RoleID
+	}
+	return principal.UserID
+}
 func (h *Handler) recordPhase(id, action string, principal sigv4.Principal, code, phase, resourceID string, started time.Time) (accepted bool) {
 	defer func() {
 		if recover() != nil {
@@ -251,7 +280,7 @@ func (h *Handler) recordPhase(id, action string, principal sigv4.Principal, code
 		result = "error"
 	}
 	event := auditEvent{Time: h.config.Verifier.Clock().UTC(), RequestID: id, Service: h.config.Verifier.Service,
-		Action: action, Account: h.config.Verifier.Account, PrincipalID: principal.UserID, Result: result,
+		Action: action, Account: h.config.Verifier.Account, PrincipalID: auditPrincipalID(principal), Result: result,
 		Code: code, Phase: phase, ResourceID: resourceID, LatencyUS: time.Since(started).Microseconds()}
 	h.audit.Lock()
 	defer h.audit.Unlock()
