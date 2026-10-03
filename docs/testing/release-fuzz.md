@@ -72,8 +72,9 @@ Do not delete a newly generated testdata/fuzz regression with a cleanup command.
 
 ## Acceptance limits
 
-The added ARN/XML targets and strengthened marker target close inventory gaps;
-they do not claim a completed extended run or final release acceptance. Refresh
+The added ARN/XML targets and strengthened marker target close inventory gaps.
+All nine targets passed the [recorded extended checkpoint run](M1-release-fuzz-evidence-2026-10-03.md)
+on 2026-10-03. This does not claim final release acceptance. Refresh
 all targets against the final reviewed candidates, alongside final native
 SDK/operator, CLI/reference, traceability and performance evidence. M1 and C1/C2
 release claims remain open until their separate gates are satisfied.
