@@ -1,0 +1,103 @@
+{
+  "test_id": "M1-NATIVE-001",
+  "reviewed_on": "2026-10-03",
+  "scope": "core-components-sdk-operator",
+  "passed": true,
+  "run_url": "https://github.com/gonz0w/bsdcloud-conformance/actions/runs/37143915533",
+  "expected": {
+    "source_manifest_sha256": "58b98ad12885ac58c9e38a1d366be2a4893d31a6bacabacd24736917149427c7",
+    "core_sha": "d1727e177a58bfe0cd5da01c4352fb3ddee1b676",
+    "conformance_sha": "70aab7338a4de93edeaf68c2483d386b60ee2486",
+    "sdk_go_sum_sha256": "8ddffdace44802f2c1985558c447aa8325cd0a65bc395e8afef15e4ef9338fa4"
+  },
+  "reviewed": [
+    {
+      "os": "FreeBSD",
+      "patch_level": [
+        "15.1-RELEASE-p4",
+        "15.1-RELEASE-p4"
+      ],
+      "go": "go version go1.27.1 freebsd/amd64",
+      "python": "3.14.7",
+      "core_tests": 165,
+      "conformance_tests": 30,
+      "sdk_cases": 180,
+      "sdk": "root v1.47.1 / IAM v1.64.1 / STS v1.51.1",
+      "package_archives": 176,
+      "core_binary_sha256": "55add8738a03df311abdcdcde6c80586397d6076a6ab1b6f6d73bce93e1505cf",
+      "probe_binary_sha256": "1e4e596c7d4f6c55a9e045eff35fc47ee6326cd1155053bf6ffba78dc6184f61",
+      "report_sha256": "3ac5c1681d074d105e9e599c0c2d12323a248ad383503fa9d8792697cf76487f",
+      "go_archive_sha256": "9761194512938a640948ae5ba273df73a441f4229ea21a1503937e55c69bf107",
+      "vm": {
+        "release": "15.1",
+        "action": "a2f9a41fa97f6848b8c3b791087dfcdaa5b473ff",
+        "builder": "2.2.8",
+        "python": "python3.14",
+        "anyvm_version": "0.7.2",
+        "anyvm_sha256": "40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d",
+        "baseline_qcow2_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788",
+        "cpu": 2,
+        "memory_mib": 4096,
+        "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+      }
+    },
+    {
+      "os": "OpenBSD",
+      "patch_level": [
+        "001_xserver",
+        "002_smtpd",
+        "003_vmd",
+        "004_elf",
+        "005_sysv",
+        "006_nfs",
+        "007_ipsec",
+        "008_npppd",
+        "009_iked",
+        "010_ifioctl",
+        "011_nipledge",
+        "012_kernproc",
+        "013_ttyioctl",
+        "014_expat",
+        "015_smtpd",
+        "016_nfs",
+        "017_wscons",
+        "018_shmat",
+        "019_expat",
+        "020_xserver",
+        "021_ldapd",
+        "022_nsd",
+        "023_unbound",
+        "024_libressl",
+        "025_procargs",
+        "026_sysvipc",
+        "027_iked",
+        "028_wgbind",
+        "029_sysvsem",
+        "030_uidrange"
+      ],
+      "go": "go version go1.27.1 openbsd/amd64",
+      "python": "3.13.14",
+      "core_tests": 165,
+      "conformance_tests": 30,
+      "sdk_cases": 180,
+      "sdk": "root v1.47.1 / IAM v1.64.1 / STS v1.51.1",
+      "package_archives": 11,
+      "core_binary_sha256": "720eef5a57eac286d8cb0946adc411b5374166d3512df87e46ea393f8fbcbcc2",
+      "probe_binary_sha256": "d9222ceae59b87cac90042c56e3c3fc5891b7fc8112fed3d74f70b7917ef929d",
+      "report_sha256": "bc353c85852ff0d59c9e75f4a977d326c665d38e5a01deccf3c106903b7b2665",
+      "go_archive_sha256": "db0566b3b3ddf6eda09cb3434a9401eb2583ffa539475e45592812813f11c792",
+      "vm": {
+        "release": "7.9",
+        "action": "5f7b2c933b8846a138361d6843c52af4bef5d945",
+        "builder": "2.1.0",
+        "python": "python3.13",
+        "anyvm_version": "0.7.2",
+        "anyvm_sha256": "40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d",
+        "baseline_qcow2_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+        "cpu": 2,
+        "memory_mib": 4096,
+        "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+      }
+    }
+  ]
+}
