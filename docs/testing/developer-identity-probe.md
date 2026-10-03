@@ -1,7 +1,7 @@
 # Developer identity probe
 
-This implements steps 1 and 2 of the M1 design approved in Core PR #4. It is a
-single-account, loopback-only, ephemeral development process. It has ephemeral user/key/inline-policy state and deny-first authorization. Role creation, session issuance, durable storage and production deployment follow later.
+This implements steps 1–3 of the M1 design approved in Core PR #4. It is a
+single-account, loopback-only, ephemeral development process. It implements the 23 scoped IAM/STS operations with ephemeral identity/session state and deny-first authorization. Durable storage and production deployment follow later.
 
 ## Build and start
 
@@ -42,7 +42,7 @@ Build the companion Conformance repository with `make go-tools go-build`. While
 Core runs, execute from Conformance, replacing only the bundle path:
 
 ```sh
-bin/identity-probe -iam -bundle /absolute/path/from/startup/credentials.json
+bin/identity-probe -roles -bundle /absolute/path/from/startup/credentials.json
 ```
 
 The probe accepts protected files only. It disables ambient credentials/proxy
@@ -55,7 +55,7 @@ case IDs, pass/fail and endpoint metadata only.
 For an automated operator run, from Conformance:
 
 ```sh
-python3 tools/run-local-probe.py --iam --server /absolute/path/to/bsdcloud-core/bin/bsdcloud-dev
+python3 tools/run-local-probe.py --roles --server /absolute/path/to/bsdcloud-core/bin/bsdcloud-dev
 ```
 
 The runner starts Core, runs the probe, stops Core and verifies fixture cleanup.
@@ -70,14 +70,14 @@ the listener. Body limit is 1 MiB, header/URI limit 16 KiB and concurrent handle
 limit 64 per listener. Clock tolerance is plus/minus 15 minutes. Presigning,
 SigV4a, unsigned payloads, other actions and extra operation fields are unsupported.
 
-`GetCallerIdentity` authenticates an active user key and returns the
-server-resolved account, user ID and ARN. It has no action-policy gate. Tests
-cover token binding/expiry with synthetic temporary credentials; this executable
-does not issue sessions. Query error codes are our current modeled contract;
-live AWS wire comparisons remain pending.
+`GetCallerIdentity` authenticates an active user key or issued role session and
+returns its server-resolved account, principal ID and ARN. It has no action-policy
+gate. Independent SDK tests exercise real issued token bindings; deterministic
+component clocks cover expiry boundaries. Query errors are the current modeled
+contract; live AWS wire comparisons remain pending.
 
 Stderr carries structured audit records plus one developer warning. Records
-include request ID, service, safe action category, account/principal/target-user IDs, result,
+include request ID, service, safe action category, account/principal/target identity IDs, result,
 code, phase and elapsed time. They exclude request bodies, authentication headers,
 credentials and tokens. Mutations admit an attempt event, apply under the state lock, and admit a result event. If result admission fails, the in-memory change rolls back before the lock is released; read/audit failures also suppress output. Incomplete pairs and process crashes remain unknown audit outcomes, because writes and memory cannot be crash-atomic. Returned InternalFailure never proves durable audit delivery. Stdout/stderr are not durable production audit storage.
 
@@ -93,7 +93,7 @@ live reference, performance and full IAM/STS workflows remain M1 release gates.
 ## Users, rotation and policies
 
 The default `bootstrap` user has one active key and a `bootstrap-admin` inline
-policy allowing exactly the 12 currently implemented IAM actions on `*`. It uses
+policy allowing the 21 implemented IAM actions and STS AssumeRole on `*`. It uses
 the same authorization path as every other user. Removing that policy or the last
 administrative key can lock out the process; restart resets the developer state.
 It has no policy bypass. GetCallerIdentity bypasses action-policy denial while
@@ -119,8 +119,8 @@ requires no remaining keys or inline policies. Missing entities use NoSuchEntity
 duplicate creation EntityAlreadyExists; cleanup conflicts DeleteConflict.
 
 Lists sort deterministically and use opaque HMAC-protected markers bound to the
-process/account, action, filter and stable target-user ID. A marker cannot be moved
-between users, filters/actions or processes. Concurrent writes can change the next
+process/account, action, filter and stable target-user/role ID. A marker cannot be moved
+between identities, filters/actions or processes. Concurrent writes can change the next
 page; these are not snapshots. Marker size stays within the model's 320-character
 limit even for long PathPrefix values.
 
@@ -139,3 +139,70 @@ the submitted text and returns RFC 3986 URL-encoded JSON inside escaped XML.
 Tests cover authorization, quota races, credential-allocation binding, cancellation,
 randomness/audit failures, rollback, pagination isolation and secret redaction.
 The executable still resets users, keys, policies and markers on every restart.
+
+## Roles, trust and temporary sessions
+
+The `-roles` / `--roles` workflow includes the identity and IAM user/key suites,
+then creates a trusted user and role, assumes the role with the official STS SDK,
+uses issued credentials through both endpoints, changes live role policies, and
+cleans up policies/roles/users through public APIs. `-iam` remains the smaller
+user/key workflow; omitting both flags runs the identity/signing probe.
+
+Role names preserve display case and are unique ignoring case. Path defaults to
+`/`; Description accepts 0–1,000 Latin-1 characters plus tab/LF/CR, preserving an
+explicit empty value. MaxSessionDuration defaults to 3,600 and accepts
+3,600–43,200 seconds. Trust and inline role-policy retrieval preserves submitted
+text as RFC 3986 encoded JSON. Lists use the same bounded, bound-marker contract.
+Remove inline policies before DeleteRole; there are no instance profiles in this
+surface. DeleteRole immediately invalidates its local sessions.
+
+Trust uses Version 2012-10-17, Allow/Deny, sts:AssumeRole and Principal/AWS naming
+existing same-account users or the configured account root ARN. User ARNs resolve
+to immutable IDs at trust-write time: deleting/recreating the user needs an
+explicit trust rewrite before that new user can assume the role. Direct user
+trust can grant without an identity allow. Root trust also requires an applicable
+user identity-policy allow for the role ARN. An applicable explicit identity or
+trust deny wins. StringEquals on sts:ExternalId (string or nonempty array) is the
+only trust condition; missing/wrong IDs do not match. Unknown/duplicate fields,
+wildcards, other accounts, service/federated/session principals, session policies,
+MFA, tags, SourceIdentity and role chaining are rejected.
+
+AssumeRole defaults DurationSeconds to 3,600; requests accept 900 through the role
+maximum. Each call allocates distinct random ASIA key credentials and a token,
+even when session names repeat. The store retains only the token digest, signing
+secret, expiry and server-resolved role binding. The verifier requires the correct
+signed token and checks expiry; the operation lock rechecks the same allocation,
+role and clock. GetCallerIdentity reports role ID plus session name and the STS
+assumed-role ARN. Session permissions come from current role policies, so policy
+changes apply immediately. Key disable/delete on the source user blocks new
+requests/assumptions but leaves previously issued role sessions valid.
+
+Omitted UserName on GetUser or key operations is rejected for role sessions with
+ValidationError; provide an explicit user target and grant that target action in
+the role policy. Unsupported role chaining uses AccessDenied. Invalid/foreign role
+ARNs use ValidationError; valid missing roles use NoSuchEntity. Exact AWS
+error/status/order and role-deletion behavior remain reference-gate observations.
+
+Local caps are 100 roles and 1,000 stored sessions. Valid AssumeRole calls reclaim
+expired records with a sweep bounded by that session cap before checking quota;
+no background timers or unbounded tombstones are used. Expired retained records
+produce ExpiredTokenException; after reclamation their keys are unknown and return
+UnrecognizedClientException. Neither error permits execution. User/role IDs combine
+a process allocation sequence and random bits so delete/recreate never reuses an
+ID, including under injected repeated randomness. IDs do not confer authority.
+Inline role policies have an aggregate limit of 10,240 non-whitespace characters;
+trust policies use the 2,048-character default quota. Ten inline policies and 64
+statements remain local limits. See the
+[AWS quota reference](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html).
+
+Creation/assumption returns credentials only in its authenticated result. A lost
+AssumeRole response can consume a session slot until expiry or role deletion;
+there is no invented public session-list/revoke API. Deleting a role invalidates
+all its sessions; stop/start also resets the entire fixture. Audit refusal or
+randomness/cancellation failure issues no credential; failed result admission
+rolls back state under the lock. Ordered audit and memory remain non-durable and
+not crash-atomic. Never capture client debug output or token/secret values.
+
+The complete local SDK probe currently passes 161 cases. Expiry/quota/cancellation
+and failure boundaries also use deterministic component clocks and injection;
+this is C0 developer evidence, not native BSD or live AWS acceptance.

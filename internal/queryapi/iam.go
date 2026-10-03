@@ -10,6 +10,9 @@ import (
 type userMembers struct {
 	Members []identity.User `xml:"member"`
 }
+type roleMembers struct {
+	Members []identity.Role `xml:"member"`
+}
 type keyMembers struct {
 	Members []identity.KeyMetadata `xml:"member"`
 }
@@ -22,6 +25,9 @@ type iamResult struct {
 	Users          *userMembers        `xml:"Users,omitempty"`
 	AccessKey      *identity.AccessKey `xml:"AccessKey,omitempty"`
 	Keys           *keyMembers         `xml:"AccessKeyMetadata,omitempty"`
+	Role           *identity.Role      `xml:"Role,omitempty"`
+	Roles          *roleMembers        `xml:"Roles,omitempty"`
+	RoleName       string              `xml:"RoleName,omitempty"`
 	UserName       string              `xml:"UserName,omitempty"`
 	PolicyName     string              `xml:"PolicyName,omitempty"`
 	PolicyDocument string              `xml:"PolicyDocument,omitempty"`
@@ -42,10 +48,18 @@ func (h *Handler) writeIAM(w http.ResponseWriter, id, action string, value ident
 	switch action {
 	case "CreateUser", "GetUser":
 		result.User = value.User
+	case "CreateRole", "GetRole":
+		result.Role = value.Role
 	case "CreateAccessKey":
 		result.AccessKey = value.Key
+	case "GetRolePolicy":
+		result.RoleName, result.PolicyName, result.PolicyDocument = value.RoleName, value.PolicyName, value.PolicyDocument
 	case "GetUserPolicy":
 		result.UserName, result.PolicyName, result.PolicyDocument = value.UserName, value.PolicyName, value.PolicyDocument
+	case "ListRoles":
+		result.Roles = &roleMembers{value.Roles}
+		result.IsTruncated = &value.IsTruncated
+		result.Marker = value.Marker
 	case "ListUsers":
 		result.Users = &userMembers{value.Users}
 		result.IsTruncated = &value.IsTruncated
@@ -54,7 +68,7 @@ func (h *Handler) writeIAM(w http.ResponseWriter, id, action string, value ident
 		result.Keys = &keyMembers{value.Keys}
 		result.IsTruncated = &value.IsTruncated
 		result.Marker = value.Marker
-	case "ListUserPolicies":
+	case "ListUserPolicies", "ListRolePolicies":
 		result.PolicyNames = &policyMembers{value.PolicyNames}
 		result.IsTruncated = &value.IsTruncated
 		result.Marker = value.Marker
