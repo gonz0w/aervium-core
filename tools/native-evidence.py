@@ -112,8 +112,32 @@ def test_summary(lines):
 
 
 def sdk_summary(report):
-    if report.get('passed') is not True or len(report.get('cases', [])) != 180:
-        raise GateError('full native SDK/operator suite did not pass')
+    return client_summary(report, 180)
+
+
+def reset_summary(report):
+    summary = client_summary(report, 60)
+    cases = summary['cases']
+    names = {case['name'] for case in cases}
+    required = {'operator-root-cleanup', 'graceful-graceful-fixture-removal'}
+    for mode in ('graceful', 'killed'):
+        required.update(mode + '-' + name for name in (
+            'bootstrap-positive-control', 'user-key-positive-control', 'session-positive-control',
+            'restart-same-authorities', 'unchanged-endpoints', 'fresh-bootstrap-and-ca',
+            'new-bootstrap-positive-control', 'old-bootstrap-modeled-rejection',
+            'old-user-key-modeled-rejection', 'old-session-modeled-rejection',
+            'only-fresh-bootstrap-user', 'only-fresh-bootstrap-key', 'only-fresh-bootstrap-policy',
+            'no-previous-roles', 'previous-marker-rejected', 'replacement-stop',
+            'replacement-fixture-removal'))
+    if (len(names) != 60 or not required.issubset(names)
+            or any(case['id'] != 'M1-RESET-001' for case in cases)):
+        raise GateError('incomplete native process-reset evidence')
+    return summary
+
+
+def client_summary(report, count):
+    if report.get('passed') is not True or len(report.get('cases', [])) != count:
+        raise GateError('full native client/operator suite did not pass')
     cases = []
     for case in report['cases']:
         if case.get('passed') is not True:
@@ -201,9 +225,14 @@ def guest(args):
         PHASE = 'guest-sdk-operator-probe'
         report['sdk'] = sdk_summary(json.loads(capture([sys.executable, 'tools/run-local-probe.py', '--roles', '--diagnostics',
                                                       '--server', str(ROOT / 'bin/bsdcloud-dev')], companion)))
+        PHASE = 'guest-process-reset-build-probe'
+        capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/reset-probe', './cmd/reset-probe'], companion)
+        report['reset_binary_sha256'] = digest(companion / 'bin/reset-probe')
+        report['process_reset'] = reset_summary(json.loads(capture([
+            str(companion / 'bin/reset-probe'), '-server', str(ROOT / 'bin/bsdcloud-dev')], companion, timeout=300)))
         report['conformance_sha'] = document['conformance']['sha']
         report['sdk_go_sum_sha256'] = digest(companion / 'go.sum')
-        report['scope'] = 'core-components-sdk-operator'
+        report['scope'] = 'core-components-sdk-operator-reset'
     report['passed'] = True
     (ROOT / '.tools/native-guest.json').write_text(json.dumps(report) + '\n')
 
