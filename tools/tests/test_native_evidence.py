@@ -6,6 +6,8 @@ import json
 import tempfile
 import tarfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -202,6 +204,72 @@ class NativeEvidenceTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 NATIVE.recovery_summary(changed)
+
+
+    def test_startup_report_requires_exact_faults_permission_controls_and_cleanup(self):
+        names = {'unprivileged-operator', 'operator-root-cleanup'}
+        for scenario in ('account-short', 'account-nondigit', 'iam-hostname',
+                         'sts-hostname', 'iam-missing-port', 'sts-invalid-port',
+                         'unknown-flag', 'positional-argument', 'temp-missing',
+                         'temp-file', 'temp-no-write', 'temp-no-search'):
+            names.update(scenario + '-' + check for check in (
+                'input-prepared', 'process-started', 'bounded-modeled-exit',
+                'no-readiness-output', 'no-residual-fixture', 'iam-port-refused',
+                'sts-port-refused', 'same-ports-positive-start', 'positive-bootstrap-sdk',
+                'positive-fixture-protected', 'positive-stop', 'positive-fixture-removal',
+                'positive-iam-port-refused', 'positive-sts-port-refused'))
+        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+                  'private': 'discard-me', 'cases': [
+                      {'id': 'M1-RESET-001', 'name': name, 'passed': True, 'response': 'discard-me'}
+                      for name in sorted(names)]}
+        self.assertNotIn('discard-me', json.dumps(NATIVE.startup_summary(report)))
+        for changed in (
+                {**report, 'passed': False},
+                {**report, 'cases': report['cases'][:-1]},
+                {**report, 'cases': [report['cases'][0]] * 170},
+                {**report, 'cases': [{**case, 'id': 'OTHER-001'} for case in report['cases']]},
+                {**report, 'cases': [{**case, 'passed': False} for case in report['cases']]},
+                {**report, 'cases': [{**case, 'name': 'missing-control'}
+                                     if case['name'] == 'temp-no-write-input-prepared' else case
+                                     for case in report['cases']]},
+                {**report, 'cases': [{**case, 'name': 'missing-control'}
+                                     if case['name'] == 'sts-invalid-port-iam-port-refused' else case
+                                     for case in report['cases']]},
+        ):
+            with self.assertRaises(ValueError):
+                NATIVE.startup_summary(changed)
+
+    def test_startup_worker_drops_root_groups_and_ambient_environment(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            core, companion = root / 'core', root / 'companion'
+            for directory, executable in ((core, 'bsdcloud-dev'), (companion, 'startup-probe')):
+                (directory / 'bin').mkdir(parents=True)
+                (directory / 'bin' / executable).write_bytes(b'verified nonsecret executable')
+            calls = []
+            def run(command, **kwargs):
+                calls.append(kwargs)
+                self.assertEqual(kwargs['user'], 65534)
+                self.assertEqual(kwargs['group'], 65534)
+                self.assertEqual(kwargs['extra_groups'], [])
+                self.assertEqual(kwargs['env'], {'TMPDIR': str(kwargs['cwd'])})
+                self.assertEqual(kwargs['cwd'].stat().st_mode & 0o777, 0o700)
+                for executable in (command[0], command[2]):
+                    self.assertEqual(Path(executable).stat().st_mode & 0o777, 0o555)
+                    self.assertEqual(Path(executable).read_bytes(), b'verified nonsecret executable')
+                self.assertEqual({p.name for p in kwargs['cwd'].parent.iterdir()},
+                                 {'worker', 'bsdcloud-dev', 'startup-probe'})
+                return SimpleNamespace(returncode=0, stdout=b'{}')
+            with patch.object(NATIVE, 'ROOT', core), patch.object(NATIVE.os, 'geteuid', return_value=0), \
+                    patch.object(NATIVE.os, 'chown'), \
+                    patch.object(NATIVE.pwd, 'getpwnam', return_value=SimpleNamespace(pw_uid=65534, pw_gid=65534)), \
+                    patch.object(NATIVE.subprocess, 'run', side_effect=run):
+                self.assertEqual(NATIVE.startup_capture(companion), '{}')
+                self.assertEqual(len(calls), 1)
+            with patch.object(NATIVE.os, 'geteuid', return_value=0), \
+                    patch.object(NATIVE.pwd, 'getpwnam', return_value=SimpleNamespace(pw_uid=0, pw_gid=0)):
+                with self.assertRaises(ValueError):
+                    NATIVE.startup_capture(companion)
 
 
 if __name__ == '__main__':
