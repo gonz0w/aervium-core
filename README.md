@@ -19,7 +19,7 @@ AWS API-compatible cloud control plane and BSD-native infrastructure orchestrati
 See `docs/` and the program foundation package.
 
 The [approved M1 design](docs/milestones/M1-compatibility-identity/README.md)
-defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. Native BSD, CLI, reference and performance acceptance gates remain pending.
+defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The [manual native BSD lane](docs/testing/native-bsd-identity.md) records product execution evidence; CLI, reference and performance acceptance gates remain pending. Native workflow availability alone is not passing acceptance evidence.
 
 ## Development
 
