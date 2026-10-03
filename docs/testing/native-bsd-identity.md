@@ -14,24 +14,34 @@ remains a cross-build target.
 
 The Conformance lane checks out an exact Core commit and runs those checks plus
 the independently locked SDK harness tests, native probe builds, all 180
-SDK/diagnostic, 60 process-reset, 181 independent-fixture isolation and 77
-response-recovery operator cases against native Core processes. The paired
-Conformance candidate must include `cmd/reset-probe`, `cmd/isolation-probe` and
-`cmd/recovery-probe`; missing or incomplete operator execution fails this updated
-lane. It uses the existing operator runner,
+SDK/diagnostic, 60 process-reset, 181 independent-fixture isolation, 77
+response-recovery and 170 unprivileged startup operator cases against native Core
+processes. The paired Conformance candidate must include `cmd/reset-probe`,
+`cmd/isolation-probe`, `cmd/recovery-probe` and `cmd/startup-probe`; missing or
+incomplete operator execution fails this updated lane. It uses the existing
+operator runner,
 including its private audit redaction scan and shutdown/fixture
 cleanup finalizer. The separate reset executable exercises SIGTERM and SIGKILL,
 rebinds the same authorities with a new CA, checks modeled rejection of old
 credentials and verifies fresh public state and operator-root cleanup. It covers
-same-binary restart; invalid startup and distinct-revision upgrade/rollback remain
-open. The isolation probe runs two different-account processes and two
-same-account processes, with bidirectional credential/token/key/marker rejection,
+same-binary restart; distinct-revision upgrade/rollback remains open. The isolation
+probe runs two different-account processes and two same-account processes, with
+bidirectional credential/token/key/marker rejection,
 local ARN resolution, unchanged public reads and independent revocation/deletion
 controls. The recovery probe sends signed truncated TLS requests, withholds
 observed successful responses from the SDK, reconciles public reads and verifies
 lost-key quota/non-redisclosure/deletion/rotation. It records these precise fault
 boundaries rather than claiming every cancellation/RST ordering. A Core-only pass
-cannot satisfy the complete SDK native gate.
+cannot satisfy the complete SDK native gate. The startup probe covers twelve
+invalid configuration/temporary-path/permission scenarios with 170 fixed checks,
+normal bounded rejection, no readiness/fixture residue, post-exit ECONNREFUSED
+on both ports and public SDK positive controls on the same ports. Root-controlled
+VMs execute it as their existing nonroot nobody account with supplementary groups
+cleared. Verified executable copies are read/execute-only in a traversable
+staging parent; the worker/fixtures stay 0700/0600. Only TMPDIR is passed, with no
+source tree, cache or checkout credential forwarded. Staging is removed before
+accepting evidence. No claim of continuous observation of every transient TCP
+bind during initialization is made.
 
 ## Reproducible inputs and evidence
 
@@ -62,7 +72,7 @@ and [OpenBSD syspatch](https://man.openbsd.org/syspatch). A bounded host SSH loo
 requires a changed boot time after patching before tests run. Evidence includes
 `uname -a`, `freebsd-version -ku` or `syspatch -l`, package versions, Go version
 and archive hash, exact candidate commits, source-manifest digest, binary hashes,
-terminal package/test outcomes, sanitized SDK/reset/isolation/recovery case
+terminal package/test outcomes, sanitized SDK/reset/isolation/recovery/startup case
 outcomes and all Conformance executable hashes. The reset report requires all 60
 distinct passing cases, stable M1-RESET-001 IDs, positive controls, old-credential
 denials and
@@ -72,6 +82,8 @@ controls, non-expansion/unchanged-state checks and cleanup. Skipped, missing or
 duplicate evidence cannot pass. The recovery report requires 77 distinct passing
 IAM-ATOMIC-001 cases covering all eight pre/post-commit operation boundaries,
 read reconciliation, secret non-redisclosure, quota, revocation and cleanup.
+The startup report requires exactly all 170 named M1-RESET-001 assertions, including
+actual unprivileged permission-fault controls and per-scenario positive controls.
 
 Only the exact `.tools/native-report/<os>.json` is uploaded, for 30 days. Raw Go
 test output is captured privately and discarded; assertion output is never

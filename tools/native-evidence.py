@@ -12,11 +12,14 @@ import io
 import json
 import os
 import platform
+import pwd
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 from pathlib import Path
 from urllib.parse import quote
@@ -216,6 +219,64 @@ def recovery_summary(report):
     return summary
 
 
+def startup_summary(report):
+    summary = client_summary(report, 170)
+    names = {'unprivileged-operator', 'operator-root-cleanup'}
+    for scenario in ('account-short', 'account-nondigit', 'iam-hostname',
+                     'sts-hostname', 'iam-missing-port', 'sts-invalid-port',
+                     'unknown-flag', 'positional-argument', 'temp-missing',
+                     'temp-file', 'temp-no-write', 'temp-no-search'):
+        names.update(scenario + '-' + check for check in (
+            'input-prepared', 'process-started', 'bounded-modeled-exit',
+            'no-readiness-output', 'no-residual-fixture', 'iam-port-refused',
+            'sts-port-refused', 'same-ports-positive-start', 'positive-bootstrap-sdk',
+            'positive-fixture-protected', 'positive-stop', 'positive-fixture-removal',
+            'positive-iam-port-refused', 'positive-sts-port-refused'))
+    cases = summary['cases']
+    if ({case['name'] for case in cases} != names
+            or any(case['id'] != 'M1-RESET-001' for case in cases)):
+        raise GateError('incomplete native startup-rejection evidence')
+    return summary
+
+
+def startup_capture(companion):
+    """Drop root only for this probe; its own fixture loader retains UID checks.
+
+    Verified, nonsecret binaries are copied out of the root-only build tree.
+    Only the staging parent permits traversal; the unprivileged worker/fixtures
+    remain 0700/0600. No source tree, cache, checkout credential or audit capture
+    is exposed to the worker. Reports are captured privately and bounded.
+    """
+    with tempfile.TemporaryDirectory(prefix='bsdcloud-startup-native-') as name:
+        staging = Path(name)
+        staging.chmod(0o711)
+        worker = staging / 'worker'
+        worker.mkdir(mode=0o700)
+        credentials = {}
+        if os.geteuid() == 0:
+            account = pwd.getpwnam('nobody')
+            if account.pw_uid <= 0:
+                raise GateError('unprivileged native account missing')
+            os.chown(worker, account.pw_uid, account.pw_gid)
+            credentials = {'user': account.pw_uid, 'group': account.pw_gid, 'extra_groups': []}
+        elif os.getuid() != os.geteuid():
+            raise GateError('unexpected native operator identity')
+        binaries = []
+        for source in (companion / 'bin/startup-probe', ROOT / 'bin/bsdcloud-dev'):
+            destination = staging / source.name
+            shutil.copyfile(source, destination)
+            destination.chmod(0o555)
+            if digest(destination) != digest(source):
+                raise GateError('unprivileged binary copy differs')
+            binaries.append(destination)
+        result = subprocess.run([str(binaries[0]), '-server', str(binaries[1])],
+                                cwd=worker, env={'TMPDIR': str(worker)},
+                                capture_output=True, timeout=300, **credentials)
+        if result.returncode or len(result.stdout) > (64 << 10):
+            raise GateError('native unprivileged startup probe failed')
+        return result.stdout.decode('utf-8')
+
+
 def stage(args):
     document = {'core': snapshot(ROOT), 'conformance': None}
     if args.conformance:
@@ -306,9 +367,13 @@ def guest(args):
         report['recovery_binary_sha256'] = digest(companion / 'bin/recovery-probe')
         report['recovery'] = recovery_summary(json.loads(capture([
             str(companion / 'bin/recovery-probe'), '-server', str(ROOT / 'bin/bsdcloud-dev')], companion, timeout=300)))
+        PHASE = 'guest-startup-build-probe'
+        capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/startup-probe', './cmd/startup-probe'], companion)
+        report['startup_binary_sha256'] = digest(companion / 'bin/startup-probe')
+        report['startup'] = startup_summary(json.loads(startup_capture(companion)))
         report['conformance_sha'] = document['conformance']['sha']
         report['sdk_go_sum_sha256'] = digest(companion / 'go.sum')
-        report['scope'] = 'core-components-sdk-operator-reset-isolation-recovery'
+        report['scope'] = 'core-components-sdk-operator-reset-isolation-recovery-startup'
     report['passed'] = True
     (ROOT / '.tools/native-guest.json').write_text(json.dumps(report) + '\n')
 
