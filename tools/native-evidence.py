@@ -29,6 +29,10 @@ TARGETS = {
 }
 
 
+class GateError(ValueError):
+    """Only fixed, nonsecret diagnostics written by this harness."""
+
+
 def digest(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -38,42 +42,42 @@ def capture(args, cwd=ROOT, timeout=1800):
     result = subprocess.run(args, cwd=cwd, capture_output=True, timeout=timeout)
     if result.returncode:
         # Never interpolate command output or CalledProcessError into CI logs.
-        raise ValueError('native command failed')
+        raise GateError('native command failed')
     return result.stdout.decode('utf-8')
 
 
 def snapshot(root):
     sha = capture(['git', 'rev-parse', 'HEAD'], root).strip()
     if not re.fullmatch('[0-9a-f]{40}', sha):
-        raise ValueError('candidate must be an exact commit')
+        raise GateError('candidate must be an exact commit')
     if capture(['git', 'status', '--porcelain'], root):
-        raise ValueError('candidate tracked files must be clean')
+        raise GateError('candidate tracked files must be clean')
     files = capture(['git', 'ls-files', '-z'], root).split('\0')
     hashes = {}
     for name in filter(None, files):
         path = root / name
         if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(root.resolve()):
-            raise ValueError('candidate contains an unsafe file')
+            raise GateError('candidate contains an unsafe file')
         hashes[name] = digest(path)
     return {'sha': sha, 'files': hashes}
 
 
 def verify_snapshot(root, candidate):
     if not re.fullmatch('[0-9a-f]{40}', candidate['sha']) or not candidate['files']:
-        raise ValueError('invalid source manifest')
+        raise GateError('invalid source manifest')
     for name, expected in candidate['files'].items():
         path = root / name
         if (Path(name).is_absolute() or '..' in Path(name).parts or path.is_symlink()
                 or not path.resolve().is_relative_to(root.resolve()) or digest(path) != expected):
-            raise ValueError('native candidate differs from staged commit')
+            raise GateError('native candidate differs from staged commit')
 
 
 def label(value):
     # Allow only fixed test/package identifiers, never output from test logs.
-    if not isinstance(value, str) or len(value) > 240 or not re.fullmatch(r'[A-Za-z0-9_./:+%=#~-]+', value):
-        raise ValueError('unsafe evidence label')
+    if not isinstance(value, str) or len(value) > 240 or not re.fullmatch(r'[A-Za-z0-9_./:+%=#~,-]+', value):
+        raise GateError('unsafe evidence label')
     if re.search(r'(?:AKIA|ASIA)[A-Z0-9]{16}|github_pat_|gh[pousr]_', value):
-        raise ValueError('credential-like evidence label')
+        raise GateError('credential-like evidence label')
     return value
 
 
@@ -92,23 +96,23 @@ def test_summary(lines):
         else:
             packages[package] = action
     if not packages or not tests or any(value == 'fail' for value in (*packages.values(), *tests.values())):
-        raise ValueError('native tests did not pass')
+        raise GateError('native tests did not pass')
     return {'packages': [{'package': key, 'outcome': value} for key, value in sorted(packages.items())],
             'tests': [{'package': key[0], 'test': key[1], 'outcome': value} for key, value in sorted(tests.items())]}
 
 
 def sdk_summary(report):
     if report.get('passed') is not True or len(report.get('cases', [])) != 180:
-        raise ValueError('full native SDK/operator suite did not pass')
+        raise GateError('full native SDK/operator suite did not pass')
     cases = []
     for case in report['cases']:
         if case.get('passed') is not True:
-            raise ValueError('native SDK case failed')
+            raise GateError('native SDK case failed')
         cases.append({'id': label(case['id']), 'name': label(case['name']), 'passed': True})
     # Exclude endpoints, errors, response values and any future added fields.
     sdk = report['sdk']
     if not isinstance(sdk, str) or not re.fullmatch(r'root v[0-9.]+ / IAM v[0-9.]+ / STS v[0-9.]+', sdk):
-        raise ValueError('unexpected SDK versions')
+        raise GateError('unexpected SDK versions')
     return {'passed': True, 'sdk': sdk, 'cases': cases}
 
 
@@ -129,19 +133,19 @@ def guest(args):
     os.environ['PATH'] = '/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin'
     target = platform.system()
     if target != args.os or platform.machine() != 'amd64':
-        raise ValueError('unexpected native target')
+        raise GateError('unexpected native target')
     document = json.loads((ROOT / '.tools/native-input.json').read_text())
     PHASE = 'guest-source-manifest'
     verify_snapshot(ROOT, document['core'])
     if bool(args.conformance) != bool(document['conformance']):
-        raise ValueError('missing conformance candidate')
+        raise GateError('missing conformance candidate')
     private = ROOT / '.tools/native-private'
     private.mkdir(exist_ok=True)
     PHASE = 'guest-package-digests'
     packages = sorted((private / 'packages').rglob('*'))
     archives = [{'name': label(path.name), 'sha256': digest(path)} for path in packages if path.is_file()]
     if not archives:
-        raise ValueError('retrieved package digests missing')
+        raise GateError('retrieved package digests missing')
     PHASE = 'guest-os-provenance'
     report = {'test_id': 'M1-NATIVE-001', 'scope': 'core-components', 'passed': False,
               'os': target, 'uname': capture(['uname', '-a']).strip(),
@@ -155,7 +159,7 @@ def guest(args):
         report['patch_level'] = capture(['syspatch', '-l']).splitlines()
         report['packages'] = capture(['pkg_info', '-a']).splitlines()
         if capture(['syspatch', '-c']).strip():
-            raise ValueError('unapplied OpenBSD patches remain')
+            raise GateError('unapplied OpenBSD patches remain')
     PHASE = 'guest-toolchain-bootstrap'
     PHASE = 'guest-foundation-smoke'
     capture(['sh', 'tools/bsd-foundation-smoke.sh', target])
@@ -202,9 +206,10 @@ def ssh(os_name, command, timeout=1800, check=True, data=None):
             # Base/package setup occurs before any product credentials exist.
             print(result.stderr[:8192].decode('utf-8', errors='replace'), file=sys.stderr)
         for line in result.stderr.decode('utf-8', errors='replace').splitlines():
-            if re.fullmatch(r'Native evidence gate failed during [a-z-]+\.', line):
+            if (re.fullmatch(r'Native evidence gate failed during [a-z-]+\.', line)
+                    or re.fullmatch(r'Native evidence reason: [A-Za-z0-9 ,/.-]+', line)):
                 print(line, file=sys.stderr)
-        raise ValueError('native SSH command failed')
+        raise GateError('native SSH command failed')
     return result
 
 
@@ -236,10 +241,10 @@ def execute(args):
     data = args.vm_data.resolve()
     images = list(data.rglob('*.qcow2'))
     if len(images) != 1:
-        raise ValueError('expected one baseline VM image')
+        raise GateError('expected one baseline VM image')
     helpers = list(args.actions_dir.resolve().glob('vmactions/*/*/anyvm.py'))
     if len(helpers) != 1 or digest(helpers[0]) != ANYVM_SHA:
-        raise ValueError('unreviewed anyvm helper')
+        raise GateError('unreviewed anyvm helper')
     host = {**TARGETS[args.os], 'anyvm_version': '0.7.2', 'anyvm_sha256': ANYVM_SHA,
             'baseline_qcow2_sha256': digest(images[0]), 'cpu': 2, 'memory_mib': 4096,
             'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
@@ -260,7 +265,7 @@ def execute(args):
         if state.returncode == 0 and state.stdout != before:
             break
     else:
-        raise ValueError('patched VM did not reboot before deadline')
+        raise GateError('patched VM did not reboot before deadline')
     command = [TARGETS[args.os]['python'], str(ROOT / 'tools/native-evidence.py'), 'guest', '--os', args.os]
     if args.conformance:
         command += ['--conformance', str(args.conformance.resolve())]
@@ -269,13 +274,13 @@ def execute(args):
         + shlex.quote(str(ROOT)) + ' && ' + shlex.join(command))
     result = ssh(args.os, 'cat ' + shlex.quote(str(ROOT / '.tools/native-guest.json')), timeout=30)
     if len(result.stdout) > (4 << 20):
-        raise ValueError('native report exceeds limit')
+        raise GateError('native report exceeds limit')
     report = json.loads(result.stdout)
     manifest = json.loads((ROOT / '.tools/native-input.json').read_text())
     if (report.get('passed') is not True or report.get('os') != args.os
             or report.get('core_sha') != manifest['core']['sha']
             or report.get('conformance_sha') != (manifest['conformance'] or {}).get('sha')):
-        raise ValueError('native evidence does not match candidates')
+        raise GateError('native evidence does not match candidates')
     report['vm'] = host
     report['source_manifest_sha256'] = digest(ROOT / '.tools/native-input.json')
     report['run_id'] = os.environ.get('GITHUB_RUN_ID', 'local')
@@ -301,7 +306,9 @@ def main():
         else:
             execute(args)
         return 0
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+        if isinstance(error, GateError):
+            print('Native evidence reason: ' + str(error), file=sys.stderr)
         print(f'Native evidence gate failed during {PHASE}.', file=sys.stderr)
         return 1
 

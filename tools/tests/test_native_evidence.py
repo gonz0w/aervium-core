@@ -37,6 +37,10 @@ class NativeEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 NATIVE.label(value)
 
+    def test_native_package_epoch_and_cache_hash_names_are_allowed(self):
+        name = 'git-2.51.0_1,1~' + 'b' * 64 + '.pkg'
+        self.assertEqual(NATIVE.label(name), name)
+
     def test_modified_and_escaping_sources_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
