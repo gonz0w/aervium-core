@@ -124,6 +124,7 @@ def guest(args):
     global PHASE
     PHASE = 'guest-source-verification'
     os.umask(0o077)
+    os.environ['PATH'] = '/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin'
     target = platform.system()
     if target != args.os or platform.machine() != 'amd64':
         raise ValueError('unexpected native target')
@@ -211,13 +212,13 @@ def execute(args):
     host = {**TARGETS[args.os], 'anyvm_version': '0.7.2', 'anyvm_sha256': ANYVM_SHA,
             'baseline_qcow2_sha256': digest(images[0]), 'cpu': 2, 'memory_mib': 4096,
             'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
-    before = ssh(args.os, 'sysctl -n kern.boottime', timeout=30).stdout
+    before = ssh(args.os, '/sbin/sysctl -n kern.boottime', timeout=30).stdout
     PHASE = 'host-patched-reboot'
     ssh(args.os, '/sbin/shutdown -r now', timeout=30, check=False)
     deadline = time.monotonic() + 240
     while time.monotonic() < deadline:
         time.sleep(5)
-        state = ssh(args.os, 'sysctl -n kern.boottime', timeout=15, check=False)
+        state = ssh(args.os, '/sbin/sysctl -n kern.boottime', timeout=15, check=False)
         if state.returncode == 0 and state.stdout != before:
             break
     else:
@@ -226,7 +227,8 @@ def execute(args):
     if args.conformance:
         command += ['--conformance', str(args.conformance.resolve())]
     PHASE = 'host-guest-execution'
-    ssh(args.os, 'cd ' + shlex.quote(str(ROOT)) + ' && ' + shlex.join(command))
+    ssh(args.os, 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; cd '
+        + shlex.quote(str(ROOT)) + ' && ' + shlex.join(command))
     result = ssh(args.os, 'cat ' + shlex.quote(str(ROOT / '.tools/native-guest.json')), timeout=30)
     if len(result.stdout) > (4 << 20):
         raise ValueError('native report exceeds limit')
