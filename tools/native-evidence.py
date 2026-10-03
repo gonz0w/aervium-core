@@ -19,6 +19,7 @@ import sys
 import tarfile
 import time
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 ANYVM_SHA = '40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d'
@@ -79,6 +80,15 @@ def label(value):
     if re.search(r'(?:AKIA|ASIA)[A-Z0-9]{16}|github_pat_|gh[pousr]_', value):
         raise GateError('credential-like evidence label')
     return value
+
+
+def archive_name(value):
+    # Package filenames are OS/repository metadata, not Go test identifiers.
+    # Encode punctuation/Unicode reversibly instead of applying test-name rules.
+    if (not isinstance(value, str) or not value or len(value.encode()) > 255
+            or '/' in value or re.search(r'(?:AKIA|ASIA)[A-Z0-9]{16}|github_pat_|gh[pousr]_', value)):
+        raise GateError('unsafe package archive name')
+    return quote(value, safe='._-')
 
 
 def test_summary(lines):
@@ -143,7 +153,7 @@ def guest(args):
     private.mkdir(exist_ok=True)
     PHASE = 'guest-package-digests'
     packages = sorted((private / 'packages').rglob('*'))
-    archives = [{'name': label(path.name), 'sha256': digest(path)} for path in packages if path.is_file()]
+    archives = [{'name': archive_name(path.name), 'sha256': digest(path)} for path in packages if path.is_file()]
     if not archives:
         raise GateError('retrieved package digests missing')
     PHASE = 'guest-os-provenance'

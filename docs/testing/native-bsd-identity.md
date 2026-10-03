@@ -38,7 +38,8 @@ not claim an upstream-signed image or a reproducible patched disk.
 Preparation installs base security updates (pkgbase or freebsd-update as
 appropriate on FreeBSD; syspatch after the boot-time kernel relink on OpenBSD)
 and Python 3.14 (FreeBSD) / 3.13 (OpenBSD) plus Git as test tools. These package repositories change over time: the report records installed
-versions and the SHA-256 of retrieved package archives before product execution,
+versions and the SHA-256 of retrieved package archives before product execution
+(archive basenames use reversible URL percent encoding),
 rather than claiming fixed package builds. Python/Git are development tooling,
 with PSF/GPL-2.0 licenses; neither enters the Core binary. Base updates use the
 OS verifier: [FreeBSD update procedure](https://docs.freebsd.org/en/books/handbook/cutting-edge/)

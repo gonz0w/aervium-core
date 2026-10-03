@@ -7,6 +7,7 @@ import tempfile
 import tarfile
 import unittest
 from pathlib import Path
+from urllib.parse import unquote
 
 SPEC = importlib.util.spec_from_file_location('native_evidence', Path(__file__).resolve().parents[1] / 'native-evidence.py')
 NATIVE = importlib.util.module_from_spec(SPEC)
@@ -38,8 +39,11 @@ class NativeEvidenceTests(unittest.TestCase):
                 NATIVE.label(value)
 
     def test_native_package_epoch_and_cache_hash_names_are_allowed(self):
-        name = 'git-2.51.0_1,1~' + 'b' * 64 + '.pkg'
-        self.assertEqual(NATIVE.label(name), name)
+        for name in ('git-2.51.0_1,1~' + 'b' * 64 + '.pkg', 'package(abi)-1.0.pkg',
+                     'a' * 250 + '.pkg'):
+            self.assertEqual(unquote(NATIVE.archive_name(name)), name)
+        with self.assertRaises(ValueError):
+            NATIVE.archive_name('AK' + 'IA' + 'A' * 16 + '.pkg')
 
     def test_modified_and_escaping_sources_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
