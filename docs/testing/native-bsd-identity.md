@@ -1,0 +1,86 @@
+# M1 native BSD acceptance
+
+The manually dispatched **BSD native product acceptance** workflow extends the
+registered `bsd-smoke.yml`. It runs trusted, reviewed candidates in disposable
+FreeBSD 15.1/OpenBSD 7.9 amd64 VMs on GitHub-hosted Ubuntu runners. No physical lab
+or cloud account is needed. This lane does not measure release performance.
+
+Core alone executes native Go module verification, vet, unit/component suites,
+FreeBSD race tests, native executable builds and the existing shell/DCO checks.
+The component suite starts the actual loopback TLS listeners and checks unknown
+CA rejection, 0700/0600 bootstrap ownership modes, shutdown cleanup and new
+process credentials. OpenBSD has no Go race-detector execution claim. Arm64
+remains a cross-build target.
+
+The Conformance lane checks out an exact Core commit and runs those checks plus
+the independently locked SDK harness tests, native probe build and all 180
+SDK/operator cases against the native Core process. It uses the existing
+operator runner, including its private audit redaction scan and shutdown/fixture
+cleanup finalizer. A Core-only pass cannot satisfy the complete SDK native gate.
+
+## Reproducible inputs and evidence
+
+Host staging requires clean tracked sources and records each candidate's full
+commit SHA and SHA-256 of every tracked file. The guest verifies those files
+before execution. Go 1.27.1 uses the reviewed native archives in
+`tools/go-artifacts.json`; the bootstrap verifies their SHA-256.
+
+The VM actions are commit-pinned (FreeBSD v1.5.8, OpenBSD v1.4.8). Their release
+configuration selects anyvm 0.7.2 and builders FreeBSD 2.2.8/OpenBSD 2.1.0. Before
+product tests the host checks the downloaded anyvm helper against SHA-256
+`40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d`
+and records the exact baseline qcow2 digest and QEMU version. The VM uses
+snapshot mode, two vCPUs, 4096 MiB, no cache, no VNC-on-error and no workspace
+copyback. The baseline digest describes the retrieved builder image; it does
+not claim an upstream-signed image or a reproducible patched disk.
+
+Preparation installs base security updates and Python 3.14 plus Git as test
+tools. These package repositories change over time: the report records installed
+versions and the SHA-256 of retrieved package archives before product execution,
+rather than claiming fixed package builds. Python/Git are development tooling,
+with PSF/GPL-2.0 licenses; neither enters the Core binary. Base updates use the
+OS verifier: [FreeBSD update procedure](https://docs.freebsd.org/en/books/handbook/cutting-edge/)
+and [OpenBSD syspatch](https://man.openbsd.org/syspatch). A bounded host SSH loop
+requires a changed boot time after patching before tests run. Evidence includes
+`uname -a`, `freebsd-version -ku` or `syspatch -l`, package versions, Go version
+and archive hash, exact candidate commits, source-manifest digest, binary hashes,
+terminal package/test outcomes and sanitized SDK case outcomes.
+
+Only the exact `.tools/native-report/<os>.json` is uploaded, for 30 days. Raw Go
+test output is captured privately and discarded; assertion output is never
+copied into evidence. SDK errors/endpoints/responses and raw audit records are
+excluded. The operator runner additionally scans its private audit capture for
+actual issued credentials and canaries before reporting success. SSH fixture
+keys, package caches, temporary bootstrap files and `.tools/` as a whole are
+never published. A failed setup, reboot, candidate hash, test or probe stops the
+job without a passing artifact. This report is developer evidence, not a signed
+release attestation or an SBOM.
+
+## Dispatch
+
+For Core component evidence:
+
+```sh
+gh workflow run bsd-smoke.yml --repo gonz0w/bsdcloud-core --ref <trusted-branch>
+```
+
+For full native SDK evidence, the Conformance workflow requires `core_sha` as a
+full 40-character commit containing this harness. Dispatch a trusted Conformance
+branch; its own exact `github.sha` is recorded automatically. The repository
+secret `BSDCLOUD_CORE_READ_TOKEN` must be a fine-grained token with only Contents:
+read on `gonz0w/bsdcloud-core`. It is used by the Core checkout step with
+`persist-credentials: false`; it is not supplied to guest environment variables,
+test processes or artifacts. The ordinary job token cannot read the other
+private repository. Never paste the token into an issue, PR or chat.
+
+```sh
+gh workflow run bsd-smoke.yml --repo gonz0w/bsdcloud-conformance \
+  --ref <trusted-conformance-branch> -f core_sha=<exact-core-commit>
+```
+
+Review both OS artifacts and link their run/candidate provenance in the matrix.
+Rerun full native evidence on the final release candidate; branch or squash
+merge SHA changes invalidate an exact-candidate acceptance claim. Keep C1/C2
+unclaimed until the remaining CLI, reset/isolation/failure, reference,
+release-fuzz and performance gates in the approved TDD pass. Native jobs are
+manual evidence lanes, not required PR statuses or automatic AWS tests.

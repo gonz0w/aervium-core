@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: BSD-3-Clause
+"""Failure/redaction and candidate-integrity regressions for native evidence."""
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+SPEC = importlib.util.spec_from_file_location('native_evidence', Path(__file__).resolve().parents[1] / 'native-evidence.py')
+NATIVE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(NATIVE)
+
+
+class NativeEvidenceTests(unittest.TestCase):
+    def events(self, outcome='pass'):
+        return '\n'.join(json.dumps(event) for event in (
+            {'Action': 'output', 'Output': 'private captured response must disappear'},
+            {'Action': outcome, 'Package': 'bsdcloud/internal/test', 'Test': 'FuzzExample/seed#0',
+             'Output': 'private assertion must disappear'},
+            {'Action': outcome, 'Package': 'bsdcloud/internal/test'},
+        ))
+
+    def test_output_is_dropped_even_when_attached_to_terminal_events(self):
+        report = NATIVE.test_summary(self.events())
+        self.assertNotIn('private', json.dumps(report))
+        self.assertEqual(report['tests'][0]['test'], 'FuzzExample/seed#0')
+
+    def test_failed_or_empty_execution_cannot_be_reported_as_passing(self):
+        for events in (self.events('fail'), '', json.dumps({'Action': 'output', 'Output': 'ok'})):
+            with self.assertRaises(ValueError):
+                NATIVE.test_summary(events)
+
+    def test_credential_like_labels_are_rejected(self):
+        for value in ('AK' + 'IA' + 'A' * 16, 'Authorization: Bearer test', 'ghp_' + 'x' * 32):
+            with self.assertRaises(ValueError):
+                NATIVE.label(value)
+
+    def test_modified_and_escaping_sources_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / 'test.go'
+            source.write_text('package test\n')
+            candidate = {'sha': 'a' * 40, 'files': {'test.go': NATIVE.digest(source)}}
+            NATIVE.verify_snapshot(root, candidate)
+            source.write_text('package changed\n')
+            with self.assertRaises(ValueError):
+                NATIVE.verify_snapshot(root, candidate)
+            candidate['files'] = {'../test.go': 'b' * 64}
+            with self.assertRaises(ValueError):
+                NATIVE.verify_snapshot(root, candidate)
+
+    def test_sdk_report_requires_full_success_and_drops_response_fields(self):
+        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1', 'endpoint': 'private',
+                  'cases': [{'id': 'M1-AUDIT-001', 'name': 'audit', 'passed': True,
+                             'response': 'private'} for _ in range(180)]}
+        self.assertNotIn('private', json.dumps(NATIVE.sdk_summary(report)))
+        report['cases'][0]['passed'] = False
+        with self.assertRaises(ValueError):
+            NATIVE.sdk_summary(report)
+        report['cases'].pop(0)
+        with self.assertRaises(ValueError):
+            NATIVE.sdk_summary(report)
+
+
+if __name__ == '__main__':
+    unittest.main()

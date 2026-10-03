@@ -7,7 +7,7 @@ check:
 	sh tools/check-repo.sh
 
 lint:
-	.tools/bin/shellcheck tools/check-repo.sh tools/bsd-foundation-smoke.sh tools/go.sh tools/bootstrap-go-tools.sh tools/go-quality.sh .githooks/commit-msg .githooks/pre-commit
+	.tools/bin/shellcheck tools/check-repo.sh tools/bsd-foundation-smoke.sh tools/bsd-native-prepare.sh tools/go.sh tools/bootstrap-go-tools.sh tools/go-quality.sh .githooks/commit-msg .githooks/pre-commit
 	.tools/bin/actionlint
 
 test:

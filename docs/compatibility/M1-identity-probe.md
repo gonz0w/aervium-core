@@ -17,7 +17,7 @@ with C0 implementation evidence only; no released C1/C2 compatibility claim.
 | PutRolePolicy / GetRolePolicy / ListRolePolicies / DeleteRolePolicy | Encoded text preservation, exact resources, deny precedence, aggregate quota and bound pagination | Independent SDK operation cases; quota/rollback/live session authorization components |
 | Bootstrap / audit / bounds | Per-process owner-only fixture; CA trust, cleanup/reset; redacted fail-closed audit; 1 MiB body, 16 KiB header/URI, 64 handlers/listener; 100 users and roles each, two keys/user, ten policies/identity, 64 statements/policy, 1,000 sessions | Lifecycle, concurrent audit, failure-injection and saturation tests |
 | Operator health / counters | Unsigned exact-host TLS GET `/health` on both loopback listeners; readiness and last audit admission status; aggregate state counts and fixed action/rejection/latency buckets; shared 64-slot handler bound | M1-AUDIT-001 components and independent operator probe; expiry counts, audit failure/recovery, snapshot isolation, saturation and redaction regressions; 180 combined local cases |
-| BSD targets | FreeBSD amd64/arm64 and OpenBSD amd64 compile | Patched native runtime evidence pending |
+| BSD targets | FreeBSD amd64/arm64 and OpenBSD amd64 compile | [Manual native component/SDK evidence lane](../testing/native-bsd-identity.md); passing patched runtime reports pending |
 | Client/release gates | Official SDK local identity/user/key/policy/role/session lifecycle and negative probes | AWS CLI, bounded AWS reference approval/run, native BSD and measured performance pending |
 
 Errors are explicitly modeled developer behavior; exact AWS error/status

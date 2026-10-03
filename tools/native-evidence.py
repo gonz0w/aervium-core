@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""Manual native CI: stage candidates, execute guests and publish safe evidence.
+
+Raw test/audit output remains private to the disposable VM. Only structured
+allowlisted facts cross the SSH boundary. This is a development tool, not a
+Core runtime dependency.
+"""
+import argparse
+import hashlib
+import json
+import os
+import platform
+import re
+import shlex
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ANYVM_SHA = '40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d'
+PHASE = 'arguments'
+TARGETS = {
+    'FreeBSD': {'release': '15.1', 'action': 'a2f9a41fa97f6848b8c3b791087dfcdaa5b473ff', 'builder': '2.2.8'},
+    'OpenBSD': {'release': '7.9', 'action': '5f7b2c933b8846a138361d6843c52af4bef5d945', 'builder': '2.1.0'},
+}
+
+
+def digest(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def capture(args, cwd=ROOT, timeout=1800):
+    result = subprocess.run(args, cwd=cwd, capture_output=True, timeout=timeout)
+    if result.returncode:
+        # Never interpolate command output or CalledProcessError into CI logs.
+        raise ValueError('native command failed')
+    return result.stdout.decode('utf-8')
+
+
+def snapshot(root):
+    sha = capture(['git', 'rev-parse', 'HEAD'], root).strip()
+    if not re.fullmatch('[0-9a-f]{40}', sha):
+        raise ValueError('candidate must be an exact commit')
+    if capture(['git', 'status', '--porcelain'], root):
+        raise ValueError('candidate tracked files must be clean')
+    files = capture(['git', 'ls-files', '-z'], root).split('\0')
+    hashes = {}
+    for name in filter(None, files):
+        path = root / name
+        if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(root.resolve()):
+            raise ValueError('candidate contains an unsafe file')
+        hashes[name] = digest(path)
+    return {'sha': sha, 'files': hashes}
+
+
+def verify_snapshot(root, candidate):
+    if not re.fullmatch('[0-9a-f]{40}', candidate['sha']) or not candidate['files']:
+        raise ValueError('invalid source manifest')
+    for name, expected in candidate['files'].items():
+        path = root / name
+        if (Path(name).is_absolute() or '..' in Path(name).parts or path.is_symlink()
+                or not path.resolve().is_relative_to(root.resolve()) or digest(path) != expected):
+            raise ValueError('native candidate differs from staged commit')
+
+
+def label(value):
+    # Allow only fixed test/package identifiers, never output from test logs.
+    if not isinstance(value, str) or len(value) > 240 or not re.fullmatch(r'[A-Za-z0-9_./:+%=#-]+', value):
+        raise ValueError('unsafe evidence label')
+    if re.search(r'(?:AKIA|ASIA)[A-Z0-9]{16}|github_pat_|gh[pousr]_', value):
+        raise ValueError('credential-like evidence label')
+    return value
+
+
+def test_summary(lines):
+    """Keep terminal Go test events; drop Output (including failed assertions)."""
+    packages, tests = {}, {}
+    for line in lines.splitlines():
+        event = json.loads(line)
+        action = event.get('Action')
+        if action not in ('pass', 'fail', 'skip'):
+            continue
+        package = label(event['Package'])
+        test = event.get('Test')
+        if test:
+            tests[(package, label(test))] = action
+        else:
+            packages[package] = action
+    if not packages or not tests or any(value == 'fail' for value in (*packages.values(), *tests.values())):
+        raise ValueError('native tests did not pass')
+    return {'packages': [{'package': key, 'outcome': value} for key, value in sorted(packages.items())],
+            'tests': [{'package': key[0], 'test': key[1], 'outcome': value} for key, value in sorted(tests.items())]}
+
+
+def sdk_summary(report):
+    if report.get('passed') is not True or len(report.get('cases', [])) != 180:
+        raise ValueError('full native SDK/operator suite did not pass')
+    cases = []
+    for case in report['cases']:
+        if case.get('passed') is not True:
+            raise ValueError('native SDK case failed')
+        cases.append({'id': label(case['id']), 'name': label(case['name']), 'passed': True})
+    # Exclude endpoints, errors, response values and any future added fields.
+    sdk = report['sdk']
+    if not isinstance(sdk, str) or not re.fullmatch(r'root v[0-9.]+ / IAM v[0-9.]+ / STS v[0-9.]+', sdk):
+        raise ValueError('unexpected SDK versions')
+    return {'passed': True, 'sdk': sdk, 'cases': cases}
+
+
+def stage(args):
+    document = {'core': snapshot(ROOT), 'conformance': None}
+    if args.conformance:
+        document['conformance'] = snapshot(args.conformance.resolve())
+    destination = ROOT / '.tools/native-input.json'
+    destination.parent.mkdir(exist_ok=True)
+    destination.write_text(json.dumps(document) + '\n')
+    print('Exact clean native candidates staged.')
+
+
+def guest(args):
+    global PHASE
+    PHASE = 'guest-source-verification'
+    os.umask(0o077)
+    target = platform.system()
+    if target != args.os or platform.machine() != 'amd64':
+        raise ValueError('unexpected native target')
+    document = json.loads((ROOT / '.tools/native-input.json').read_text())
+    verify_snapshot(ROOT, document['core'])
+    if bool(args.conformance) != bool(document['conformance']):
+        raise ValueError('missing conformance candidate')
+    private = ROOT / '.tools/native-private'
+    private.mkdir(exist_ok=True)
+    packages = sorted((private / 'packages').rglob('*'))
+    archives = [{'name': label(path.name), 'sha256': digest(path)} for path in packages if path.is_file()]
+    if not archives:
+        raise ValueError('retrieved package digests missing')
+    report = {'test_id': 'M1-NATIVE-001', 'scope': 'core-components', 'passed': False,
+              'os': target, 'uname': capture(['uname', '-a']).strip(),
+              'python': platform.python_version(), 'core_sha': document['core']['sha'],
+              'package_archives': archives}
+    if target == 'FreeBSD':
+        report['patch_level'] = capture(['freebsd-version', '-ku']).splitlines()
+        report['packages'] = capture(['pkg', 'info', '-a']).splitlines()
+    else:
+        report['patch_level'] = capture(['syspatch', '-l']).splitlines()
+        report['packages'] = capture(['pkg_info', '-a']).splitlines()
+        if capture(['syspatch', '-c']).strip():
+            raise ValueError('unapplied OpenBSD patches remain')
+    PHASE = 'guest-toolchain-bootstrap'
+    capture(['sh', 'tools/bsd-foundation-smoke.sh', target])
+    capture([sys.executable, 'tools/bootstrap-go.py'])
+    report['go'] = capture(['sh', 'tools/go.sh', 'version']).strip()
+    report['go_archive_sha256'] = (ROOT / '.tools/go-archive.sha256').read_text().strip()
+    capture(['sh', 'tools/go.sh', 'mod', 'verify'])
+    capture(['sh', 'tools/go.sh', 'vet', './...'])
+    PHASE = 'guest-core-tests'
+    report['core_tests'] = test_summary(capture(['sh', 'tools/go.sh', 'test', '-count=1', '-json', './...']))
+    if target == 'FreeBSD':
+        PHASE = 'guest-core-race-tests'
+        report['core_race_tests'] = test_summary(capture(['sh', 'tools/go.sh', 'test', '-race', '-count=1', '-json', './...']))
+    else:
+        report['core_race_tests'] = {'supported': False, 'reason': 'Go race detector unavailable for openbsd/amd64'}
+    PHASE = 'guest-core-build'
+    capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/bsdcloud-dev', './cmd/bsdcloud-dev'])
+    report['core_binary_sha256'] = digest(ROOT / 'bin/bsdcloud-dev')
+    if args.conformance:
+        PHASE = 'guest-sdk-tests-build'
+        companion = args.conformance.resolve()
+        verify_snapshot(companion, document['conformance'])
+        capture([sys.executable, 'tools/bootstrap-go.py'], companion)
+        capture(['sh', 'tools/go.sh', 'mod', 'verify'], companion)
+        capture(['sh', 'tools/go.sh', 'vet', './...'], companion)
+        report['conformance_tests'] = test_summary(capture(['sh', 'tools/go.sh', 'test', '-count=1', '-json', './...'], companion))
+        capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/identity-probe', './cmd/identity-probe'], companion)
+        report['probe_binary_sha256'] = digest(companion / 'bin/identity-probe')
+        PHASE = 'guest-sdk-operator-probe'
+        report['sdk'] = sdk_summary(json.loads(capture([sys.executable, 'tools/run-local-probe.py', '--roles', '--diagnostics',
+                                                      '--server', str(ROOT / 'bin/bsdcloud-dev')], companion)))
+        report['conformance_sha'] = document['conformance']['sha']
+        report['sdk_go_sum_sha256'] = digest(companion / 'go.sum')
+        report['scope'] = 'core-components-sdk-operator'
+    report['passed'] = True
+    (ROOT / '.tools/native-guest.json').write_text(json.dumps(report) + '\n')
+
+
+def ssh(os_name, command, timeout=1800, check=True):
+    result = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', os_name.lower(), command],
+                            capture_output=True, timeout=timeout)
+    if check and result.returncode:
+        for line in result.stderr.decode('utf-8', errors='replace').splitlines():
+            if re.fullmatch(r'Native evidence gate failed during [a-z-]+\.', line):
+                print(line, file=sys.stderr)
+        raise ValueError('native SSH command failed')
+    return result
+
+
+def execute(args):
+    global PHASE
+    PHASE = 'host-image-provenance'
+    os.umask(0o077)
+    data = args.vm_data.resolve()
+    images = list(data.rglob('*.qcow2'))
+    if len(images) != 1:
+        raise ValueError('expected one baseline VM image')
+    helpers = list(args.actions_dir.resolve().glob('vmactions/*/*/anyvm.py'))
+    if len(helpers) != 1 or digest(helpers[0]) != ANYVM_SHA:
+        raise ValueError('unreviewed anyvm helper')
+    host = {**TARGETS[args.os], 'anyvm_version': '0.7.2', 'anyvm_sha256': ANYVM_SHA,
+            'baseline_qcow2_sha256': digest(images[0]), 'cpu': 2, 'memory_mib': 4096,
+            'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
+    before = ssh(args.os, 'sysctl -n kern.boottime', timeout=30).stdout
+    PHASE = 'host-patched-reboot'
+    ssh(args.os, '/sbin/shutdown -r now', timeout=30, check=False)
+    deadline = time.monotonic() + 240
+    while time.monotonic() < deadline:
+        time.sleep(5)
+        state = ssh(args.os, 'sysctl -n kern.boottime', timeout=15, check=False)
+        if state.returncode == 0 and state.stdout != before:
+            break
+    else:
+        raise ValueError('patched VM did not reboot before deadline')
+    command = ['python3.14', str(ROOT / 'tools/native-evidence.py'), 'guest', '--os', args.os]
+    if args.conformance:
+        command += ['--conformance', str(args.conformance.resolve())]
+    PHASE = 'host-guest-execution'
+    ssh(args.os, 'cd ' + shlex.quote(str(ROOT)) + ' && ' + shlex.join(command))
+    result = ssh(args.os, 'cat ' + shlex.quote(str(ROOT / '.tools/native-guest.json')), timeout=30)
+    if len(result.stdout) > (4 << 20):
+        raise ValueError('native report exceeds limit')
+    report = json.loads(result.stdout)
+    manifest = json.loads((ROOT / '.tools/native-input.json').read_text())
+    if (report.get('passed') is not True or report.get('os') != args.os
+            or report.get('core_sha') != manifest['core']['sha']
+            or report.get('conformance_sha') != (manifest['conformance'] or {}).get('sha')):
+        raise ValueError('native evidence does not match candidates')
+    report['vm'] = host
+    report['source_manifest_sha256'] = digest(ROOT / '.tools/native-input.json')
+    report['run_id'] = os.environ.get('GITHUB_RUN_ID', 'local')
+    destination = ROOT / '.tools/native-report'
+    destination.mkdir(exist_ok=True)
+    (destination / (args.os.lower() + '.json')).write_text(json.dumps(report, indent=2) + '\n')
+    print(f"{args.os} native {report['scope']} passed; sanitized evidence ready.")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('mode', choices=['stage', 'guest', 'execute'])
+    parser.add_argument('--os', choices=list(TARGETS))
+    parser.add_argument('--conformance', type=Path)
+    parser.add_argument('--vm-data', type=Path)
+    parser.add_argument('--actions-dir', type=Path)
+    args = parser.parse_args()
+    try:
+        if args.mode == 'stage':
+            stage(args)
+        elif args.mode == 'guest':
+            guest(args)
+        else:
+            execute(args)
+        return 0
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        print(f'Native evidence gate failed during {PHASE}.', file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
