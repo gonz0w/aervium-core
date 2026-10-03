@@ -35,6 +35,10 @@ The process prints endpoint metadata and an owner-only temporary bundle path.
 that path. The [support matrix](docs/compatibility/M1-identity-probe.md) records
 current evidence and limitations.
 
+The [release fuzz inventory](docs/testing/release-fuzz.md) maps eight Core targets
+and the separate Conformance target to the approved test plan. Bounded PR runs
+do not replace ten-minute-per-target final-candidate evidence.
+
 ## Foundation checks
 
 Development tools install inside the ignored `.tools/` directory. Python 3.14.7

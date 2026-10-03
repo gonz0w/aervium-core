@@ -1,0 +1,79 @@
+# M1 release fuzz acceptance
+
+Approved scope: [TDD section 12](../milestones/M1-compatibility-identity/TDD.md),
+tracked in [Core issue #18](https://github.com/gonz0w/bsdcloud-core/issues/18).
+These are component/harness tests with synthetic inputs. They make no AWS calls
+and do not start the developer TLS process.
+
+## Target inventory and assertions
+
+| Repository/package | Target | Requirement families and coverage |
+| --- | --- | --- |
+| Core internal/sigv4 | FuzzAuthorization | IAM-SIGV4-002: bounded authorization-header parsing |
+| Core internal/sigv4 | FuzzCanonicalQuery | IAM-SIGV4-001: canonical query encoding/sorting |
+| Core internal/queryapi | FuzzQueryDecode | M1-QUERY-002: ambiguous/invalid Query input admission |
+| Core internal/queryapi | FuzzXMLResponses | M1-QUERY-001 / M1-ERROR-001: actual IAM user/role/policy, STS identity and IAM/STS sender/receiver error envelopes; exact token tree, namespace, status/headers and text round trips |
+| Core internal/policy | FuzzPolicy | IAM-POLICY-002: bounded strict policy parsing |
+| Core internal/policy | FuzzTrust | STS-TRUST-001: bounded strict trust parsing |
+| Core internal/policy | FuzzResourceARN | IAM-ID-001 / IAM-POLICY-001/002: independent exact-resource grammar oracle, name/path boundaries, JSON-safe policy admission and exact-resource/account isolation |
+| Core internal/identity | FuzzMarker | IAM-PAGE-001: arbitrary decoding plus valid cursor round trips, altered payload/tag rejection, wrong operation/filter bindings and independent process-key rejection |
+| Conformance internal/probe | FuzzUniqueJSON | M1-QUERY-002 / M1-AUDIT-001: bounded protected-fixture duplicate-key/nesting admission |
+
+XML fuzzing maps arbitrary bytes to valid XML 1.0 text independently of the
+serializer, then exercises the product response writers. It checks the entire
+token tree rather than ignoring unknown fields during struct decoding. Invalid
+UTF-8, Query values and unsupported model fields retain their existing admission
+tests; this target does not claim those inputs are accepted over the API. ARN
+fuzzing uses the approved single-account IAM user/role grammar; it does not add
+partitions, resource types, wildcard paths or variable expansion.
+
+All inputs, bootstrap IDs and marker state are synthetic. Marker key differences
+are component fixtures, not a public inspection or signing bypass. Existing
+policy/trust targets remain primarily parser safety coverage; dedicated grammar
+and authorization tests supply their semantic assertions.
+
+## PR and release runs
+
+`make go-quality` runs all eight Core targets for 30 seconds each with pinned Go
+and at most four fuzz workers. The existing Conformance quality run is separate.
+Passing these bounded runs does not close the ten-minute release gate.
+
+For release evidence, use reviewed clean exact Core and Conformance candidates
+and the verified pinned Go 1.27.1 toolchain. In each repository, invoke its own
+wrapper from that repository's root. Run each inventory target separately:
+
+```sh
+sh tools/go.sh mod verify
+sh tools/go.sh version
+sh tools/go.sh test ./internal/policy -run '^$' -fuzz '^FuzzResourceARN$' -fuzztime=10m -parallel=4 -timeout=15m
+```
+
+Repeat with each package/target above, including Conformance FuzzUniqueJSON.
+Run sequentially with bounded workers, not nine concurrent four-worker commands.
+The nine targets require at least 90 minutes of actual fuzz time, plus compile,
+seed and minimization overhead. Configure an outer deadline that allows ten
+minutes of fuzzing per target plus startup/minimization overhead; do not treat a
+command killed by its deadline or a short seed-only run as a pass.
+
+Before running, record exact clean tracked SHAs, source/seed-corpus hashes,
+toolchain/archive hashes, module-lock hashes, native OS/architecture and patch
+level, worker count and whether the fuzz cache starts empty or contains a
+separately recorded prior corpus. Go's generated cache corpus is additional
+input; identify its provenance rather than confusing it with tracked seeds.
+For each target, record start/end, requested and observed fuzz duration,
+execution count, exit status and crash/minimization outcome. Publish only
+aggregate results and reviewed source/corpus digests, without raw fuzz payloads,
+credentials or private fixtures.
+
+Any failure blocks acceptance. Review the private synthetic crash locally,
+minimize it and add a regression under the stable requirement family before a
+fresh recorded run. Keep failed evidence distinct from the successful retry.
+Do not delete a newly generated testdata/fuzz regression with a cleanup command.
+
+## Acceptance limits
+
+The added ARN/XML targets and strengthened marker target close inventory gaps;
+they do not claim a completed extended run or final release acceptance. Refresh
+all targets against the final reviewed candidates, alongside final native
+SDK/operator, CLI/reference, traceability and performance evidence. M1 and C1/C2
+release claims remain open until their separate gates are satisfied.
