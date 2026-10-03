@@ -150,6 +150,37 @@ def client_summary(report, count):
     return {'passed': True, 'sdk': sdk, 'cases': cases}
 
 
+def isolation_summary(report):
+    summary = client_summary(report, 181)
+    cases = summary['cases']
+    names = {case['name'] for case in cases}
+    required = {'operator-root-cleanup'}
+    for mode in ('different-account', 'same-account'):
+        required.update(mode + '-' + name for name in (
+            'independent-fixtures', 'distinct-immutable-identities',
+            'configured-account-and-arn-relationship', 'concurrent-revocation-isolation',
+            'a-old-trust-does-not-rebind', 'b-original-trust-unaffected',
+            'a-deleted-role-session-rejected', 'b-original-session-unaffected',
+            'a-recreated-user-new-id', 'a-recreated-role-new-id',
+            'a-recreated-role-positive-control'))
+        for side in ('a', 'b'):
+            required.update(mode + '-' + side + '-' + name for name in (
+                'bootstrap-positive-control', 'user-positive-control', 'session-positive-control',
+                'foreign-bootstrap-rejected', 'foreign-user-key-rejected', 'foreign-session-rejected',
+                'foreign-secret-rejected', 'foreign-token-rejected', 'foreign-key-update-rejected',
+                'foreign-key-delete-rejected', 'foreign-user-marker-rejected',
+                'foreign-role-marker-rejected', 'own-user-marker-positive-control',
+                'own-role-marker-positive-control', 'foreign-account-id-rejected',
+                'role-arn-account-binding', 'trust-principal-account-binding',
+                'own-trust-positive-control', 'unknown-policy-key-rejected', 'policy-preserved',
+                'own-user-policy-positive-control', 'own-policy-does-not-expand',
+                'public-state-unchanged', 'stop', 'fixture-removal'))
+    if (len(names) != 181 or not required.issubset(names)
+            or any(case['id'] != 'IAM-ISOLATION-001' for case in cases)):
+        raise GateError('incomplete native independent-fixture evidence')
+    return summary
+
+
 def stage(args):
     document = {'core': snapshot(ROOT), 'conformance': None}
     if args.conformance:
@@ -230,9 +261,14 @@ def guest(args):
         report['reset_binary_sha256'] = digest(companion / 'bin/reset-probe')
         report['process_reset'] = reset_summary(json.loads(capture([
             str(companion / 'bin/reset-probe'), '-server', str(ROOT / 'bin/bsdcloud-dev')], companion, timeout=300)))
+        PHASE = 'guest-isolation-build-probe'
+        capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/isolation-probe', './cmd/isolation-probe'], companion)
+        report['isolation_binary_sha256'] = digest(companion / 'bin/isolation-probe')
+        report['isolation'] = isolation_summary(json.loads(capture([
+            str(companion / 'bin/isolation-probe'), '-server', str(ROOT / 'bin/bsdcloud-dev')], companion, timeout=300)))
         report['conformance_sha'] = document['conformance']['sha']
         report['sdk_go_sum_sha256'] = digest(companion / 'go.sum')
-        report['scope'] = 'core-components-sdk-operator-reset'
+        report['scope'] = 'core-components-sdk-operator-reset-isolation'
     report['passed'] = True
     (ROOT / '.tools/native-guest.json').write_text(json.dumps(report) + '\n')
 
