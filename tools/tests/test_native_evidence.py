@@ -84,6 +84,35 @@ class NativeEvidenceTests(unittest.TestCase):
                 self.assertEqual(archive.getnames(), ['main.go', '.tools/native-input.json'])
             self.assertNotIn(b'private', data)
 
+    def test_reset_report_rejects_skipped_duplicate_and_incomplete_evidence(self):
+        names = {'operator-root-cleanup', 'graceful-graceful-fixture-removal'}
+        for mode in ('graceful', 'killed'):
+            names.update(mode + '-' + name for name in (
+                'bootstrap-positive-control', 'user-key-positive-control', 'session-positive-control',
+                'restart-same-authorities', 'unchanged-endpoints', 'fresh-bootstrap-and-ca',
+                'new-bootstrap-positive-control', 'old-bootstrap-modeled-rejection',
+                'old-user-key-modeled-rejection', 'old-session-modeled-rejection',
+                'only-fresh-bootstrap-user', 'only-fresh-bootstrap-key', 'only-fresh-bootstrap-policy',
+                'no-previous-roles', 'previous-marker-rejected', 'replacement-stop',
+                'replacement-fixture-removal'))
+        names.update('setup-case-' + str(i) for i in range(60 - len(names)))
+        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+                  'private': 'discard-me', 'cases': [
+                      {'id': 'M1-RESET-001', 'name': name, 'passed': True, 'response': 'discard-me'}
+                      for name in sorted(names)]}
+        self.assertNotIn('discard-me', json.dumps(NATIVE.reset_summary(report)))
+        for changed in (
+                {**report, 'passed': False},
+                {**report, 'cases': report['cases'][:-1]},
+                {**report, 'cases': [report['cases'][0]] * 60},
+                {**report, 'cases': [{**case, 'id': 'OTHER-001'} for case in report['cases']]},
+                {**report, 'cases': [{**case, 'passed': False} for case in report['cases']]},
+                {**report, 'cases': [{**case, 'name': 'setup-' + str(i)}
+                                     for i, case in enumerate(report['cases'])]},
+        ):
+            with self.assertRaises(ValueError):
+                NATIVE.reset_summary(changed)
+
 
 if __name__ == '__main__':
     unittest.main()

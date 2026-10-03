@@ -13,10 +13,16 @@ process credentials. OpenBSD has no Go race-detector execution claim. Arm64
 remains a cross-build target.
 
 The Conformance lane checks out an exact Core commit and runs those checks plus
-the independently locked SDK harness tests, native probe build and all 180
-SDK/operator cases against the native Core process. It uses the existing
+the independently locked SDK harness tests, native probe builds, all 180 SDK/diagnostic cases and 60 process-reset
+operator cases against native Core processes. The paired Conformance candidate
+must include `cmd/reset-probe`; missing or incomplete reset execution fails this
+updated lane. It uses the existing
 operator runner, including its private audit redaction scan and shutdown/fixture
-cleanup finalizer. A Core-only pass cannot satisfy the complete SDK native gate.
+cleanup finalizer. The separate reset executable exercises SIGTERM and SIGKILL,
+rebinds the same authorities with a new CA, checks modeled rejection of old
+credentials and verifies fresh public state and operator-root cleanup. It covers
+same-binary restart; invalid startup and distinct-revision upgrade/rollback remain
+open. A Core-only pass cannot satisfy the complete SDK native gate.
 
 ## Reproducible inputs and evidence
 
@@ -47,7 +53,10 @@ and [OpenBSD syspatch](https://man.openbsd.org/syspatch). A bounded host SSH loo
 requires a changed boot time after patching before tests run. Evidence includes
 `uname -a`, `freebsd-version -ku` or `syspatch -l`, package versions, Go version
 and archive hash, exact candidate commits, source-manifest digest, binary hashes,
-terminal package/test outcomes and sanitized SDK case outcomes.
+terminal package/test outcomes, sanitized SDK/reset case outcomes and both
+Conformance executable hashes. The reset report requires all 60 distinct passing
+cases, stable M1-RESET-001 IDs, positive controls, old-credential denials and
+teardown evidence; skipped, missing or duplicate evidence cannot pass.
 
 Only the exact `.tools/native-report/<os>.json` is uploaded, for 30 days. Raw Go
 test output is captured privately and discarded; assertion output is never
