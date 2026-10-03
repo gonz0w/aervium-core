@@ -141,6 +141,7 @@ def guest(args):
     report = {'test_id': 'M1-NATIVE-001', 'scope': 'core-components', 'passed': False,
               'os': target, 'uname': capture(['uname', '-a']).strip(),
               'python': platform.python_version(), 'core_sha': document['core']['sha'],
+              'patch_method': label((private / 'patch-method').read_text().strip()),
               'package_archives': archives}
     if target == 'FreeBSD':
         report['patch_level'] = capture(['freebsd-version', '-ku']).splitlines()

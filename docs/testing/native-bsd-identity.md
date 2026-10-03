@@ -34,7 +34,9 @@ snapshot mode, two vCPUs, 4096 MiB, no cache, no VNC-on-error and no workspace
 copyback. The baseline digest describes the retrieved builder image; it does
 not claim an upstream-signed image or a reproducible patched disk.
 
-Preparation installs base security updates and Python 3.14 plus Git as test
+Preparation installs base security updates (pkgbase or freebsd-update as
+appropriate on FreeBSD; syspatch after the boot-time kernel relink on OpenBSD)
+and Python 3.14 plus Git as test
 tools. These package repositories change over time: the report records installed
 versions and the SHA-256 of retrieved package archives before product execution,
 rather than claiming fixed package builds. Python/Git are development tooling,
