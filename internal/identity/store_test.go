@@ -4,6 +4,8 @@ package identity
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
@@ -327,6 +329,9 @@ func TestModelConstraints(t *testing.T) {
 		t.Fatal("random failure allocated key")
 	}
 }
+
+// IAM-PAGE-001: arbitrary decoding plus valid cursor round trips, MAC tampering,
+// operation/filter binding and independent-process key isolation.
 func FuzzMarker(f *testing.F) {
 	f.Add("corrupt")
 	f.Add("")
@@ -336,6 +341,30 @@ func FuzzMarker(f *testing.F) {
 		}
 		s, _ := setup(t)
 		_, _ = s.decodeMarker(value, [32]byte{})
+		binding := sha256.Sum256([]byte(value))
+		cursor := "c" + value[:min(len(value), 63)]
+		marker := s.encodeMarker(cursor, binding)
+		if got, ok := s.decodeMarker(marker, binding); !ok || got != cursor {
+			t.Fatal("IAM-PAGE-001: cursor round trip failed")
+		}
+		foreign := binding
+		foreign[0] ^= 1
+		if _, ok := s.decodeMarker(marker, foreign); ok {
+			t.Fatal("IAM-PAGE-001: foreign operation/filter binding accepted")
+		}
+		other := &Store{markerKey: s.markerKey}
+		other.markerKey[0] ^= 1
+		if _, ok := other.decodeMarker(marker, binding); ok {
+			t.Fatal("IAM-PAGE-001: foreign process marker accepted")
+		}
+		data, err := base64.RawURLEncoding.DecodeString(marker)
+		if err != nil {
+			t.Fatal("synthetic marker encoding failed")
+		}
+		data[int(binding[0])%len(data)] ^= 1
+		if _, ok := s.decodeMarker(base64.RawURLEncoding.EncodeToString(data), binding); ok {
+			t.Fatal("IAM-PAGE-001: altered marker accepted")
+		}
 	})
 }
 
