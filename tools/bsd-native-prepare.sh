@@ -56,11 +56,14 @@ case $(uname -s) in
             cat "$task_private/patch-install.log" >&2; exit 1;
         }
         echo 'Installing native Python/Git test tools and retaining package archives.'
-        PKG_CACHE="$task_private/packages" pkg_add python%3.14 git > "$task_private/packages.log" 2>&1 || {
+        PKG_CACHE="$task_private/packages" pkg_add python%3.13 git > "$task_private/packages.log" 2>&1 || {
             cat "$task_private/packages.log" >&2; exit 1;
         }
+        command -v python3.13 > /dev/null || { cat "$task_private/packages.log" >&2; exit 1; }
         ;;
     *) exit 1 ;;
 esac
-command -v python3.14 > /dev/null
+if [ "$(uname -s)" = FreeBSD ]; then
+    command -v python3.14 > /dev/null
+fi
 echo 'Native patch/package preparation succeeded; reboot required before tests.'

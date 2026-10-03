@@ -31,13 +31,13 @@ product tests the host checks the downloaded anyvm helper against SHA-256
 `40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d`
 and records the exact baseline qcow2 digest and QEMU version. The VM uses
 snapshot mode, two vCPUs, 4096 MiB, no cache, no VNC-on-error and no workspace
-copyback. The baseline digest describes the retrieved builder image; it does
+sync/copyback. The host sends only verified tracked files and the input manifest
+over SSH; Git metadata, runner temporary files and ignored fixtures stay out. The baseline digest describes the retrieved builder image; it does
 not claim an upstream-signed image or a reproducible patched disk.
 
 Preparation installs base security updates (pkgbase or freebsd-update as
 appropriate on FreeBSD; syspatch after the boot-time kernel relink on OpenBSD)
-and Python 3.14 plus Git as test
-tools. These package repositories change over time: the report records installed
+and Python 3.14 (FreeBSD) / 3.13 (OpenBSD) plus Git as test tools. These package repositories change over time: the report records installed
 versions and the SHA-256 of retrieved package archives before product execution,
 rather than claiming fixed package builds. Python/Git are development tooling,
 with PSF/GPL-2.0 licenses; neither enters the Core binary. Base updates use the

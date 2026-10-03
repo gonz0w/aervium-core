@@ -19,19 +19,18 @@ jobs:
           persist-credentials: false
       - name: Stage clean candidate provenance
         run: python3 tools/native-evidence.py stage
-      - name: Prepare patched FreeBSD VM
+      - name: Boot isolated FreeBSD VM
         uses: vmactions/freebsd-vm@a2f9a41fa97f6848b8c3b791087dfcdaa5b473ff # v1.5.8
         with:
           release: '15.1'
           arch: amd64
           cpu: 2
           mem: 4096
-          sync: tar
+          sync: 'no'
           copyback: false
           disable-cache: true
           data-dir: ${{ runner.temp }}/bsdcloud-vm
-          run: sh tools/bsd-native-prepare.sh
-      - name: Record image, reboot and execute native product tests
+      - name: Verify sources, patch, reboot and execute native product tests
         env:
           VM_DATA: ${{ runner.temp }}/bsdcloud-vm
         run: python3 tools/native-evidence.py execute --os FreeBSD --vm-data "$VM_DATA" --actions-dir "$RUNNER_WORKSPACE/../_actions"
@@ -56,19 +55,18 @@ jobs:
           persist-credentials: false
       - name: Stage clean candidate provenance
         run: python3 tools/native-evidence.py stage
-      - name: Prepare patched OpenBSD VM
+      - name: Boot isolated OpenBSD VM
         uses: vmactions/openbsd-vm@5f7b2c933b8846a138361d6843c52af4bef5d945 # v1.4.8
         with:
           release: '7.9'
           arch: amd64
           cpu: 2
           mem: 4096
-          sync: tar
+          sync: 'no'
           copyback: false
           disable-cache: true
           data-dir: ${{ runner.temp }}/bsdcloud-vm
-          run: sh tools/bsd-native-prepare.sh
-      - name: Record image, reboot and execute native product tests
+      - name: Verify sources, patch, reboot and execute native product tests
         env:
           VM_DATA: ${{ runner.temp }}/bsdcloud-vm
         run: python3 tools/native-evidence.py execute --os OpenBSD --vm-data "$VM_DATA" --actions-dir "$RUNNER_WORKSPACE/../_actions"

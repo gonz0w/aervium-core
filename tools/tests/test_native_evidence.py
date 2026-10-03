@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Failure/redaction and candidate-integrity regressions for native evidence."""
 import importlib.util
+import io
 import json
 import tempfile
+import tarfile
 import unittest
 from pathlib import Path
 
@@ -60,6 +62,19 @@ class NativeEvidenceTests(unittest.TestCase):
         report['cases'].pop(0)
         with self.assertRaises(ValueError):
             NATIVE.sdk_summary(report)
+
+    def test_source_transfer_excludes_git_credentials_caches_and_fixtures(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'main.go').write_text('package main\n')
+            (root / '.git').mkdir()
+            (root / '.git/credentials').write_text('private checkout credential')
+            (root / 'credentials.json').write_text('private bootstrap fixture')
+            candidate = {'sha': 'a' * 40, 'files': {'main.go': NATIVE.digest(root / 'main.go')}}
+            data = NATIVE.source_archive(root, candidate, {'core': candidate, 'conformance': None})
+            with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+                self.assertEqual(archive.getnames(), ['main.go', '.tools/native-input.json'])
+            self.assertNotIn(b'private', data)
 
 
 if __name__ == '__main__':

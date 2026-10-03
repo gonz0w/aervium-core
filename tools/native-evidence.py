@@ -8,6 +8,7 @@ Core runtime dependency.
 """
 import argparse
 import hashlib
+import io
 import json
 import os
 import platform
@@ -15,6 +16,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tarfile
 import time
 from pathlib import Path
 
@@ -22,8 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ANYVM_SHA = '40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d'
 PHASE = 'arguments'
 TARGETS = {
-    'FreeBSD': {'release': '15.1', 'action': 'a2f9a41fa97f6848b8c3b791087dfcdaa5b473ff', 'builder': '2.2.8'},
-    'OpenBSD': {'release': '7.9', 'action': '5f7b2c933b8846a138361d6843c52af4bef5d945', 'builder': '2.1.0'},
+    'FreeBSD': {'release': '15.1', 'action': 'a2f9a41fa97f6848b8c3b791087dfcdaa5b473ff', 'builder': '2.2.8', 'python': 'python3.14'},
+    'OpenBSD': {'release': '7.9', 'action': '5f7b2c933b8846a138361d6843c52af4bef5d945', 'builder': '2.1.0', 'python': 'python3.13'},
 }
 
 
@@ -68,7 +70,7 @@ def verify_snapshot(root, candidate):
 
 def label(value):
     # Allow only fixed test/package identifiers, never output from test logs.
-    if not isinstance(value, str) or len(value) > 240 or not re.fullmatch(r'[A-Za-z0-9_./:+%=#-]+', value):
+    if not isinstance(value, str) or len(value) > 240 or not re.fullmatch(r'[A-Za-z0-9_./:+%=#~-]+', value):
         raise ValueError('unsafe evidence label')
     if re.search(r'(?:AKIA|ASIA)[A-Z0-9]{16}|github_pat_|gh[pousr]_', value):
         raise ValueError('credential-like evidence label')
@@ -129,15 +131,18 @@ def guest(args):
     if target != args.os or platform.machine() != 'amd64':
         raise ValueError('unexpected native target')
     document = json.loads((ROOT / '.tools/native-input.json').read_text())
+    PHASE = 'guest-source-manifest'
     verify_snapshot(ROOT, document['core'])
     if bool(args.conformance) != bool(document['conformance']):
         raise ValueError('missing conformance candidate')
     private = ROOT / '.tools/native-private'
     private.mkdir(exist_ok=True)
+    PHASE = 'guest-package-digests'
     packages = sorted((private / 'packages').rglob('*'))
     archives = [{'name': label(path.name), 'sha256': digest(path)} for path in packages if path.is_file()]
     if not archives:
         raise ValueError('retrieved package digests missing')
+    PHASE = 'guest-os-provenance'
     report = {'test_id': 'M1-NATIVE-001', 'scope': 'core-components', 'passed': False,
               'os': target, 'uname': capture(['uname', '-a']).strip(),
               'python': platform.python_version(), 'core_sha': document['core']['sha'],
@@ -152,6 +157,7 @@ def guest(args):
         if capture(['syspatch', '-c']).strip():
             raise ValueError('unapplied OpenBSD patches remain')
     PHASE = 'guest-toolchain-bootstrap'
+    PHASE = 'guest-foundation-smoke'
     capture(['sh', 'tools/bsd-foundation-smoke.sh', target])
     capture([sys.executable, 'tools/bootstrap-go.py'])
     report['go'] = capture(['sh', 'tools/go.sh', 'version']).strip()
@@ -188,15 +194,39 @@ def guest(args):
     (ROOT / '.tools/native-guest.json').write_text(json.dumps(report) + '\n')
 
 
-def ssh(os_name, command, timeout=1800, check=True):
+def ssh(os_name, command, timeout=1800, check=True, data=None):
     result = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', os_name.lower(), command],
-                            capture_output=True, timeout=timeout)
+                            capture_output=True, timeout=timeout, input=data)
     if check and result.returncode:
+        if PHASE == 'host-native-preparation':
+            # Base/package setup occurs before any product credentials exist.
+            print(result.stderr[:8192].decode('utf-8', errors='replace'), file=sys.stderr)
         for line in result.stderr.decode('utf-8', errors='replace').splitlines():
             if re.fullmatch(r'Native evidence gate failed during [a-z-]+\.', line):
                 print(line, file=sys.stderr)
         raise ValueError('native SSH command failed')
     return result
+
+
+def source_archive(root, candidate, manifest=None):
+    """Never copy .git, caches, runner temporaries or any untracked fixtures."""
+    verify_snapshot(root, candidate)
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode='w') as archive:
+        for name in sorted(candidate['files']):
+            archive.add(root / name, arcname=name, recursive=False)
+        if manifest is not None:
+            encoded = (json.dumps(manifest) + '\n').encode()
+            info = tarfile.TarInfo('.tools/native-input.json')
+            info.size, info.mode = len(encoded), 0o600
+            archive.addfile(info, io.BytesIO(encoded))
+    return data.getvalue()
+
+
+def transfer(os_name, root, candidate, manifest=None):
+    directory = shlex.quote(str(root.resolve()))
+    ssh(os_name, 'mkdir -p ' + directory + ' && tar -xf - -C ' + directory,
+        timeout=120, data=source_archive(root, candidate, manifest))
 
 
 def execute(args):
@@ -213,6 +243,13 @@ def execute(args):
     host = {**TARGETS[args.os], 'anyvm_version': '0.7.2', 'anyvm_sha256': ANYVM_SHA,
             'baseline_qcow2_sha256': digest(images[0]), 'cpu': 2, 'memory_mib': 4096,
             'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
+    manifest = json.loads((ROOT / '.tools/native-input.json').read_text())
+    PHASE = 'host-verified-source-transfer'
+    transfer(args.os, ROOT, manifest['core'], manifest)
+    if args.conformance:
+        transfer(args.os, args.conformance, manifest['conformance'])
+    PHASE = 'host-native-preparation'
+    ssh(args.os, 'cd ' + shlex.quote(str(ROOT)) + ' && sh tools/bsd-native-prepare.sh')
     before = ssh(args.os, '/sbin/sysctl -n kern.boottime', timeout=30).stdout
     PHASE = 'host-patched-reboot'
     ssh(args.os, '/sbin/shutdown -r now', timeout=30, check=False)
@@ -224,7 +261,7 @@ def execute(args):
             break
     else:
         raise ValueError('patched VM did not reboot before deadline')
-    command = ['python3.14', str(ROOT / 'tools/native-evidence.py'), 'guest', '--os', args.os]
+    command = [TARGETS[args.os]['python'], str(ROOT / 'tools/native-evidence.py'), 'guest', '--os', args.os]
     if args.conformance:
         command += ['--conformance', str(args.conformance.resolve())]
     PHASE = 'host-guest-execution'
