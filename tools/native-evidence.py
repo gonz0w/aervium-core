@@ -181,6 +181,41 @@ def isolation_summary(report):
     return summary
 
 
+def recovery_summary(report):
+    summary = client_summary(report, 77)
+    cases = summary['cases']
+    names = {case['name'] for case in cases}
+    required = {'bootstrap-positive-control', 'user-policy-positive-control',
+                'role-policy-positive-control', 'public-object-cleanup',
+                'process-stop', 'fixture-removal', 'operator-root-cleanup'}
+    actions = ('CreateUser', 'CreateRole', 'CreateAccessKey', 'PutUserPolicy',
+               'PutRolePolicy', 'UpdateAssumeRolePolicy', 'DeleteUser', 'DeleteRole')
+    for action in actions:
+        required.update('precommit-' + action + '-' + suffix for suffix in (
+            'truncated-wire-rejected', 'public-state-preserved'))
+        required.add('postcommit-' + action + '-withheld-once')
+        if action != 'CreateAccessKey':
+            required.add('postcommit-' + action + '-reconciled')
+    for action in ('PutUserPolicy', 'PutRolePolicy', 'UpdateAssumeRolePolicy'):
+        required.update('postcommit-' + action + '-' + suffix for suffix in (
+            'deny-observed', 'restored', 'positive-control'))
+    required.update(('postcommit-CreateUser-retry-is-duplicate',
+                     'postcommit-CreateRole-retry-is-duplicate',
+                     'postcommit-DeleteUser-recreate-new-id',
+                     'postcommit-DeleteRole-recreate-new-id',
+                     'lost-key-identified-by-metadata', 'lost-key-commit-positive-control',
+                     'lost-key-secret-not-redisclosed', 'retry-create-allocates-distinct-key',
+                     'lost-and-retry-consume-two-slots', 'lost-key-counts-toward-quota',
+                     'orphan-key-deleted', 'retry-key-deleted', 'orphan-key-now-rejected',
+                     'retry-key-now-rejected', 'fresh-key-rotation',
+                     'fresh-key-does-not-reuse-secret', 'fresh-key-positive-control',
+                     'fresh-key-list-still-no-secret'))
+    if (len(names) != 77 or not required.issubset(names)
+            or any(case['id'] != 'IAM-ATOMIC-001' for case in cases)):
+        raise GateError('incomplete native response-recovery evidence')
+    return summary
+
+
 def stage(args):
     document = {'core': snapshot(ROOT), 'conformance': None}
     if args.conformance:
@@ -266,9 +301,14 @@ def guest(args):
         report['isolation_binary_sha256'] = digest(companion / 'bin/isolation-probe')
         report['isolation'] = isolation_summary(json.loads(capture([
             str(companion / 'bin/isolation-probe'), '-server', str(ROOT / 'bin/bsdcloud-dev')], companion, timeout=300)))
+        PHASE = 'guest-recovery-build-probe'
+        capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/recovery-probe', './cmd/recovery-probe'], companion)
+        report['recovery_binary_sha256'] = digest(companion / 'bin/recovery-probe')
+        report['recovery'] = recovery_summary(json.loads(capture([
+            str(companion / 'bin/recovery-probe'), '-server', str(ROOT / 'bin/bsdcloud-dev')], companion, timeout=300)))
         report['conformance_sha'] = document['conformance']['sha']
         report['sdk_go_sum_sha256'] = digest(companion / 'go.sum')
-        report['scope'] = 'core-components-sdk-operator-reset-isolation'
+        report['scope'] = 'core-components-sdk-operator-reset-isolation-recovery'
     report['passed'] = True
     (ROOT / '.tools/native-guest.json').write_text(json.dumps(report) + '\n')
 
