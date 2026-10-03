@@ -25,6 +25,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gonz0w/bsdcloud-core/internal/identity"
@@ -42,12 +43,23 @@ type Config struct {
 type synchronizedWriter struct {
 	mu     sync.Mutex
 	writer io.Writer
+	state  atomic.Int32 // 0: unproven, 1: last write accepted, 2: last write failed
 }
 
 func (w *synchronizedWriter) Write(data []byte) (int, error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	return w.writer.Write(data)
+	accepted := false
+	defer func() {
+		if accepted {
+			w.state.Store(1)
+		} else {
+			w.state.Store(2)
+		}
+	}()
+	n, err := w.writer.Write(data)
+	accepted = err == nil && n == len(data)
+	return n, err
 }
 
 // Info may be printed to identify endpoints and the protected bundle location.
@@ -81,6 +93,7 @@ type Server struct {
 	dir      string
 	once     sync.Once
 	closeErr error
+	ready    atomic.Bool
 }
 
 var accountPattern = regexp.MustCompile(`^[0-9]{12}$`)
@@ -157,7 +170,9 @@ func Start(config Config) (*Server, error) {
 		if err != nil {
 			return nil, err
 		}
-		server := &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,
+		health := &healthHandler{query: handler, state: state, audit: sharedAudit, ready: &s.ready,
+			account: bundle.Account, region: bundle.Region, service: service, host: listener.Addr().String()}
+		server := &http.Server{Handler: health, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,
 			WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: queryapi.MaxHeaderBytes,
 			TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12, Certificates: []tls.Certificate{certificate}},
 			// Protocol/parser errors must not print raw requests or recovered values.
@@ -183,10 +198,12 @@ func Start(config Config) (*Server, error) {
 	}
 	s.Info = Info{Account: bundle.Account, Region: bundle.Region, IAMEndpoint: bundle.IAMEndpoint,
 		STSEndpoint: bundle.STSEndpoint, BundlePath: bundlePath}
+	s.ready.Store(true)
 	for i, server := range s.servers {
 		listener := listeners[i]
 		go func() {
 			if err := server.ServeTLS(listener, "", ""); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				s.ready.Store(false)
 				errorChannel <- errors.New("a developer listener failed")
 			}
 		}()
@@ -198,6 +215,7 @@ func Start(config Config) (*Server, error) {
 // Close stops both listeners and removes this process's temporary bundle.
 func (s *Server) Close(ctx context.Context) error {
 	s.once.Do(func() {
+		s.ready.Store(false)
 		var failures []error
 		for _, server := range s.servers {
 			if err := server.Shutdown(ctx); err != nil {

@@ -1,6 +1,6 @@
 # M1 identity probe implementation matrix
 
-Status: developer snapshot, 2026-10-02. Approved scope: Core PR #4. This implements steps 1–3,
+Status: developer snapshot, 2026-10-03. Approved scope: Core PR #4. This implements steps 1–3,
 with C0 implementation evidence only; no released C1/C2 compatibility claim.
 
 | Surface | Implemented behavior | Evidence / remaining work |
@@ -16,6 +16,7 @@ with C0 implementation evidence only; no released C1/C2 compatibility claim.
 | UpdateAssumeRolePolicy | Strict trust grammar, immutable user-ID bindings, root delegation and only StringEquals ExternalId | SDK replacement/deny/ExternalId/deleted-user cases; malformed preservation and trust-parser fuzzing |
 | PutRolePolicy / GetRolePolicy / ListRolePolicies / DeleteRolePolicy | Encoded text preservation, exact resources, deny precedence, aggregate quota and bound pagination | Independent SDK operation cases; quota/rollback/live session authorization components |
 | Bootstrap / audit / bounds | Per-process owner-only fixture; CA trust, cleanup/reset; redacted fail-closed audit; 1 MiB body, 16 KiB header/URI, 64 handlers/listener; 100 users and roles each, two keys/user, ten policies/identity, 64 statements/policy, 1,000 sessions | Lifecycle, concurrent audit, failure-injection and saturation tests |
+| Operator health / counters | Unsigned exact-host TLS GET `/health` on both loopback listeners; readiness and last audit admission status; aggregate state counts and fixed action/rejection/latency buckets; shared 64-slot handler bound | M1-AUDIT-001 components and independent operator probe; expiry counts, audit failure/recovery, snapshot isolation, saturation and redaction regressions; 180 combined local cases |
 | BSD targets | FreeBSD amd64/arm64 and OpenBSD amd64 compile | Patched native runtime evidence pending |
 | Client/release gates | Official SDK local identity/user/key/policy/role/session lifecycle and negative probes | AWS CLI, bounded AWS reference approval/run, native BSD and measured performance pending |
 
@@ -23,4 +24,4 @@ Errors are explicitly modeled developer behavior; exact AWS error/status
 observations remain open in the TDD. Issued-session expiry/reclamation and local role invalidation differences are recorded in the runbook. Terraform C3 and production/C4 stay deferred.
 See the [runbook](../testing/developer-identity-probe.md) for reproducible local use.
 
-All implemented operations remain a C0 developer snapshot. Health/counter, patched native BSD, CLI, live reference and performance release evidence remains pending.
+All implemented operations remain a C0 developer snapshot. Health/counter and audit-redaction evidence is local; patched native BSD, CLI, live reference and performance release evidence remains pending.
