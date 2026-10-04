@@ -20,9 +20,8 @@ and do not start the developer TLS process.
 | Conformance internal/probe | FuzzUniqueJSON | M1-QUERY-002 / M1-AUDIT-001: bounded protected-fixture duplicate-key/nesting admission |
 | Conformance internal/probe | FuzzQueryErrorEnvelope | M1-ERROR-001 / M1-QUERY-002: bounded synthetic error XML admission with service, code, status-class/type and request-ID binding; introduced by [Conformance PR #29](https://github.com/gonz0w/bsdcloud-conformance/pull/29) |
 
-The additional Conformance target is part of the reviewed Query error-check
-change in PR #29; merge that implementation before expecting the target in the
-Conformance main branch. Its [focused contract](https://github.com/gonz0w/bsdcloud-conformance/blob/4636687598df42c50073fdc15d965291b25ad327/docs/testing/query-error-contract.md)
+The additional Conformance target was maintainer-reviewed and merged in Query
+error-check PR #29 at `d443899fa46dfd2d79d1ca6fc7dddbf1c06ea916`. Its [focused contract](https://github.com/gonz0w/bsdcloud-conformance/blob/4636687598df42c50073fdc15d965291b25ad327/docs/testing/query-error-contract.md)
 documents exact current-developer assertions and their limits. It exercises only
 synthetic client-side XML admission, not product serialization, a live failure
 response or AWS equivalence. Core imports and network calls are absent.
@@ -84,8 +83,10 @@ Do not delete a newly generated testdata/fuzz regression with a cleanup command.
 The added ARN/XML targets and strengthened marker target close inventory gaps.
 All nine then-declared targets passed the [recorded extended checkpoint run](M1-release-fuzz-evidence-2026-10-03.md)
 on 2026-10-03. That immutable historical evidence does not cover the later
-FuzzQueryErrorEnvelope target or its source revision. Its 30-second developer
-run does not close the ten-minute gate. This does not claim final release acceptance.
+FuzzQueryErrorEnvelope target or its source revision. The new target separately
+passed a [recorded ten-minute checkpoint](M1-query-error-fuzz-evidence-2026-10-04.md)
+on 2026-10-04, with fresh-cache source/toolchain/corpus verification. These dated
+records remain separate; maintainer review and final release acceptance stay open.
 Refresh all ten targets against the final reviewed candidates, alongside final native
 SDK/operator, CLI/reference, traceability and performance evidence. M1 and C1/C2
 release claims remain open until their separate gates are satisfied.
