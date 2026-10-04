@@ -125,6 +125,9 @@ This checkpoint does not close final-candidate or dedicated performance gates.
 
 ## Foundation checks
 
+The [disposable Git fixture regression](docs/testing/foundation-git-fixtures.md)
+checks strict cleanup without background maintenance writers.
+
 Development tools install inside the ignored `.tools/` directory. Python 3.14.7
 is pinned for CI; PyYAML, actionlint, ShellCheck, and Gitleaks have version and checksum pins.
 

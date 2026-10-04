@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SOURCE = Path(__file__).resolve().parents[2]
 
@@ -18,6 +19,10 @@ class FoundationTests(unittest.TestCase):
         self.repo = Path(self.temp.name) / "repo"
         shutil.copytree(SOURCE, self.repo, ignore=shutil.ignore_patterns(".git", ".tools", "__pycache__", "bin", "dist"))
         self.git("init", "-b", "main")
+        # TemporaryDirectory cleanup must not race detached Git object writers.
+        # Local settings also override developer/runner global auto thresholds.
+        self.git("config", "maintenance.auto", "false")
+        self.git("config", "gc.auto", "0")
         self.git("config", "user.name", "Test Author")
         self.git("config", "user.email", "author@example.invalid")
         self.git("config", "commit.gpgsign", "false")
@@ -42,6 +47,20 @@ class FoundationTests(unittest.TestCase):
             args.append("-s")
         self.git(*args)
         return self.git("rev-parse", "HEAD")
+
+    def test_commits_do_not_launch_background_maintenance(self):
+        # A developer/runner global configuration must not enable asynchronous
+        # object writers in a disposable repository that is immediately removed.
+        global_config = Path(self.temp.name) / "global.gitconfig"
+        global_config.write_text("[maintenance]\n\tauto = true\n[gc]\n\tauto = 1\n")
+        trace = Path(self.temp.name) / "git.trace"
+        with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(global_config),
+                                          "GIT_TRACE": str(trace)}):
+            self.commit("test: commit disposable fixture", signoff=True)
+            self.assertNotIn("maintenance run --auto", trace.read_text())
+            self.assertNotIn("gc --auto", trace.read_text())
+            self.assertEqual(self.git("config", "--get", "maintenance.auto"), "false")
+            self.assertEqual(self.git("config", "--get", "gc.auto"), "0")
 
     def test_committed_whitespace_is_rejected_without_staged_changes(self):
         (self.repo / "probe.py").write_text("value = 1   \n")
