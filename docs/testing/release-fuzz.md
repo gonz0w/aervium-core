@@ -117,8 +117,9 @@ on 2026-10-04, with fresh-cache source/toolchain/corpus verification. These date
 records remain separate. The later success-envelope target independently passed
 its [ten-minute checkpoint](M1-query-success-fuzz-evidence-2026-10-04.md); those three historical runs do not constitute one
 eleven-target candidate run. The current checkpoint above supplies that full
-inventory at its separately recorded exact merged pair. All dated checkpoint evidence is maintainer-reviewed;
-final release acceptance stays open.
+inventory at its separately recorded exact merged pair. The three historical
+checkpoints are maintainer-reviewed; the current eleven-target evidence awaits
+maintainer review. Final release acceptance stays open.
 Refresh all eleven targets against the final reviewed candidates, alongside final native
 SDK/operator, CLI/reference, traceability and performance evidence. M1 and C1/C2
 release claims remain open until their separate gates are satisfied.
