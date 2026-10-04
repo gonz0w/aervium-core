@@ -44,7 +44,10 @@ and the error-envelope target separately passed its
 Those historical records exclude the new success validator, which separately passed
 its [ten-minute checkpoint](docs/testing/M1-query-success-fuzz-evidence-2026-10-04.md). The evidence
 was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/bsdcloud-core/pull/31);
-the final eleven-target refresh remains open.
+all eleven targets now pass the [current merged-checkpoint refresh](docs/testing/M1-release-fuzz-evidence-2026-10-04.md)
+in one sequential run: 368,727,058 executions and at least 605 mutation seconds
+per target. Source/toolchain/log/corpus verification passes. Intentional final
+release-candidate acceptance remains open.
 
 The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/3623a79823a636b8d60457e961edc83bfc4d739d/docs/testing/M1-operation-traceability.md) maps each operation to
 positive/negative cases, decoded field relationships and public effects. Merged
