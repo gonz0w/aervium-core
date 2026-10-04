@@ -39,8 +39,9 @@ The [release fuzz inventory](docs/testing/release-fuzz.md) maps eight Core targe
 and two Conformance targets to the approved test plan, including the new Query
 error-envelope validator in Conformance PR #29. The nine then-declared targets passed
 [recorded ten-minute checkpoint runs](docs/testing/M1-release-fuzz-evidence-2026-10-03.md).
-That historical checkpoint does not cover the new validator. Its extended run,
-maintainer review and final-candidate refresh remain separate gates.
+That historical checkpoint does not cover the new validator, which separately passed
+a [recorded ten-minute checkpoint](docs/testing/M1-query-error-fuzz-evidence-2026-10-04.md).
+Maintainer evidence review and the final ten-target candidate refresh remain separate gates.
 
 ## Foundation checks
 
