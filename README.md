@@ -19,7 +19,7 @@ AWS API-compatible cloud control plane and BSD-native infrastructure orchestrati
 See `docs/` and the program foundation package.
 
 The [approved M1 design](docs/milestones/M1-compatibility-identity/README.md)
-defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The merged candidates passed the full native BSD SDK/operator lane on 2026-10-03; the [reviewed evidence](docs/testing/M1-native-evidence-2026-10-03.md) identifies exact revisions and remaining release gates. Reset/isolation/failure operator scenarios are implemented and have passing checkpoint evidence. CLI, reference, measured performance and final-candidate acceptance remain open.
+defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The latest merged candidates passed the full native BSD SDK/operator lane on 2026-10-04; the [verified evidence](docs/testing/M1-native-evidence-2026-10-04.md) identifies exact revisions and remaining release gates. All 788 separate client/operator cases pass per OS, including reset, isolation, recovery, unprivileged startup and distinct-revision upgrade/rollback. CLI, reference, measured performance and final-candidate acceptance remain open.
 
 ## Development
 
@@ -98,7 +98,7 @@ with unchanged calls, resource allocations, ordered report cases/schema and pins
 Same-host expiration bounds allow whole-second serialization; remote clock skew,
 reference equivalence and final candidate acceptance remain separate.
 
-Proposed [Conformance PR #38](https://github.com/gonz0w/bsdcloud-conformance/pull/38)
+Maintainer-merged [Conformance PR #38](https://github.com/gonz0w/bsdcloud-conformance/pull/38)
 strengthens [thirteen lifecycle field cases](https://github.com/gonz0w/bsdcloud-conformance/blob/48b0a6f4b4d3e9dc146317d314d66ec9660ff1cb/docs/testing/sdk-field-contract.md#lifecycle-reads-and-recreation).
 Authorized User/Role reads preserve complete known fields; caller identity
 remains exact after policy denial or source-key deactivation. User/key recreation
@@ -107,7 +107,18 @@ ARNs. All six successful primary SDK GetCallerIdentity calls share configured
 account and independent user/session expectations. All 180 cases and full local
 quality pass against reviewed Core `a7d7c80ea5052b81003bf31c336679c79677fdf9`,
 with unchanged requests, resources, ordered report cases/schema and pins.
-Maintainer review, remaining inputs/defaults and final acceptance remain pending.
+Remaining inputs/defaults and final acceptance remain pending.
+
+The [2026-10-04 native checkpoint](docs/testing/M1-native-evidence-2026-10-04.md)
+executes all current assertions at merged Core
+`6103870188939e422aa22fe62979cbe3d27ab4dd` and Conformance
+`97dfeec0b77b1fd773477b6aec9e44131c88497f` on patched FreeBSD 15.1 and OpenBSD 7.9.
+Each OS passes 192 current Core tests, 157 earlier Core tests, 485 Conformance
+tests and all 788 client/operator cases. Six explicit Conformance integration
+skips comprise five separately executed operator suites and deferred performance.
+FreeBSD current/earlier Core race tests pass; OpenBSD race is unsupported.
+The aggregate summary records verified source, artifact, report and binary hashes.
+This checkpoint does not close final-candidate or dedicated performance gates.
 
 ## Foundation checks
 
