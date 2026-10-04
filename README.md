@@ -42,15 +42,23 @@ targets passed [recorded ten-minute checkpoint runs](docs/testing/M1-release-fuz
 and the error-envelope target separately passed its
 [recorded ten-minute checkpoint](docs/testing/M1-query-error-fuzz-evidence-2026-10-04.md).
 Those historical records exclude the new success validator, which separately passed
-its [ten-minute checkpoint](docs/testing/M1-query-success-fuzz-evidence-2026-10-04.md). Maintainer evidence review
-and the final eleven-target refresh remain open.
+its [ten-minute checkpoint](docs/testing/M1-query-success-fuzz-evidence-2026-10-04.md). The evidence
+was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/bsdcloud-core/pull/31);
+the final eleven-target refresh remains open.
 
-The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/12c27720527272f83a5205c923cada967bf8ebac/docs/testing/M1-operation-traceability.md) maps each operation to
+The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/493d672022bcb571cdd74bd27196ae835a2df40f/docs/testing/M1-operation-traceability.md) maps each operation to
 positive/negative cases, decoded field relationships and public effects. Merged
 Conformance PR #30 strengthens SDK errors and policy/key paging. Merged PR #31
 adds [complete success-envelope checks and selected defaults](https://github.com/gonz0w/bsdcloud-conformance/blob/12c27720527272f83a5205c923cada967bf8ebac/docs/testing/query-success-contract.md),
 preserving existing reports. Remaining input/default combinations, reference and
 final candidate acceptance stay open; dedicated amd64 performance is deferred.
+
+Proposed [Conformance PR #33](https://github.com/gonz0w/bsdcloud-conformance/pull/33) adds
+[bounded multi-page ListUsers checks](https://github.com/gonz0w/bsdcloud-conformance/blob/493d672022bcb571cdd74bd27196ae835a2df40f/docs/testing/user-pagination-contract.md):
+known first/next/final pages, complete fields, cursor/filter bindings, page-size
+limits, empty results and public restoration. All 180 existing cases pass locally
+with unchanged ordered names/schema and SDK pins. Maintainer review and final
+native/reference acceptance remain open.
 
 ## Foundation checks
 

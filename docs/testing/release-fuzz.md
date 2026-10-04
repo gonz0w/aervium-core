@@ -34,7 +34,10 @@ separates wire admission from decoded SDK value relationships and documents its
 harness limits. It uses independent synthetic fixtures without Core imports or
 network calls. Its [recorded ten-minute checkpoint](M1-query-success-fuzz-evidence-2026-10-04.md) passed
 on the exact merged sources, with fresh-cache source/toolchain/corpus verification.
-Maintainer evidence review and final-candidate acceptance remain pending.
+The aggregate evidence was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/bsdcloud-core/pull/31)
+at `a8d8ec02f6576d7ded1bc9e40689e7851cd03ac1`; Conformance checkpoint docs merged
+in [PR #32](https://github.com/gonz0w/bsdcloud-conformance/pull/32) at
+`d0f4df4c52c9ebac53eca4da20d092f039475fd0`. Final-candidate acceptance remains pending.
 
 XML fuzzing maps arbitrary bytes to valid XML 1.0 text independently of the
 serializer, then exercises the product response writers. It checks the entire
@@ -99,7 +102,8 @@ passed a [recorded ten-minute checkpoint](M1-query-error-fuzz-evidence-2026-10-0
 on 2026-10-04, with fresh-cache source/toolchain/corpus verification. These dated
 records remain separate. The later success-envelope target independently passed
 its [ten-minute checkpoint](M1-query-success-fuzz-evidence-2026-10-04.md); these runs do not constitute one
-eleven-target candidate run. Maintainer evidence review and final release acceptance stay open.
+eleven-target candidate run. All dated checkpoint evidence is maintainer-reviewed;
+final release acceptance stays open.
 Refresh all eleven targets against the final reviewed candidates, alongside final native
 SDK/operator, CLI/reference, traceability and performance evidence. M1 and C1/C2
 release claims remain open until their separate gates are satisfied.
