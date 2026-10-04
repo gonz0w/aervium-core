@@ -18,6 +18,14 @@ and do not start the developer TLS process.
 | Core internal/policy | FuzzResourceARN | IAM-ID-001 / IAM-POLICY-001/002: independent exact-resource grammar oracle, name/path boundaries, JSON-safe policy admission and exact-resource/account isolation |
 | Core internal/identity | FuzzMarker | IAM-PAGE-001: arbitrary decoding plus valid cursor round trips, altered payload/tag rejection, wrong operation/filter bindings and independent process-key rejection |
 | Conformance internal/probe | FuzzUniqueJSON | M1-QUERY-002 / M1-AUDIT-001: bounded protected-fixture duplicate-key/nesting admission |
+| Conformance internal/probe | FuzzQueryErrorEnvelope | M1-ERROR-001 / M1-QUERY-002: bounded synthetic error XML admission with service, code, status-class/type and request-ID binding; introduced by [Conformance PR #29](https://github.com/gonz0w/bsdcloud-conformance/pull/29) |
+
+The additional Conformance target is part of the reviewed Query error-check
+change in PR #29; merge that implementation before expecting the target in the
+Conformance main branch. Its [focused contract](https://github.com/gonz0w/bsdcloud-conformance/blob/4636687598df42c50073fdc15d965291b25ad327/docs/testing/query-error-contract.md)
+documents exact current-developer assertions and their limits. It exercises only
+synthetic client-side XML admission, not product serialization, a live failure
+response or AWS equivalence. Core imports and network calls are absent.
 
 XML fuzzing maps arbitrary bytes to valid XML 1.0 text independently of the
 serializer, then exercises the product response writers. It checks the entire
@@ -35,7 +43,8 @@ and authorization tests supply their semantic assertions.
 ## PR and release runs
 
 `make go-quality` runs all eight Core targets for 30 seconds each with pinned Go
-and at most four fuzz workers. The existing Conformance quality run is separate.
+and at most four fuzz workers. Conformance separately runs FuzzUniqueJSON for
+10 seconds and the new FuzzQueryErrorEnvelope for 30 seconds with four workers.
 Passing these bounded runs does not close the ten-minute release gate.
 
 For release evidence, use reviewed clean exact Core and Conformance candidates
@@ -48,9 +57,9 @@ sh tools/go.sh version
 sh tools/go.sh test ./internal/policy -run '^$' -fuzz '^FuzzResourceARN$' -fuzztime=10m -parallel=4 -timeout=15m
 ```
 
-Repeat with each package/target above, including Conformance FuzzUniqueJSON.
-Run sequentially with bounded workers, not nine concurrent four-worker commands.
-The nine targets require at least 90 minutes of actual fuzz time, plus compile,
+Repeat with each package/target above, including both Conformance targets.
+Run sequentially with bounded workers, not ten concurrent four-worker commands.
+The ten targets require at least 100 minutes of actual fuzz time, plus compile,
 seed and minimization overhead. Configure an outer deadline that allows ten
 minutes of fuzzing per target plus startup/minimization overhead; do not treat a
 command killed by its deadline or a short seed-only run as a pass.
@@ -73,8 +82,10 @@ Do not delete a newly generated testdata/fuzz regression with a cleanup command.
 ## Acceptance limits
 
 The added ARN/XML targets and strengthened marker target close inventory gaps.
-All nine targets passed the [recorded extended checkpoint run](M1-release-fuzz-evidence-2026-10-03.md)
-on 2026-10-03. This does not claim final release acceptance. Refresh
-all targets against the final reviewed candidates, alongside final native
+All nine then-declared targets passed the [recorded extended checkpoint run](M1-release-fuzz-evidence-2026-10-03.md)
+on 2026-10-03. That immutable historical evidence does not cover the later
+FuzzQueryErrorEnvelope target or its source revision. Its 30-second developer
+run does not close the ten-minute gate. This does not claim final release acceptance.
+Refresh all ten targets against the final reviewed candidates, alongside final native
 SDK/operator, CLI/reference, traceability and performance evidence. M1 and C1/C2
 release claims remain open until their separate gates are satisfied.
