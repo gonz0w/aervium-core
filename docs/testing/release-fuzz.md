@@ -22,7 +22,7 @@ and do not start the developer TLS process.
 
 The additional Conformance target is part of the reviewed Query error-check
 change in PR #29; merge that implementation before expecting the target in the
-Conformance main branch. Its [focused contract](https://github.com/gonz0w/bsdcloud-conformance/blob/a94c46ffef172776bceb2edee3cd4aeda643bd10/docs/testing/query-error-contract.md)
+Conformance main branch. Its [focused contract](https://github.com/gonz0w/bsdcloud-conformance/blob/4636687598df42c50073fdc15d965291b25ad327/docs/testing/query-error-contract.md)
 documents exact current-developer assertions and their limits. It exercises only
 synthetic client-side XML admission, not product serialization, a live failure
 response or AWS equivalence. Core imports and network calls are absent.
