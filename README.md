@@ -46,19 +46,25 @@ its [ten-minute checkpoint](docs/testing/M1-query-success-fuzz-evidence-2026-10-
 was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/bsdcloud-core/pull/31);
 the final eleven-target refresh remains open.
 
-The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/493d672022bcb571cdd74bd27196ae835a2df40f/docs/testing/M1-operation-traceability.md) maps each operation to
+The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/edee41641e54082d2a93277ef316e5bcfec9dd76/docs/testing/M1-operation-traceability.md) maps each operation to
 positive/negative cases, decoded field relationships and public effects. Merged
 Conformance PR #30 strengthens SDK errors and policy/key paging. Merged PR #31
 adds [complete success-envelope checks and selected defaults](https://github.com/gonz0w/bsdcloud-conformance/blob/12c27720527272f83a5205c923cada967bf8ebac/docs/testing/query-success-contract.md),
 preserving existing reports. Remaining input/default combinations, reference and
 final candidate acceptance stay open; dedicated amd64 performance is deferred.
 
-Proposed [Conformance PR #33](https://github.com/gonz0w/bsdcloud-conformance/pull/33) adds
-[bounded multi-page ListUsers checks](https://github.com/gonz0w/bsdcloud-conformance/blob/493d672022bcb571cdd74bd27196ae835a2df40f/docs/testing/user-pagination-contract.md):
-known first/next/final pages, complete fields, cursor/filter bindings, page-size
-limits, empty results and public restoration. All 180 existing cases pass locally
-with unchanged ordered names/schema and SDK pins. Maintainer review and final
-native/reference acceptance remain open.
+Maintainer-merged [Conformance PR #33](https://github.com/gonz0w/bsdcloud-conformance/pull/33)
+adds known first/next/final ListUsers pages, complete fields, cursor/filter bindings,
+page-size limits, empty results and public restoration. Proposed
+[Conformance PR #34](https://github.com/gonz0w/bsdcloud-conformance/pull/34) extends the
+[focused pagination contract](https://github.com/gonz0w/bsdcloud-conformance/blob/edee41641e54082d2a93277ef316e5bcfec9dd76/docs/testing/user-pagination-contract.md)
+with controlled deletion/insertion between pages: resume the original opaque
+cursor, require the new distinct-ID user and surviving fields, omit the deleted
+user and verify current state and public cleanup. All 180 existing cases pass
+locally against reviewed Core `5223182002ffae5f0cd7c5b2069562c750cd7cca`, with unchanged
+ordered names/schema and SDK pins. This covers one sequential developer scenario;
+additional interleavings and AWS mutation equivalence remain open. Maintainer
+review and final native/reference acceptance remain pending.
 
 ## Foundation checks
 
