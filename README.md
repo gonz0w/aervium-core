@@ -43,6 +43,12 @@ That historical checkpoint does not cover the new validator, which separately pa
 a [recorded ten-minute checkpoint](docs/testing/M1-query-error-fuzz-evidence-2026-10-04.md).
 Maintainer evidence review and the final ten-target candidate refresh remain separate gates.
 
+The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/379551db44182bbea735a48dedc3f3d22858dfdc/docs/testing/M1-operation-traceability.md) maps each operation to
+positive/negative cases, decoded field relationships and public effects.
+Conformance PR #30 strengthens SDK errors and policy/key paging while preserving
+the existing reports. Exact success-envelope, remaining field/reference and final
+candidate acceptance gaps are recorded explicitly; M1 release acceptance stays open.
+
 ## Foundation checks
 
 Development tools install inside the ignored `.tools/` directory. Python 3.14.7
