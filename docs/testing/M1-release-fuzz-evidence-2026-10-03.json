@@ -1,0 +1,614 @@
+{
+  "ended_at": "2026-10-03T23:51:29.593907+00:00",
+  "harness_stop_review": {
+    "all_copied_source_hashes_reverified": true,
+    "bytecode_sha256": "7e41cbc9bb267b37eac12bf7e85b350908d0a3f3efbabc2b40084800e1236bf1",
+    "classification": "evidence-runner-generated Python bytecode; no fuzz assertion/crash",
+    "elapsed_engine_seconds": 600,
+    "exit_code": 0,
+    "go_result_passed": true,
+    "no_generated_fuzz_regression": true,
+    "original_runner_sha256": "aa523578f96896da8f8236966b530a82c21d29ac1e9fd6f44a771fd7cbc366bc",
+    "resolution": "accept independently verified completed first target; disable Python bytecode writes and resume remaining targets",
+    "unexpected_path": "tools/__pycache__/native-evidence.cpython-314.pyc",
+    "verified_bytecode_matches_tracked_helper": true
+  },
+  "metadata": {
+    "candidate_role": "reviewed merged checkpoint; final release candidate refresh remains separate",
+    "child_environment": "allowlisted PATH/TMPDIR/LANG/LC_ALL/GOTRACEBACK plus reviewed Go wrapper variables; ambient credentials/profiles/proxies excluded",
+    "environment": {
+      "architecture": "arm64",
+      "controlled_performance_environment": false,
+      "kernel_release": "27.0.0",
+      "kernel_version": "Darwin Kernel Version 27.0.0: Tue Aug 11 22:05:44 PDT 2026; root:xnu-13432.1.9~3/RELEASE_ARM64_T6050",
+      "logical_cpus": 18,
+      "macos_build": "26A5421a",
+      "macos_version": "27.0",
+      "memory_bytes": 137438953472,
+      "os": "Darwin",
+      "python": "3.14.7"
+    },
+    "fuzz_cache_initial_state": "empty isolated caches; no prior generated corpus",
+    "gomaxprocs": 4,
+    "harness_stop_review_sha256": "4c524a5c9b69b5d9a20f3fe5f77190d96a4b0d0125b359c9b3284f33b1763908",
+    "initial_runner_sha256": "aa523578f96896da8f8236966b530a82c21d29ac1e9fd6f44a771fd7cbc366bc",
+    "network_scope": "verified toolchain archive and locked Go module retrieval; no AWS calls",
+    "parallelism": 4,
+    "preparer_sha256": "c32bf1c8f7efc9877e56470f3b916d120db323ca9610c5ff430e8a883a93cfbf",
+    "requested_fuzz_seconds_per_target": 600,
+    "resume_runner_sha256": "5dde58419adba1285397ea0b876ac7a5b78edc7627daa6e7bf5d9e303c7fd9f3",
+    "run_id": "m1-release-fuzz-20261003T221403Z",
+    "runner_sha256": "aa523578f96896da8f8236966b530a82c21d29ac1e9fd6f44a771fd7cbc366bc",
+    "schema": 1,
+    "scope": "M1-extended-component-harness-fuzz",
+    "source_manifest_sha256": "a37311e7e0a2d9f71613045bf45ea39598fdaddab508b97d197b0ce10a0f20b4",
+    "sources": {
+      "conformance": {
+        "go_mod_sha256": "249994db5f75e8b606079c539ff74bfdd862d0529ad5060fce24ce50bd77da82",
+        "go_sum_sha256": "8ddffdace44802f2c1985558c447aa8325cd0a65bc395e8afef15e4ef9338fa4",
+        "module_verification_passed": true,
+        "sha": "77ad6c2fe28c53b00edb361c3e4e635d40313f25",
+        "tracked_files": 106,
+        "tracked_go_and_fixture_sha256": "fde9b76df28855e8dab0caa462321aac97ac5f36f51e404231117958b9817370"
+      },
+      "core": {
+        "go_mod_sha256": "bfec2dc8285c5fbdada38261fa1a237b4f9d616e1613a7bd04219368deb1c192",
+        "go_sum_sha256": null,
+        "module_verification_passed": true,
+        "sha": "4c427f282fb2447b020ac7da177558c0017dda02",
+        "tracked_files": 130,
+        "tracked_go_and_fixture_sha256": "dfe4e54e360e5f74733ceac8464d9da3b3b7bf167cccbb90c4de82bbd3f9ad70"
+      }
+    },
+    "target_outer_timeout_seconds": 900,
+    "toolchain": {
+      "archive_retrieved_verified": true,
+      "archive_sha256": "ee215d57e0ec269c60cc9ceca68e6bda321ba9ee5afe24f4b0988703c2d87d12",
+      "archive_url": "https://go.dev/dl/go1.27.1.darwin-arm64.tar.gz",
+      "distribution_file_count": 15639,
+      "distribution_manifest_sha256": "5cda8505f16420651f061b02353c686add7b6d3850f42427dd8dd6f4cd5d462b",
+      "go_executable_sha256": "132b69336a1f809932a8a20b0201dbbb980e86e3a323ae32e893639d83d71598",
+      "installed_distribution_matches_archive": true,
+      "version": "go1.27.1"
+    }
+  },
+  "passed": true,
+  "post_run_verification": {
+    "completed_at": "2026-10-03T23:51:56.159774+00:00",
+    "evidence_sha256": "f8289135a0fd17bd25f7e40a33fe590d239ffad141b3cc6a6d5efa3e628de074",
+    "harness_stop_audit_reverified": true,
+    "passed": true,
+    "sources": {
+      "conformance": {
+        "all_tracked_source_hashes_match": true,
+        "post_run_populated_module_cache_verified": true,
+        "unexpected_source_files": 0
+      },
+      "core": {
+        "all_tracked_source_hashes_match": true,
+        "post_run_populated_module_cache_verified": true,
+        "unexpected_source_files": 0
+      }
+    },
+    "targets": [
+      {
+        "duration_exit_and_corpus_reverified": true,
+        "target": "FuzzAuthorization"
+      },
+      {
+        "duration_exit_and_corpus_reverified": true,
+        "target": "FuzzCanonicalQuery"
+      },
+      {
+        "duration_exit_and_corpus_reverified": true,
+        "target": "FuzzQueryDecode"
+      },
+      {
+        "duration_exit_and_corpus_reverified": true,
+        "target": "FuzzXMLResponses"
+      },
+      {
+        "duration_exit_and_corpus_reverified": true,
+        "target": "FuzzPolicy"
+      },
+      {
+        "duration_exit_and_corpus_reverified": true,
+        "target": "FuzzTrust"
+      },
+      {
+        "duration_exit_and_corpus_reverified": true,
+        "target": "FuzzResourceARN"
+      },
+      {
+        "duration_exit_and_corpus_reverified": true,
+        "target": "FuzzMarker"
+      },
+      {
+        "duration_exit_and_corpus_reverified": true,
+        "target": "FuzzUniqueJSON"
+      }
+    ],
+    "toolchain": {
+      "all_distribution_files_match": true,
+      "archive_reverified": true,
+      "verified_file_count": 15639
+    },
+    "total_executions": 316582471,
+    "verifier_sha256": "131626921cfe0f8815715e7f3fd5a2117da12f1f02eaeeaa793979b7822a24c9"
+  },
+  "private_output_disposition": "aggregate summaries and SHA-256 only; passed target logs removed except first target retained privately for harness-stop audit; generated fuzz corpus remains private",
+  "resumed_at": "2026-10-03T22:30:56.234886+00:00",
+  "schema": 1,
+  "started_at": "2026-10-03T22:17:15.915870+00:00",
+  "status": "passed",
+  "targets": [
+    {
+      "baseline_completed": true,
+      "baseline_inputs": 7,
+      "command": [
+        "sh",
+        "tools/go.sh",
+        "test",
+        "./internal/sigv4",
+        "-run",
+        "^$",
+        "-fuzz",
+        "^FuzzAuthorization$",
+        "-fuzztime=10m",
+        "-parallel=4",
+        "-timeout=15m"
+      ],
+      "ended_at": "2026-10-03T22:27:25.255867+00:00",
+      "evidence_review": {
+        "all_copied_source_hashes_reverified": true,
+        "bytecode_sha256": "7e41cbc9bb267b37eac12bf7e85b350908d0a3f3efbabc2b40084800e1236bf1",
+        "classification": "evidence-runner-generated Python bytecode; no fuzz assertion/crash",
+        "elapsed_engine_seconds": 600,
+        "exit_code": 0,
+        "go_result_passed": true,
+        "no_generated_fuzz_regression": true,
+        "original_runner_sha256": "aa523578f96896da8f8236966b530a82c21d29ac1e9fd6f44a771fd7cbc366bc",
+        "resolution": "accept independently verified completed first target; disable Python bytecode writes and resume remaining targets",
+        "unexpected_path": "tools/__pycache__/native-evidence.cpython-314.pyc",
+        "verified_bytecode_matches_tracked_helper": true
+      },
+      "executions": 61619283,
+      "exit_code": 0,
+      "final_generated_corpus": {
+        "files": 217,
+        "manifest_sha256": "a7550ed7697f0e83e7941b5adee132be5223d3a47da2021b1e5f316239f98c5c"
+      },
+      "fuzz_phase_engine_seconds": 600.0,
+      "fuzzing_started_engine_seconds": 0.0,
+      "index": 1,
+      "initial_evidence_failure_kind": "generated-regression-needs-review",
+      "initial_generated_corpus": {
+        "files": 0,
+        "manifest_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "new_interesting_inputs": 217,
+      "new_untracked_source_files": 0,
+      "observed_engine_seconds": 600.0,
+      "package": "internal/sigv4",
+      "parallelism": 4,
+      "passed": true,
+      "private_output_sha256": "1d433918732f0c52129993ab95808136c5988c3cfa5d6c86d406218d75a09c8f",
+      "repository": "core",
+      "requested_fuzz_seconds": 600,
+      "requirement_ids": [
+        "IAM-SIGV4-002"
+      ],
+      "source_reverified_after_run": true,
+      "started_at": "2026-10-03T22:17:16.796394+00:00",
+      "status": "passed",
+      "target": "FuzzAuthorization",
+      "total_interesting_inputs": 224,
+      "wall_seconds": 608.452
+    },
+    {
+      "baseline_completed": true,
+      "baseline_inputs": 2,
+      "command": [
+        "sh",
+        "tools/go.sh",
+        "test",
+        "./internal/sigv4",
+        "-run",
+        "^$",
+        "-fuzz",
+        "^FuzzCanonicalQuery$",
+        "-fuzztime=10m",
+        "-parallel=4",
+        "-timeout=15m"
+      ],
+      "ended_at": "2026-10-03T22:40:57.727456+00:00",
+      "executions": 57976817,
+      "exit_code": 0,
+      "final_generated_corpus": {
+        "files": 194,
+        "manifest_sha256": "50d58be0c946ad66780c6831be3d099cf3c5a4dca91c897bb1c8cc349acb7aff"
+      },
+      "fuzz_phase_engine_seconds": 600.0,
+      "fuzzing_started_engine_seconds": 0.0,
+      "index": 2,
+      "initial_generated_corpus": {
+        "files": 0,
+        "manifest_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "new_interesting_inputs": 194,
+      "new_untracked_source_files": 0,
+      "observed_engine_seconds": 600.0,
+      "package": "internal/sigv4",
+      "parallelism": 4,
+      "passed": true,
+      "private_output_sha256": "d22fa61d4ad54f47aa30736f456997f10a45e5f60a363dec29e57f1153a9fc12",
+      "producer_runner_sha256": "5dde58419adba1285397ea0b876ac7a5b78edc7627daa6e7bf5d9e303c7fd9f3",
+      "repository": "core",
+      "requested_fuzz_seconds": 600,
+      "requirement_ids": [
+        "IAM-SIGV4-001"
+      ],
+      "source_reverified_after_run": true,
+      "started_at": "2026-10-03T22:30:56.356915+00:00",
+      "status": "passed",
+      "target": "FuzzCanonicalQuery",
+      "total_interesting_inputs": 196,
+      "wall_seconds": 601.364
+    },
+    {
+      "baseline_completed": true,
+      "baseline_inputs": 2,
+      "command": [
+        "sh",
+        "tools/go.sh",
+        "test",
+        "./internal/queryapi",
+        "-run",
+        "^$",
+        "-fuzz",
+        "^FuzzQueryDecode$",
+        "-fuzztime=10m",
+        "-parallel=4",
+        "-timeout=15m"
+      ],
+      "ended_at": "2026-10-03T22:51:00.594983+00:00",
+      "executions": 33977082,
+      "exit_code": 0,
+      "final_generated_corpus": {
+        "files": 134,
+        "manifest_sha256": "e54a6a9d7bf0a544164bb137ee77d2055b43c5dce118159f8398a60c4b26d7e2"
+      },
+      "fuzz_phase_engine_seconds": 600.0,
+      "fuzzing_started_engine_seconds": 0.0,
+      "index": 3,
+      "initial_generated_corpus": {
+        "files": 0,
+        "manifest_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "new_interesting_inputs": 134,
+      "new_untracked_source_files": 0,
+      "observed_engine_seconds": 600.0,
+      "package": "internal/queryapi",
+      "parallelism": 4,
+      "passed": true,
+      "private_output_sha256": "f51364cdf52a343fbc098171e5191666012e54bafe9460eeda7ab196b411e443",
+      "producer_runner_sha256": "5dde58419adba1285397ea0b876ac7a5b78edc7627daa6e7bf5d9e303c7fd9f3",
+      "repository": "core",
+      "requested_fuzz_seconds": 600,
+      "requirement_ids": [
+        "M1-QUERY-002"
+      ],
+      "source_reverified_after_run": true,
+      "started_at": "2026-10-03T22:40:58.175214+00:00",
+      "status": "passed",
+      "target": "FuzzQueryDecode",
+      "total_interesting_inputs": 136,
+      "wall_seconds": 602.415
+    },
+    {
+      "baseline_completed": true,
+      "baseline_inputs": 8,
+      "command": [
+        "sh",
+        "tools/go.sh",
+        "test",
+        "./internal/queryapi",
+        "-run",
+        "^$",
+        "-fuzz",
+        "^FuzzXMLResponses$",
+        "-fuzztime=10m",
+        "-parallel=4",
+        "-timeout=15m"
+      ],
+      "ended_at": "2026-10-03T23:01:03.304966+00:00",
+      "executions": 1029389,
+      "exit_code": 0,
+      "final_generated_corpus": {
+        "files": 120,
+        "manifest_sha256": "56d0a3257d6d933a60d6ed658e575dc608356c8762c69069f9cc310e24eb1fc9"
+      },
+      "fuzz_phase_engine_seconds": 601.0,
+      "fuzzing_started_engine_seconds": 0.0,
+      "index": 4,
+      "initial_generated_corpus": {
+        "files": 0,
+        "manifest_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "new_interesting_inputs": 120,
+      "new_untracked_source_files": 0,
+      "observed_engine_seconds": 601.0,
+      "package": "internal/queryapi",
+      "parallelism": 4,
+      "passed": true,
+      "private_output_sha256": "9327c8533d8519460d4fe8116a35be746ecf903d26ca445c1d7ecd1d655819a6",
+      "producer_runner_sha256": "5dde58419adba1285397ea0b876ac7a5b78edc7627daa6e7bf5d9e303c7fd9f3",
+      "repository": "core",
+      "requested_fuzz_seconds": 600,
+      "requirement_ids": [
+        "M1-QUERY-001",
+        "M1-ERROR-001"
+      ],
+      "source_reverified_after_run": true,
+      "started_at": "2026-10-03T22:51:01.066652+00:00",
+      "status": "passed",
+      "target": "FuzzXMLResponses",
+      "total_interesting_inputs": 128,
+      "wall_seconds": 602.229
+    },
+    {
+      "baseline_completed": true,
+      "baseline_inputs": 4,
+      "command": [
+        "sh",
+        "tools/go.sh",
+        "test",
+        "./internal/policy",
+        "-run",
+        "^$",
+        "-fuzz",
+        "^FuzzPolicy$",
+        "-fuzztime=10m",
+        "-parallel=4",
+        "-timeout=15m"
+      ],
+      "ended_at": "2026-10-03T23:11:05.012153+00:00",
+      "executions": 53834609,
+      "exit_code": 0,
+      "final_generated_corpus": {
+        "files": 587,
+        "manifest_sha256": "fb0c430f97096b962d9ac3b3c1d6c1cc94e2ae0b950488d04f3950b7259c5739"
+      },
+      "fuzz_phase_engine_seconds": 600.0,
+      "fuzzing_started_engine_seconds": 0.0,
+      "index": 5,
+      "initial_generated_corpus": {
+        "files": 0,
+        "manifest_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "new_interesting_inputs": 587,
+      "new_untracked_source_files": 0,
+      "observed_engine_seconds": 600.0,
+      "package": "internal/policy",
+      "parallelism": 4,
+      "passed": true,
+      "private_output_sha256": "b9e0e20cf8d17da06ba8da0d16fb2ef317b679d31854b99b707553be1f9b6274",
+      "producer_runner_sha256": "5dde58419adba1285397ea0b876ac7a5b78edc7627daa6e7bf5d9e303c7fd9f3",
+      "repository": "core",
+      "requested_fuzz_seconds": 600,
+      "requirement_ids": [
+        "IAM-POLICY-002"
+      ],
+      "source_reverified_after_run": true,
+      "started_at": "2026-10-03T23:01:03.730941+00:00",
+      "status": "passed",
+      "target": "FuzzPolicy",
+      "total_interesting_inputs": 591,
+      "wall_seconds": 601.276
+    },
+    {
+      "baseline_completed": true,
+      "baseline_inputs": 2,
+      "command": [
+        "sh",
+        "tools/go.sh",
+        "test",
+        "./internal/policy",
+        "-run",
+        "^$",
+        "-fuzz",
+        "^FuzzTrust$",
+        "-fuzztime=10m",
+        "-parallel=4",
+        "-timeout=15m"
+      ],
+      "ended_at": "2026-10-03T23:21:06.764564+00:00",
+      "executions": 52813786,
+      "exit_code": 0,
+      "final_generated_corpus": {
+        "files": 579,
+        "manifest_sha256": "244c837bd58dc1bbbaaf698d39afa73de18b3a51c174c3bf83dfdd8736a1b41c"
+      },
+      "fuzz_phase_engine_seconds": 600.0,
+      "fuzzing_started_engine_seconds": 0.0,
+      "index": 6,
+      "initial_generated_corpus": {
+        "files": 0,
+        "manifest_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "new_interesting_inputs": 579,
+      "new_untracked_source_files": 0,
+      "observed_engine_seconds": 600.0,
+      "package": "internal/policy",
+      "parallelism": 4,
+      "passed": true,
+      "private_output_sha256": "ea1646b366fe7e8e706857187e56a0ca5414998c557ec0b4a1f208846bfc42c5",
+      "producer_runner_sha256": "5dde58419adba1285397ea0b876ac7a5b78edc7627daa6e7bf5d9e303c7fd9f3",
+      "repository": "core",
+      "requested_fuzz_seconds": 600,
+      "requirement_ids": [
+        "STS-TRUST-001"
+      ],
+      "source_reverified_after_run": true,
+      "started_at": "2026-10-03T23:11:05.372329+00:00",
+      "status": "passed",
+      "target": "FuzzTrust",
+      "total_interesting_inputs": 581,
+      "wall_seconds": 601.383
+    },
+    {
+      "baseline_completed": true,
+      "baseline_inputs": 17,
+      "command": [
+        "sh",
+        "tools/go.sh",
+        "test",
+        "./internal/policy",
+        "-run",
+        "^$",
+        "-fuzz",
+        "^FuzzResourceARN$",
+        "-fuzztime=10m",
+        "-parallel=4",
+        "-timeout=15m"
+      ],
+      "ended_at": "2026-10-03T23:31:08.775027+00:00",
+      "executions": 20418469,
+      "exit_code": 0,
+      "final_generated_corpus": {
+        "files": 269,
+        "manifest_sha256": "30cf235bcbc247a47c697b6b83997d9746f593b2554ea6d12e4bef9f9533441e"
+      },
+      "fuzz_phase_engine_seconds": 601.0,
+      "fuzzing_started_engine_seconds": 0.0,
+      "index": 7,
+      "initial_generated_corpus": {
+        "files": 0,
+        "manifest_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "new_interesting_inputs": 269,
+      "new_untracked_source_files": 0,
+      "observed_engine_seconds": 601.0,
+      "package": "internal/policy",
+      "parallelism": 4,
+      "passed": true,
+      "private_output_sha256": "2a91938f207a90ab12ba90a67ff2b55d0c8c9fc534f71fc8df5c7f5f687cd5dc",
+      "producer_runner_sha256": "5dde58419adba1285397ea0b876ac7a5b78edc7627daa6e7bf5d9e303c7fd9f3",
+      "repository": "core",
+      "requested_fuzz_seconds": 600,
+      "requirement_ids": [
+        "IAM-ID-001",
+        "IAM-POLICY-001",
+        "IAM-POLICY-002"
+      ],
+      "source_reverified_after_run": true,
+      "started_at": "2026-10-03T23:21:07.288493+00:00",
+      "status": "passed",
+      "target": "FuzzResourceARN",
+      "total_interesting_inputs": 286,
+      "wall_seconds": 601.48
+    },
+    {
+      "baseline_completed": true,
+      "baseline_inputs": 2,
+      "command": [
+        "sh",
+        "tools/go.sh",
+        "test",
+        "./internal/identity",
+        "-run",
+        "^$",
+        "-fuzz",
+        "^FuzzMarker$",
+        "-fuzztime=10m",
+        "-parallel=4",
+        "-timeout=15m"
+      ],
+      "ended_at": "2026-10-03T23:41:11.150090+00:00",
+      "executions": 20127594,
+      "exit_code": 0,
+      "final_generated_corpus": {
+        "files": 72,
+        "manifest_sha256": "f9795234c1094b57c68c97ddb65a7eaae5fc862b535db6e743a52a66ff868dd4"
+      },
+      "fuzz_phase_engine_seconds": 600.0,
+      "fuzzing_started_engine_seconds": 0.0,
+      "index": 8,
+      "initial_generated_corpus": {
+        "files": 0,
+        "manifest_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "new_interesting_inputs": 72,
+      "new_untracked_source_files": 0,
+      "observed_engine_seconds": 600.0,
+      "package": "internal/identity",
+      "parallelism": 4,
+      "passed": true,
+      "private_output_sha256": "355962dd7cab3c018cf947775614d26565dfdac177a3e782a76080bb190fc48e",
+      "producer_runner_sha256": "5dde58419adba1285397ea0b876ac7a5b78edc7627daa6e7bf5d9e303c7fd9f3",
+      "repository": "core",
+      "requested_fuzz_seconds": 600,
+      "requirement_ids": [
+        "IAM-PAGE-001"
+      ],
+      "source_reverified_after_run": true,
+      "started_at": "2026-10-03T23:31:09.384413+00:00",
+      "status": "passed",
+      "target": "FuzzMarker",
+      "total_interesting_inputs": 74,
+      "wall_seconds": 601.756
+    },
+    {
+      "baseline_completed": true,
+      "baseline_inputs": 4,
+      "command": [
+        "sh",
+        "tools/go.sh",
+        "test",
+        "./internal/probe",
+        "-run",
+        "^$",
+        "-fuzz",
+        "^FuzzUniqueJSON$",
+        "-fuzztime=10m",
+        "-parallel=4",
+        "-timeout=15m"
+      ],
+      "ended_at": "2026-10-03T23:51:29.384024+00:00",
+      "executions": 14785442,
+      "exit_code": 0,
+      "final_generated_corpus": {
+        "files": 547,
+        "manifest_sha256": "732d34615804e4da3fede6fecfb408d690d61e53ef6c9e4262c56e9dfb70ddc3"
+      },
+      "fuzz_phase_engine_seconds": 601.0,
+      "fuzzing_started_engine_seconds": 0.0,
+      "index": 9,
+      "initial_generated_corpus": {
+        "files": 0,
+        "manifest_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+      },
+      "new_interesting_inputs": 547,
+      "new_untracked_source_files": 0,
+      "observed_engine_seconds": 601.0,
+      "package": "internal/probe",
+      "parallelism": 4,
+      "passed": true,
+      "private_output_sha256": "97a2c23388398d7b1407ff6c1af02a7cada361ddcbea9ac75f450cece0d1b393",
+      "producer_runner_sha256": "5dde58419adba1285397ea0b876ac7a5b78edc7627daa6e7bf5d9e303c7fd9f3",
+      "repository": "conformance",
+      "requested_fuzz_seconds": 600,
+      "requirement_ids": [
+        "M1-QUERY-002",
+        "M1-AUDIT-001"
+      ],
+      "source_reverified_after_run": true,
+      "started_at": "2026-10-03T23:41:11.680362+00:00",
+      "status": "passed",
+      "target": "FuzzUniqueJSON",
+      "total_interesting_inputs": 551,
+      "wall_seconds": 617.695
+    }
+  ],
+  "total_requested_fuzz_seconds": 5400
+}

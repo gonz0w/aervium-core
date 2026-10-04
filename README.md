@@ -19,7 +19,7 @@ AWS API-compatible cloud control plane and BSD-native infrastructure orchestrati
 See `docs/` and the program foundation package.
 
 The [approved M1 design](docs/milestones/M1-compatibility-identity/README.md)
-defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The merged candidates passed the full native BSD SDK/operator lane on 2026-10-03; the [reviewed evidence](docs/testing/M1-native-evidence-2026-10-03.md) identifies exact revisions and remaining release gates. CLI, reference, reset/isolation/failure, release fuzz and performance acceptance remain open.
+defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The merged candidates passed the full native BSD SDK/operator lane on 2026-10-03; the [reviewed evidence](docs/testing/M1-native-evidence-2026-10-03.md) identifies exact revisions and remaining release gates. Reset/isolation/failure operator scenarios are implemented and have passing checkpoint evidence. CLI, reference, measured performance and final-candidate acceptance remain open.
 
 ## Development
 
@@ -36,8 +36,9 @@ that path. The [support matrix](docs/compatibility/M1-identity-probe.md) records
 current evidence and limitations.
 
 The [release fuzz inventory](docs/testing/release-fuzz.md) maps eight Core targets
-and the separate Conformance target to the approved test plan. Bounded PR runs
-do not replace ten-minute-per-target final-candidate evidence.
+and the separate Conformance target to the approved test plan. All nine passed
+[recorded ten-minute checkpoint runs](docs/testing/M1-release-fuzz-evidence-2026-10-03.md).
+Maintainer evidence review and final-candidate refresh remain separate gates.
 
 ## Foundation checks
 
