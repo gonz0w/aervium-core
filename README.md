@@ -76,7 +76,7 @@ All 180 SDK/operator/audit cases pass against reviewed Core
 SDK pins. Remaining rejected inputs, hidden allocations, concurrent atomicity,
 reference and final acceptance remain separate.
 
-Proposed [Conformance PR #36](https://github.com/gonz0w/bsdcloud-conformance/pull/36)
+Maintainer-merged [Conformance PR #36](https://github.com/gonz0w/bsdcloud-conformance/pull/36)
 extends the [rejection-state catalogue](https://github.com/gonz0w/bsdcloud-conformance/blob/3623a79823a636b8d60457e961edc83bfc4d739d/docs/testing/rejected-mutation-state.md)
 to all 22 currently declared direct IAM mutation-rejection cases in the primary
 workflows. Invalid-name requests preserve a complete before/after account
@@ -84,8 +84,20 @@ inventory; repeated policy/entity deletion preserves absence, surviving fields,
 keys and policy text. The six follow-up cases add 14 bounded reads, for 46 total,
 without new mutations or resources. All 180 cases and complete local quality
 checks pass against reviewed Core `a1bca1bda0e288b23f799af746c9950bd5564170`.
-Maintainer review and final candidate acceptance remain pending; further input
+Final candidate acceptance remains pending; further input
 combinations, STS allocations and concurrent atomicity remain separate.
+
+Proposed [Conformance PR #37](https://github.com/gonz0w/bsdcloud-conformance/pull/37)
+adds [complete session result checks](https://github.com/gonz0w/bsdcloud-conformance/blob/e20c91e702d130bb750b87eb5a7c8b37aca12050/docs/testing/session-result-contract.md)
+to all eight successful primary AssumeRole calls. Credentials, known role/session
+identity, configured-account ARN, requested/default lifetime and optional field
+omissions are required. Repeated session names must produce distinct key IDs,
+secrets and tokens. All 180 existing SDK/operator/audit cases and full local
+quality pass against reviewed Core `b44e3d25957920fe781fcf20777f82e8a5a86694`,
+with unchanged calls, resource allocations, ordered report cases/schema and pins.
+Same-host expiration bounds allow whole-second serialization; remote clock skew,
+reference equivalence and final candidate acceptance remain separate. Maintainer
+review remains pending for this follow-up.
 
 ## Foundation checks
 
