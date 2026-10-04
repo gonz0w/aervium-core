@@ -46,7 +46,7 @@ its [ten-minute checkpoint](docs/testing/M1-query-success-fuzz-evidence-2026-10-
 was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/bsdcloud-core/pull/31);
 the final eleven-target refresh remains open.
 
-The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/3b60f82e45de5f6928f3180fb5f5cf3631e891f1/docs/testing/M1-operation-traceability.md) maps each operation to
+The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/3623a79823a636b8d60457e961edc83bfc4d739d/docs/testing/M1-operation-traceability.md) maps each operation to
 positive/negative cases, decoded field relationships and public effects. Merged
 Conformance PR #30 strengthens SDK errors and policy/key paging. Merged PR #31
 adds [complete success-envelope checks and selected defaults](https://github.com/gonz0w/bsdcloud-conformance/blob/12c27720527272f83a5205c923cada967bf8ebac/docs/testing/query-success-contract.md),
@@ -66,7 +66,7 @@ ordered names/schema and SDK pins. This covers one sequential developer scenario
 additional interleavings and AWS mutation equivalence remain open. Final
 native/reference acceptance remains pending.
 
-Proposed [Conformance PR #35](https://github.com/gonz0w/bsdcloud-conformance/pull/35)
+Maintainer-merged [Conformance PR #35](https://github.com/gonz0w/bsdcloud-conformance/pull/35)
 adds [rejected-mutation state checks](https://github.com/gonz0w/bsdcloud-conformance/blob/3b60f82e45de5f6928f3180fb5f5cf3631e891f1/docs/testing/rejected-mutation-state.md)
 to sixteen existing rejection cases. Immediate public reads require known
 user/role fields, current key metadata/status and complete policy names/text to
@@ -74,7 +74,18 @@ survive. The passing path adds 32 bounded reads and no allocations or mutations.
 All 180 SDK/operator/audit cases pass against reviewed Core
 `a83f4b1c7cf8f358a104180371dcd2b34b26a2f6`, with unchanged ordered cases/schema and
 SDK pins. Remaining rejected inputs, hidden allocations, concurrent atomicity,
-reference and final acceptance remain separate; maintainer review is pending.
+reference and final acceptance remain separate.
+
+Proposed [Conformance PR #36](https://github.com/gonz0w/bsdcloud-conformance/pull/36)
+extends the [rejection-state catalogue](https://github.com/gonz0w/bsdcloud-conformance/blob/3623a79823a636b8d60457e961edc83bfc4d739d/docs/testing/rejected-mutation-state.md)
+to all 22 currently declared direct IAM mutation-rejection cases in the primary
+workflows. Invalid-name requests preserve a complete before/after account
+inventory; repeated policy/entity deletion preserves absence, surviving fields,
+keys and policy text. The six follow-up cases add 14 bounded reads, for 46 total,
+without new mutations or resources. All 180 cases and complete local quality
+checks pass against reviewed Core `a1bca1bda0e288b23f799af746c9950bd5564170`.
+Maintainer review and final candidate acceptance remain pending; further input
+combinations, STS allocations and concurrent atomicity remain separate.
 
 ## Foundation checks
 
