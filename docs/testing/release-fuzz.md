@@ -19,12 +19,21 @@ and do not start the developer TLS process.
 | Core internal/identity | FuzzMarker | IAM-PAGE-001: arbitrary decoding plus valid cursor round trips, altered payload/tag rejection, wrong operation/filter bindings and independent process-key rejection |
 | Conformance internal/probe | FuzzUniqueJSON | M1-QUERY-002 / M1-AUDIT-001: bounded protected-fixture duplicate-key/nesting admission |
 | Conformance internal/probe | FuzzQueryErrorEnvelope | M1-ERROR-001 / M1-QUERY-002: bounded synthetic error XML admission with service, code, status-class/type and request-ID binding; introduced by [Conformance PR #29](https://github.com/gonz0w/bsdcloud-conformance/pull/29) |
+| Conformance internal/probe | FuzzQuerySuccessEnvelope | M1-QUERY-001: bounded independent synthetic success XML admission for all 23 scoped operations, required fields, UTC dates, pagination and listener/action/status/request-ID bindings; proposed by [Conformance PR #31](https://github.com/gonz0w/bsdcloud-conformance/pull/31) |
 
-The additional Conformance target was maintainer-reviewed and merged in Query
+The error-envelope Conformance target was maintainer-reviewed and merged in Query
 error-check PR #29 at `d443899fa46dfd2d79d1ca6fc7dddbf1c06ea916`. Its [focused contract](https://github.com/gonz0w/bsdcloud-conformance/blob/4636687598df42c50073fdc15d965291b25ad327/docs/testing/query-error-contract.md)
 documents exact current-developer assertions and their limits. It exercises only
 synthetic client-side XML admission, not product serialization, a live failure
 response or AWS equivalence. Core imports and network calls are absent.
+
+The proposed success-envelope target at Conformance head
+`12c27720527272f83a5205c923cada967bf8ebac` adds the eleventh inventory entry. Its
+[focused contract](https://github.com/gonz0w/bsdcloud-conformance/blob/12c27720527272f83a5205c923cada967bf8ebac/docs/testing/query-success-contract.md)
+separates wire admission from decoded SDK value relationships and documents its
+harness limits. It uses independent synthetic fixtures without Core imports or
+network calls. Its bounded PR run passed locally; maintainer review and a new
+ten-minute checkpoint remain pending. Historical evidence below does not cover it.
 
 XML fuzzing maps arbitrary bytes to valid XML 1.0 text independently of the
 serializer, then exercises the product response writers. It checks the entire
@@ -43,7 +52,8 @@ and authorization tests supply their semantic assertions.
 
 `make go-quality` runs all eight Core targets for 30 seconds each with pinned Go
 and at most four fuzz workers. Conformance separately runs FuzzUniqueJSON for
-10 seconds and the new FuzzQueryErrorEnvelope for 30 seconds with four workers.
+10 seconds and FuzzQueryErrorEnvelope/FuzzQuerySuccessEnvelope for 30 seconds
+each with four workers.
 Passing these bounded runs does not close the ten-minute release gate.
 
 For release evidence, use reviewed clean exact Core and Conformance candidates
@@ -56,9 +66,9 @@ sh tools/go.sh version
 sh tools/go.sh test ./internal/policy -run '^$' -fuzz '^FuzzResourceARN$' -fuzztime=10m -parallel=4 -timeout=15m
 ```
 
-Repeat with each package/target above, including both Conformance targets.
-Run sequentially with bounded workers, not ten concurrent four-worker commands.
-The ten targets require at least 100 minutes of actual fuzz time, plus compile,
+Repeat with each package/target above, including all three Conformance targets.
+Run sequentially with bounded workers, not eleven concurrent four-worker commands.
+The eleven targets require at least 110 minutes of actual fuzz time, plus compile,
 seed and minimization overhead. Configure an outer deadline that allows ten
 minutes of fuzzing per target plus startup/minimization overhead; do not treat a
 command killed by its deadline or a short seed-only run as a pass.
@@ -86,7 +96,8 @@ on 2026-10-03. That immutable historical evidence does not cover the later
 FuzzQueryErrorEnvelope target or its source revision. The new target separately
 passed a [recorded ten-minute checkpoint](M1-query-error-fuzz-evidence-2026-10-04.md)
 on 2026-10-04, with fresh-cache source/toolchain/corpus verification. These dated
-records remain separate; maintainer review and final release acceptance stay open.
-Refresh all ten targets against the final reviewed candidates, alongside final native
+records remain separate and exclude the proposed success-envelope target; its
+ten-minute checkpoint, maintainer review and final release acceptance stay open.
+Refresh all eleven targets against the final reviewed candidates, alongside final native
 SDK/operator, CLI/reference, traceability and performance evidence. M1 and C1/C2
 release claims remain open until their separate gates are satisfied.
