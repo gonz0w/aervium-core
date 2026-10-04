@@ -92,6 +92,20 @@ minimize it and add a regression under the stable requirement family before a
 fresh recorded run. Keep failed evidence distinct from the successful retry.
 Do not delete a newly generated testdata/fuzz regression with a cleanup command.
 
+## Current eleven-target checkpoint
+
+The [2026-10-04 refresh](M1-release-fuzz-evidence-2026-10-04.md) passes all eleven
+current targets sequentially at maintainer-merged Core
+`092dba2335546c77ce75a62ce6f4d1b39938e369` and Conformance
+`8cc2213896d5d96a7db543d47d3634712491eae9`: 368,727,058 executions, each with
+605 or 606 observed mutation seconds. All targets use four workers and empty
+isolated generated-corpus caches. Independent checks verify full source/Git blob,
+Go archive/distribution, declared inventory, duration/PASS/exit, sequential order,
+private log and generated-corpus provenance; post-run module verification passes.
+The run requests `-fuzztime=10m5s` with an unchanged minimum 600 mutation seconds
+and 15-minute inner/outer deadlines. Maintainer evidence review and intentional
+final release-candidate selection/refresh remain separate.
+
 ## Acceptance limits
 
 The added ARN/XML targets and strengthened marker target close inventory gaps.
@@ -101,8 +115,9 @@ FuzzQueryErrorEnvelope target or its source revision. The new target separately
 passed a [recorded ten-minute checkpoint](M1-query-error-fuzz-evidence-2026-10-04.md)
 on 2026-10-04, with fresh-cache source/toolchain/corpus verification. These dated
 records remain separate. The later success-envelope target independently passed
-its [ten-minute checkpoint](M1-query-success-fuzz-evidence-2026-10-04.md); these runs do not constitute one
-eleven-target candidate run. All dated checkpoint evidence is maintainer-reviewed;
+its [ten-minute checkpoint](M1-query-success-fuzz-evidence-2026-10-04.md); those three historical runs do not constitute one
+eleven-target candidate run. The current checkpoint above supplies that full
+inventory at its separately recorded exact merged pair. All dated checkpoint evidence is maintainer-reviewed;
 final release acceptance stays open.
 Refresh all eleven targets against the final reviewed candidates, alongside final native
 SDK/operator, CLI/reference, traceability and performance evidence. M1 and C1/C2

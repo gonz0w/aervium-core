@@ -8,3 +8,10 @@ latest maintainer-merged Core/Conformance pair: all 788 client/operator cases pe
 OS, component tests and FreeBSD Core race checks pass. Final release acceptance
 remains separate. The [2026-10-03 record](M1-native-evidence-2026-10-03.md) preserves
 its historical candidates and narrower assertion coverage.
+
+The [2026-10-04 eleven-target fuzz checkpoint](M1-release-fuzz-evidence-2026-10-04.md)
+and [aggregate JSON](M1-release-fuzz-evidence-2026-10-04.json) record all eight
+Core and three Conformance targets passing in one fresh-cache sequential run,
+with 368,727,058 executions. Exact sources, observed mutation duration and
+independent source/toolchain/log/corpus checks are recorded; final release
+acceptance remains separate.
