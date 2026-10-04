@@ -36,9 +36,11 @@ that path. The [support matrix](docs/compatibility/M1-identity-probe.md) records
 current evidence and limitations.
 
 The [release fuzz inventory](docs/testing/release-fuzz.md) maps eight Core targets
-and the separate Conformance target to the approved test plan. All nine passed
+and two Conformance targets to the approved test plan, including the new Query
+error-envelope validator in Conformance PR #29. The nine then-declared targets passed
 [recorded ten-minute checkpoint runs](docs/testing/M1-release-fuzz-evidence-2026-10-03.md).
-Maintainer evidence review and final-candidate refresh remain separate gates.
+That historical checkpoint does not cover the new validator. Its extended run,
+maintainer review and final-candidate refresh remain separate gates.
 
 ## Foundation checks
 
