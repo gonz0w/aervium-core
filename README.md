@@ -87,7 +87,7 @@ checks pass against reviewed Core `a1bca1bda0e288b23f799af746c9950bd5564170`.
 Final candidate acceptance remains pending; further input
 combinations, STS allocations and concurrent atomicity remain separate.
 
-Proposed [Conformance PR #37](https://github.com/gonz0w/bsdcloud-conformance/pull/37)
+Maintainer-merged [Conformance PR #37](https://github.com/gonz0w/bsdcloud-conformance/pull/37)
 adds [complete session result checks](https://github.com/gonz0w/bsdcloud-conformance/blob/e20c91e702d130bb750b87eb5a7c8b37aca12050/docs/testing/session-result-contract.md)
 to all eight successful primary AssumeRole calls. Credentials, known role/session
 identity, configured-account ARN, requested/default lifetime and optional field
@@ -96,8 +96,18 @@ secrets and tokens. All 180 existing SDK/operator/audit cases and full local
 quality pass against reviewed Core `b44e3d25957920fe781fcf20777f82e8a5a86694`,
 with unchanged calls, resource allocations, ordered report cases/schema and pins.
 Same-host expiration bounds allow whole-second serialization; remote clock skew,
-reference equivalence and final candidate acceptance remain separate. Maintainer
-review remains pending for this follow-up.
+reference equivalence and final candidate acceptance remain separate.
+
+Proposed [Conformance PR #38](https://github.com/gonz0w/bsdcloud-conformance/pull/38)
+strengthens [thirteen lifecycle field cases](https://github.com/gonz0w/bsdcloud-conformance/blob/48b0a6f4b4d3e9dc146317d314d66ec9660ff1cb/docs/testing/sdk-field-contract.md#lifecycle-reads-and-recreation).
+Authorized User/Role reads preserve complete known fields; caller identity
+remains exact after policy denial or source-key deactivation. User/key recreation
+requires complete modeled creation fields alongside fresh user IDs and stable
+ARNs. All six successful primary SDK GetCallerIdentity calls share configured
+account and independent user/session expectations. All 180 cases and full local
+quality pass against reviewed Core `a7d7c80ea5052b81003bf31c336679c79677fdf9`,
+with unchanged requests, resources, ordered report cases/schema and pins.
+Maintainer review, remaining inputs/defaults and final acceptance remain pending.
 
 ## Foundation checks
 
