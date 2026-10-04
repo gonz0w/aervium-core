@@ -46,7 +46,7 @@ its [ten-minute checkpoint](docs/testing/M1-query-success-fuzz-evidence-2026-10-
 was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/bsdcloud-core/pull/31);
 the final eleven-target refresh remains open.
 
-The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/edee41641e54082d2a93277ef316e5bcfec9dd76/docs/testing/M1-operation-traceability.md) maps each operation to
+The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/3b60f82e45de5f6928f3180fb5f5cf3631e891f1/docs/testing/M1-operation-traceability.md) maps each operation to
 positive/negative cases, decoded field relationships and public effects. Merged
 Conformance PR #30 strengthens SDK errors and policy/key paging. Merged PR #31
 adds [complete success-envelope checks and selected defaults](https://github.com/gonz0w/bsdcloud-conformance/blob/12c27720527272f83a5205c923cada967bf8ebac/docs/testing/query-success-contract.md),
@@ -55,7 +55,7 @@ final candidate acceptance stay open; dedicated amd64 performance is deferred.
 
 Maintainer-merged [Conformance PR #33](https://github.com/gonz0w/bsdcloud-conformance/pull/33)
 adds known first/next/final ListUsers pages, complete fields, cursor/filter bindings,
-page-size limits, empty results and public restoration. Proposed
+page-size limits, empty results and public restoration. Maintainer-merged
 [Conformance PR #34](https://github.com/gonz0w/bsdcloud-conformance/pull/34) extends the
 [focused pagination contract](https://github.com/gonz0w/bsdcloud-conformance/blob/edee41641e54082d2a93277ef316e5bcfec9dd76/docs/testing/user-pagination-contract.md)
 with controlled deletion/insertion between pages: resume the original opaque
@@ -63,8 +63,18 @@ cursor, require the new distinct-ID user and surviving fields, omit the deleted
 user and verify current state and public cleanup. All 180 existing cases pass
 locally against reviewed Core `5223182002ffae5f0cd7c5b2069562c750cd7cca`, with unchanged
 ordered names/schema and SDK pins. This covers one sequential developer scenario;
-additional interleavings and AWS mutation equivalence remain open. Maintainer
-review and final native/reference acceptance remain pending.
+additional interleavings and AWS mutation equivalence remain open. Final
+native/reference acceptance remains pending.
+
+Proposed [Conformance PR #35](https://github.com/gonz0w/bsdcloud-conformance/pull/35)
+adds [rejected-mutation state checks](https://github.com/gonz0w/bsdcloud-conformance/blob/3b60f82e45de5f6928f3180fb5f5cf3631e891f1/docs/testing/rejected-mutation-state.md)
+to sixteen existing rejection cases. Immediate public reads require known
+user/role fields, current key metadata/status and complete policy names/text to
+survive. The passing path adds 32 bounded reads and no allocations or mutations.
+All 180 SDK/operator/audit cases pass against reviewed Core
+`a83f4b1c7cf8f358a104180371dcd2b34b26a2f6`, with unchanged ordered cases/schema and
+SDK pins. Remaining rejected inputs, hidden allocations, concurrent atomicity,
+reference and final acceptance remain separate; maintainer review is pending.
 
 ## Foundation checks
 
