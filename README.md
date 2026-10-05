@@ -123,7 +123,7 @@ FreeBSD current/earlier Core race tests pass; OpenBSD race is unsupported.
 The aggregate summary records verified source, artifact, report and binary hashes.
 This checkpoint does not close final-candidate or dedicated performance gates.
 
-[Conformance PR #44](https://github.com/gonz0w/bsdcloud-conformance/pull/44) proposes
+Maintainer-merged [Conformance PR #44](https://github.com/gonz0w/bsdcloud-conformance/pull/44) adds
 [complete ListRoles pagination checks](https://github.com/gonz0w/bsdcloud-conformance/blob/fe72b6707aeadfccd2fd14119794ca93687c4e30/docs/testing/role-pagination-contract.md)
 within the existing `first-role-page` case. Three known roles must traverse bounded
 first/next/final pages with complete fields and distinct opaque cursors; omitted/
@@ -136,6 +136,20 @@ unchanged. Scripted SDK/race regressions and complete local quality pass.
 Historical native/fuzz evidence does not execute this later helper; final native
 acceptance remains open. AWS reference and dedicated amd64 performance stay
 deferred; CLI dependency/workflows and M1/C1/C2 gates remain open.
+
+[Conformance PR #46](https://github.com/gonz0w/bsdcloud-conformance/pull/46) extends
+[role pagination](https://github.com/gonz0w/bsdcloud-conformance/blob/a6719f1125551a64d9da7e4bde0ff96d1c886fa3/docs/testing/role-pagination-contract.md)
+with a controlled unseen-role deletion/replacement. Resume the original opaque
+cursor, require complete surviving/replacement fields and correct next/final
+markers, then verify current state and public restoration to the two original
+roles. The helper makes 24 bounded calls and creates two temporary roles
+sequentially, with at most three live roles. All 180 SDK/operator/audit cases
+pass against reviewed Core `0137468f4a56f9211c1483d718c1c1aa7547143b`; ordered
+cases/schema and SDK pins remain unchanged. Scripted SDK/race regressions and
+full local quality pass. This covers one sequential developer scenario, with
+additional interleavings, AWS equivalence and final native/fuzz acceptance open.
+AWS reference and dedicated amd64 performance stay deferred; CLI and M1/C1/C2
+gates remain open.
 
 ## Foundation checks
 
