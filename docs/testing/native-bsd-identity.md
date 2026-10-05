@@ -2,7 +2,8 @@
 
 The manually dispatched **BSD native product acceptance** workflow extends the
 registered `bsd-smoke.yml`. It runs trusted, reviewed candidates in disposable
-FreeBSD 15.1/OpenBSD 7.9 amd64 VMs on GitHub-hosted Ubuntu runners. No physical lab
+FreeBSD 15.1/OpenBSD 7.9 amd64 VMs. The default checkpoint path uses local QEMU;
+the hosted Ubuntu workflow requires explicit `allow_hosted=true` opt-in. No physical lab
 or cloud account is needed. This lane does not measure release performance.
 
 Core alone executes native Go module verification, vet, unit/component suites,
@@ -114,12 +115,25 @@ never published. A failed setup, reboot, candidate hash, test or probe stops the
 job without a passing artifact. This report is developer evidence, not a signed
 release attestation or an SBOM.
 
-## Dispatch
+## Local checkpoints
+
+See [local verification](../engineering/local-ci.md) for runner setup and
+`tools/local-bsd.py` commands. Local QEMU uses reviewed compressed and expanded
+builder image hashes in `tools/local-bsd-images.json`, a private SSH configuration,
+loopback forwarding and rotated guest keys. It does not run anyvm or modify the
+maintainer's SSH configuration. Reports record `backend=local-qemu`, TCG,
+host OS/architecture, QEMU version and exact image digests instead of claiming
+an anyvm launch. Native source/package/test/operator gates below remain the same.
+Only after VM teardown and unchanged-baseline verification is a local report
+published. A boot-only check is not product acceptance. AMD64 emulation on ARM
+is correctness evidence and supplies no performance acceptance.
+
+## Optional hosted dispatch
 
 For Core component evidence:
 
 ```sh
-gh workflow run bsd-smoke.yml --repo gonz0w/bsdcloud-core --ref <trusted-branch>
+gh workflow run bsd-smoke.yml --repo gonz0w/bsdcloud-core --ref <trusted-branch> -f allow_hosted=true
 ```
 
 For full native SDK evidence, the Conformance workflow requires `core_sha` as a
@@ -135,7 +149,7 @@ private repository. Never paste the token into an issue, PR or chat.
 ```sh
 gh workflow run bsd-smoke.yml --repo gonz0w/bsdcloud-conformance \
   --ref <trusted-conformance-branch> -f core_sha=<exact-core-commit> \
-  -f previous_core_sha=<reviewed-earlier-core-commit>
+  -f previous_core_sha=<reviewed-earlier-core-commit> -f allow_hosted=true
 ```
 
 Review both OS artifacts and link their run/candidate provenance in the matrix.

@@ -1,0 +1,32 @@
+{
+  "freebsd": {
+    "release": "15.1",
+    "builder": "2.2.8",
+    "assets": {
+      "freebsd-15.1-host.id_rsa": {
+        "url": "https://github.com/anyvm-org/freebsd-builder/releases/download/v2.2.8/freebsd-15.1-host.id_rsa",
+        "sha256": "9924efd297012529c3a79f9ea6c4dac1fbf033397b6a8bfe3e41d2790bc23208"
+      },
+      "freebsd-15.1.qcow2.zst": {
+        "url": "https://github.com/anyvm-org/freebsd-builder/releases/download/v2.2.8/freebsd-15.1.qcow2.zst",
+        "sha256": "42b6377c065d8291f82e3c93c95e95fc7ef0cb1f321947946df4e240b8183bd3"
+      }
+    },
+    "qcow2_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788"
+  },
+  "openbsd": {
+    "release": "7.9",
+    "builder": "2.1.0",
+    "assets": {
+      "openbsd-7.9-host.id_rsa": {
+        "url": "https://github.com/anyvm-org/openbsd-builder/releases/download/v2.1.0/openbsd-7.9-host.id_rsa",
+        "sha256": "1ebee64506c7f6eee95c0780bf790937a9e42d3e79fe76ee42e0889477f421cb"
+      },
+      "openbsd-7.9.qcow2.zst": {
+        "url": "https://github.com/anyvm-org/openbsd-builder/releases/download/v2.1.0/openbsd-7.9.qcow2.zst",
+        "sha256": "d0a3a481488a1bdb4eccd4d24f0e4770714ea0f5d1c7c07ee92982ea5a6865b4"
+      }
+    },
+    "qcow2_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062"
+  }
+}
