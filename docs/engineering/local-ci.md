@@ -3,8 +3,9 @@
 Routine Actions jobs run on the maintainer's macOS ARM64 machine with labels
 `self-hosted`, `macOS`, `ARM64`, `bsdcloud-local`. GitHub still owns the checks:
 `repo-hygiene`, `dco`, `pr-title` remain required, with signed commits and
-maintainer review/merge. Jobs accept this private repository's own PR branches;
-fork candidates require trusted maintainer review and a branch in this repository.
+maintainer review/merge. PR jobs accept owner-authored branches in this private
+repository. Bot, fork and other contributor candidates require maintainer review
+and an owner-authored branch before running on this account.
 There is no automatic hosted fallback. An offline Mac leaves checks queued;
 it does not permit merging without checks.
 

@@ -16,7 +16,7 @@ concurrency:
 jobs:
   hygiene:
     name: repo-hygiene
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)
     runs-on: [self-hosted, macOS, ARM64, bsdcloud-local]
     timeout-minutes: 30
     steps:
@@ -47,7 +47,7 @@ jobs:
 
   pr-title:
     name: pr-title
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)
     runs-on: [self-hosted, macOS, ARM64, bsdcloud-local]
     timeout-minutes: 5
     steps:
@@ -63,7 +63,7 @@ jobs:
 
   dco:
     name: dco
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)
     runs-on: [self-hosted, macOS, ARM64, bsdcloud-local]
     timeout-minutes: 5
     steps:
