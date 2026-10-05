@@ -19,7 +19,7 @@ AWS API-compatible cloud control plane and BSD-native infrastructure orchestrati
 See `docs/` and the program foundation package.
 
 The [approved M1 design](docs/milestones/M1-compatibility-identity/README.md)
-defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The latest merged pair, including complete ListRoles pages and controlled replacement, passed the full native BSD SDK/operator lane on 2026-10-04; the [verified evidence](docs/testing/M1-role-pagination-native-evidence-2026-10-04.md) identifies exact revisions and remaining release gates. All 788 separate client/operator cases pass per OS, including reset, isolation, recovery, unprivileged startup and distinct-revision upgrade/rollback. CLI, reference, measured performance and final-candidate acceptance remain open.
+defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The latest merged pair, including complete user/role-policy pagination, passed the full native BSD SDK/operator lane on 2026-10-05; the [verified evidence](docs/testing/M1-policy-pagination-native-evidence-2026-10-05.md) identifies exact revisions and remaining release gates. All 788 separate client/operator cases pass per OS, including reset, isolation, recovery, unprivileged startup and distinct-revision upgrade/rollback. CLI, reference, measured performance and final-candidate acceptance remain open.
 
 ## Development
 
@@ -152,7 +152,7 @@ additional interleavings, AWS equivalence and final native/fuzz acceptance open.
 AWS reference and dedicated amd64 performance stay deferred; CLI and M1/C1/C2
 gates remain open.
 
-[Conformance PR #49](https://github.com/gonz0w/bsdcloud-conformance/pull/49) adds
+Maintainer-merged [Conformance PR #49](https://github.com/gonz0w/bsdcloud-conformance/pull/49) adds
 [complete ListUserPolicies pagination checks](https://github.com/gonz0w/bsdcloud-conformance/blob/fed17a2c9a9f5aab2c5a9d12124d16ef29b85893/docs/testing/user-policy-pagination-contract.md) within the existing first-policy-page case.
 Three known policy names must traverse bounded first/next/final pages with exact
 order and distinct opaque markers; omitted/maximum sizes, changed-user/altered/
@@ -163,11 +163,13 @@ policy, with public restoration of both original names/documents after failures
 or cancellation. All 180 cases pass against reviewed Core
 `859ae57974f01cc7b4da8a1fce8718ab32386c6c`; ordered cases/schema and SDK pins are
 unchanged. Independent SDK/race regressions and full local quality pass.
-Historical native/fuzz records do not execute this new helper. Additional
-interleavings, reference and final-candidate acceptance remain open; AWS reference
+The [policy pagination native refresh](docs/testing/M1-policy-pagination-native-evidence-2026-10-05.md)
+executes both policy helpers at the exact merged pair; historical fuzz records
+retain older inputs. Additional interleavings, reference and final-candidate
+acceptance remain open; AWS reference
 and dedicated amd64 performance stay deferred, with CLI/M1/C1/C2 gates open.
 
-[Conformance PR #51](https://github.com/gonz0w/bsdcloud-conformance/pull/51) adds
+Maintainer-merged [Conformance PR #51](https://github.com/gonz0w/bsdcloud-conformance/pull/51) adds
 [complete ListRolePolicies pagination checks](https://github.com/gonz0w/bsdcloud-conformance/blob/0000abe70510e0b3f72728d3c067b6871f7309ba/docs/testing/role-policy-pagination-contract.md) within the existing first-role-policy-page case.
 Three exact ordered first/next/final pages, distinct opaque markers, omitted/
 maximum sizes, changed-role/altered/wrong-action markers and size bounds are
@@ -177,8 +179,8 @@ adds one duplicate of an existing read policy, with public restoration of both
 original names/documents after failed/lost writes or cancellation. All 180 cases
 pass against reviewed Core `590e0ce046b028293ebb2cc23477b1ff55ac6216`; ordered
 reports/schema and SDK pins remain unchanged. Independent SDK/race regressions
-and full local quality pass. Historical native/fuzz records retain older inputs;
-additional interleavings and final-candidate acceptance remain open. AWS reference
+and full local quality pass. The [policy pagination native refresh](docs/testing/M1-policy-pagination-native-evidence-2026-10-05.md) executes both policy helpers at
+the exact merged pair; historical fuzz sources and final-candidate gates remain separate. AWS reference
 and dedicated amd64 performance stay deferred; CLI/M1/C1/C2 gates remain open.
 
 ## Foundation checks

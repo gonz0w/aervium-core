@@ -2,12 +2,12 @@
 
 Core service TDDs and test environment details live here. Black-box AWS compatibility implementation belongs in `bsdcloud-conformance`.
 
-The [role pagination native refresh](M1-role-pagination-native-evidence-2026-10-04.md) and
-[aggregate verification summary](M1-role-pagination-native-evidence-2026-10-04.json) record the
-latest maintainer-merged pair, including complete ListRoles pages and controlled
-replacement. All 788 client/operator cases per OS, component tests and FreeBSD
-Core race checks pass. Final release acceptance remains separate. The
-[earlier 2026-10-04 checkpoint](M1-native-evidence-2026-10-04.md) retains its older sources.
+The [policy pagination native refresh](M1-policy-pagination-native-evidence-2026-10-05.md) and
+[aggregate verification summary](M1-policy-pagination-native-evidence-2026-10-05.json) record the latest
+maintainer-merged pair, including complete user/role-policy paging. All 788
+client/operator cases per OS, component tests and FreeBSD Core race checks pass.
+Final release acceptance remains separate. The [role pagination checkpoint](M1-role-pagination-native-evidence-2026-10-04.md) and older dated records retain
+their exact sources.
 The [2026-10-03 record](M1-native-evidence-2026-10-03.md) preserves
 its historical candidates and narrower assertion coverage.
 

@@ -1,0 +1,224 @@
+{
+  "test_id": "M1-NATIVE-001",
+  "reviewed_on": "2026-10-05",
+  "passed": true,
+  "scope": "core-components-sdk-operator-reset-isolation-recovery-startup-upgrade",
+  "run_url": "https://github.com/gonz0w/bsdcloud-conformance/actions/runs/37325132333",
+  "expected": {
+    "core_sha": "9b5107ae0b720be6ab0f8667676220c711493b22",
+    "conformance_sha": "39018882f5aeb9f930d7d08d739784d00a42f57c",
+    "previous_core_sha": "358c34b09c76031344c9ce579897ef0bab9cfef7",
+    "source_manifest_sha256": "c61bc6a3461119c9c76c3b84b8f3dbf45ee03d09277fefffba7e1a586a356d6a",
+    "sdk_go_sum_sha256": "8ddffdace44802f2c1985558c447aa8325cd0a65bc395e8afef15e4ef9338fa4",
+    "core_go_mod_sha256": "bfec2dc8285c5fbdada38261fa1a237b4f9d616e1613a7bd04219368deb1c192",
+    "previous_core_go_mod_sha256": "bfec2dc8285c5fbdada38261fa1a237b4f9d616e1613a7bd04219368deb1c192",
+    "file_counts": {
+      "core": 143,
+      "conformance": 145,
+      "previous_core": 115
+    }
+  },
+  "artifact_metadata": [
+    {
+      "id": 11352630752,
+      "name": "m1-native-sdk-freebsd-39018882f5aeb9f930d7d08d739784d00a42f57c",
+      "digest": "sha256:8156de98476cbc32bb85a11ee3a9473e7ea92844ad7e2749f0222a9b6526e8fa",
+      "size_in_bytes": 29211
+    },
+    {
+      "id": 11351987799,
+      "name": "m1-native-sdk-openbsd-39018882f5aeb9f930d7d08d739784d00a42f57c",
+      "digest": "sha256:34bc301e457bdc8322f340f8c1dcec6fdbf8430e432e8fb8becd2ace07d28b55",
+      "size_in_bytes": 16277
+    }
+  ],
+  "inventory_reference_run": "https://github.com/gonz0w/bsdcloud-conformance/actions/runs/37156612455",
+  "reviewed": [
+    {
+      "os": "FreeBSD",
+      "patch_level": [
+        "15.1-RELEASE-p4",
+        "15.1-RELEASE-p4"
+      ],
+      "patch_method": "pkgbase",
+      "go": "go version go1.27.1 freebsd/amd64",
+      "go_archive_sha256": "9761194512938a640948ae5ba273df73a441f4229ea21a1503937e55c69bf107",
+      "python": "3.14.7",
+      "race_tests": {
+        "supported": true,
+        "core": {
+          "pass": 192
+        },
+        "previous_core": {
+          "pass": 157
+        },
+        "core_test_outcomes": 192,
+        "previous_core_test_outcomes": 157
+      },
+      "explicit_conformance_skips": [
+        "TestFixtureIsolationPublicIntegration",
+        "TestPerformancePublicIntegration",
+        "TestProcessResetPublicIntegration",
+        "TestResponseRecoveryPublicIntegration",
+        "TestStartupPublicIntegration",
+        "TestUpgradePublicIntegration"
+      ],
+      "tests": {
+        "core_tests": {
+          "pass": 192
+        },
+        "previous_core_tests": {
+          "pass": 157
+        },
+        "conformance_tests": {
+          "pass": 603,
+          "skip": 6
+        }
+      },
+      "test_outcomes": {
+        "core_tests": 192,
+        "previous_core_tests": 157,
+        "conformance_tests": 609
+      },
+      "cases": {
+        "sdk": 180,
+        "process_reset": 60,
+        "isolation": 181,
+        "recovery": 77,
+        "startup": 170,
+        "upgrade": 120
+      },
+      "total_operator_cases": 788,
+      "binary_sha256": {
+        "core_binary_sha256": "55add8738a03df311abdcdcde6c80586397d6076a6ab1b6f6d73bce93e1505cf",
+        "previous_core_binary_sha256": "79861ba6bc17a445dc5ed8ca12e5935bd4364f161e6e2582e7aad68eeb230439",
+        "probe_binary_sha256": "a741e093ee196e7c65027fd92f6d12d618ca6abf2a0703b0c3d90890ba004470",
+        "reset_binary_sha256": "92189c9e741330c8c2b2e740f7cac14754debc9274b43b319b856d6df5e581fb",
+        "isolation_binary_sha256": "b3da0baf365d09f888ed47ef8e0457d241fb5d543be3c6755f6d49ecb24cac49",
+        "recovery_binary_sha256": "29b69223d5698fdff50d0b210d9643fbc53bc3b9972c60d040eb9f5218ce449c",
+        "startup_binary_sha256": "17bb9032b6dfe4a46175f55e09ad034dbe3b9dd3fc02c6924c925a9d0620ff17",
+        "upgrade_binary_sha256": "7ee817839f3a32597e43b4c3cf53553737714112ba9c3df638dde75bf07153fd"
+      },
+      "report_sha256": "df1f70a53a58a1fadb20ad86ddbdfdf0fe837a94be0e40400aac9ddedd02b62c",
+      "package_archives": 176,
+      "vm": {
+        "release": "15.1",
+        "action": "a2f9a41fa97f6848b8c3b791087dfcdaa5b473ff",
+        "builder": "2.2.8",
+        "python": "python3.14",
+        "anyvm_version": "0.7.2",
+        "anyvm_sha256": "40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d",
+        "baseline_qcow2_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788",
+        "cpu": 2,
+        "memory_mib": 4096,
+        "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+      }
+    },
+    {
+      "os": "OpenBSD",
+      "patch_level": [
+        "001_xserver",
+        "002_smtpd",
+        "003_vmd",
+        "004_elf",
+        "005_sysv",
+        "006_nfs",
+        "007_ipsec",
+        "008_npppd",
+        "009_iked",
+        "010_ifioctl",
+        "011_nipledge",
+        "012_kernproc",
+        "013_ttyioctl",
+        "014_expat",
+        "015_smtpd",
+        "016_nfs",
+        "017_wscons",
+        "018_shmat",
+        "019_expat",
+        "020_xserver",
+        "021_ldapd",
+        "022_nsd",
+        "023_unbound",
+        "024_libressl",
+        "025_procargs",
+        "026_sysvipc",
+        "027_iked",
+        "028_wgbind",
+        "029_sysvsem",
+        "030_uidrange"
+      ],
+      "patch_method": "syspatch",
+      "go": "go version go1.27.1 openbsd/amd64",
+      "go_archive_sha256": "db0566b3b3ddf6eda09cb3434a9401eb2583ffa539475e45592812813f11c792",
+      "python": "3.13.14",
+      "race_tests": {
+        "supported": false,
+        "reason": "Go race detector unavailable for openbsd/amd64"
+      },
+      "explicit_conformance_skips": [
+        "TestFixtureIsolationPublicIntegration",
+        "TestPerformancePublicIntegration",
+        "TestProcessResetPublicIntegration",
+        "TestResponseRecoveryPublicIntegration",
+        "TestStartupPublicIntegration",
+        "TestUpgradePublicIntegration"
+      ],
+      "tests": {
+        "core_tests": {
+          "pass": 192
+        },
+        "previous_core_tests": {
+          "pass": 157
+        },
+        "conformance_tests": {
+          "pass": 603,
+          "skip": 6
+        }
+      },
+      "test_outcomes": {
+        "core_tests": 192,
+        "previous_core_tests": 157,
+        "conformance_tests": 609
+      },
+      "cases": {
+        "sdk": 180,
+        "process_reset": 60,
+        "isolation": 181,
+        "recovery": 77,
+        "startup": 170,
+        "upgrade": 120
+      },
+      "total_operator_cases": 788,
+      "binary_sha256": {
+        "core_binary_sha256": "720eef5a57eac286d8cb0946adc411b5374166d3512df87e46ea393f8fbcbcc2",
+        "previous_core_binary_sha256": "4bde4810e2bf9c58c217e2dd9b6f051fba647ffa17b3c5be4ee684ce17a3dcbd",
+        "probe_binary_sha256": "0767bf42d05ec0ca2f50662cb0a1f8dc774fc60edfdcbb1a37d0fefc8795dc8a",
+        "reset_binary_sha256": "0c16b2bf05ce5a88920d5f9fcbe77703d58f38609ee9c4eed03da9ad8b1ac263",
+        "isolation_binary_sha256": "2b708a3a060af4f1c4e20684d6fd1b48559709571509e98415ead1d993c1eb8f",
+        "recovery_binary_sha256": "1446ec20d82769ebacc6f318c22f34daea0272848f9b2737b6a4e5d81386c283",
+        "startup_binary_sha256": "01a478c4805893c9894139bd878f3de62c2d4a8022c7ad52d99b4f556ae45b46",
+        "upgrade_binary_sha256": "e01086cebfc55538cf4b347271ae58967ff087aca0dab1c4f9eaeb8310dc7b85"
+      },
+      "report_sha256": "fdde49922ba4452d2b2f14874190f31fdde7629845d6a85d0257299d01f70478",
+      "package_archives": 11,
+      "vm": {
+        "release": "7.9",
+        "action": "5f7b2c933b8846a138361d6843c52af4bef5d945",
+        "builder": "2.1.0",
+        "python": "python3.13",
+        "anyvm_version": "0.7.2",
+        "anyvm_sha256": "40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d",
+        "baseline_qcow2_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+        "cpu": 2,
+        "memory_mib": 4096,
+        "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+      }
+    }
+  ],
+  "verification": {
+    "method": "independent Git blob SHA-256 manifest; complete declared top-level tests; every new policy-pagination regression scenario; exact fixed SDK/operator inventories",
+    "verifier_sha256": "22be56da52a7e7eb25392a4c0dc95de408d2ce02565c7ac23282c6255fd133d3",
+    "artifact_download": "retrieved ZIP SHA-256 matches GitHub artifact digest; exactly one expected sanitized OS report per archive"
+  }
+}
