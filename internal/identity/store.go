@@ -372,7 +372,13 @@ func validate(action string, p url.Values) *sigv4.Error {
 			return apiError("ValidationError", 400)
 		}
 	}
-	for n, max := range map[string]int{"UserName": 64, "PolicyName": 128, "RoleName": 64, "RoleSessionName": 64} {
+	// CreateUser uses userNameType; all other supported UserName inputs use
+	// existingUserNameType. Admission does not imply that the target exists.
+	userNameMax := 128
+	if action == "CreateUser" {
+		userNameMax = 64
+	}
+	for n, max := range map[string]int{"UserName": userNameMax, "PolicyName": 128, "RoleName": 64, "RoleSessionName": 64} {
 		if v, ok := p[n]; ok && (len(v[0]) > max || !namePattern.MatchString(v[0])) {
 			return apiError("ValidationError", 400)
 		}

@@ -23,6 +23,10 @@ defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operatio
 
 ## Development
 
+The [user-name boundary regressions](docs/testing/M1-user-name-boundaries.md)
+distinguish CreateUser's 64-character limit from the 128-character limit on the
+other ten scoped UserName inputs, preserving authorization and rejected state.
+
 ```sh
 make tools go-tools hooks
 make check lint test secrets go-quality
