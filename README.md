@@ -19,7 +19,7 @@ AWS API-compatible cloud control plane and BSD-native infrastructure orchestrati
 See `docs/` and the program foundation package.
 
 The [approved M1 design](docs/milestones/M1-compatibility-identity/README.md)
-defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The latest merged candidates passed the full native BSD SDK/operator lane on 2026-10-04; the [verified evidence](docs/testing/M1-native-evidence-2026-10-04.md) identifies exact revisions and remaining release gates. All 788 separate client/operator cases pass per OS, including reset, isolation, recovery, unprivileged startup and distinct-revision upgrade/rollback. CLI, reference, measured performance and final-candidate acceptance remain open.
+defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The latest merged pair, including complete ListRoles pages and controlled replacement, passed the full native BSD SDK/operator lane on 2026-10-04; the [verified evidence](docs/testing/M1-role-pagination-native-evidence-2026-10-04.md) identifies exact revisions and remaining release gates. All 788 separate client/operator cases pass per OS, including reset, isolation, recovery, unprivileged startup and distinct-revision upgrade/rollback. CLI, reference, measured performance and final-candidate acceptance remain open.
 
 ## Development
 
@@ -112,8 +112,8 @@ quality pass against reviewed Core `a7d7c80ea5052b81003bf31c336679c79677fdf9`,
 with unchanged requests, resources, ordered report cases/schema and pins.
 Remaining inputs/defaults and final acceptance remain pending.
 
-The [2026-10-04 native checkpoint](docs/testing/M1-native-evidence-2026-10-04.md)
-executes all current assertions at merged Core
+The [earlier 2026-10-04 native checkpoint](docs/testing/M1-native-evidence-2026-10-04.md)
+executes the assertions then present at merged Core
 `6103870188939e422aa22fe62979cbe3d27ab4dd` and Conformance
 `97dfeec0b77b1fd773477b6aec9e44131c88497f` on patched FreeBSD 15.1 and OpenBSD 7.9.
 Each OS passes 192 current Core tests, 157 earlier Core tests, 485 Conformance
@@ -133,11 +133,12 @@ exact two-role restoration even after lost creation or caller cancellation.
 All 180 SDK/operator/audit cases pass locally against reviewed Core
 `b999d6be1973948be01b115610456e7bc9a7d692`; ordered cases/schema and SDK pins remain
 unchanged. Scripted SDK/race regressions and complete local quality pass.
-Historical native/fuzz evidence does not execute this later helper; final native
-acceptance remains open. AWS reference and dedicated amd64 performance stay
-deferred; CLI dependency/workflows and M1/C1/C2 gates remain open.
+The [native role pagination refresh](docs/testing/M1-role-pagination-native-evidence-2026-10-04.md)
+now executes both role helpers at the exact merged pair; historical fuzz evidence
+retains its older inputs, and final-candidate acceptance remains open. AWS reference
+and dedicated amd64 performance stay deferred; CLI dependency/workflows and M1/C1/C2 gates remain open.
 
-[Conformance PR #46](https://github.com/gonz0w/bsdcloud-conformance/pull/46) extends
+Maintainer-merged [Conformance PR #46](https://github.com/gonz0w/bsdcloud-conformance/pull/46) extends
 [role pagination](https://github.com/gonz0w/bsdcloud-conformance/blob/a6719f1125551a64d9da7e4bde0ff96d1c886fa3/docs/testing/role-pagination-contract.md)
 with a controlled unseen-role deletion/replacement. Resume the original opaque
 cursor, require complete surviving/replacement fields and correct next/final
