@@ -72,7 +72,7 @@ def qemu_command(image, port, work):
     return ['qemu-system-x86_64', '-machine', 'pc,accel=tcg,hpet=off,smm=off', '-cpu', 'max',
             '-smp', '2', '-m', '4096', '-snapshot', '-display', 'none', '-monitor', 'none',
             '-serial', 'file:' + str(work / 'serial.log'), '-rtc', 'base=utc,clock=host',
-            '-netdev', 'user,id=net0,net=192.168.122.0/24,host=192.168.122.1,dhcpstart=192.168.122.254,ipv6=off,hostfwd=tcp:127.0.0.1:' + str(port) + '-192.168.122.254:22',
+            '-netdev', 'user,id=net0,net=192.168.122.0/24,host=192.168.122.1,dns=192.168.122.3,dhcpstart=192.168.122.254,ipv6=off,hostfwd=tcp:127.0.0.1:' + str(port) + '-192.168.122.254:22',
             '-device', 'virtio-net-pci,netdev=net0', '-device', 'virtio-balloon-pci',
             '-object', 'rng-builtin,id=rng0', '-device', 'virtio-rng-pci,rng=rng0',
             '-drive', 'file=' + str(image) + ',format=qcow2,if=virtio']
@@ -153,6 +153,11 @@ def run(args):
             ssh_config(config, args.os, port, key, work)
             if connection(config, args.os, 'true').returncode:
                 raise ValueError('local guest key rotation failed')
+            # OpenBSD's builder can retain resolver settings from its build host.
+            # Match the explicit QEMU user-network DNS endpoint, inside this VM only.
+            response = connection(config, args.os, "printf 'nameserver 192.168.122.3\\n' > /etc/resolv.conf")
+            if response.returncode:
+                raise ValueError('local guest resolver setup failed')
             if args.mode == 'boot-check':
                 print(args.os + ': checksum-verified AMD64 boot and private SSH rotation passed (TCG; no product acceptance claim).')
             else:

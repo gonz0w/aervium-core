@@ -21,6 +21,7 @@ class LocalBSDTests(unittest.TestCase):
         self.assertIn('none', command)
         network = command[command.index('-netdev') + 1]
         self.assertIn('hostfwd=tcp:127.0.0.1:22123-', network)
+        self.assertIn('dns=192.168.122.3,', network)
         for value in command:
             self.assertNotIn('virtfs', value)
             self.assertNotIn('fsdev', value)
