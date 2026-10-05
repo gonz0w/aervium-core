@@ -16,10 +16,17 @@ concurrency:
 jobs:
   hygiene:
     name: repo-hygiene
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)
     runs-on: [self-hosted, macOS, ARM64, bsdcloud-local]
     timeout-minutes: 30
     steps:
+      - name: Require trusted maintainer candidate
+        env:
+          TRUSTED_CANDIDATE: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner) }}
+        run: |
+          test "$TRUSTED_CANDIDATE" = true || {
+            echo 'Review this candidate and create an owner-authored repository branch before local execution.' >&2
+            exit 1
+          }
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,10 +54,18 @@ jobs:
 
   pr-title:
     name: pr-title
-    if: github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)
+    if: github.event_name == 'pull_request'
     runs-on: [self-hosted, macOS, ARM64, bsdcloud-local]
     timeout-minutes: 5
     steps:
+      - name: Require trusted maintainer candidate
+        env:
+          TRUSTED_CANDIDATE: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner) }}
+        run: |
+          test "$TRUSTED_CANDIDATE" = true || {
+            echo 'Review this candidate and create an owner-authored repository branch before local execution.' >&2
+            exit 1
+          }
       - name: Validate pull request title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -63,10 +78,18 @@ jobs:
 
   dco:
     name: dco
-    if: github.event_name == 'pull_request' && (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)
+    if: github.event_name == 'pull_request'
     runs-on: [self-hosted, macOS, ARM64, bsdcloud-local]
     timeout-minutes: 5
     steps:
+      - name: Require trusted maintainer candidate
+        env:
+          TRUSTED_CANDIDATE: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner) }}
+        run: |
+          test "$TRUSTED_CANDIDATE" = true || {
+            echo 'Review this candidate and create an owner-authored repository branch before local execution.' >&2
+            exit 1
+          }
       - name: Checkout contributor commits
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

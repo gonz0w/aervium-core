@@ -43,8 +43,17 @@ class LocalCITests(unittest.TestCase):
         self.assertEqual({job['name'] for job in jobs.values()}, {'repo-hygiene', 'pr-title', 'dco'})
         for job in jobs.values():
             self.assertEqual(job['runs-on'], ['self-hosted', 'macOS', 'ARM64', 'bsdcloud-local'])
-            self.assertIn('head.repo.full_name == github.repository', job['if'])
-            self.assertIn('user.login == github.repository_owner', job['if'])
+            guard = job['steps'][0]
+            self.assertEqual(guard['name'], 'Require trusted maintainer candidate')
+            self.assertIn('head.repo.full_name == github.repository', guard['env']['TRUSTED_CANDIDATE'])
+            self.assertIn('user.login == github.repository_owner', guard['env']['TRUSTED_CANDIDATE'])
+            rejected = subprocess.run(['sh', '-c', guard['run']], env={'TRUSTED_CANDIDATE': 'false'},
+                                      capture_output=True)
+            self.assertNotEqual(rejected.returncode, 0)
+            accepted = subprocess.run(['sh', '-c', guard['run']], env={'TRUSTED_CANDIDATE': 'true'},
+                                      capture_output=True)
+            self.assertEqual(accepted.returncode, 0)
+        self.assertNotIn('if', jobs['hygiene'])
         self.assertTrue(any(step.get('run') == 'make check lint test secrets' for step in jobs['hygiene']['steps']))
         for step in jobs['hygiene']['steps']:
             if step.get('run') in ('make go-tools', 'make go-quality'):

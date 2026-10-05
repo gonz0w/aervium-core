@@ -5,7 +5,9 @@ Routine Actions jobs run on the maintainer's macOS ARM64 machine with labels
 `repo-hygiene`, `dco`, `pr-title` remain required, with signed commits and
 maintainer review/merge. PR jobs accept owner-authored branches in this private
 repository. Bot, fork and other contributor candidates require maintainer review
-and an owner-authored branch before running on this account.
+and an owner-authored branch before source checkout on this account. A fixed
+metadata guard fails the required jobs before checkout; it never turns an
+untrusted candidate into a passing skipped status.
 There is no automatic hosted fallback. An offline Mac leaves checks queued;
 it does not permit merging without checks.
 
@@ -80,7 +82,8 @@ python3 tools/local-bsd.py run --os OpenBSD \
   --conformance ../bsdcloud-conformance --previous-core <clean-earlier-core>
 ```
 
-Prerequisites are QEMU (`qemu-system-x86_64`), zstd, OpenSSH and Python. Images
+Run OS checkpoints sequentially and keep all candidate checkouts unchanged until
+each run finishes. Prerequisites are QEMU (`qemu-system-x86_64`), zstd, OpenSSH and Python. Images
 are downloaded once and checksum-verified on reuse; fresh snapshot changes are
 discarded after each attempt. Review only `.tools/native-report/<os>.json`.
 A boot check verifies the launcher, not product acceptance. A failing attempt
