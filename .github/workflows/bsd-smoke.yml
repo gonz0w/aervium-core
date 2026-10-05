@@ -2,6 +2,12 @@ name: BSD native product acceptance
 
 on:
   workflow_dispatch:
+    inputs:
+      allow_hosted:
+        description: Explicitly authorize billable GitHub-hosted BSD execution
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -9,6 +15,7 @@ permissions:
 jobs:
   freebsd:
     name: freebsd-native-product
+    if: inputs.allow_hosted == true
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -45,6 +52,7 @@ jobs:
 
   openbsd:
     name: openbsd-native-product
+    if: inputs.allow_hosted == true
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:

@@ -185,6 +185,9 @@ and dedicated amd64 performance stay deferred; CLI/M1/C1/C2 gates remain open.
 
 ## Foundation checks
 
+[Local verification and cost controls](docs/engineering/local-ci.md) describe the
+self-hosted PR checks and deliberate local BSD checkpoints.
+
 The [disposable Git fixture regression](docs/testing/foundation-git-fixtures.md)
 checks strict cleanup without background maintenance writers.
 

@@ -27,6 +27,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 ANYVM_SHA = '40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d'
 PHASE = 'arguments'
+SSH_CONFIG = None
 TARGETS = {
     'FreeBSD': {'release': '15.1', 'action': 'a2f9a41fa97f6848b8c3b791087dfcdaa5b473ff', 'builder': '2.2.8', 'python': 'python3.14'},
     'OpenBSD': {'release': '7.9', 'action': '5f7b2c933b8846a138361d6843c52af4bef5d945', 'builder': '2.1.0', 'python': 'python3.13'},
@@ -455,7 +456,8 @@ def guest(args):
 
 
 def ssh(os_name, command, timeout=1800, check=True, data=None):
-    result = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', os_name.lower(), command],
+    options = ['-F', str(SSH_CONFIG)] if SSH_CONFIG else []
+    result = subprocess.run(['ssh', *options, '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', os_name.lower(), command],
                             capture_output=True, timeout=timeout, input=data)
     if check and result.returncode:
         if PHASE == 'host-native-preparation':
@@ -498,12 +500,22 @@ def execute(args):
     images = list(data.rglob('*.qcow2'))
     if len(images) != 1:
         raise GateError('expected one baseline VM image')
-    helpers = list(args.actions_dir.resolve().glob('vmactions/*/*/anyvm.py'))
-    if len(helpers) != 1 or digest(helpers[0]) != ANYVM_SHA:
-        raise GateError('unreviewed anyvm helper')
-    host = {**TARGETS[args.os], 'anyvm_version': '0.7.2', 'anyvm_sha256': ANYVM_SHA,
-            'baseline_qcow2_sha256': digest(images[0]), 'cpu': 2, 'memory_mib': 4096,
-            'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
+    if getattr(args, 'local', False):
+        pins = json.loads((ROOT / 'tools/local-bsd-images.json').read_text())[args.os.lower()]
+        if digest(images[0]) != pins['qcow2_sha256'] or SSH_CONFIG is None:
+            raise GateError('unreviewed local VM baseline or missing private SSH configuration')
+        host = {**TARGETS[args.os], 'backend': 'local-qemu', 'acceleration': 'tcg',
+                'host_os': platform.system(), 'host_arch': platform.machine(),
+                'image_archive_sha256': pins['assets'][images[0].name + '.zst']['sha256'],
+                'baseline_qcow2_sha256': digest(images[0]), 'cpu': 2, 'memory_mib': 4096,
+                'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
+    else:
+        helpers = list(args.actions_dir.resolve().glob('vmactions/*/*/anyvm.py'))
+        if len(helpers) != 1 or digest(helpers[0]) != ANYVM_SHA:
+            raise GateError('unreviewed anyvm helper')
+        host = {**TARGETS[args.os], 'anyvm_version': '0.7.2', 'anyvm_sha256': ANYVM_SHA,
+                'baseline_qcow2_sha256': digest(images[0]), 'cpu': 2, 'memory_mib': 4096,
+                'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
     manifest = json.loads((ROOT / '.tools/native-input.json').read_text())
     PHASE = 'host-verified-source-transfer'
     transfer(args.os, ROOT, manifest['core'], manifest)
@@ -511,11 +523,12 @@ def execute(args):
         transfer(args.os, args.conformance, manifest['conformance'])
         transfer(args.os, args.previous_core, manifest['previous_core'])
     PHASE = 'host-native-preparation'
-    ssh(args.os, 'cd ' + shlex.quote(str(ROOT)) + ' && sh tools/bsd-native-prepare.sh')
+    local = getattr(args, 'local', False)
+    ssh(args.os, 'cd ' + shlex.quote(str(ROOT)) + ' && sh tools/bsd-native-prepare.sh', timeout=7200 if local else 1800)
     before = ssh(args.os, '/sbin/sysctl -n kern.boottime', timeout=30).stdout
     PHASE = 'host-patched-reboot'
     ssh(args.os, '/sbin/shutdown -r now', timeout=30, check=False)
-    deadline = time.monotonic() + 240
+    deadline = time.monotonic() + (1200 if local else 240)
     while time.monotonic() < deadline:
         time.sleep(5)
         state = ssh(args.os, '/sbin/sysctl -n kern.boottime', timeout=15, check=False)
@@ -528,7 +541,7 @@ def execute(args):
         command += ['--conformance', str(args.conformance.resolve()), '--previous-core', str(args.previous_core.resolve())]
     PHASE = 'host-guest-execution'
     ssh(args.os, 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; cd '
-        + shlex.quote(str(ROOT)) + ' && ' + shlex.join(command))
+        + shlex.quote(str(ROOT)) + ' && ' + shlex.join(command), timeout=14400 if local else 1800)
     result = ssh(args.os, 'cat ' + shlex.quote(str(ROOT / '.tools/native-guest.json')), timeout=30)
     if len(result.stdout) > (4 << 20):
         raise GateError('native report exceeds limit')
@@ -542,8 +555,8 @@ def execute(args):
     report['vm'] = host
     report['source_manifest_sha256'] = digest(ROOT / '.tools/native-input.json')
     report['run_id'] = os.environ.get('GITHUB_RUN_ID', 'local')
-    destination = ROOT / '.tools/native-report'
-    destination.mkdir(exist_ok=True)
+    destination = getattr(args, 'report_dir', ROOT / '.tools/native-report')
+    destination.mkdir(parents=True, exist_ok=True)
     (destination / (args.os.lower() + '.json')).write_text(json.dumps(report, indent=2) + '\n')
     print(f"{args.os} native {report['scope']} passed; sanitized evidence ready.")
 
