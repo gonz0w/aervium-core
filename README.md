@@ -152,6 +152,21 @@ additional interleavings, AWS equivalence and final native/fuzz acceptance open.
 AWS reference and dedicated amd64 performance stay deferred; CLI and M1/C1/C2
 gates remain open.
 
+[Conformance PR #49](https://github.com/gonz0w/bsdcloud-conformance/pull/49) adds
+[complete ListUserPolicies pagination checks](https://github.com/gonz0w/bsdcloud-conformance/blob/fed17a2c9a9f5aab2c5a9d12124d16ef29b85893/docs/testing/user-policy-pagination-contract.md) within the existing first-policy-page case.
+Three known policy names must traverse bounded first/next/final pages with exact
+order and distinct opaque markers; omitted/maximum sizes, changed-user/altered/
+wrong-action markers and size bounds are checked. Removing the temporary policy
+then resuming the original second-page cursor must yield an empty final page.
+The helper makes 23 bounded calls and adds one temporary duplicate of the read
+policy, with public restoration of both original names/documents after failures
+or cancellation. All 180 cases pass against reviewed Core
+`859ae57974f01cc7b4da8a1fce8718ab32386c6c`; ordered cases/schema and SDK pins are
+unchanged. Independent SDK/race regressions and full local quality pass.
+Historical native/fuzz records do not execute this new helper. Additional
+interleavings, reference and final-candidate acceptance remain open; AWS reference
+and dedicated amd64 performance stay deferred, with CLI/M1/C1/C2 gates open.
+
 ## Foundation checks
 
 The [disposable Git fixture regression](docs/testing/foundation-git-fixtures.md)
