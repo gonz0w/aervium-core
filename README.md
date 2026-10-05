@@ -123,6 +123,20 @@ FreeBSD current/earlier Core race tests pass; OpenBSD race is unsupported.
 The aggregate summary records verified source, artifact, report and binary hashes.
 This checkpoint does not close final-candidate or dedicated performance gates.
 
+[Conformance PR #44](https://github.com/gonz0w/bsdcloud-conformance/pull/44) proposes
+[complete ListRoles pagination checks](https://github.com/gonz0w/bsdcloud-conformance/blob/fe72b6707aeadfccd2fd14119794ca93687c4e30/docs/testing/role-pagination-contract.md)
+within the existing `first-role-page` case. Three known roles must traverse bounded
+first/next/final pages with complete fields and distinct opaque cursors; omitted/
+maximum page sizes, empty filters and altered/wrong-action/upper-size rejections
+also pass. Fifteen bounded calls add one temporary role, with public cleanup and
+exact two-role restoration even after lost creation or caller cancellation.
+All 180 SDK/operator/audit cases pass locally against reviewed Core
+`b999d6be1973948be01b115610456e7bc9a7d692`; ordered cases/schema and SDK pins remain
+unchanged. Scripted SDK/race regressions and complete local quality pass.
+Historical native/fuzz evidence does not execute this later helper; final native
+acceptance remains open. AWS reference and dedicated amd64 performance stay
+deferred; CLI dependency/workflows and M1/C1/C2 gates remain open.
+
 ## Foundation checks
 
 The [disposable Git fixture regression](docs/testing/foundation-git-fixtures.md)
