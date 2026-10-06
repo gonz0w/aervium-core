@@ -44,10 +44,24 @@ jobs:
           CI_EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: echo "profile=$(python3 tools/ci-profile.py)" >> "$GITHUB_OUTPUT"
+        run: |
+          set -eu
+          task_profile=$(python3 tools/ci-profile.py)
+          case "$task_profile" in
+            foundation|focused|full) ;;
+            *) echo 'Invalid verification profile.' >&2; exit 1 ;;
+          esac
+          printf 'profile=%s\n' "$task_profile" >> "$GITHUB_OUTPUT"
       - name: Install pinned Go toolchain and analysis tools
-        if: steps.profile.outputs.profile == 'full'
+        if: steps.profile.outputs.profile != 'foundation'
         run: make go-tools
+      - name: Focused Go regressions and race checks
+        if: steps.profile.outputs.profile == 'focused'
+        env:
+          CI_EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: make go-focused
       - name: Go checks, fuzzing and BSD cross-builds
         if: steps.profile.outputs.profile == 'full'
         run: make go-quality
