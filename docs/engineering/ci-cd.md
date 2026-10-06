@@ -6,6 +6,13 @@ CI should provide fast feedback first, then progressively more expensive confide
 
 ## Pull request pipeline
 
+The [local verification policy](local-ci.md) defines the active M1 profiles.
+Required foundation checks run on every PR; eligible changes use focused Go
+regressions, while shared/uncertain changes use full quality. Build-matrix,
+native and complete integration gates below are deliberate milestone/release
+checkpoints unless the specific change requires them earlier. Avoid repeating
+a full local run when the same commit will receive full CI validation.
+
 ### Gate A — Repository hygiene
 
 - `git diff --check`;

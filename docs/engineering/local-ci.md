@@ -12,19 +12,78 @@ There is no automatic hosted fallback. An offline Mac leaves checks queued;
 it does not permit merging without checks.
 
 Every PR runs repository structure, workflow/shell lint, foundation regressions
-and secret scans. Core/Conformance additionally run their complete Go quality
-suite for code, module, tooling, workflow or unknown changes: vet, ordinary/race
-tests, staticcheck, govulncheck, gosec, bounded fuzzing and BSD cross-builds.
-Only top-level Markdown/license and Markdown/JSON under docs select foundation
-checks alone. Deleted/renamed code, an empty diff or a failed comparison selects
-full quality. Selection happens inside the required job, so documentation PRs
-never lose their required status through workflow path filters.
+and secret scans. Selection happens inside the required `repo-hygiene` job;
+there are no workflow path filters or passing skipped required statuses.
 
-Protected-main pushes repeat foundation checks; Go quality already passed on
-the PR. Manual `Repository foundation` dispatch runs full quality. Console
-retains foundation checks until its product milestone adds an approved test plan.
-Dependency review remains conditional on the existing API capability setting;
-it also uses the local runner when enabled.
+## Focused PR verification
+
+Core and Conformance select one of three profiles:
+
+- **Foundation:** added/modified top-level Markdown/license and Markdown/JSON
+  under docs only.
+- **Focused:** reviewed leaf Conformance helpers and their tests, optionally
+  with matching IAM/role workflow wiring; or Core component test-only changes.
+- **Full:** shared security/validation/transport/state code, module/tool/workflow
+  changes, new unregistered helpers, fuzz-test changes in Core, unknown paths,
+  deletion/rename, empty/malformed diff or failed comparison. Shared workflow
+  wiring by itself also selects full. A mixed change takes the strongest gate.
+
+Both Go profiles check formatting, locked modules, whole-repository build/vet,
+staticcheck, govulncheck and gosec. Conformance also verifies pinned SDK signing
+vectors. The focused Conformance lane runs all ordinary tests once (a relatively
+cheap cross-helper regression check), then race-tests affected helper fixtures,
+their declared dependents and common error/success envelopes, field, mutation,
+fixture-security and SDK regressions. Core test-only changes run ordinary/race
+tests in all affected component packages. It never relies on the Go test cache
+for passing test evidence (`-count=1`).
+
+`tools/ci-profile.py` contains the reviewed helper/dependency inventory. Multiple
+helper changes union their race tests. Missing/empty fixtures fail back to full;
+new helpers need registration in a full-validated change. Source test declarations
+supply exact anchored names, including all subtests and fuzz seeds in the selected
+fixtures. The race lane verifies those names against the compiled Go test
+inventory before running; absent compiled tests fail the job. Conditional test
+fixtures select full. New shared dependencies require updating that inventory or retaining
+full validation. A focused pass is PR regression evidence, not milestone or native
+acceptance.
+
+For local iteration, list the affected paths explicitly, for example:
+
+```sh
+# Conformance
+make check lint test secrets
+make go-focused FILES='internal/probe/user_pagination.go internal/probe/user_pagination_test.go'
+# Core (test-only)
+make go-focused FILES='internal/identity/user_name_bounds_test.go'
+```
+
+Include every affected source/test path; unsupported selections exit with an
+error instructing you to use `make go-quality`. Explicit local paths do not
+control CI: CI derives the full PR diff from the base/head commits. Run the
+focused lane locally while developing. When CI runs full quality on the same
+commit, do not repeat the full local suite unless a failure or unresolved risk
+requires it. Feature changes still need one relevant public API integration run;
+repeat under race or run other operator suites when the change warrants them.
+Record actual checks and their exact candidate revisions in the PR.
+
+## Full checkpoints
+
+`make go-quality` and a manual `Repository foundation` dispatch retain complete
+ordinary/race tests, bounded fuzzing, security checks and all BSD cross-builds.
+Use a manual dispatch on the intended commit/branch for an explicit full checkpoint,
+and verify the run's SHA before citing it. Full validation also happens automatically
+on the risk-sensitive changes listed above, between milestones when necessary.
+
+Before a major milestone/release candidate is accepted, choose the exact reviewed
+Core/Conformance pair and run full quality, all applicable public/operator
+integration suites, native BSD verification and the extended fuzz checkpoint.
+Batch these checks at those boundaries; historical evidence does not transfer to
+new revisions. AWS reference and dedicated AMD64 performance remain deferred.
+
+Protected-main pushes repeat foundation checks; the selected Go lane already
+passed on the PR. Console retains foundation checks until its product milestone
+adds an approved test plan. Dependency review remains conditional on the existing
+API capability setting and uses the local runner when enabled.
 
 ## Runner operations
 
