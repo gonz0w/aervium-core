@@ -210,3 +210,10 @@ See [bootstrap status](docs/engineering/bootstrap-status.md) for M0 closure evid
 ## License
 
 [BSD-3-Clause](LICENSE).
+
+The [rejected session allocation checks](docs/testing/M1-rejected-session-allocation.md)
+add 66 bounded component observations for invalid inputs, failed authority,
+entropy/cancellation/audit failure and session quota rejection. Real live and
+retained counts, empty results and positive lifecycle controls establish local
+non-allocation evidence alongside public SDK preservation. Product sources and
+report inventories stay unchanged; final candidate acceptance remains open.

@@ -292,9 +292,17 @@ func TestSessionQuotasExpiryAndConcurrency(t *testing.T) {
 	if success != 10 || len(s.sessions) != MaxSessions {
 		t.Fatal("concurrent quota over-allocation")
 	}
+	full := Counts{Users: 1, Roles: 1, AccessKeys: 1, LiveSessions: MaxSessions, RetainedSessions: MaxSessions}
+	requireRejectedSessionCounts(t, s, context.Background(), admin, params("RoleArn", role.ARN, "RoleSessionName", "quota", "DurationSeconds", "900"), "LimitExceeded", 409, full, func(string, string) bool {
+		t.Fatal("full session quota reached mutation admission")
+		return false
+	})
 	now = now.Add(15 * time.Minute)
+	if s.Counts() != (Counts{Users: 1, Roles: 1, AccessKeys: 1, RetainedSessions: MaxSessions}) {
+		t.Fatal("diagnostics swept expired quota records")
+	}
 	run(t, s, admin, "AssumeRole", params("RoleArn", role.ARN, "RoleSessionName", "reclaimed"))
-	if len(s.sessions) != 1 {
+	if len(s.sessions) != 1 || s.Counts() != (Counts{Users: 1, Roles: 1, AccessKeys: 1, LiveSessions: 1, RetainedSessions: 1}) {
 		t.Fatal("expired sessions not reclaimed")
 	}
 	for i := 1; i < MaxRoles; i++ {
