@@ -19,7 +19,7 @@ AWS API-compatible cloud control plane and BSD-native infrastructure orchestrati
 See `docs/` and the program foundation package.
 
 The [approved M1 design](docs/milestones/M1-compatibility-identity/README.md)
-defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The latest merged pair, including complete user/role-policy pagination, passed the full native BSD SDK/operator lane on 2026-10-05; the [verified evidence](docs/testing/M1-policy-pagination-native-evidence-2026-10-05.md) identifies exact revisions and remaining release gates. All 788 separate client/operator cases pass per OS, including reset, isolation, recovery, unprivileged startup and distinct-revision upgrade/rollback. CLI, reference, measured performance and final-candidate acceptance remain open.
+defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The October 5 merged pair, including complete user/role-policy pagination, passed the full native BSD SDK/operator lane; the [verified evidence](docs/testing/M1-policy-pagination-native-evidence-2026-10-05.md) identifies exact revisions and remaining release gates. All 788 separate client/operator cases pass per OS at that historical pair, including reset, isolation, recovery, unprivileged startup and distinct-revision upgrade/rollback. The [October 7 local refresh](docs/testing/local-native-budgets-2026-10-07.md) identified the emulated SDK package timeout and records its bounded runner correction; native acceptance remains pending. Offline CLI/SDK workflows have separate reviewed evidence in Conformance #96. AWS reference, measured performance and final-candidate acceptance remain open.
 
 ## Development
 
@@ -52,7 +52,10 @@ was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/bsdclo
 all eleven targets now pass the [current merged-checkpoint refresh](docs/testing/M1-release-fuzz-evidence-2026-10-04.md)
 in one sequential run: 368,727,058 executions and at least 605 mutation seconds
 per target. Source/toolchain/log/corpus verification passes. Intentional final
-release-candidate acceptance remains open.
+release-candidate acceptance remains open. The [October 7 merged-candidate refresh](docs/testing/M1-release-fuzz-evidence-2026-10-07.md)
+passes all eleven targets with 321,010,512 executions and independently verified
+source/toolchain/corpus provenance. Native and CLI refresh results remain
+separate; failed deadlines do not qualify those lanes.
 
 The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/3623a79823a636b8d60457e961edc83bfc4d739d/docs/testing/M1-operation-traceability.md) maps each operation to
 positive/negative cases, decoded field relationships and public effects. Merged

@@ -3,6 +3,7 @@
 import importlib.util
 import io
 import json
+import subprocess
 import tempfile
 import tarfile
 import unittest
@@ -17,6 +18,51 @@ SPEC.loader.exec_module(NATIVE)
 
 
 class NativeEvidenceTests(unittest.TestCase):
+    def test_local_go_budget_keeps_all_tests_and_the_reviewed_previous_wrapper(self):
+        previous = Path('/private/earlier-core')
+        for local, inner, outer in ((False, 600, 1800), (True, 3600, 4500)):
+            with self.subTest(local=local), patch.object(NATIVE, 'capture', return_value=self.events()) as capture:
+                result = NATIVE.go_tests(previous, '/reviewed/tools/go.sh', race=True, local=local)
+                command, cwd = capture.call_args.args
+                self.assertEqual(cwd, previous)
+                self.assertEqual(command[:3], ['sh', '/reviewed/tools/go.sh', 'test'])
+                self.assertIn('-timeout=' + str(inner) + 's', command)
+                self.assertIn('-race', command)
+                self.assertEqual(command[-1], './...')
+                self.assertNotIn('-run', command)
+                self.assertEqual(capture.call_args.kwargs['timeout'], outer)
+                self.assertEqual(result['tests'][0]['outcome'], 'pass')
+
+    def test_failed_commands_preserve_only_safe_diagnostics_and_still_fail(self):
+        secret = 'AK' + 'IA' + 'A' * 16
+        events = self.events('fail') + '\n' + json.dumps({'Action': [], 'Output': secret})
+        raw = events.encode() + b'\npanic: test timed out after 10m0s\n'
+        for timeout in (False, True):
+            with self.subTest(timeout=timeout), tempfile.TemporaryDirectory() as directory:
+                failure = (subprocess.TimeoutExpired('private command', 1800, output=raw, stderr=secret.encode())
+                           if timeout else None)
+                result = SimpleNamespace(returncode=2, stdout=raw, stderr=secret.encode())
+                with patch.object(NATIVE, 'ROOT', Path(directory)), patch.object(
+                        NATIVE.subprocess, 'run', return_value=result, side_effect=failure):
+                    with self.assertRaises(subprocess.TimeoutExpired if timeout else NATIVE.GateError):
+                        NATIVE.capture(['sh', 'tools/go.sh', 'test', './...'])
+                path = Path(directory) / '.tools/native-private/command-failure.json'
+                text = path.read_text()
+                self.assertNotIn(secret, text)
+                self.assertNotIn('private', text)
+                self.assertNotIn('Output', text)
+                safe = NATIVE.command_failure_summary(json.loads(text))
+                self.assertEqual(safe['command_kind'], 'go-test')
+                self.assertTrue(safe['go_package_deadline_exceeded'])
+                self.assertEqual(safe['command_deadline_exceeded'], timeout)
+                self.assertEqual(safe['terminal_tests']['fail'], 1)
+                self.assertEqual(safe['failed_top_level_tests'], ['FuzzExample'])
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                for change in ({'Output': secret}, {'failed_top_level_tests': ['Test' + secret]},
+                               {'exit_code': 0}, {'terminal_tests': {'pass': True, 'skip': 0, 'fail': 0}}):
+                    with self.assertRaises(NATIVE.GateError):
+                        NATIVE.command_failure_summary({**safe, **change})
+
     def events(self, outcome='pass'):
         return '\n'.join(json.dumps(event) for event in (
             {'Action': 'output', 'Output': 'private captured response must disappear'},

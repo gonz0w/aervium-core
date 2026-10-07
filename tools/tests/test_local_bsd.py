@@ -67,7 +67,11 @@ class LocalBSDTests(unittest.TestCase):
             report = root / '.tools/native-report/freebsd.json'
             report.parent.mkdir(parents=True)
             report.write_text('{"passed":true}')
+            failure = root / '.tools/native-failures/freebsd.json'
+            failure.parent.mkdir()
+            failure.write_text('{"passed":false}')
             with patch.object(LOCAL, 'ROOT', root), patch.object(LOCAL, 'fetch', side_effect=ValueError('download')):
                 with self.assertRaises(ValueError):
                     LOCAL.run(SimpleNamespace(os='FreeBSD', mode='run'))
             self.assertFalse(report.exists())
+            self.assertFalse(failure.exists())

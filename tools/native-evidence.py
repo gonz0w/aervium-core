@@ -44,11 +44,99 @@ def digest(path):
 
 
 def capture(args, cwd=ROOT, timeout=1800):
-    result = subprocess.run(args, cwd=cwd, capture_output=True, timeout=timeout)
+    try:
+        result = subprocess.run(args, cwd=cwd, capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired as error:
+        save_command_failure(args, None, error.stdout or b'', error.stderr or b'')
+        raise
     if result.returncode:
         # Never interpolate command output or CalledProcessError into CI logs.
+        save_command_failure(args, result.returncode, result.stdout, result.stderr)
         raise GateError('native command failed')
     return result.stdout.decode('utf-8')
+
+
+def save_command_failure(args, exit_code, stdout, stderr):
+    """Retain only bounded diagnostic facts, never command arguments/output."""
+    kind = 'other'
+    if len(args) >= 3 and str(args[1]).endswith('tools/go.sh'):
+        kind = {'test': 'go-test', 'vet': 'go-vet', 'mod': 'go-mod',
+                'build': 'go-build', 'version': 'go-version'}.get(args[2], 'other')
+    counts = {'pass': 0, 'skip': 0, 'fail': 0}
+    failed = set()
+    if kind == 'go-test':
+        for line in stdout.splitlines():
+            try:
+                event = json.loads(line)
+            except (ValueError, UnicodeDecodeError):
+                continue
+            if not isinstance(event, dict) or not isinstance(event.get('Action'), str) or event['Action'] not in counts:
+                continue
+            test = event.get('Test')
+            if not isinstance(test, str):
+                continue
+            counts[event['Action']] += 1
+            top = test.split('/', 1)[0]
+            if event['Action'] == 'fail' and re.fullmatch(r'(?:Test|Fuzz)[A-Za-z0-9_]{1,120}', top):
+                try:
+                    failed.add(label(top))
+                except GateError:
+                    pass
+    receipt = {'command_kind': kind, 'exit_code': exit_code,
+               'command_deadline_exceeded': exit_code is None,
+               'go_package_deadline_exceeded': b'panic: test timed out after ' in stdout + stderr,
+               'terminal_tests': counts, 'failed_top_level_tests': sorted(failed)[:128]}
+    private = ROOT / '.tools/native-private'
+    private.mkdir(parents=True, exist_ok=True, mode=0o700)
+    destination = private / 'command-failure.json'
+    destination.write_text(json.dumps(receipt) + '\n')
+    destination.chmod(0o600)
+
+
+def go_test_profile(local=False):
+    return {'kind': 'local-tcg' if local else 'native',
+            'go_package_timeout_seconds': 3600 if local else 600,
+            'command_timeout_seconds': 4500 if local else 1800}
+
+
+def go_tests(root=ROOT, wrapper='tools/go.sh', race=False, local=False):
+    profile = go_test_profile(local)
+    command = ['sh', wrapper, 'test', '-count=1', '-json',
+               '-timeout=' + str(profile['go_package_timeout_seconds']) + 's']
+    if race:
+        command.append('-race')
+    command.append('./...')
+    return test_summary(capture(command, root, timeout=profile['command_timeout_seconds']))
+
+
+def command_failure_summary(value):
+    fields = {'command_kind', 'exit_code', 'command_deadline_exceeded',
+              'go_package_deadline_exceeded', 'terminal_tests', 'failed_top_level_tests'}
+    if not isinstance(value, dict) or set(value) != fields:
+        raise GateError('invalid native failure receipt')
+    if value['command_kind'] not in ('other', 'go-test', 'go-vet', 'go-mod', 'go-build', 'go-version'):
+        raise GateError('invalid native failure category')
+    code = value['exit_code']
+    if code is not None and (type(code) is not int or code == 0 or not -255 <= code <= 255):
+        raise GateError('invalid native failure status')
+    if (type(value['command_deadline_exceeded']) is not bool
+            or value['command_deadline_exceeded'] != (code is None)
+            or type(value['go_package_deadline_exceeded']) is not bool):
+        raise GateError('invalid native failure deadline')
+    counts = value['terminal_tests']
+    if (not isinstance(counts, dict) or set(counts) != {'pass', 'skip', 'fail'}
+            or any(type(n) is not int or not 0 <= n <= 1000000 for n in counts.values())):
+        raise GateError('invalid native failure counts')
+    names = value['failed_top_level_tests']
+    if not isinstance(names, list) or len(names) > 128:
+        raise GateError('invalid native failure names')
+    for name in names:
+        if not isinstance(name, str) or not re.fullmatch(r'(?:Test|Fuzz)[A-Za-z0-9_]{1,120}', name):
+            raise GateError('invalid native failure test')
+        label(name)
+    if names != sorted(set(names)):
+        raise GateError('duplicate native failure test')
+    return value
 
 
 def snapshot(root):
@@ -379,10 +467,12 @@ def guest(args):
     capture(['sh', 'tools/go.sh', 'mod', 'verify'])
     capture(['sh', 'tools/go.sh', 'vet', './...'])
     PHASE = 'guest-core-tests'
-    report['core_tests'] = test_summary(capture(['sh', 'tools/go.sh', 'test', '-count=1', '-json', './...']))
+    local = getattr(args, 'local', False)
+    report['test_execution_profile'] = go_test_profile(local)
+    report['core_tests'] = go_tests(local=local)
     if target == 'FreeBSD':
         PHASE = 'guest-core-race-tests'
-        report['core_race_tests'] = test_summary(capture(['sh', 'tools/go.sh', 'test', '-race', '-count=1', '-json', './...']))
+        report['core_race_tests'] = go_tests(race=True, local=local)
     else:
         report['core_race_tests'] = {'supported': False, 'reason': 'Go race detector unavailable for openbsd/amd64'}
     PHASE = 'guest-core-build'
@@ -401,9 +491,9 @@ def guest(args):
         capture(['sh', go, 'mod', 'verify'], previous)
         capture(['sh', go, 'vet', './...'], previous)
         PHASE = 'guest-previous-core-tests'
-        report['previous_core_tests'] = test_summary(capture(['sh', go, 'test', '-count=1', '-json', './...'], previous))
+        report['previous_core_tests'] = go_tests(previous, go, local=local)
         if target == 'FreeBSD':
-            report['previous_core_race_tests'] = test_summary(capture(['sh', go, 'test', '-race', '-count=1', '-json', './...'], previous))
+            report['previous_core_race_tests'] = go_tests(previous, go, race=True, local=local)
         else:
             report['previous_core_race_tests'] = {'supported': False, 'reason': 'Go race detector unavailable for openbsd/amd64'}
         PHASE = 'guest-previous-core-build'
@@ -417,7 +507,7 @@ def guest(args):
         capture([sys.executable, 'tools/bootstrap-go.py'], companion)
         capture(['sh', 'tools/go.sh', 'mod', 'verify'], companion)
         capture(['sh', 'tools/go.sh', 'vet', './...'], companion)
-        report['conformance_tests'] = test_summary(capture(['sh', 'tools/go.sh', 'test', '-count=1', '-json', './...'], companion))
+        report['conformance_tests'] = go_tests(companion, local=local)
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/identity-probe', './cmd/identity-probe'], companion)
         report['probe_binary_sha256'] = digest(companion / 'bin/identity-probe')
         PHASE = 'guest-sdk-operator-probe'
@@ -537,11 +627,32 @@ def execute(args):
     else:
         raise GateError('patched VM did not reboot before deadline')
     command = [TARGETS[args.os]['python'], str(ROOT / 'tools/native-evidence.py'), 'guest', '--os', args.os]
+    if local:
+        command.append('--local')
     if args.conformance:
         command += ['--conformance', str(args.conformance.resolve()), '--previous-core', str(args.previous_core.resolve())]
     PHASE = 'host-guest-execution'
-    ssh(args.os, 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; cd '
-        + shlex.quote(str(ROOT)) + ' && ' + shlex.join(command), timeout=14400 if local else 1800)
+    try:
+        ssh(args.os, 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; cd '
+            + shlex.quote(str(ROOT)) + ' && ' + shlex.join(command), timeout=14400 if local else 1800)
+    except (GateError, subprocess.SubprocessError):
+        if local:
+            try:
+                failure = ssh(args.os, 'cat ' + shlex.quote(str(ROOT / '.tools/native-private/command-failure.json')),
+                              timeout=30, check=False)
+                if failure.returncode == 0 and len(failure.stdout) <= 65536:
+                    safe = command_failure_summary(json.loads(failure.stdout))
+                    directory = ROOT / '.tools/native-failures'
+                    directory.mkdir(exist_ok=True, mode=0o700)
+                    receipt = {'passed': False, 'os': args.os, 'failure': safe,
+                               'core_sha': manifest['core']['sha'],
+                               'conformance_sha': (manifest['conformance'] or {}).get('sha')}
+                    destination = directory / (args.os.lower() + '.json')
+                    destination.write_text(json.dumps(receipt, indent=2) + '\n')
+                    destination.chmod(0o600)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                pass
+        raise
     result = ssh(args.os, 'cat ' + shlex.quote(str(ROOT / '.tools/native-guest.json')), timeout=30)
     if len(result.stdout) > (4 << 20):
         raise GateError('native report exceeds limit')
@@ -550,7 +661,8 @@ def execute(args):
     if (report.get('passed') is not True or report.get('os') != args.os
             or report.get('core_sha') != manifest['core']['sha']
             or report.get('conformance_sha') != (manifest['conformance'] or {}).get('sha')
-            or report.get('previous_core_sha') != (manifest['previous_core'] or {}).get('sha')):
+            or report.get('previous_core_sha') != (manifest['previous_core'] or {}).get('sha')
+            or report.get('test_execution_profile') != go_test_profile(local)):
         raise GateError('native evidence does not match candidates')
     report['vm'] = host
     report['source_manifest_sha256'] = digest(ROOT / '.tools/native-input.json')
@@ -569,6 +681,7 @@ def main():
     parser.add_argument('--previous-core', type=Path)
     parser.add_argument('--vm-data', type=Path)
     parser.add_argument('--actions-dir', type=Path)
+    parser.add_argument('--local', action='store_true', help='bounded local TCG correctness profile')
     args = parser.parse_args()
     try:
         if args.mode == 'stage':

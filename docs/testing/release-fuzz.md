@@ -92,7 +92,7 @@ minimize it and add a regression under the stable requirement family before a
 fresh recorded run. Keep failed evidence distinct from the successful retry.
 Do not delete a newly generated testdata/fuzz regression with a cleanup command.
 
-## Current eleven-target checkpoint
+## October 4 eleven-target checkpoint
 
 The [2026-10-04 refresh](M1-release-fuzz-evidence-2026-10-04.md) passes all eleven
 current targets sequentially at maintainer-merged Core
@@ -123,3 +123,16 @@ maintainer review. Final release acceptance stays open.
 Refresh all eleven targets against the final reviewed candidates, alongside final native
 SDK/operator, CLI/reference, traceability and performance evidence. M1 and C1/C2
 release claims remain open until their separate gates are satisfied.
+
+## October 7 selected merged-candidate checkpoint
+
+The [October 7 refresh](M1-release-fuzz-evidence-2026-10-07.md) passes all eleven
+targets on clean merged Core `34a0f0635980f5dd1a2b07cf21cf7cf5d189d3fc` and
+Conformance `99928f8f71bde59e7744e185c79c2aaf50bed035`: 321,010,512 executions
+and 6,659 observed mutation seconds. Source/Git blobs, complete toolchain,
+module caches, private log and generated-corpus provenance independently verify.
+The separate native timeout and concurrent CLI overall deadline remain failed
+attempts; their [investigation](local-native-budgets-2026-10-07.md) and native
+runner correction do not change this exact-source fuzz record. Maintainer review
+and complete release acceptance remain separate. No broad rerun is needed for
+evidence documentation alone; refresh deliberately when qualifying changed code.
