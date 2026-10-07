@@ -34,8 +34,31 @@ operator inventories and measured-performance thresholds are unchanged. This
 hardens a demonstrated test deadline limitation; it does not claim an identified
 product health/audit bug or a uniquely proven cause for the earlier failure.
 
-Corrected-source native focused verification and a complete reviewed-candidate
-FreeBSD/OpenBSD rerun remain pending when this investigation is first committed.
+The corrected focused FreeBSD run at signed Core
+`79c70b5a6887926dca349f815619871aa502c8e4` passes **30 race repetitions**:
+ten each of `TestHealthClientAllowsSlowVerifiedTLSConnection`,
+`TestHealthAggregatesAndRouting` and `TestHealthReportsAuditFailureAndRecovery`.
+The command uses `-race -count=10 -timeout=15m -json` and the exact three-test
+selection, completing in 391.715 seconds including its cold build. It records
+one passing package, no failed/skipped test events, no race/deadline markers
+and no audit-state/counter/recovery/shutdown assertion markers. This elapsed
+time is diagnostic execution under QEMU TCG, not measured product performance.
+
+Independent verification requires the exact three names and ten passes per
+name, successful command exit, private-log hashes matching the receipt and
+all 164 tracked guest file hashes matching both the source manifest and Git
+objects at that signed commit. The guest reports `go1.27.1 freebsd/amd64` and
+the reviewed archive SHA-256
+`9761194512938a640948ae5ba273df73a441f4229ea21a1503937e55c69bf107`.
+The source-manifest SHA-256 is
+`1a65c87f9cdc0cbd0d2634881234ac80a27e3b95f220e8737a2ea5b13ec8ae34`;
+the private diagnostic receipt SHA-256 is
+`1309e77ac56a8bc1534b20c43f1d667be8ffa46f00e5e11527e8e7996a1346c3`.
+The host tracked source remains clean throughout; the disposable VM is removed
+and its baseline reverified. This result is added in a subsequent documentation
+commit without changing the tested Go source, tests or toolchain inputs.
+
+A complete reviewed-candidate FreeBSD/OpenBSD rerun remains pending.
 The [clean CLI workflow receipt](https://github.com/gonz0w/bsdcloud-conformance/pull/101)
 is a separate passing result at its exact source pair. AWS reference and
 dedicated AMD64 performance remain deferred; M1/C1/C2 acceptance is not declared.
