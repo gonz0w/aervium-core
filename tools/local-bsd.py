@@ -114,6 +114,7 @@ def run(args):
     if args.mode == 'run':
         # A failed new attempt must not leave an older passing receipt at this path.
         report.unlink(missing_ok=True)
+        (ROOT / '.tools/native-failures' / report.name).unlink(missing_ok=True)
     directory, image = fetch(args.os)
     native = native_module()
     if args.mode == 'run':

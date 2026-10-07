@@ -153,6 +153,23 @@ before making final acceptance claims. Batch native/fuzz checkpoints at meaningf
 code or release boundaries; documentation-only evidence PRs need no new VM run.
 Existing local ten-minute release fuzz procedures remain unchanged.
 
+Local TCG component tests have an explicit one-hour Go package deadline and a
+75-minute outer command deadline, inside the existing four-hour guest deadline.
+The native hardware lane keeps its ten-minute Go package and 30-minute command
+deadlines. Reports record the selected profile, which the host checks before
+publication. Every declared test still runs; API/cleanup deadlines, fuzz workers
+and mutation durations, CLI isolation/30-minute deadline and performance gates
+retain their existing bounds. Run the real-expiry CLI lab by itself after native
+and fuzz work completes to avoid competing for host resources.
+
+If a local guest command fails, `.tools/native-failures/<os>.json` may preserve
+its category, exit/deadline classification, terminal test counts and validated
+top-level failure names. It contains no command arguments, subtest names, raw
+assertions, responses or credentials. A new attempt removes stale success and
+failure receipts; diagnostics cannot serve as acceptance evidence. The
+[2026-10-07 timeout investigation](../testing/local-native-budgets-2026-10-07.md)
+records why this profile is needed and keeps the interrupted attempt unqualified.
+
 Hosted BSD workflows remain an optional fallback with a required boolean
 `allow_hosted` input defaulting to false. A dispatch without `allow_hosted=true`
 skips both hosted jobs. Deliberately opting in spends GitHub Actions minutes;
