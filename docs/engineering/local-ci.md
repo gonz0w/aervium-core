@@ -169,6 +169,9 @@ assertions, responses or credentials. A new attempt removes stale success and
 failure receipts; diagnostics cannot serve as acceptance evidence. The
 [2026-10-07 timeout investigation](../testing/local-native-budgets-2026-10-07.md)
 records why this profile is needed and keeps the interrupted attempt unqualified.
+The separate [race health-test investigation](../testing/local-health-deadline-2026-10-07.md)
+records a later failed race case, isolated repetitions and the bounded slow-TLS
+test-helper regression; none substitutes for a complete native checkpoint.
 
 Hosted BSD workflows remain an optional fallback with a required boolean
 `allow_hosted` input defaulting to false. A dispatch without `allow_hosted=true`

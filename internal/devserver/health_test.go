@@ -3,11 +3,13 @@ package devserver
 
 import (
 	"bytes"
+	"context"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"strings"
@@ -28,7 +30,9 @@ func healthClient(t *testing.T, b Bundle) *http.Client {
 	}
 	transport := &http.Transport{TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12, RootCAs: roots}}
 	t.Cleanup(transport.CloseIdleConnections)
-	return &http.Client{Transport: transport, Timeout: time.Second}
+	// Correctness checks also run under TCG/race instrumentation. Keep requests
+	// bounded without treating a one-second TLS setup as a health assertion.
+	return &http.Client{Transport: transport, Timeout: 5 * time.Second}
 }
 func fetchHealth(t *testing.T, client *http.Client, endpoint string) (Health, int, []byte) {
 	t.Helper()
@@ -46,6 +50,29 @@ func fetchHealth(t *testing.T, client *http.Client, endpoint string) (Health, in
 		t.Fatal("invalid health contract")
 	}
 	return value, response.StatusCode, data
+}
+
+// Health correctness checks allow bounded slow TLS setup on emulated race runs.
+func TestHealthClientAllowsSlowVerifiedTLSConnection(t *testing.T) {
+	s := startTest(t, io.Discard)
+	b := readBundle(t, s)
+	client := healthClient(t, b)
+	transport := client.Transport.(*http.Transport)
+	dialer := &net.Dialer{}
+	transport.DialContext = func(ctx context.Context, network, address string) (net.Conn, error) {
+		timer := time.NewTimer(1100 * time.Millisecond)
+		defer timer.Stop()
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-timer.C:
+			return dialer.DialContext(ctx, network, address)
+		}
+	}
+	h, status, _ := fetchHealth(t, client, b.IAMEndpoint)
+	if status != http.StatusOK || !h.Ready || h.Audit != "unproven" {
+		t.Fatal("slow verified TLS health request failed")
+	}
 }
 
 // M1-AUDIT-001: health is an isolated aggregate operator surface over explicit TLS.
