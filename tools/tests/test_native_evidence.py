@@ -19,6 +19,42 @@ SPEC.loader.exec_module(NATIVE)
 
 
 class NativeEvidenceTests(unittest.TestCase):
+    def test_guest_distinguishes_shell_smoke_from_toolchain_failure(self):
+        secret = 'ghp_' + 'x' * 32
+        for failing_script, expected_phase in (
+                ('tools/bsd-foundation-smoke.sh', 'guest-foundation-smoke'),
+                ('tools/bootstrap-go.py', 'guest-toolchain-bootstrap')):
+            with self.subTest(script=failing_script), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                private = root / '.tools/native-private'
+                (private / 'packages').mkdir(parents=True)
+                (private / 'packages/test.tgz').write_bytes(b'package')
+                (private / 'patch-method').write_text('syspatch')
+                (root / '.tools/native-input.json').write_text(
+                    json.dumps({'core': {'sha': 'a' * 40}, 'conformance': None,
+                                'previous_core': None}))
+
+                def capture(argv, *args, **kwargs):
+                    if failing_script in argv:
+                        raise NATIVE.GateError(secret)
+                    return ''
+
+                with patch.object(NATIVE, 'ROOT', root), \
+                        patch.object(NATIVE.platform, 'system', return_value='OpenBSD'), \
+                        patch.object(NATIVE.platform, 'machine', return_value='amd64'), \
+                        patch.object(NATIVE, 'verify_snapshot'), \
+                        patch.object(NATIVE, 'capture', side_effect=capture), \
+                        patch.object(NATIVE.sys, 'argv',
+                                     ['native-evidence.py', 'guest', '--os', 'OpenBSD']), \
+                        patch.object(NATIVE.sys, 'stderr', new_callable=io.StringIO) as output:
+                    self.assertEqual(NATIVE.main(), 1)
+                text = output.getvalue()
+                self.assertNotIn(secret, text)
+                receipt = NATIVE.diagnostic_summary(json.loads(
+                    text.splitlines()[0][len(NATIVE.DIAGNOSTIC_PREFIX):]))
+                self.assertEqual(receipt, {'phase': expected_phase,
+                                          'exception': 'GateError', 'errno': None})
+
     def test_workspace_receipt_accepts_only_fixed_topology_and_bounded_capacity(self):
         safe = {'kind': 'private-persistent-home-filesystem',
                 'candidate_path_mapping': 'common-prefix-directory-alias',

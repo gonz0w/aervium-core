@@ -25,8 +25,11 @@ The [October 8 local checkpoint status](docs/testing/M1-local-native-status-2026
 verifies FreeBSD completely at merged Core `ecfa828` / Conformance `1f4563f`: all
 788 client/operator cases and 68,276 Conformance outcomes pass. OpenBSD failed
 in the SDK test/build phase without a command receipt; its cause remains
-unclassified. The paired safe diagnostics correction requires maintainer review
-before a bounded follow-up. Combined native and final acceptance remain open.
+unclassified. The merged persistent-home correction passes workspace preparation.
+The [bootstrap follow-up](docs/testing/M1-openbsd-bootstrap-diagnostics-2026-10-08.md)
+records passing shell/DCO smoke and a DNS failure in Go bootstrap at the new
+reviewed pair. A phase-label correction distinguishes those commands; complete
+OpenBSD, combined native and final acceptance remain open.
 
 ## Development
 

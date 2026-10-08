@@ -187,3 +187,9 @@ command receipt cannot be retrieved or validated. Its `failure` or guest
 Null fields mean unavailable information, not zero failures or a deadline
 classification. Failure still prevents a passing report. The [October 8 status](M1-local-native-status-2026-10-08.md)
 records the actual unclassified OpenBSD failure that motivates this correction.
+
+The [bootstrap follow-up](M1-openbsd-bootstrap-diagnostics-2026-10-08.md)
+separates passing shell/DCO smoke from a DNS failure in Go bootstrap. The
+`guest-foundation-smoke` phase covers shell smoke; `guest-toolchain-bootstrap`
+covers the following Go bootstrap/version/module verification/vet commands.
+Neither a passing focused diagnostic nor a failed setup qualifies product tests.
