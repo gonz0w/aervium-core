@@ -1,0 +1,158 @@
+{
+  "scope": "interrupted diagnostic evidence; no native acceptance",
+  "reviewed_on": "2026-10-07",
+  "original_vm_profile": {
+    "cpu": 2,
+    "memory_mib": 4096
+  },
+  "freebsd_full_attempt": {
+    "passed": false,
+    "os": "FreeBSD",
+    "failure": {
+      "command_kind": "go-test",
+      "exit_code": 1,
+      "command_deadline_exceeded": false,
+      "go_package_deadline_exceeded": true,
+      "terminal_tests": {
+        "pass": 23670,
+        "skip": 4,
+        "fail": 0
+      },
+      "failed_top_level_tests": []
+    },
+    "core_sha": "89c643ba967bc7dfcd66c7606c270a8884c1404a",
+    "conformance_sha": "fb5078c53427c3bc959dd9bda3c87f1fbc0f144a"
+  },
+  "freebsd_failure_receipt_sha256": "a672cec6cfacec73cdeec52b54ad2f1f916e5c37926f17ddf2242bd459d322b1",
+  "source_manifest_sha256": "357cb27230681e09d1ab6ca75028eb886b627019f0d8c0fc6a8286181816ddf3",
+  "source_file_counts": {
+    "core": 164,
+    "conformance": 248,
+    "previous_core": 115
+  },
+  "openbsd_full_attempt": {
+    "passed": false,
+    "stage": "guest-sdk-tests-build",
+    "detailed_failure_receipt_available": false,
+    "cause": "unclassified",
+    "log_sha256": "3914870c74996e8821b4c28fba5b0a862d17c21ce310f15d6b213b8fd1fe282d"
+  },
+  "openbsd_four_cpu_boot": {
+    "os": "OpenBSD",
+    "guest_cpu": 4,
+    "profile": {
+      "cpu": 4,
+      "memory_mib": 4096
+    },
+    "scope": "boot and private SSH only; no product acceptance",
+    "vm_teardown_and_baseline_reverified": true
+  },
+  "four_cpu_sdk_diagnostic": {
+    "failure": {
+      "command_deadline_exceeded": false,
+      "command_kind": "go-test",
+      "exit_code": 1,
+      "failed_top_level_tests": [],
+      "go_package_deadline_exceeded": true,
+      "terminal_tests": {
+        "fail": 0,
+        "pass": 52739,
+        "skip": 6
+      }
+    },
+    "scope": "sanitized SDK diagnostic outcomes only; no native acceptance",
+    "passed": false,
+    "verification_passed": true,
+    "cpu": 4,
+    "memory_mib": 4096,
+    "sources": {
+      "core": "89c643ba967bc7dfcd66c7606c270a8884c1404a",
+      "conformance": "fb5078c53427c3bc959dd9bda3c87f1fbc0f144a",
+      "previous_core": "358c34b09c76031344c9ce579897ef0bab9cfef7"
+    },
+    "source_manifest_sha256": "357cb27230681e09d1ab6ca75028eb886b627019f0d8c0fc6a8286181816ddf3",
+    "source_files_verified": {
+      "core": 164,
+      "conformance": 248,
+      "previous_core": 115
+    },
+    "go": "go version go1.27.1 freebsd/amd64",
+    "go_archive_sha256": "9761194512938a640948ae5ba273df73a441f4229ea21a1503937e55c69bf107",
+    "declared_top_level_tests_total": 139,
+    "declared_top_level_tests_with_terminal_outcomes": 114,
+    "test_outcomes": {
+      "pass": 52739,
+      "skip": 6
+    },
+    "package_outcomes": [
+      {
+        "package": "github.com/gonz0w/bsdcloud-conformance/cmd/client-workflow",
+        "outcome": "pass",
+        "seconds": 0.863
+      },
+      {
+        "package": "github.com/gonz0w/bsdcloud-conformance/cmd/identity-probe",
+        "outcome": "skip",
+        "seconds": 0.001
+      },
+      {
+        "package": "github.com/gonz0w/bsdcloud-conformance/cmd/isolation-probe",
+        "outcome": "skip",
+        "seconds": 0.001
+      },
+      {
+        "package": "github.com/gonz0w/bsdcloud-conformance/cmd/performance-probe",
+        "outcome": "skip",
+        "seconds": 0.001
+      },
+      {
+        "package": "github.com/gonz0w/bsdcloud-conformance/cmd/recovery-probe",
+        "outcome": "skip",
+        "seconds": 0
+      },
+      {
+        "package": "github.com/gonz0w/bsdcloud-conformance/cmd/reset-probe",
+        "outcome": "skip",
+        "seconds": 0
+      },
+      {
+        "package": "github.com/gonz0w/bsdcloud-conformance/cmd/signing-vectors",
+        "outcome": "skip",
+        "seconds": 0
+      },
+      {
+        "package": "github.com/gonz0w/bsdcloud-conformance/cmd/startup-probe",
+        "outcome": "skip",
+        "seconds": 0.001
+      },
+      {
+        "package": "github.com/gonz0w/bsdcloud-conformance/cmd/upgrade-probe",
+        "outcome": "skip",
+        "seconds": 0.001
+      },
+      {
+        "package": "github.com/gonz0w/bsdcloud-conformance/internal/probe",
+        "outcome": "fail",
+        "seconds": 3600.174
+      }
+    ],
+    "explicit_integration_skips": [
+      "TestFixtureIsolationPublicIntegration",
+      "TestPerformancePublicIntegration",
+      "TestProcessResetPublicIntegration",
+      "TestResponseRecoveryPublicIntegration",
+      "TestStartupPublicIntegration",
+      "TestUpgradePublicIntegration"
+    ],
+    "discarded_download_notice_lines": 10,
+    "sanitized_completion_sha256": "c20333843ec6629230e7ee5d984dfe76a8be3888d0a22c0b6945e1c38bbd2d19",
+    "native_format_sdk_summary_bytes": 10223081,
+    "vm_teardown_and_baseline_reverified": true,
+    "verification": "independent Git blobs, staged guest source hashes, pinned Go archive marker/version, observed declared tests, unique guarded partial terminal outcomes and exact skips",
+    "verifier_sha256": "c4f6b2154e07d2bca298147dbd8278df94d11ff92e273dd2cbdcfa5db9a65324"
+  },
+  "report_capacity_bytes": {
+    "before": 4194304,
+    "proposed": 33554432
+  }
+}

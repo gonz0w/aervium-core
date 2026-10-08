@@ -63,6 +63,27 @@ class NativeEvidenceTests(unittest.TestCase):
                     with self.assertRaises(NATIVE.GateError):
                         NATIVE.command_failure_summary({**safe, **change})
 
+    def test_expanded_terminal_test_inventory_fits_bounded_report(self):
+        tests = [{'package': 'bsdcloud/internal/probe',
+                  'test': 'TestExpandedSDK/field-%06d' % number, 'outcome': 'pass'}
+                 for number in range(50000)]
+        payload = json.dumps({'tests': tests}).encode()
+        self.assertGreater(len(payload), 4 << 20)
+        self.assertLess(len(payload), NATIVE.NATIVE_REPORT_MAX_BYTES)
+        report = NATIVE.decode_native_report(payload)
+        self.assertEqual(report['tests'], tests)
+
+    def test_report_size_boundary_and_malformed_objects_fail_closed(self):
+        payload = b'{"passed":true}'
+        at_limit = payload + b' ' * (NATIVE.NATIVE_REPORT_MAX_BYTES - len(payload))
+        self.assertEqual(NATIVE.decode_native_report(at_limit), {'passed': True})
+        with patch.object(NATIVE.json, 'loads') as loads, self.assertRaises(NATIVE.GateError):
+            NATIVE.decode_native_report(at_limit + b' ')
+        loads.assert_not_called()
+        for malformed in (b'[]', b'null', b'"report"', b'{'):
+            with self.subTest(malformed=malformed), self.assertRaises(ValueError):
+                NATIVE.decode_native_report(malformed)
+
     def events(self, outcome='pass'):
         return '\n'.join(json.dumps(event) for event in (
             {'Action': 'output', 'Output': 'private captured response must disappear'},
