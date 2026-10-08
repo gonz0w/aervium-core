@@ -536,9 +536,9 @@ def guest(args):
         report['packages'] = capture(['pkg_info', '-a']).splitlines()
         if capture(['syspatch', '-c']).strip():
             raise GateError('unapplied OpenBSD patches remain')
-    PHASE = 'guest-toolchain-bootstrap'
     PHASE = 'guest-foundation-smoke'
     capture(['sh', 'tools/bsd-foundation-smoke.sh', target])
+    PHASE = 'guest-toolchain-bootstrap'
     capture([sys.executable, 'tools/bootstrap-go.py'])
     report['go'] = capture(['sh', 'tools/go.sh', 'version']).strip()
     report['go_archive_sha256'] = (ROOT / '.tools/go-archive.sha256').read_text().strip()

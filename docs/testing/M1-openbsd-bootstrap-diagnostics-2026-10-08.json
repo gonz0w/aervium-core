@@ -1,0 +1,224 @@
+{
+  "test_id": "M1-NATIVE-001",
+  "reviewed_on": "2026-10-08",
+  "passed": false,
+  "native_checkpoint_complete": false,
+  "source_pair": {
+    "core_sha": "eb8e9ba52028d87bfaf0d6b080424bf65370d614",
+    "conformance_sha": "48d9eeed92d102b1720e6d96160d25b756a34537",
+    "previous_core_sha": "358c34b09c76031344c9ce579897ef0bab9cfef7",
+    "source_manifest_sha256": "331165c94112c752fb89323524ed9432a123015d9e88b14b10daa8ecfc9a3ae4",
+    "sdk_go_sum_sha256": "7ab18d30b74a83550dbc066adeb0aac17189be98fadca711b3bcc128edb53eaf",
+    "file_counts": {
+      "core": 171,
+      "conformance": 254,
+      "previous_core": 115
+    }
+  },
+  "source_verification": {
+    "all_tracked_files_match_clean_git_blobs": true,
+    "guest_staging_manifest_matches_independent_manifest": true,
+    "tracked_file_count": 540
+  },
+  "profile": {
+    "backend": "local-qemu",
+    "acceleration": "tcg",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "go_package_timeout_seconds": 3600,
+    "command_timeout_seconds": 4500,
+    "report_max_bytes": 33554432
+  },
+  "workspace_preparation": {
+    "kind": "private-persistent-home-filesystem",
+    "candidate_path_mapping": "common-prefix-directory-alias",
+    "total_bytes": 121427367936,
+    "available_bytes_before_transfer": 115355996160,
+    "minimum_available_bytes": 4294967296
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "passed": false,
+      "guest_tests_started": false,
+      "stage": "host preparation",
+      "public_patch_mirror_dns_failure_marker": true,
+      "guest_failure_receipt_available": false
+    },
+    {
+      "attempt": 2,
+      "passed": false,
+      "stage": "host-native-preparation",
+      "workspace_preparation_passed": true,
+      "exception": "GateError",
+      "guest_tests_started": false,
+      "individual_preparation_failure_cause": "unclassified"
+    },
+    {
+      "attempt": 3,
+      "passed": false,
+      "stage": "guest-foundation-smoke",
+      "patch_package_preparation_and_reboot_passed": true,
+      "source_bound_failure_receipt": {
+        "passed": false,
+        "os": "OpenBSD",
+        "failure": {
+          "command_kind": "other",
+          "exit_code": 1,
+          "command_deadline_exceeded": false,
+          "go_package_deadline_exceeded": false,
+          "terminal_tests": {
+            "pass": 0,
+            "skip": 0,
+            "fail": 0
+          },
+          "failed_top_level_tests": []
+        },
+        "diagnostic": {
+          "errno": null,
+          "exception": "GateError",
+          "phase": "guest-foundation-smoke"
+        },
+        "host_diagnostic": {
+          "phase": "host-guest-execution",
+          "exception": "GateError",
+          "errno": null
+        },
+        "core_sha": "eb8e9ba52028d87bfaf0d6b080424bf65370d614",
+        "conformance_sha": "48d9eeed92d102b1720e6d96160d25b756a34537"
+      },
+      "product_tests_started": false
+    }
+  ],
+  "focused_foundation_diagnostic": {
+    "native_acceptance_claim": false,
+    "scope": "OpenBSD foundation and toolchain diagnostic only",
+    "steps": [
+      {
+        "elapsed_seconds": 1.291,
+        "exit_code": 0,
+        "markers": {
+          "archive_integrity_error": false,
+          "command_not_found": false,
+          "dco_missing_accepted": false,
+          "dco_rejection": true,
+          "dns_error": false,
+          "git_identity_error": false,
+          "http_error": false,
+          "permission_error": false,
+          "storage_error": false,
+          "tls_error": false
+        },
+        "stderr_bytes": 48,
+        "stdout_bytes": 51,
+        "step": "foundation-shell-dco"
+      },
+      {
+        "elapsed_seconds": 2.76,
+        "exit_code": 1,
+        "markers": {
+          "archive_integrity_error": false,
+          "command_not_found": false,
+          "dco_missing_accepted": false,
+          "dco_rejection": false,
+          "dns_error": true,
+          "git_identity_error": false,
+          "http_error": false,
+          "permission_error": false,
+          "storage_error": false,
+          "tls_error": false
+        },
+        "stderr_bytes": 3451,
+        "stdout_bytes": 39,
+        "step": "core-go-bootstrap"
+      }
+    ],
+    "core_sha": "eb8e9ba52028d87bfaf0d6b080424bf65370d614",
+    "conformance_sha": "48d9eeed92d102b1720e6d96160d25b756a34537"
+  },
+  "reboot_dns_diagnostic": {
+    "scope": "OpenBSD baseline reboot DNS diagnostic only",
+    "native_acceptance_claim": false,
+    "steps": [
+      {
+        "step": "before-reboot",
+        "resolver_read_exit": 0,
+        "expected_qemu_nameserver_present": true,
+        "resolver_exact_expected": true,
+        "nameserver_count": 1,
+        "first_nameserver_expected": true,
+        "go-archive-entry_lookup_exit": 0,
+        "go-archive-redirect_lookup_exit": 0,
+        "public_patch_index_exit": 0,
+        "dns_error": false
+      },
+      {
+        "step": "after-reboot",
+        "resolver_read_exit": 0,
+        "expected_qemu_nameserver_present": true,
+        "resolver_exact_expected": false,
+        "nameserver_count": 1,
+        "first_nameserver_expected": true,
+        "go-archive-entry_lookup_exit": 0,
+        "go-archive-redirect_lookup_exit": 0,
+        "public_patch_index_exit": 0,
+        "dns_error": false
+      },
+      {
+        "step": "after-explicit-resolver-reset",
+        "resolver_read_exit": 0,
+        "expected_qemu_nameserver_present": true,
+        "resolver_exact_expected": true,
+        "nameserver_count": 1,
+        "first_nameserver_expected": true,
+        "go-archive-entry_lookup_exit": 0,
+        "go-archive-redirect_lookup_exit": 0,
+        "public_patch_index_exit": 0,
+        "dns_error": false
+      }
+    ]
+  },
+  "interpretation": {
+    "observed_focused_failure": "core-go-bootstrap returned 1 with a DNS failure marker",
+    "persistent_reboot_resolver_defect_established": false,
+    "earlier_sdk_failure_cause": "unclassified",
+    "diagnostics_are_product_acceptance": false,
+    "missing_dco_rejection_in_smoke": "expected negative control; complete smoke command returned 0"
+  },
+  "baseline_cleanup": {
+    "all_attempt_and_diagnostic_vms_removed": true,
+    "no_checkpoint_directories_remain": true,
+    "independently_reverified": true,
+    "baseline_qcow2_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+    "compressed_image_sha256": "d0a3a481488a1bdb4eccd4d24f0e4770714ea0f5d1c7c07ee92982ea5a6865b4"
+  },
+  "preserved_freebsd": {
+    "core_sha": "ecfa8289e2b114f5d7381d8072525b57dfeeb70d",
+    "conformance_sha": "1f4563f0411e88c410e46335fca6b54cb3970651",
+    "verified_pass": true,
+    "report_sha256": "c0d91e202185b7252a434186a186fbe2b1c5a46b0f46812f99d86d96de16cc13",
+    "not_exact_new_pair_evidence": true
+  },
+  "diagnostic_correction": {
+    "change": "Set guest-toolchain-bootstrap after shell smoke and before Go bootstrap/version/module verification/vet",
+    "schema_allowlist_unchanged": true,
+    "regression_cases": [
+      "shell smoke failure remains guest-foundation-smoke",
+      "Go bootstrap failure reports guest-toolchain-bootstrap without private arguments"
+    ]
+  },
+  "raw_test_sdk_audit_outputs_exported": false,
+  "hosted_bsd_dispatches": 0,
+  "live_aws_calls": 0,
+  "remaining_gates": [
+    "OpenBSD complete native qualification",
+    "intentional final candidate client/native/fuzz/artifact/report acceptance",
+    "AWS reference revisit before M1 closure",
+    "dedicated native AMD64 performance deferred"
+  ],
+  "diagnostic_helper_sha256": {
+    "diagnose-openbsd-foundation-20261008.py": "db9529beaa93b1da948ab820920613340b1e532a641cf3b33cac35024b8150c4",
+    "diagnose-openbsd-reboot-dns-20261008.py": "4f01d20cd5048a1639721db9e9f309a763193ec88467809fb712b03774a49701",
+    "diagnose-openbsd-reboot-go-dns-20261008.py": "cae28a20aadd4c31f11c53058cef8edcafd7826f4d423f0323aad27fcd029066"
+  }
+}
