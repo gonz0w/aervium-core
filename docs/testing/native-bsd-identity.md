@@ -67,7 +67,7 @@ reject. Changed dependency/toolchain pins require separate review.
 Go 1.27.1 uses the reviewed native archives in
 `tools/go-artifacts.json`; the bootstrap verifies their SHA-256.
 
-The VM actions are commit-pinned (FreeBSD v1.5.8, OpenBSD v1.4.8). Their release
+The VM actions are commit-pinned (FreeBSD v1.5.9, OpenBSD v1.4.8). Their release
 configuration selects anyvm 0.7.2 and builders FreeBSD 2.2.8/OpenBSD 2.1.0. Before
 product tests the host checks the downloaded anyvm helper against SHA-256
 `40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d`
