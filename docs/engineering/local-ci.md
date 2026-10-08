@@ -128,7 +128,11 @@ lane, with fixed compressed and expanded image digests. It boots QEMU snapshots,
 forwards SSH only to loopback, rotates the public builder bootstrap key, and
 reuses exact-source verification, native patch/reboot, package/tool hashes,
 strict test/case inventories and sanitized reports. On ARM, AMD64 uses TCG
-software emulation and cannot satisfy dedicated performance acceptance.
+software emulation and cannot satisfy dedicated performance acceptance. Local guests
+use four vCPUs and 4096 MiB, matching the pinned Go wrapper's four workers.
+The launcher and local report share `LOCAL_VM_PROFILE` so recorded resources
+match the actual VM. Budget at least those resources for a checkpoint; run
+the OS lanes sequentially to avoid host contention.
 
 ```sh
 cd ../bsdcloud-core
@@ -183,3 +187,8 @@ remain deferred; the migration does not close any product release gate.
 Rollback is a reviewed workflow change restoring the hosted runner labels and
 Python setup step. Existing protections remain in force; do not bypass statuses
 or automatically increase the Actions budget.
+
+Sanitized native reports retain all terminal outcomes within a 32-MiB envelope.
+Oversized, malformed or non-object reports fail closed; source/profile checks
+and credential-like label guards still apply. The [capacity investigation](../testing/local-native-cpu-capacity-2026-10-07.md)
+records the interrupted expanded SDK inventory and the paired fixture correction.
