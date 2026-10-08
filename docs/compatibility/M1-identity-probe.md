@@ -55,3 +55,8 @@ native BSD. The [latest evidence record](../testing/M1-policy-pagination-native-
 does not extend that claim to this documentation commit or future revisions.
 CLI, live reference, final release-candidate reset/isolation/failure, release fuzz and
 performance gates remain open before released C1/C2 claims.
+
+The [October 8 OpenBSD retry](../testing/M1-openbsd-sdk-partitions-2026-10-08.md)
+reached the SDK package deadline after 44,551 passes and four skips at its exact
+reviewed sources. Full partitioned native qualification remains pending; the
+historical BSD passes in this matrix do not qualify the newer candidate.

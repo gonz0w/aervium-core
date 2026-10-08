@@ -177,14 +177,119 @@ def go_test_profile(local=False):
             'command_timeout_seconds': 4500 if local else 1800}
 
 
-def go_tests(root=ROOT, wrapper='tools/go.sh', race=False, local=False):
+def go_tests(root=ROOT, wrapper='tools/go.sh', race=False, local=False, parents=None):
     profile = go_test_profile(local)
     command = ['sh', wrapper, 'test', '-count=1', '-json',
                '-timeout=' + str(profile['go_package_timeout_seconds']) + 's']
     if race:
         command.append('-race')
+    if parents is not None:
+        if (not isinstance(parents, list) or not parents
+                or any(not isinstance(name, str) or not re.fullmatch(r'(?:Test|Fuzz)[A-Z][A-Za-z0-9_]*', name)
+                       for name in parents)
+                or parents != sorted(set(parents))):
+            raise GateError('invalid native test selection')
+        for name in parents:
+            label(name)
+        command += ['-run', '^(' + '|'.join(parents) + ')$']
     command.append('./...')
     return test_summary(capture(command, root, timeout=profile['command_timeout_seconds']))
+
+
+def declared_tests(root, candidate):
+    verify_snapshot(root, candidate)
+    if 'go.mod' not in candidate['files']:
+        raise GateError('missing verified native test module')
+    module = (root / 'go.mod').read_text().splitlines()[0].split()
+    if len(module) != 2 or module[0] != 'module':
+        raise GateError('invalid native test module')
+    expected = set()
+    for name in sorted(candidate['files']):
+        if not name.endswith('_test.go'):
+            continue
+        source = (root / name).read_text()
+        if '//go:build' in source:
+            raise GateError('native test selection requires unconditional sources')
+        directory = str(Path(name).parent)
+        package = label(module[1] + ('' if directory == '.' else '/' + directory))
+        for test in re.findall(r'^func ((?:Test|Fuzz)[A-Z][A-Za-z0-9_]*)\(', source, re.M):
+            if test == 'TestMain':
+                continue
+            pair = (package, label(test))
+            if pair in expected:
+                raise GateError('duplicate native test declaration')
+            expected.add(pair)
+    if not expected:
+        raise GateError('missing native test declarations')
+    return expected
+
+
+def listed_tests(lines):
+    """Accept compiler-listed parent names only; never retain other Output."""
+    found = set()
+    for line in lines.splitlines():
+        event = json.loads(line)
+        if not isinstance(event, dict):
+            raise GateError('invalid native test listing')
+        if event.get('Action') == 'fail':
+            raise GateError('native test listing failed')
+        output = event.get('Output')
+        if (event.get('Action') == 'output' and isinstance(output, str)
+                and re.fullmatch(r'(?:Test|Fuzz)[A-Z][A-Za-z0-9_]*\n', output)):
+            pair = (label(event['Package']), label(output.strip()))
+            if pair in found:
+                raise GateError('duplicate native listed test')
+            found.add(pair)
+    return found
+
+
+def parent_digest(pairs):
+    return hashlib.sha256(json.dumps(sorted(pairs), separators=(',', ':')).encode()).hexdigest()
+
+
+def local_sdk_tests(root, candidate):
+    """Partition all parent tests; each group keeps the existing deadline."""
+    expected = declared_tests(root, candidate)
+    profile = go_test_profile(True)
+    listing = capture(['sh', 'tools/go.sh', 'test', '-count=1', '-json',
+                       '-timeout=' + str(profile['go_package_timeout_seconds']) + 's',
+                       '-list', '.', './...'], root, timeout=profile['command_timeout_seconds'])
+    if listed_tests(listing) != expected:
+        raise GateError('compiled native tests differ from verified source inventory')
+    groups = [[] for _ in range(8)]
+    for name in sorted({test for _, test in expected}):
+        slot = int.from_bytes(hashlib.sha256(name.encode()).digest(), 'big') % len(groups)
+        groups[slot].append(name)
+    packages, tests, receipts = {}, {}, []
+    for slot, parents in enumerate(groups):
+        if not parents:
+            continue
+        required = {pair for pair in expected if pair[1] in parents}
+        summary = go_tests(root, local=True, parents=parents)
+        observed = {(row['package'], row['test']) for row in summary['tests'] if '/' not in row['test']}
+        if observed != required or any((row['package'], row['test'].split('/', 1)[0]) not in required
+                                       for row in summary['tests']):
+            raise GateError('native shard has missing or unexpected tests')
+        for row in summary['packages']:
+            package, outcome = row['package'], row['outcome']
+            if package in packages and packages[package] != outcome:
+                raise GateError('inconsistent native shard package outcomes')
+            packages[package] = outcome
+        for row in summary['tests']:
+            pair = (row['package'], row['test'])
+            if pair in tests:
+                raise GateError('duplicate native shard outcome')
+            tests[pair] = row['outcome']
+        receipts.append({'slot': slot, 'parent_count': len(required),
+                         'parent_inventory_sha256': parent_digest(required),
+                         'terminal_test_count': len(summary['tests']), 'passed': True})
+    if {(package, test) for package, test in tests if '/' not in test} != expected:
+        raise GateError('incomplete native shard union')
+    return ({'packages': [{'package': key, 'outcome': value} for key, value in sorted(packages.items())],
+             'tests': [{'package': key[0], 'test': key[1], 'outcome': value} for key, value in sorted(tests.items())]},
+            {'kind': 'all-parents-sharded', 'selection': 'sha256-parent-name-modulo', 'slots': len(groups),
+             'parent_count': len(expected), 'parent_inventory_sha256': parent_digest(expected),
+             'shards': receipts})
 
 
 def command_failure_summary(value):
@@ -272,8 +377,13 @@ def test_summary(lines):
         package = label(event['Package'])
         test = event.get('Test')
         if test:
-            tests[(package, label(test))] = action
+            pair = (package, label(test))
+            if pair in tests:
+                raise GateError('duplicate native terminal test')
+            tests[pair] = action
         else:
+            if package in packages:
+                raise GateError('duplicate native terminal package')
             packages[package] = action
     if not packages or not tests or any(value == 'fail' for value in (*packages.values(), *tests.values())):
         raise GateError('native tests did not pass')
@@ -585,7 +695,10 @@ def guest(args):
         capture([sys.executable, 'tools/bootstrap-go.py'], companion)
         capture(['sh', 'tools/go.sh', 'mod', 'verify'], companion)
         capture(['sh', 'tools/go.sh', 'vet', './...'], companion)
-        report['conformance_tests'] = go_tests(companion, local=local)
+        if local and target == 'OpenBSD':
+            report['conformance_tests'], report['sdk_test_shards'] = local_sdk_tests(companion, document['conformance'])
+        else:
+            report['conformance_tests'] = go_tests(companion, local=local)
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/identity-probe', './cmd/identity-probe'], companion)
         report['probe_binary_sha256'] = digest(companion / 'bin/identity-probe')
         PHASE = 'guest-sdk-operator-probe'

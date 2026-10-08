@@ -70,3 +70,10 @@ API/cleanup deadlines, fuzz durations/workers, security assertions and the
 dedicated performance gate are unchanged. AWS reference and dedicated AMD64
 performance remain deferred and unfulfilled. This correction does not complete
 M1 or promote C1/C2 compatibility.
+
+## October 8 follow-up
+
+The [reviewed OpenBSD retry and complete-family partition correction](M1-openbsd-sdk-partitions-2026-10-08.md)
+records a later one-hour SDK deadline. Local OpenBSD now groups all SDK families
+with coverage checks; the budgets remain unchanged. The unfiltered invocation
+above describes the October 7 implementation and its historical evidence.
