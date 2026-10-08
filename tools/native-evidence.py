@@ -108,6 +108,19 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def workspace_summary(value):
+    fields = {'kind', 'candidate_path_mapping', 'total_bytes',
+              'available_bytes_before_transfer', 'minimum_available_bytes'}
+    if (not isinstance(value, dict) or set(value) != fields
+            or value['kind'] != 'private-persistent-home-filesystem'
+            or value['candidate_path_mapping'] != 'common-prefix-directory-alias'
+            or any(type(value[key]) is not int for key in fields - {'kind', 'candidate_path_mapping'})
+            or value['minimum_available_bytes'] != 4 << 30
+            or not value['minimum_available_bytes'] <= value['available_bytes_before_transfer'] <= value['total_bytes'] <= 1 << 50):
+        raise GateError('invalid native workspace capacity')
+    return value
+
+
 def capture(args, cwd=ROOT, timeout=1800):
     try:
         result = subprocess.run(args, cwd=cwd, capture_output=True, timeout=timeout)
@@ -678,6 +691,8 @@ def execute(args):
                 'image_archive_sha256': pins['assets'][images[0].name + '.zst']['sha256'],
                 'baseline_qcow2_sha256': digest(images[0]), **LOCAL_VM_PROFILE,
                 'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
+        if getattr(args, 'guest_workspace', None) is not None:
+            host['guest_workspace'] = workspace_summary(args.guest_workspace)
     else:
         helpers = list(args.actions_dir.resolve().glob('vmactions/*/*/anyvm.py'))
         if len(helpers) != 1 or digest(helpers[0]) != ANYVM_SHA:

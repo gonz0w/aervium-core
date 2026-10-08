@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Local emulation must retain isolated transport, verified images and teardown."""
 import importlib.util
+import shlex
 import subprocess
 import tempfile
 import unittest
@@ -14,6 +15,56 @@ SPEC.loader.exec_module(LOCAL)
 
 
 class LocalBSDTests(unittest.TestCase):
+    def test_openbsd_workspace_maps_all_candidates_to_persistent_private_storage(self):
+        args = SimpleNamespace(conformance=Path('/project/source/conformance'),
+                               previous_core=Path('/project/source/core/.tools/previous'))
+        response = SimpleNamespace(returncode=0, stdout=b'100000000 90000000\n')
+        with patch.object(LOCAL, 'ROOT', Path('/project/source/core')), \
+                patch.object(LOCAL, 'connection', return_value=response) as connection:
+            result = LOCAL.prepare_openbsd_workspace(Path('/private/config'), args)
+        self.assertEqual(result['kind'], 'private-persistent-home-filesystem')
+        self.assertEqual(result['available_bytes_before_transfer'], 90000000 * 1024)
+        self.assertEqual(result['minimum_available_bytes'], 4 << 30)
+        command = connection.call_args.args[2]
+        self.assertIn('/project/source', command)
+        self.assertIn('/home/bsdcloud-native-workspace', command)
+        self.assertIn('install -d -m 700', command)
+        self.assertIn('test ! -L', command)
+        self.assertNotIn('rm ', command)
+        self.assertEqual(connection.call_args.args[:2], (Path('/private/config'), 'OpenBSD'))
+
+    def test_openbsd_workspace_rejects_errors_malformed_and_small_capacity(self):
+        args = SimpleNamespace(conformance=None, previous_core=None)
+        for response in (SimpleNamespace(returncode=1, stdout=b'100000000 90000000\n'),
+                         SimpleNamespace(returncode=0, stdout=b'private log output'),
+                         SimpleNamespace(returncode=0, stdout=b'100000000 1000\n'),
+                         SimpleNamespace(returncode=0, stdout=b'1000 90000000\n')):
+            with self.subTest(response=response), patch.object(LOCAL, 'ROOT', Path('/project/source/core')), \
+                    patch.object(LOCAL, 'connection', return_value=response), self.assertRaises(ValueError):
+                LOCAL.prepare_openbsd_workspace(Path('/private/config'), args)
+
+    def test_openbsd_workspace_rejects_broad_or_recursive_prefix_before_guest_calls(self):
+        for root, companion in ((Path('/core'), Path('/other')),
+                                (Path('/tmp/source/core'), Path('/tmp/source/conformance')),
+                                (Path('/home/bsdcloud-native-workspace/core'), Path('/home/bsdcloud-native-workspace/other'))):
+            args = SimpleNamespace(conformance=companion, previous_core=None)
+            with patch.object(LOCAL, 'ROOT', root), patch.object(LOCAL, 'connection') as connection, \
+                    patch.object(Path, 'resolve', autospec=True, side_effect=lambda path: path), \
+                    self.assertRaises(ValueError):
+                LOCAL.prepare_openbsd_workspace(Path('/private/config'), args)
+            connection.assert_not_called()
+
+    def test_openbsd_workspace_quotes_source_paths_as_literal_arguments(self):
+        prefix = Path("/project/a b$(private)'source")
+        args = SimpleNamespace(conformance=prefix / 'conformance', previous_core=None)
+        response = SimpleNamespace(returncode=0, stdout=b'100000000 90000000\n')
+        with patch.object(LOCAL, 'ROOT', prefix / 'core'), \
+                patch.object(LOCAL, 'connection', return_value=response) as connection:
+            LOCAL.prepare_openbsd_workspace(Path('/private/config'), args)
+        script = shlex.split(connection.call_args.args[2])[2]
+        link = next(line for line in script.splitlines() if line.startswith('ln -s '))
+        self.assertEqual(shlex.split(link), ['ln', '-s', '/home/bsdcloud-native-workspace', str(prefix)])
+
     def test_qemu_uses_snapshot_tcg_and_only_loopback_ssh_without_host_mounts(self):
         command = LOCAL.qemu_command(Path('/private/image.qcow2'), 22123, Path('/private/run'))
         self.assertIn('-snapshot', command)

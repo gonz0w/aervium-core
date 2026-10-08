@@ -19,6 +19,22 @@ SPEC.loader.exec_module(NATIVE)
 
 
 class NativeEvidenceTests(unittest.TestCase):
+    def test_workspace_receipt_accepts_only_fixed_topology_and_bounded_capacity(self):
+        safe = {'kind': 'private-persistent-home-filesystem',
+                'candidate_path_mapping': 'common-prefix-directory-alias',
+                'total_bytes': 100 << 30, 'available_bytes_before_transfer': 90 << 30,
+                'minimum_available_bytes': 4 << 30}
+        self.assertEqual(NATIVE.workspace_summary(safe), safe)
+        for value in (None, {**safe, 'path': '/private/secret'},
+                      {**safe, 'kind': 'private secret'}, {**safe, 'candidate_path_mapping': []},
+                      {**safe, 'available_bytes_before_transfer': True},
+                      {**safe, 'available_bytes_before_transfer': 1 << 30},
+                      {**safe, 'total_bytes': 1 << 60},
+                      {**safe, 'total_bytes': 5 << 30},
+                      {**safe, 'minimum_available_bytes': 0}):
+            with self.subTest(value=value), self.assertRaises(NATIVE.GateError):
+                NATIVE.workspace_summary(value)
+
     def test_main_exports_exception_kind_and_errno_without_private_arguments(self):
         secret = 'AK' + 'IA' + 'A' * 16
         errors = (

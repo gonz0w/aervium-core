@@ -1,0 +1,194 @@
+{
+  "recorded_on": "2026-10-08",
+  "source_pair": {
+    "core": "5d6557be17dd6d5e2557cb28b794ed8ddeee1bc0",
+    "conformance": "834c38450c8ac7f9889546c30065145af4e41a4d"
+  },
+  "scope": "Local OpenBSD source-filesystem capacity and synthetic workspace placement diagnostics only.",
+  "native_checkpoint_complete": false,
+  "original_sdk_failure_cause": "unclassified",
+  "records": {
+    "initial_followup_failure": {
+      "passed": false,
+      "os": "OpenBSD",
+      "failure": {
+        "command_kind": "other",
+        "exit_code": 1,
+        "command_deadline_exceeded": false,
+        "go_package_deadline_exceeded": false,
+        "terminal_tests": {
+          "pass": 0,
+          "skip": 0,
+          "fail": 0
+        },
+        "failed_top_level_tests": []
+      },
+      "diagnostic": {
+        "errno": null,
+        "exception": "GateError",
+        "phase": "guest-os-provenance"
+      },
+      "host_diagnostic": {
+        "phase": "host-guest-execution",
+        "exception": "GateError",
+        "errno": null
+      },
+      "core_sha": "5d6557be17dd6d5e2557cb28b794ed8ddeee1bc0",
+      "conformance_sha": "834c38450c8ac7f9889546c30065145af4e41a4d",
+      "root_cause_status": "Nonzero provenance command; individual command/reason unclassified. Subsequent patch-only diagnostic passes."
+    },
+    "patch_provenance_diagnostic": {
+      "scope": "OpenBSD patch provenance diagnostic only; no product acceptance",
+      "steps": [
+        {
+          "elapsed_seconds": 1.256,
+          "exit_code": 0,
+          "markers": {
+            "http_error": false,
+            "network_error": false,
+            "signature_error": false,
+            "storage_error": false,
+            "tls_error": false
+          },
+          "patch_labels": [
+            "001_xserver",
+            "002_smtpd",
+            "003_vmd",
+            "004_elf",
+            "005_sysv",
+            "006_nfs",
+            "007_ipsec",
+            "008_npppd",
+            "009_iked",
+            "010_ifioctl",
+            "011_nipledge",
+            "012_kernproc",
+            "013_ttyioctl",
+            "014_expat",
+            "015_smtpd",
+            "016_nfs",
+            "017_wscons",
+            "018_shmat",
+            "019_expat",
+            "020_xserver",
+            "021_ldapd",
+            "022_nsd",
+            "023_unbound",
+            "024_libressl",
+            "025_procargs",
+            "026_sysvipc",
+            "027_iked",
+            "028_wgbind",
+            "029_sysvsem",
+            "030_uidrange",
+            "031_isakmpd",
+            "032_xserver",
+            "033_expat",
+            "034_wsdisplay"
+          ],
+          "stdout_lines": 34,
+          "step": "installed-patches"
+        },
+        {
+          "elapsed_seconds": 2.855,
+          "exit_code": 0,
+          "markers": {
+            "http_error": false,
+            "network_error": false,
+            "signature_error": false,
+            "storage_error": false,
+            "tls_error": false
+          },
+          "patch_labels": [],
+          "stdout_lines": 29,
+          "step": "installed-packages"
+        },
+        {
+          "elapsed_seconds": 3.444,
+          "exit_code": 0,
+          "markers": {
+            "http_error": false,
+            "network_error": false,
+            "signature_error": false,
+            "storage_error": false,
+            "tls_error": false
+          },
+          "patch_labels": [],
+          "stdout_lines": 0,
+          "step": "available-patches"
+        }
+      ],
+      "core_sha": "5d6557be17dd6d5e2557cb28b794ed8ddeee1bc0",
+      "conformance_sha": "834c38450c8ac7f9889546c30065145af4e41a4d"
+    },
+    "filesystem_capacity": [
+      {
+        "kind": "home-filesystem",
+        "total_bytes": 121427367936,
+        "available_bytes": 115355998208
+      },
+      {
+        "kind": "var-filesystem",
+        "total_bytes": 4154832896,
+        "available_bytes": 3945697280
+      },
+      {
+        "kind": "source-filesystem",
+        "total_bytes": 1033648128,
+        "available_bytes": 353728512
+      }
+    ],
+    "sdk_cache_sizes": {
+      "directories": [
+        {
+          "kind": "sdk-toolchain",
+          "allocated_bytes": 268492800
+        },
+        {
+          "kind": "sdk-build-cache",
+          "allocated_bytes": 178006016
+        },
+        {
+          "kind": "sdk-module-cache",
+          "allocated_bytes": 16023552
+        }
+      ],
+      "source_available_bytes": 345440256
+    },
+    "workspace_placement_diagnostic": {
+      "placement_passed": true,
+      "owner_only_directory_passed": true,
+      "regular_source_digest_passed": true,
+      "tracked_symlink_rejected": true,
+      "native_acceptance_claim": false,
+      "workspace": {
+        "kind": "private-persistent-home-filesystem",
+        "candidate_path_mapping": "common-prefix-directory-alias",
+        "total_bytes": 121427367936,
+        "available_bytes_before_transfer": 115355996160,
+        "minimum_available_bytes": 4294967296
+      }
+    },
+    "sdk_stop": {
+      "terminated_diagnostic_go_command": 1,
+      "terminated_diagnostic_test_child": 1,
+      "reason": "superseded-by-workspace-placement-review",
+      "status": "Intentionally stopped after capacity finding and live workspace placement check; no passing SDK/full-native claim; signal result is not attributed to a product defect."
+    }
+  },
+  "proposed_implementation_sha256": {
+    "tools/local-bsd.py": "bfa32bc15b27c728950839f30497025bae55065734a72fcd3e01f200249dfb17",
+    "tools/native-evidence.py": "c2116a64d70d432efb1d7a7ab1ade0a39139cba2265dd024ad261cf3ff09eb96"
+  },
+  "limits": [
+    "Measured capacity motivates workspace placement; no original SDK root cause is proven.",
+    "The proposed workspace code remains a candidate for maintainer review; no complete native checkpoint qualifies it.",
+    "No raw test/patch/audit output retained in this receipt.",
+    "Historical FreeBSD, client and fuzz evidence retains its exact sources.",
+    "AWS comparison must be revisited before M1 closure; dedicated native AMD64 performance remains deferred."
+  ],
+  "cleanup": {
+    "private_vm_removed": true,
+    "compressed_and_expanded_baseline_hashes_reverified": true
+  }
+}
