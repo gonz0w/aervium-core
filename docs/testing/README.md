@@ -1,5 +1,10 @@
 # Testing
 
+**October 8 follow-up:** the [local checkpoint status](M1-local-native-status-2026-10-08.md)
+verifies the merged pair on FreeBSD completely; OpenBSD remains unqualified
+after an SDK-phase failure without a usable command receipt. The records below
+retain their historical sources and results. No final M1/C1/C2 acceptance is declared.
+
 Core service TDDs and test environment details live here. Black-box AWS compatibility implementation belongs in `bsdcloud-conformance`.
 
 The [policy pagination native refresh](M1-policy-pagination-native-evidence-2026-10-05.md) and
