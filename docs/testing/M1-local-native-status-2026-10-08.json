@@ -1,0 +1,147 @@
+{
+  "reviewed_on": "2026-10-08",
+  "native_checkpoint_complete": false,
+  "freebsd_verified": {
+    "test_id": "M1-NATIVE-001",
+    "reviewed_on": "2026-10-08",
+    "passed": true,
+    "scope": "core-components-sdk-operator-reset-isolation-recovery-startup-upgrade",
+    "run_url": null,
+    "expected": {
+      "core_sha": "ecfa8289e2b114f5d7381d8072525b57dfeeb70d",
+      "conformance_sha": "1f4563f0411e88c410e46335fca6b54cb3970651",
+      "previous_core_sha": "358c34b09c76031344c9ce579897ef0bab9cfef7",
+      "source_manifest_sha256": "407c1fa4b4a32eebc558d6e29be22b9fda7de459844b46d65b0e218ec64c0695",
+      "sdk_go_sum_sha256": "7ab18d30b74a83550dbc066adeb0aac17189be98fadca711b3bcc128edb53eaf",
+      "core_go_mod_sha256": "bfec2dc8285c5fbdada38261fa1a237b4f9d616e1613a7bd04219368deb1c192",
+      "previous_core_go_mod_sha256": "bfec2dc8285c5fbdada38261fa1a237b4f9d616e1613a7bd04219368deb1c192",
+      "file_counts": {
+        "core": 167,
+        "conformance": 251,
+        "previous_core": 115
+      }
+    },
+    "execution_backend": "local QEMU TCG; no hosted Actions dispatch; correctness only",
+    "test_execution_profile": {
+      "kind": "local-tcg",
+      "go_package_timeout_seconds": 3600,
+      "command_timeout_seconds": 4500
+    },
+    "inventory_reference_run": "https://github.com/gonz0w/bsdcloud-conformance/actions/runs/37156612455",
+    "reviewed": [
+      {
+        "os": "FreeBSD",
+        "patch_level": [
+          "15.1-RELEASE-p4",
+          "15.1-RELEASE-p4"
+        ],
+        "patch_method": "pkgbase",
+        "go": "go version go1.27.1 freebsd/amd64",
+        "go_archive_sha256": "9761194512938a640948ae5ba273df73a441f4229ea21a1503937e55c69bf107",
+        "python": "3.14.7",
+        "race_tests": {
+          "supported": true,
+          "core": {
+            "pass": 426
+          },
+          "previous_core": {
+            "pass": 157
+          },
+          "core_test_outcomes": 426,
+          "previous_core_test_outcomes": 157
+        },
+        "explicit_conformance_skips": [
+          "TestFixtureIsolationPublicIntegration",
+          "TestPerformancePublicIntegration",
+          "TestProcessResetPublicIntegration",
+          "TestResponseRecoveryPublicIntegration",
+          "TestStartupPublicIntegration",
+          "TestUpgradePublicIntegration"
+        ],
+        "tests": {
+          "core_tests": {
+            "pass": 426
+          },
+          "previous_core_tests": {
+            "pass": 157
+          },
+          "conformance_tests": {
+            "pass": 68276,
+            "skip": 6
+          }
+        },
+        "test_outcomes": {
+          "core_tests": 426,
+          "previous_core_tests": 157,
+          "conformance_tests": 68282
+        },
+        "cases": {
+          "sdk": 180,
+          "process_reset": 60,
+          "isolation": 181,
+          "recovery": 77,
+          "startup": 170,
+          "upgrade": 120
+        },
+        "total_operator_cases": 788,
+        "binary_sha256": {
+          "core_binary_sha256": "4bd552656c0eca612d3944089a5953adb078ffd47d9fd14cec6dfe12cbf84789",
+          "previous_core_binary_sha256": "79861ba6bc17a445dc5ed8ca12e5935bd4364f161e6e2582e7aad68eeb230439",
+          "probe_binary_sha256": "e77bdacbbd7ea94c64a5f014998e1b51797af62936565b278c06d43369aa579c",
+          "reset_binary_sha256": "bf0162b10ac4c6ec470b76f6597953dea5449ee189e168aa2a24c4043b5d5064",
+          "isolation_binary_sha256": "b6652e819516cbbc9f143406ee2d9b9f3bc7238c2aa2242cbc9fabc8e821ebf6",
+          "recovery_binary_sha256": "cc34a1f54c69482cc25c0d80246ccd0955df1d45a624d367f4709dc09eba998e",
+          "startup_binary_sha256": "c568cbef47e89b2f8498f1fdd1d719a820b116e664280f72c7f2722b8bd2daf9",
+          "upgrade_binary_sha256": "4e1fe71839c06ed22449e95ad6e7a02aa21609a7cc0c171892f6c1a254a0f7b6"
+        },
+        "report_sha256": "c0d91e202185b7252a434186a186fbe2b1c5a46b0f46812f99d86d96de16cc13",
+        "report_bytes": 14239500,
+        "package_archives": 176,
+        "vm": {
+          "release": "15.1",
+          "action": "c46abacb49f09938ca4e1702d15d836285d694cc",
+          "builder": "2.2.8",
+          "python": "python3.14",
+          "backend": "local-qemu",
+          "acceleration": "tcg",
+          "host_os": "Darwin",
+          "host_arch": "arm64",
+          "image_archive_sha256": "42b6377c065d8291f82e3c93c95e95fc7ef0cb1f321947946df4e240b8183bd3",
+          "baseline_qcow2_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788",
+          "cpu": 4,
+          "memory_mib": 4096,
+          "qemu": "QEMU emulator version 11.1.1"
+        }
+      }
+    ],
+    "verification": {
+      "method": "independent Git blob SHA-256 manifest; complete declared top-level tests; exact fixed SDK/operator inventories",
+      "required_parent_tests": {
+        "core": 59,
+        "conformance": 139,
+        "previous_core": 43
+      },
+      "verifier_sha256": "fee94bb5fe31ad8de7b09a12f8427ac2b5294be650afc47f6a5c2af4ee3795de"
+    }
+  },
+  "openbsd": {
+    "passed": false,
+    "classification": "unclassified",
+    "last_reported_phase": "guest-sdk-tests-build",
+    "passing_report_available": false,
+    "command_failure_receipt_available": false,
+    "source": {
+      "core_sha": "ecfa8289e2b114f5d7381d8072525b57dfeeb70d",
+      "conformance_sha": "1f4563f0411e88c410e46335fca6b54cb3970651",
+      "previous_core_sha": "358c34b09c76031344c9ce579897ef0bab9cfef7"
+    },
+    "private_vm_directory_removed": true,
+    "baseline_hashes_independently_verified": true
+  },
+  "remaining": [
+    "OpenBSD complete checkpoint and independent verification",
+    "intentional final candidate CLI/fuzz/artifact qualification",
+    "deferred AWS reference",
+    "deferred dedicated AMD64 performance"
+  ]
+}

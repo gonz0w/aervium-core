@@ -166,3 +166,14 @@ Sanitized native reports retain complete terminal outcomes within a 32-MiB
 envelope; oversized, malformed or non-object reports fail closed. The [capacity
 investigation](local-native-cpu-capacity-2026-10-07.md) records the measured partial
 SDK summary size and the paired fixture correction.
+
+## Safe guest failure diagnostics
+
+Caught guest exceptions emit only an allowlisted phase/category and optional numeric
+errno; exception arguments, paths, commands and output are never exported. Local
+guest-execution failures preserve a 0600 source-bound host receipt even if the
+command receipt cannot be retrieved or validated. Its `failure` or guest
+`diagnostic` may be null, while `host_diagnostic` identifies the host exception.
+Null fields mean unavailable information, not zero failures or a deadline
+classification. Failure still prevents a passing report. The [October 8 status](M1-local-native-status-2026-10-08.md)
+records the actual unclassified OpenBSD failure that motivates this correction.

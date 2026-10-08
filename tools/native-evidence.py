@@ -44,6 +44,65 @@ class GateError(ValueError):
     """Only fixed, nonsecret diagnostics written by this harness."""
 
 
+DIAGNOSTIC_PHASES = {
+    'arguments', 'unknown', 'guest-source-verification', 'guest-source-manifest',
+    'guest-package-digests', 'guest-os-provenance', 'guest-toolchain-bootstrap',
+    'guest-foundation-smoke', 'guest-core-tests', 'guest-core-race-tests',
+    'guest-core-build', 'guest-previous-core-verification',
+    'guest-previous-core-tests', 'guest-previous-core-build',
+    'guest-sdk-tests-build', 'guest-sdk-operator-probe',
+    'guest-process-reset-build-probe', 'guest-isolation-build-probe',
+    'guest-recovery-build-probe', 'guest-startup-build-probe',
+    'guest-upgrade-build-probe', 'host-image-provenance',
+    'host-verified-source-transfer', 'host-native-preparation',
+    'host-patched-reboot', 'host-guest-execution',
+}
+DIAGNOSTIC_EXCEPTIONS = {
+    'GateError', 'TimeoutExpired', 'JSONDecodeError', 'UnicodeError', 'OSError',
+    'KeyError', 'TypeError', 'ValueError', 'SubprocessError', 'MemoryError',
+    'unknown',
+}
+DIAGNOSTIC_PREFIX = 'Native evidence diagnostic: '
+
+
+def diagnostic_summary(value):
+    if (not isinstance(value, dict) or set(value) != {'phase', 'exception', 'errno'}
+            or not isinstance(value['phase'], str) or value['phase'] not in DIAGNOSTIC_PHASES
+            or not isinstance(value['exception'], str) or value['exception'] not in DIAGNOSTIC_EXCEPTIONS):
+        raise GateError('invalid native exception diagnostic')
+    number = value['errno']
+    if (number is not None and (type(number) is not int or not -255 <= number <= 255)
+            or value['exception'] != 'OSError' and number is not None):
+        raise GateError('invalid native exception errno')
+    return value
+
+
+def exception_diagnostic(error):
+    # Never export str(error), its arguments, paths, commands or captured output.
+    kinds = (GateError, subprocess.TimeoutExpired, json.JSONDecodeError,
+             UnicodeError, OSError, KeyError, TypeError, ValueError,
+             subprocess.SubprocessError, MemoryError)
+    kind = next((base.__name__ for base in kinds if isinstance(error, base)), 'unknown')
+    number = getattr(error, 'errno', None) if kind == 'OSError' else None
+    if type(number) is not int or not -255 <= number <= 255:
+        number = None
+    phase = PHASE if isinstance(PHASE, str) and PHASE in DIAGNOSTIC_PHASES else 'unknown'
+    return diagnostic_summary({'phase': phase, 'exception': kind, 'errno': number})
+
+
+def guest_diagnostic(stderr):
+    # Only the bounded final diagnostic is considered; raw stderr stays private.
+    for line in reversed(stderr[-8192:].decode('utf-8', errors='replace').splitlines()):
+        if line.startswith(DIAGNOSTIC_PREFIX) and len(line) <= 512:
+            try:
+                value = diagnostic_summary(json.loads(line[len(DIAGNOSTIC_PREFIX):]))
+                if value['phase'].startswith('guest-') or value['phase'] == 'unknown':
+                    return value
+            except (ValueError, KeyError, TypeError):
+                pass
+    return None
+
+
 def digest(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -559,11 +618,16 @@ def ssh(os_name, command, timeout=1800, check=True, data=None):
         if PHASE == 'host-native-preparation':
             # Base/package setup occurs before any product credentials exist.
             print(result.stderr[:8192].decode('utf-8', errors='replace'), file=sys.stderr)
-        for line in result.stderr.decode('utf-8', errors='replace').splitlines():
-            if (re.fullmatch(r'Native evidence gate failed during [a-z-]+\.', line)
-                    or re.fullmatch(r'Native evidence reason: [A-Za-z0-9 ,/.-]+', line)):
-                print(line, file=sys.stderr)
-        raise GateError('native SSH command failed')
+        for line in result.stderr[-8192:].decode('utf-8', errors='replace').splitlines():
+            match = re.fullmatch(r'Native evidence gate failed during ([a-z-]+)\.', line)
+            if match and match[1] in DIAGNOSTIC_PHASES:
+                print('Native evidence gate failed during ' + match[1] + '.', file=sys.stderr)
+        diagnostic = guest_diagnostic(result.stderr)
+        if diagnostic is not None:
+            print(DIAGNOSTIC_PREFIX + json.dumps(diagnostic, sort_keys=True), file=sys.stderr)
+        error = GateError('native SSH command failed')
+        error.diagnostic = diagnostic
+        raise error
     return result
 
 
@@ -650,23 +714,31 @@ def execute(args):
     try:
         ssh(args.os, 'export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin; cd '
             + shlex.quote(str(ROOT)) + ' && ' + shlex.join(command), timeout=14400 if local else 1800)
-    except (GateError, subprocess.SubprocessError):
+    except (GateError, OSError, subprocess.SubprocessError) as error:
         if local:
+            safe = None
             try:
                 failure = ssh(args.os, 'cat ' + shlex.quote(str(ROOT / '.tools/native-private/command-failure.json')),
                               timeout=30, check=False)
                 if failure.returncode == 0 and len(failure.stdout) <= 65536:
                     safe = command_failure_summary(json.loads(failure.stdout))
-                    directory = ROOT / '.tools/native-failures'
-                    directory.mkdir(exist_ok=True, mode=0o700)
-                    receipt = {'passed': False, 'os': args.os, 'failure': safe,
-                               'core_sha': manifest['core']['sha'],
-                               'conformance_sha': (manifest['conformance'] or {}).get('sha')}
-                    destination = directory / (args.os.lower() + '.json')
-                    destination.write_text(json.dumps(receipt, indent=2) + '\n')
-                    destination.chmod(0o600)
             except (OSError, ValueError, subprocess.SubprocessError):
                 pass
+            diagnostic = getattr(error, 'diagnostic', None)
+            if diagnostic is not None:
+                try:
+                    diagnostic = diagnostic_summary(diagnostic)
+                except (ValueError, KeyError, TypeError):
+                    diagnostic = None
+            directory = ROOT / '.tools/native-failures'
+            directory.mkdir(exist_ok=True, mode=0o700)
+            receipt = {'passed': False, 'os': args.os, 'failure': safe,
+                       'diagnostic': diagnostic, 'host_diagnostic': exception_diagnostic(error),
+                       'core_sha': manifest['core']['sha'],
+                       'conformance_sha': (manifest['conformance'] or {}).get('sha')}
+            destination = directory / (args.os.lower() + '.json')
+            destination.write_text(json.dumps(receipt, indent=2) + '\n')
+            destination.chmod(0o600)
         raise
     result = ssh(args.os, 'cat ' + shlex.quote(str(ROOT / '.tools/native-guest.json')), timeout=30)
     report = decode_native_report(result.stdout)
@@ -704,10 +776,10 @@ def main():
         else:
             execute(args)
         return 0
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
-        if isinstance(error, GateError):
-            print('Native evidence reason: ' + str(error), file=sys.stderr)
-        print(f'Native evidence gate failed during {PHASE}.', file=sys.stderr)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, MemoryError) as error:
+        diagnostic = exception_diagnostic(error)
+        print(DIAGNOSTIC_PREFIX + json.dumps(diagnostic, sort_keys=True), file=sys.stderr)
+        print('Native evidence gate failed during ' + diagnostic['phase'] + '.', file=sys.stderr)
         return 1
 
 

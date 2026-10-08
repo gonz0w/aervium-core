@@ -19,6 +19,124 @@ SPEC.loader.exec_module(NATIVE)
 
 
 class NativeEvidenceTests(unittest.TestCase):
+    def test_main_exports_exception_kind_and_errno_without_private_arguments(self):
+        secret = 'AK' + 'IA' + 'A' * 16
+        errors = (
+            (NATIVE.GateError(secret), 'GateError', None),
+            (OSError(28, secret, '/private/' + secret), 'OSError', 28),
+            (json.JSONDecodeError(secret, secret, 0), 'JSONDecodeError', None),
+            (UnicodeDecodeError('utf-8', secret.encode(), 0, 1, secret), 'UnicodeError', None),
+            (KeyError(secret), 'KeyError', None), (TypeError(secret), 'TypeError', None),
+            (ValueError(secret), 'ValueError', None), (MemoryError(secret), 'MemoryError', None),
+            (subprocess.TimeoutExpired(secret, 4500, output=secret), 'TimeoutExpired', None),
+        )
+        for error, kind, number in errors:
+            with self.subTest(kind=kind), patch.object(NATIVE, 'PHASE', 'guest-sdk-tests-build'), \
+                    patch.object(NATIVE.sys, 'argv', ['native-evidence.py', 'guest', '--os', 'OpenBSD']), \
+                    patch.object(NATIVE, 'guest', side_effect=error), \
+                    patch.object(NATIVE.sys, 'stderr', new_callable=io.StringIO) as output:
+                self.assertEqual(NATIVE.main(), 1)
+                text = output.getvalue()
+                self.assertNotIn(secret, text)
+                self.assertNotIn('/private', text)
+                line = text.splitlines()[0]
+                safe = NATIVE.diagnostic_summary(json.loads(line[len(NATIVE.DIAGNOSTIC_PREFIX):]))
+                self.assertEqual(safe, {'phase': 'guest-sdk-tests-build', 'exception': kind, 'errno': number})
+        with patch.object(NATIVE, 'PHASE', secret):
+            self.assertEqual(NATIVE.exception_diagnostic(ValueError(secret)),
+                             {'phase': 'unknown', 'exception': 'ValueError', 'errno': None})
+
+    def test_ssh_accepts_only_bounded_fixed_exception_metadata(self):
+        secret = 'ghp_' + 'x' * 32
+        safe = {'phase': 'guest-sdk-tests-build', 'exception': 'OSError', 'errno': 28}
+        malformed = (
+            {**safe, 'Output': secret}, {**safe, 'phase': secret},
+            {**safe, 'exception': secret}, {**safe, 'exception': []},
+            {**safe, 'errno': True}, {**safe, 'errno': 1000},
+            {**safe, 'exception': 'ValueError'}, {**safe, 'phase': 'host-guest-execution'},
+        )
+        for value in (*malformed, safe):
+            with self.subTest(value=value), patch.object(NATIVE, 'PHASE', 'host-guest-execution'), \
+                    patch.object(NATIVE.sys, 'stderr', new_callable=io.StringIO) as output:
+                raw = (secret + '\nNative evidence reason: ' + secret + '\n'
+                       + NATIVE.DIAGNOSTIC_PREFIX + json.dumps(value) + '\n').encode()
+                result = SimpleNamespace(returncode=1, stdout=secret.encode(), stderr=raw)
+                with patch.object(NATIVE.subprocess, 'run', return_value=result), \
+                        self.assertRaises(NATIVE.GateError) as caught:
+                    NATIVE.ssh('OpenBSD', secret)
+                expected = safe if value == safe else None
+                self.assertEqual(caught.exception.diagnostic, expected)
+                self.assertNotIn(secret, output.getvalue())
+                if expected is None:
+                    self.assertEqual(output.getvalue(), '')
+        large = (NATIVE.DIAGNOSTIC_PREFIX + json.dumps(safe) + ' ' * 600).encode()
+        self.assertIsNone(NATIVE.guest_diagnostic(large))
+        self.assertIsNone(NATIVE.guest_diagnostic(
+            (NATIVE.DIAGNOSTIC_PREFIX + json.dumps(safe)).encode() + b'\n' + b'x' * 8192))
+
+    def test_guest_failure_retains_source_bound_receipt_when_command_receipt_unavailable(self):
+        secret = 'AK' + 'IA' + 'A' * 16
+        diagnostic = {'phase': 'guest-sdk-tests-build', 'exception': 'OSError', 'errno': 28}
+        valid = {'command_kind': 'go-test', 'exit_code': 1, 'command_deadline_exceeded': False,
+                 'go_package_deadline_exceeded': True,
+                 'terminal_tests': {'pass': 12, 'skip': 6, 'fail': 0}, 'failed_top_level_tests': []}
+        for retrieval in ('missing', 'invalid', 'oversized', 'unreachable', 'valid', 'host-error'):
+            with self.subTest(retrieval=retrieval), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / '.tools').mkdir()
+                (root / 'tools').mkdir()
+                data = root / 'vm'; data.mkdir()
+                (data / 'openbsd-7.9.qcow2').write_bytes(b'image')
+                pins = {'openbsd': {'qcow2_sha256': 'd' * 64,
+                                   'assets': {'openbsd-7.9.qcow2.zst': {'sha256': 'e' * 64}}}}
+                (root / 'tools/local-bsd-images.json').write_text(json.dumps(pins))
+                manifest = {'core': {'sha': 'a' * 40}, 'conformance': {'sha': 'b' * 40},
+                            'previous_core': {'sha': 'c' * 40}}
+                (root / '.tools/native-input.json').write_text(json.dumps(manifest))
+                failure = (OSError(5, secret) if retrieval == 'host-error'
+                           else NATIVE.GateError('native SSH command failed'))
+                if retrieval != 'host-error':
+                    failure.diagnostic = diagnostic
+                boots = iter((b'before', b'after'))
+
+                def transport(os_name, command, **kwargs):
+                    if command == '/sbin/sysctl -n kern.boottime':
+                        return SimpleNamespace(returncode=0, stdout=next(boots))
+                    if command.startswith('export PATH='):
+                        raise failure
+                    if 'command-failure.json' in command:
+                        if retrieval == 'unreachable':
+                            raise OSError(5, secret)
+                        body = (json.dumps(valid).encode() if retrieval == 'valid'
+                                else b'x' * 65537 if retrieval == 'oversized'
+                                else json.dumps({**valid, 'Output': secret}).encode())
+                        return SimpleNamespace(returncode=1 if retrieval == 'missing' else 0, stdout=body)
+                    return SimpleNamespace(returncode=0, stdout=b'')
+
+                args = SimpleNamespace(os='OpenBSD', vm_data=data, local=True,
+                                       conformance=root / 'conformance', previous_core=root / 'previous')
+                with patch.object(NATIVE, 'ROOT', root), patch.object(NATIVE, 'SSH_CONFIG', root / 'ssh'), \
+                        patch.object(NATIVE, 'digest', return_value='d' * 64), \
+                        patch.object(NATIVE, 'capture', return_value='QEMU version test'), \
+                        patch.object(NATIVE, 'transfer'), patch.object(NATIVE, 'ssh', side_effect=transport), \
+                        patch.object(NATIVE.time, 'sleep'), \
+                        self.assertRaises(OSError if retrieval == 'host-error' else NATIVE.GateError) as caught:
+                    NATIVE.execute(args)
+                self.assertIs(caught.exception, failure)
+                path = root / '.tools/native-failures/openbsd.json'
+                text = path.read_text(); receipt = json.loads(text)
+                self.assertNotIn(secret, text)
+                self.assertFalse(receipt['passed'])
+                self.assertEqual(receipt['core_sha'], 'a' * 40)
+                self.assertEqual(receipt['conformance_sha'], 'b' * 40)
+                self.assertEqual(receipt['diagnostic'], None if retrieval == 'host-error' else diagnostic)
+                self.assertEqual(receipt['host_diagnostic'],
+                                 {'phase': 'host-guest-execution',
+                                  'exception': 'OSError' if retrieval == 'host-error' else 'GateError',
+                                  'errno': 5 if retrieval == 'host-error' else None})
+                self.assertEqual(receipt['failure'], valid if retrieval == 'valid' else None)
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
     def test_hosted_workflow_matches_recorded_action_and_release(self):
         workflow = yaml.safe_load((NATIVE.ROOT / '.github/workflows/bsd-smoke.yml').read_text())
         for os_name, pins in NATIVE.TARGETS.items():

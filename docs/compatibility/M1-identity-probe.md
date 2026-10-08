@@ -1,5 +1,10 @@
 # M1 identity probe implementation matrix
 
+**October 8 follow-up:** the [local checkpoint status](../testing/M1-local-native-status-2026-10-08.md)
+verifies the merged pair on FreeBSD completely; OpenBSD remains unqualified
+after an SDK-phase failure without a usable command receipt. The records below
+retain their historical sources and results. No final M1/C1/C2 acceptance is declared.
+
 Status: developer snapshot, 2026-10-07. Approved scope: Core PR #4. This implements steps 1–3,
 with C0 implementation evidence only; no released C1/C2 compatibility claim.
 

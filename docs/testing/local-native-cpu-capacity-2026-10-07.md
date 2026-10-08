@@ -1,5 +1,10 @@
 # Local native CPU-capacity investigation — 2026-10-07
 
+**October 8 follow-up:** the [local checkpoint status](M1-local-native-status-2026-10-08.md)
+verifies the merged pair on FreeBSD completely; OpenBSD remains unqualified
+after an SDK-phase failure without a usable command receipt. The records below
+retain their historical sources and results. No final M1/C1/C2 acceptance is declared.
+
 The reviewed full local checkpoint selected Core
 `89c643ba967bc7dfcd66c7606c270a8884c1404a` and Conformance
 `fb5078c53427c3bc959dd9bda3c87f1fbc0f144a`, with earlier Core
