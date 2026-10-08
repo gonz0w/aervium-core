@@ -4,7 +4,7 @@ Core service TDDs and test environment details live here. Black-box AWS compatib
 
 The [policy pagination native refresh](M1-policy-pagination-native-evidence-2026-10-05.md) and
 [aggregate verification summary](M1-policy-pagination-native-evidence-2026-10-05.json) record the latest
-maintainer-merged pair, including complete user/role-policy paging. All 788
+verified full native pair, including complete user/role-policy paging. All 788
 client/operator cases per OS, component tests and FreeBSD Core race checks pass.
 Final release acceptance remains separate. The [role pagination checkpoint](M1-role-pagination-native-evidence-2026-10-04.md) and older dated records retain
 their exact sources.
@@ -17,3 +17,7 @@ Core and three Conformance targets passing in one fresh-cache sequential run,
 with 368,727,058 executions. Exact sources, observed mutation duration and
 independent source/toolchain/log/corpus checks are recorded; final release
 acceptance remains separate.
+
+The [local CPU-capacity investigation](local-native-cpu-capacity-2026-10-07.md)
+records the newer merged pair's interrupted one-hour SDK run and the local VM
+resource correction. Full native acceptance for that pair remains pending.

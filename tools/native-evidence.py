@@ -34,6 +34,12 @@ TARGETS = {
 }
 
 
+# Match the pinned Go wrapper's four workers during local emulation.
+LOCAL_VM_PROFILE = {'cpu': 4, 'memory_mib': 4096}
+# Retain complete expanded SDK outcomes while bounding the evidence envelope.
+NATIVE_REPORT_MAX_BYTES = 32 << 20
+
+
 class GateError(ValueError):
     """Only fixed, nonsecret diagnostics written by this harness."""
 
@@ -582,6 +588,15 @@ def transfer(os_name, root, candidate, manifest=None):
         timeout=120, data=source_archive(root, candidate, manifest))
 
 
+def decode_native_report(data):
+    if len(data) > NATIVE_REPORT_MAX_BYTES:
+        raise GateError('native report exceeds limit')
+    report = json.loads(data)
+    if not isinstance(report, dict):
+        raise GateError('native report must be an object')
+    return report
+
+
 def execute(args):
     global PHASE
     PHASE = 'host-image-provenance'
@@ -597,7 +612,7 @@ def execute(args):
         host = {**TARGETS[args.os], 'backend': 'local-qemu', 'acceleration': 'tcg',
                 'host_os': platform.system(), 'host_arch': platform.machine(),
                 'image_archive_sha256': pins['assets'][images[0].name + '.zst']['sha256'],
-                'baseline_qcow2_sha256': digest(images[0]), 'cpu': 2, 'memory_mib': 4096,
+                'baseline_qcow2_sha256': digest(images[0]), **LOCAL_VM_PROFILE,
                 'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
     else:
         helpers = list(args.actions_dir.resolve().glob('vmactions/*/*/anyvm.py'))
@@ -654,9 +669,7 @@ def execute(args):
                 pass
         raise
     result = ssh(args.os, 'cat ' + shlex.quote(str(ROOT / '.tools/native-guest.json')), timeout=30)
-    if len(result.stdout) > (4 << 20):
-        raise GateError('native report exceeds limit')
-    report = json.loads(result.stdout)
+    report = decode_native_report(result.stdout)
     manifest = json.loads((ROOT / '.tools/native-input.json').read_text())
     if (report.get('passed') is not True or report.get('os') != args.os
             or report.get('core_sha') != manifest['core']['sha']

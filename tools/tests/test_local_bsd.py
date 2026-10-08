@@ -27,6 +27,13 @@ class LocalBSDTests(unittest.TestCase):
             self.assertNotIn('fsdev', value)
             self.assertNotIn('0.0.0.0', value)
 
+    def test_qemu_resources_match_the_local_evidence_profile(self):
+        profile = LOCAL.native_module().LOCAL_VM_PROFILE
+        self.assertEqual(profile, {'cpu': 4, 'memory_mib': 4096})
+        command = LOCAL.qemu_command(Path('/private/image.qcow2'), 22123, Path('/private/run'))
+        self.assertEqual(command[command.index('-smp') + 1], str(profile['cpu']))
+        self.assertEqual(command[command.index('-m') + 1], str(profile['memory_mib']))
+
     def test_image_tampering_and_symlinks_fail_closed(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)

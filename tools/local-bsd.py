@@ -68,9 +68,11 @@ def fetch(osname):
 
 
 def qemu_command(image, port, work):
+    # One profile supplies both QEMU resources and reported local provenance.
+    profile = native_module().LOCAL_VM_PROFILE
     # Explicit TCG for AMD64 on ARM; never silently label emulation performance.
     return ['qemu-system-x86_64', '-machine', 'pc,accel=tcg,hpet=off,smm=off', '-cpu', 'max',
-            '-smp', '2', '-m', '4096', '-snapshot', '-display', 'none', '-monitor', 'none',
+            '-smp', str(profile['cpu']), '-m', str(profile['memory_mib']), '-snapshot', '-display', 'none', '-monitor', 'none',
             '-serial', 'file:' + str(work / 'serial.log'), '-rtc', 'base=utc,clock=host',
             '-netdev', 'user,id=net0,net=192.168.122.0/24,host=192.168.122.1,dns=192.168.122.3,dhcpstart=192.168.122.254,ipv6=off,hostfwd=tcp:127.0.0.1:' + str(port) + '-192.168.122.254:22',
             '-device', 'virtio-net-pci,netdev=net0', '-device', 'virtio-balloon-pci',

@@ -123,7 +123,10 @@ builder image hashes in `tools/local-bsd-images.json`, a private SSH configurati
 loopback forwarding and rotated guest keys. It does not run anyvm or modify the
 maintainer's SSH configuration. Reports record `backend=local-qemu`, TCG,
 host OS/architecture, QEMU version and exact image digests instead of claiming
-an anyvm launch. Native source/package/test/operator gates below remain the same.
+an anyvm launch. Local guests use four vCPUs and 4096 MiB from the same
+`LOCAL_VM_PROFILE` that supplies QEMU arguments and evidence metadata. Hosted
+guests retain their two-vCPU/4096-MiB profile. Native source/package/test/operator
+gates below remain the same.
 Only after VM teardown and unchanged-baseline verification is a local report
 published. A boot-only check is not product acceptance. AMD64 emulation on ARM
 is correctness evidence and supplies no performance acceptance.
@@ -158,3 +161,8 @@ merge SHA changes invalidate an exact-candidate acceptance claim. Keep C1/C2
 unclaimed until the remaining CLI, reset/isolation/failure, reference,
 release-fuzz and performance gates in the approved TDD pass. Native jobs are
 manual evidence lanes, not required PR statuses or automatic AWS tests.
+
+Sanitized native reports retain complete terminal outcomes within a 32-MiB
+envelope; oversized, malformed or non-object reports fail closed. The [capacity
+investigation](local-native-cpu-capacity-2026-10-07.md) records the measured partial
+SDK summary size and the paired fixture correction.
