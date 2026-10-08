@@ -29,7 +29,7 @@ ANYVM_SHA = '40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d'
 PHASE = 'arguments'
 SSH_CONFIG = None
 TARGETS = {
-    'FreeBSD': {'release': '15.1', 'action': 'a2f9a41fa97f6848b8c3b791087dfcdaa5b473ff', 'builder': '2.2.8', 'python': 'python3.14'},
+    'FreeBSD': {'release': '15.1', 'action': 'c46abacb49f09938ca4e1702d15d836285d694cc', 'builder': '2.2.8', 'python': 'python3.14'},
     'OpenBSD': {'release': '7.9', 'action': '5f7b2c933b8846a138361d6843c52af4bef5d945', 'builder': '2.1.0', 'python': 'python3.13'},
 }
 

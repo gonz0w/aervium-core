@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import tarfile
 import unittest
+import yaml
 from types import SimpleNamespace
 from unittest.mock import patch
 from pathlib import Path
@@ -18,6 +19,15 @@ SPEC.loader.exec_module(NATIVE)
 
 
 class NativeEvidenceTests(unittest.TestCase):
+    def test_hosted_workflow_matches_recorded_action_and_release(self):
+        workflow = yaml.safe_load((NATIVE.ROOT / '.github/workflows/bsd-smoke.yml').read_text())
+        for os_name, pins in NATIVE.TARGETS.items():
+            job = workflow['jobs'][os_name.lower()]
+            step = next(step for step in job['steps']
+                        if step.get('uses', '').startswith('vmactions/'))
+            self.assertEqual(step['uses'].split('@')[1], pins['action'])
+            self.assertEqual(step['with']['release'], pins['release'])
+
     def test_local_go_budget_keeps_all_tests_and_the_reviewed_previous_wrapper(self):
         previous = Path('/private/earlier-core')
         for local, inner, outer in ((False, 600, 1800), (True, 3600, 4500)):

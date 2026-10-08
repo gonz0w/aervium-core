@@ -192,3 +192,13 @@ Sanitized native reports retain all terminal outcomes within a 32-MiB envelope.
 Oversized, malformed or non-object reports fail closed; source/profile checks
 and credential-like label guards still apply. The [capacity investigation](../testing/local-native-cpu-capacity-2026-10-07.md)
 records the interrupted expanded SDK inventory and the paired fixture correction.
+
+## Dependency bot handoff
+
+Dependabot continues proposing updates. Its PRs fail the maintainer trust guard
+before checkout on this account. Review the exact diff and upstream compatibility
+changes, carry approved changes and coordinated evidence pins into a signed
+owner-authored PR, run the selected required checks, then close the superseded bot
+PR with a replacement link. Do not allow bot-authored code to bypass the guard.
+The [October 8 dependency review](dependency-updates-2026-10-08.md) records the
+first such handoff. A replacement PR remains subject to maintainer review/merge.
