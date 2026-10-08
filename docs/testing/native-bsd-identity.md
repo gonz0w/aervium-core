@@ -131,6 +131,16 @@ Only after VM teardown and unchanged-baseline verification is a local report
 published. A boot-only check is not product acceptance. AMD64 emulation on ARM
 is correctness evidence and supplies no performance acceptance.
 
+## Local OpenBSD workspace capacity
+
+The [October 8 OpenBSD workspace correction](M1-openbsd-workspace-capacity-2026-10-08.md)
+places local candidate data in an owner-only persistent guest `/home` directory,
+with a common-prefix directory alias preserving the transfer paths. It rejects
+existing/broad/volatile paths and requires 4 GiB available before transfer.
+`vm.guest_workspace` records fixed topology labels and numeric capacity only.
+This avoids the builder's small root filesystem; full native acceptance of the
+reviewed correction remains separate. Hosted placement is unchanged.
+
 ## Optional hosted dispatch
 
 For Core component evidence:

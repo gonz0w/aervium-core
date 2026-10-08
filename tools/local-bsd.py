@@ -6,6 +6,8 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
+import shlex
 import socket
 import subprocess
 import tempfile
@@ -94,6 +96,42 @@ def connection(config, osname, command, data=None, timeout=30):
                           input=data, capture_output=True, timeout=timeout)
 
 
+def prepare_openbsd_workspace(config, args):
+    """Stage on persistent /home, keeping the original candidate path aliases."""
+    candidates = [ROOT.resolve()]
+    for name in ('conformance', 'previous_core'):
+        if getattr(args, name, None):
+            candidates.append(getattr(args, name).resolve())
+    prefix = Path(os.path.commonpath(candidates))
+    storage = Path('/home/bsdcloud-native-workspace')
+    if (len(prefix.parts) < 3 or storage.is_relative_to(prefix)
+            or any(prefix.is_relative_to(path) for path in (Path('/tmp'), Path('/var/run'), Path('/var/tmp')))):
+        raise ValueError('candidate workspace prefix is too broad')
+    # The rotated, disposable guest has no host filesystem mount. Never replace
+    # an existing guest path, and never rewrite a tracked candidate file.
+    script = '\n'.join([
+        'set -eu',
+        'test ! -e ' + shlex.quote(str(prefix)),
+        'test ! -L ' + shlex.quote(str(prefix)),
+        'test ! -e ' + shlex.quote(str(storage)),
+        'test ! -L ' + shlex.quote(str(storage)),
+        'install -d -m 700 ' + shlex.quote(str(storage)),
+        'mkdir -p ' + shlex.quote(str(prefix.parent)),
+        'ln -s ' + shlex.quote(str(storage)) + ' ' + shlex.quote(str(prefix)),
+        'df -Pk ' + shlex.quote(str(storage)) + " | awk 'NR == 2 { print $2, $4 }'",
+    ])
+    response = connection(config, 'OpenBSD', shlex.join(['sh', '-c', script]))
+    if response.returncode or not re.fullmatch(rb'[0-9]+ [0-9]+\n', response.stdout):
+        raise ValueError('private OpenBSD workspace preparation failed')
+    total, available = (int(value) * 1024 for value in response.stdout.split())
+    if not 4 << 30 <= available <= total <= 1 << 50:
+        raise ValueError('private OpenBSD workspace has insufficient capacity')
+    return {'kind': 'private-persistent-home-filesystem',
+            'candidate_path_mapping': 'common-prefix-directory-alias',
+            'total_bytes': total, 'available_bytes_before_transfer': available,
+            'minimum_available_bytes': 4 << 30}
+
+
 def native_module():
     spec = importlib.util.spec_from_file_location('native_evidence', ROOT / 'tools/native-evidence.py')
     module = importlib.util.module_from_spec(spec)
@@ -164,10 +202,12 @@ def run(args):
             if args.mode == 'boot-check':
                 print(args.os + ': checksum-verified AMD64 boot and private SSH rotation passed (TCG; no product acceptance claim).')
             else:
+                workspace = prepare_openbsd_workspace(config, args) if args.os == 'OpenBSD' else None
                 native.SSH_CONFIG = config
                 native.execute(SimpleNamespace(os=args.os, vm_data=directory, local=True,
                                                actions_dir=None, conformance=args.conformance,
-                                               previous_core=args.previous_core, report_dir=work / 'report'))
+                                               previous_core=args.previous_core, report_dir=work / 'report',
+                                               guest_workspace=workspace))
         finally:
             stop(process)
             verify_image(directory, args.os)
