@@ -131,6 +131,25 @@ Only after VM teardown and unchanged-baseline verification is a local report
 published. A boot-only check is not product acceptance. AMD64 emulation on ARM
 is correctness evidence and supplies no performance acceptance.
 
+## Local OpenBSD SDK test groups
+
+The [October 8 SDK partition correction](M1-openbsd-sdk-partitions-2026-10-08.md)
+runs the complete SDK parent/fuzz inventory across eight deterministic groups
+on local OpenBSD. Source hashes and compiler-listed parents must agree before
+execution. Each nonempty group selects entire families with anchored names and
+`-count=1`; the one-hour package, 75-minute command and four-hour guest deadlines
+remain. Missing, unexpected, duplicate or failing outcomes reject acceptance.
+Core, FreeBSD and hosted test selection stays unfiltered.
+
+Review `sdk_test_shards` alongside the merged `conformance_tests`: require
+`kind=all-parents-sharded`, `selection=sha256-parent-name-modulo`, `slots=8`,
+the expected verified parent count and SHA-256, unique nonempty slot receipts,
+each slot's expected parent count/hash, and matching terminal counts. Independently
+reconstruct the name-to-slot assignment from the verified sources and require
+the complete union and every child to belong to its assigned family. Then verify
+the six operator reports and existing source, runtime, teardown and baseline
+gates. A host inventory or synthetic selector check does not satisfy this lane.
+
 ## Local OpenBSD workspace capacity
 
 The [October 8 OpenBSD workspace correction](M1-openbsd-workspace-capacity-2026-10-08.md)

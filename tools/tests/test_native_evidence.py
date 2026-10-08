@@ -213,6 +213,133 @@ class NativeEvidenceTests(unittest.TestCase):
                 self.assertEqual(capture.call_args.kwargs['timeout'], outer)
                 self.assertEqual(result['tests'][0]['outcome'], 'pass')
 
+    def shard_fixture(self, root):
+        sources = {'go.mod': 'module example.com/sdk\n',
+                   'first/sdk_test.go': 'package first\nfunc TestAlpha(t *testing.T) {}\n'
+                                        'func TestBeta(t *testing.T) {}\n'
+                                        'func FuzzGamma(f *testing.F) {}\n',
+                   'second/sdk_test.go': 'package second\nfunc TestAlpha(t *testing.T) {}\n'}
+        for name, value in sources.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(value)
+        candidate = {'sha': 'a' * 40, 'files': {name: NATIVE.digest(root / name) for name in sources}}
+        parents = {('example.com/sdk/first', 'TestAlpha'), ('example.com/sdk/first', 'TestBeta'),
+                   ('example.com/sdk/first', 'FuzzGamma'), ('example.com/sdk/second', 'TestAlpha')}
+        return candidate, parents
+
+    def listed_events(self, parents):
+        return '\n'.join(json.dumps({'Action': 'output', 'Package': package, 'Output': name + '\n'})
+                         for package, name in sorted(parents))
+
+    def selected_events(self, parents):
+        rows = []
+        for package, name in sorted(parents):
+            rows.extend({'Action': 'pass', 'Package': package, 'Test': test,
+                         'Output': 'private response'}
+                        for test in (name + '/seed#0', name))
+        rows.extend({'Action': 'pass', 'Package': package} for package in sorted({p for p, _ in parents}))
+        return '\n'.join(json.dumps(row) for row in rows)
+
+    def test_local_shards_execute_every_verified_family_and_fuzz_seed_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); candidate, parents = self.shard_fixture(root)
+            calls = []
+            def capture(command, cwd, **kwargs):
+                self.assertEqual(cwd, root)
+                self.assertIn('-count=1', command)
+                self.assertIn('-timeout=3600s', command)
+                self.assertEqual(kwargs['timeout'], 4500)
+                self.assertEqual(command[-1], './...')
+                if '-list' in command:
+                    return self.listed_events(parents) + '\n' + json.dumps(
+                        {'Action': 'output', 'Output': 'private compiler output'})
+                selector = command[command.index('-run') + 1]
+                self.assertTrue(selector.startswith('^(') and selector.endswith(')$'))
+                names = selector[2:-2].split('|')
+                calls.extend(names)
+                return self.selected_events({pair for pair in parents if pair[1] in names})
+            with patch.object(NATIVE, 'capture', side_effect=capture):
+                report, receipt = NATIVE.local_sdk_tests(root, candidate)
+            self.assertCountEqual(calls, {name for _, name in parents})
+            self.assertEqual({(row['package'], row['test']) for row in report['tests']},
+                             parents | {(p, t + '/seed#0') for p, t in parents})
+            self.assertNotIn('private', json.dumps((report, receipt)))
+            self.assertEqual(receipt['parent_count'], 4)
+            self.assertEqual(receipt['slots'], 8)
+            self.assertEqual(sum(row['parent_count'] for row in receipt['shards']), 4)
+            self.assertEqual(sum(row['terminal_test_count'] for row in receipt['shards']), 8)
+            self.assertTrue(all(row['passed'] for row in receipt['shards']))
+
+    def test_compiler_inventory_mismatch_or_duplicates_stop_before_execution(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); candidate, parents = self.shard_fixture(root)
+            valid = self.listed_events(parents)
+            for listing in (self.listed_events(set(sorted(parents)[1:])),
+                            self.listed_events(parents | {('example.com/sdk/first', 'TestUnexpected')}),
+                            valid + '\n' + valid,
+                            valid + '\n' + json.dumps({'Action': 'fail'})):
+                with self.subTest(listing=listing), patch.object(NATIVE, 'capture', return_value=listing), \
+                        patch.object(NATIVE, 'go_tests') as run, self.assertRaises(NATIVE.GateError):
+                    NATIVE.local_sdk_tests(root, candidate)
+                run.assert_not_called()
+
+    def test_shards_reject_missing_parent_foreign_child_and_duplicate_terminal_events(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); candidate, parents = self.shard_fixture(root)
+            for corruption in ('missing-parent', 'foreign-child', 'duplicate-test', 'duplicate-package',
+                               'failed', 'inconsistent-package'):
+                calls = []
+                def capture(command, cwd, **kwargs):
+                    if '-list' in command:
+                        return self.listed_events(parents)
+                    names = command[command.index('-run') + 1][2:-2].split('|')
+                    calls.append(names)
+                    selected = {pair for pair in parents if pair[1] in names}
+                    rows = [json.loads(row) for row in self.selected_events(selected).splitlines()]
+                    if corruption == 'missing-parent':
+                        rows = [row for row in rows if '/' in row.get('Test', '/')]
+                    elif corruption == 'foreign-child':
+                        rows.append({'Action': 'pass', 'Package': 'example.com/sdk/first',
+                                     'Test': 'TestUnexpected/seed#0'})
+                    elif corruption == 'duplicate-test':
+                        rows.append(rows[0])
+                    elif corruption == 'duplicate-package':
+                        rows.append(rows[-1])
+                    elif corruption == 'failed':
+                        rows[0]['Action'] = 'fail'
+                    elif len(calls) == 2:
+                        for row in rows:
+                            if 'Test' not in row and row['Package'] == 'example.com/sdk/first':
+                                row['Action'] = 'skip'
+                    return '\n'.join(json.dumps(row) for row in rows)
+                with self.subTest(corruption=corruption), patch.object(NATIVE, 'capture', side_effect=capture), \
+                        self.assertRaises(NATIVE.GateError):
+                    NATIVE.local_sdk_tests(root, candidate)
+                self.assertEqual(len(calls), 2 if corruption == 'inconsistent-package' else 1)
+
+    def test_inventory_rejects_changed_sources_unverified_module_and_build_constraints(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); candidate, parents = self.shard_fixture(root)
+            self.assertEqual(NATIVE.declared_tests(root, candidate), parents)
+            changed = root / 'first/sdk_test.go'
+            changed.write_text('//go:build openbsd\n' + changed.read_text())
+            with self.assertRaises(NATIVE.GateError):
+                NATIVE.declared_tests(root, candidate)
+            candidate['files']['first/sdk_test.go'] = NATIVE.digest(changed)
+            with self.assertRaises(NATIVE.GateError):
+                NATIVE.declared_tests(root, candidate)
+            del candidate['files']['go.mod']
+            with self.assertRaises(NATIVE.GateError):
+                NATIVE.declared_tests(root, candidate)
+
+    def test_selector_rejects_regex_injection_duplicate_or_secret_names(self):
+        for parents in ([], ['TestAlpha', 'TestAlpha'], ['TestBeta', 'TestAlpha'],
+                        ['TestAlpha|.*'], ['TestAlpha/subtest'], ['Testghp_' + 'x' * 32]):
+            with self.subTest(parents=parents), patch.object(NATIVE, 'capture') as capture, \
+                    self.assertRaises(NATIVE.GateError):
+                NATIVE.go_tests(parents=parents)
+            capture.assert_not_called()
+
     def test_failed_commands_preserve_only_safe_diagnostics_and_still_fail(self):
         secret = 'AK' + 'IA' + 'A' * 16
         events = self.events('fail') + '\n' + json.dumps({'Action': [], 'Output': secret})

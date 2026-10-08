@@ -1,0 +1,158 @@
+{
+  "test_id": "M1-NATIVE-001",
+  "reviewed_on": "2026-10-08",
+  "passed": false,
+  "native_checkpoint_complete": false,
+  "source_pair": {
+    "core_sha": "f71c8e39d9874eaed3dea4b1761d4f75138082dc",
+    "conformance_sha": "48d9eeed92d102b1720e6d96160d25b756a34537",
+    "previous_core_sha": "358c34b09c76031344c9ce579897ef0bab9cfef7",
+    "source_manifest_sha256": "45b0ac08e4598b8d612b4bbf693e6867119eb915062c169394181f27740f6de2",
+    "sdk_go_sum_sha256": "7ab18d30b74a83550dbc066adeb0aac17189be98fadca711b3bcc128edb53eaf",
+    "file_counts": {
+      "core": 173,
+      "conformance": 254,
+      "previous_core": 115
+    }
+  },
+  "source_verification": {
+    "all_tracked_files_match_clean_git_blobs": true,
+    "guest_staging_manifest_matches_independent_manifest": true,
+    "tracked_file_count": 542
+  },
+  "profile": {
+    "backend": "local-qemu",
+    "acceleration": "tcg",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "go_package_timeout_seconds": 3600,
+    "command_timeout_seconds": 4500,
+    "guest_ssh_timeout_seconds": 14400,
+    "report_max_bytes": 33554432
+  },
+  "openbsd_retry": {
+    "patch_package_preparation_and_reboot_passed": true,
+    "current_and_previous_core_tests_and_builds_observed_complete": true,
+    "sdk_bootstrap_module_verify_and_vet_observed_complete": true,
+    "source_bound_failure_receipt": {
+      "passed": false,
+      "os": "OpenBSD",
+      "failure": {
+        "command_kind": "go-test",
+        "exit_code": 1,
+        "command_deadline_exceeded": false,
+        "go_package_deadline_exceeded": true,
+        "terminal_tests": {
+          "pass": 44551,
+          "skip": 4,
+          "fail": 0
+        },
+        "failed_top_level_tests": []
+      },
+      "diagnostic": {
+        "errno": null,
+        "exception": "GateError",
+        "phase": "guest-sdk-tests-build"
+      },
+      "host_diagnostic": {
+        "phase": "host-guest-execution",
+        "exception": "GateError",
+        "errno": null
+      },
+      "core_sha": "f71c8e39d9874eaed3dea4b1761d4f75138082dc",
+      "conformance_sha": "48d9eeed92d102b1720e6d96160d25b756a34537"
+    },
+    "operator_cases_started": false,
+    "passing_report_produced": false
+  },
+  "sdk_capacity": {
+    "candidate_on_persistent_home": true,
+    "candidate": {
+      "total_bytes": 121427367936,
+      "available_bytes": 114311745536
+    },
+    "temporary": {
+      "total_bytes": 4154832896,
+      "available_bytes": 3903447040
+    }
+  },
+  "interpretation": {
+    "this_retry_failure": "SDK Go package deadline exceeded",
+    "unexecuted_tests_have_no_pass_claim": true,
+    "original_earlier_sdk_failure_cause": "unclassified",
+    "original_dns_failure_repair_established": false
+  },
+  "baseline_cleanup": {
+    "vm_removed": true,
+    "no_checkpoint_directories_remain": true,
+    "independently_reverified": true,
+    "baseline_qcow2_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+    "compressed_image_sha256": "d0a3a481488a1bdb4eccd4d24f0e4770714ea0f5d1c7c07ee92982ea5a6865b4"
+  },
+  "partition_correction": {
+    "scope": "local OpenBSD SDK ordinary tests only",
+    "selection": "sha256-parent-name-modulo",
+    "slots": 8,
+    "compiler_inventory_matches_verified_sources": true,
+    "parent_count": 139,
+    "parent_inventory_sha256": "c580f89c315f8d6b52ce16dedc95d607a891075df72de89f0a1758c51d93d96a",
+    "compiler_inventory_is_test_execution": false,
+    "native_partitioned_acceptance_pending": true,
+    "historical_full_freebsd_terminal_outcomes": 68282,
+    "historical_estimated_outcomes_by_slot": [
+      10782,
+      3866,
+      12153,
+      3133,
+      11041,
+      7867,
+      12877,
+      6563
+    ],
+    "estimates_are_measured_openbsd_durations": false,
+    "deadlines_resources_report_limit_unchanged": true,
+    "other_os_hosted_and_core_selection_unchanged": true,
+    "coverage_checks": [
+      "exact source and compiler parent inventory",
+      "every package/parent occurs in exactly one shard",
+      "complete selected parent union",
+      "child belongs to selected package/parent",
+      "duplicate terminal tests and packages rejected",
+      "inconsistent package outcomes rejected",
+      "failing shard blocks acceptance"
+    ],
+    "execution_contract": "every parent once with complete children"
+  },
+  "preserved_freebsd": {
+    "core_sha": "ecfa8289e2b114f5d7381d8072525b57dfeeb70d",
+    "conformance_sha": "1f4563f0411e88c410e46335fca6b54cb3970651",
+    "report_sha256": "c0d91e202185b7252a434186a186fbe2b1c5a46b0f46812f99d86d96de16cc13",
+    "verified_pass": true,
+    "not_exact_new_pair_evidence": true
+  },
+  "raw_test_sdk_audit_outputs_exported": false,
+  "hosted_bsd_dispatches": 0,
+  "live_aws_calls": 0,
+  "remaining_gates": [
+    "OpenBSD native qualification",
+    "intentional final candidate client/native/fuzz/artifact/report acceptance",
+    "AWS reference revisit before M1 closure",
+    "dedicated native AMD64 performance deferred"
+  ],
+  "validation": {
+    "focused_native_evidence_tests": 29,
+    "new_regression_tests": 5,
+    "host_synthetic_selector": {
+      "passed": true,
+      "go_version": "1.27.1",
+      "parents": 5,
+      "terminal_outcomes": 10,
+      "nonempty_shards": 3,
+      "native_product_acceptance": false
+    },
+    "foundation_tests": 65,
+    "repository_hygiene": true,
+    "shell_workflow_lint": true,
+    "secret_scan": true
+  }
+}
