@@ -64,8 +64,15 @@ Older bootstrap/build scripts are not executed. Record the earlier SHA, module
 digest, tests/race outcomes and binary hash separately; equal executable hashes
 reject. Changed dependency/toolchain pins require separate review.
 
-Go 1.27.1 uses the reviewed native archives in
+Go 1.27.2 uses the reviewed native archives in
 `tools/go-artifacts.json`; the bootstrap verifies their SHA-256.
+
+The historical default earlier revision above has Go 1.27.1 pins and cannot
+be paired with the patched candidate. For the Go 1.27.2 local qualification,
+select the reviewed security-only Core revision
+`61e714ead7274d7d912cdb48f0d52fd20084393f` from Core #65 explicitly. Its product
+sources precede the certificate correction; its compiler/module/archive pins
+match the patched candidate. Record both exact revisions and distinct binaries.
 
 The VM actions are commit-pinned (FreeBSD v1.5.9, OpenBSD v1.4.8). Their release
 configuration selects anyvm 0.7.2 and builders FreeBSD 2.2.8/OpenBSD 2.1.0. Before

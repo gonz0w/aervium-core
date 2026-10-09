@@ -1,0 +1,448 @@
+{
+  "candidate_scope": "M1 local C0 developer qualification before personal maintainer testing",
+  "source_revisions": {
+    "core": "5a92996215e3ee5371206a87c87c5547f5bc9cdf",
+    "conformance": "d6755fb25f7c5937afcae13a2a82acc28c340704",
+    "previous_core": "61e714ead7274d7d912cdb48f0d52fd20084393f"
+  },
+  "go_version": "1.27.2",
+  "operation_count": 23,
+  "requirement_families": [
+    {
+      "id": "PRD-M1-001",
+      "evidence": "Core Query tests; independent raw GET/POST helpers for all 23 operations; SDK envelope/correlation guards"
+    },
+    {
+      "id": "PRD-M1-002",
+      "evidence": "Core signing/authentication cases and vectors; independent SDK and raw negative controls; extended signing fuzz"
+    },
+    {
+      "id": "PRD-M1-003",
+      "evidence": "Core identity/pagination cases; SDK/raw user, access-key and inline-policy lifecycles and input contracts"
+    },
+    {
+      "id": "PRD-M1-004",
+      "evidence": "Core policy grammar/authorization; independent user/role array and deny precedence helpers; extended policy/ARN fuzz"
+    },
+    {
+      "id": "PRD-M1-005",
+      "evidence": "Core role/trust/session cases; SDK/raw role and STS workflows; real 900-second client expirations"
+    },
+    {
+      "id": "PRD-M1-006",
+      "evidence": "Core account/ID binding; 181 independent fixture/cursor isolation cases; complete SDK result relationships"
+    },
+    {
+      "id": "PRD-M1-007",
+      "evidence": "Core bounds/quota/concurrency/failure and nonallocation cases; 77 operator recovery cases; public rejection-state preservation"
+    },
+    {
+      "id": "PRD-M1-008",
+      "evidence": "Core audit failure/redaction/diagnostic cases; 180 SDK/diagnostic/private audit operator suite"
+    },
+    {
+      "id": "PRD-M1-009",
+      "evidence": "60 reset, 170 unprivileged startup and 120 distinct-revision upgrade/rollback operator cases"
+    },
+    {
+      "id": "PRD-M1-010",
+      "evidence": "exact merged candidate source/binary provenance; both native BSD suites; CLI/SDK workflows; artifact review; traceability report",
+      "remaining": "AWS reference and dedicated native performance deferred"
+    }
+  ],
+  "execution_status": {
+    "merged_host_smoke": "passed; independently verified at the exact selected source pair",
+    "artifact_review": "passed; independently verified at the exact selected source pair",
+    "FreeBSD": "passed; independently verified at the exact selected source pair",
+    "OpenBSD": "passed; independently verified at the exact selected source pair",
+    "extended_fuzz": "passed; independently verified at the exact selected source pair",
+    "CLI_SDK_workflows": "passed; independently verified at the exact selected source pair"
+  },
+  "manual_gate": "maintainer evidence review followed by personal testing",
+  "deferred": [
+    "AWS-specific implementation/setup/comparison, until local completion, personal testing and explicit choice to resume",
+    "native AMD64 measured performance"
+  ],
+  "release_acceptance": {
+    "M1_closed": false,
+    "C1_C2_claim": false,
+    "AWS_observed_equivalence": false
+  },
+  "recorded_at_utc": "2026-10-09T15:20:53.778176+00:00",
+  "local_developer_qualification_complete": true,
+  "personal_maintainer_testing_complete": false,
+  "maintainer_evidence_review_complete": false,
+  "native": {
+    "test_id": "M1-NATIVE-001",
+    "reviewed_on": "2026-10-09",
+    "passed": true,
+    "scope": "core-components-sdk-operator-reset-isolation-recovery-startup-upgrade",
+    "run_url": null,
+    "expected": {
+      "core_sha": "5a92996215e3ee5371206a87c87c5547f5bc9cdf",
+      "conformance_sha": "d6755fb25f7c5937afcae13a2a82acc28c340704",
+      "previous_core_sha": "61e714ead7274d7d912cdb48f0d52fd20084393f",
+      "source_manifest_sha256": "26bb44e1efb59e7ef69f3b36be82a2f63b16e5851dcc4ad8c1ab0ffb79db7045",
+      "sdk_go_sum_sha256": "7ab18d30b74a83550dbc066adeb0aac17189be98fadca711b3bcc128edb53eaf",
+      "core_go_mod_sha256": "a83be912eb879dfd1e31dd8c1c78bb9ac261b063b2b4f89f0f10ecff0662bf04",
+      "previous_core_go_mod_sha256": "a83be912eb879dfd1e31dd8c1c78bb9ac261b063b2b4f89f0f10ecff0662bf04",
+      "file_counts": {
+        "core": 180,
+        "conformance": 260,
+        "previous_core": 179
+      }
+    },
+    "execution_backend": "local QEMU TCG; no hosted Actions dispatch; correctness only",
+    "test_execution_profile": {
+      "kind": "local-tcg",
+      "go_package_timeout_seconds": 3600,
+      "command_timeout_seconds": 4500
+    },
+    "inventory_reference_run": "https://github.com/gonz0w/bsdcloud-conformance/actions/runs/37156612455",
+    "reviewed": [
+      {
+        "sdk_test_shards": null,
+        "os": "FreeBSD",
+        "patch_level": [
+          "15.1-RELEASE-p4",
+          "15.1-RELEASE-p4"
+        ],
+        "patch_method": "pkgbase",
+        "go": "go version go1.27.2 freebsd/amd64",
+        "go_archive_sha256": "3baf61eec549b0c3f638d82636388e36abf94aa14814a011f011d2648ad1eded",
+        "python": "3.14.7",
+        "race_tests": {
+          "supported": true,
+          "core": {
+            "pass": 427
+          },
+          "previous_core": {
+            "pass": 426
+          },
+          "core_test_outcomes": 427,
+          "previous_core_test_outcomes": 426
+        },
+        "explicit_conformance_skips": [
+          "TestFixtureIsolationPublicIntegration",
+          "TestPerformancePublicIntegration",
+          "TestProcessResetPublicIntegration",
+          "TestResponseRecoveryPublicIntegration",
+          "TestStartupPublicIntegration",
+          "TestUpgradePublicIntegration"
+        ],
+        "tests": {
+          "core_tests": {
+            "pass": 427
+          },
+          "previous_core_tests": {
+            "pass": 426
+          },
+          "conformance_tests": {
+            "pass": 68276,
+            "skip": 6
+          }
+        },
+        "test_outcomes": {
+          "core_tests": 427,
+          "previous_core_tests": 426,
+          "conformance_tests": 68282
+        },
+        "cases": {
+          "sdk": 180,
+          "process_reset": 60,
+          "isolation": 181,
+          "recovery": 77,
+          "startup": 170,
+          "upgrade": 120
+        },
+        "total_operator_cases": 788,
+        "binary_sha256": {
+          "core_binary_sha256": "4c244cad2761a1573a846ba022ff05537bd45ff24778a83bd13b6c86bb0e7b73",
+          "previous_core_binary_sha256": "b54d4aaf13060470b84e4008a40afb0b0fe151ac180307e475bd89d4d61fb86d",
+          "probe_binary_sha256": "15601ee7292b2e8fd58d7c911013065411b168047350530c1ee372f87a4709ab",
+          "reset_binary_sha256": "ce9e31c94ce8d82f934a309282f94a2b7b457fa886ba8f95a3c4e7d3e58f70fb",
+          "isolation_binary_sha256": "394cf2b90f2ec02109461e3a6d10860380bdcc1aca08e7a31a5edc3aa6495877",
+          "recovery_binary_sha256": "6fca838c666424d07017474858be2e4782cafcd8ef0f454436f34ad98deead29",
+          "startup_binary_sha256": "9483d31f7955fb2ceb1b08fc81079aa40a8f035955fed801b2e83ab63f7dd161",
+          "upgrade_binary_sha256": "4810b1f53467e2d522294ee5eff24679b75789176fccc2d0627c8055a35aacd9"
+        },
+        "report_sha256": "8b2c399734acfe04cab9367190c247d7b9857dd34f542e61ea0dc08472f57383",
+        "report_bytes": 14339112,
+        "package_archives": 176,
+        "vm": {
+          "release": "15.1",
+          "action": "c46abacb49f09938ca4e1702d15d836285d694cc",
+          "builder": "2.2.8",
+          "python": "python3.14",
+          "backend": "local-qemu",
+          "acceleration": "tcg",
+          "host_os": "Darwin",
+          "host_arch": "arm64",
+          "image_archive_sha256": "42b6377c065d8291f82e3c93c95e95fc7ef0cb1f321947946df4e240b8183bd3",
+          "baseline_qcow2_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788",
+          "cpu": 4,
+          "memory_mib": 4096,
+          "qemu": "QEMU emulator version 11.1.1"
+        }
+      },
+      {
+        "sdk_test_shards": {
+          "parent_count": 139,
+          "parent_inventory_sha256": "c580f89c315f8d6b52ce16dedc95d607a891075df72de89f0a1758c51d93d96a",
+          "shards": [
+            {
+              "slot": 0,
+              "parent_count": 10,
+              "terminal_test_count": 10782
+            },
+            {
+              "slot": 1,
+              "parent_count": 15,
+              "terminal_test_count": 3866
+            },
+            {
+              "slot": 2,
+              "parent_count": 17,
+              "terminal_test_count": 12153
+            },
+            {
+              "slot": 3,
+              "parent_count": 16,
+              "terminal_test_count": 3133
+            },
+            {
+              "slot": 4,
+              "parent_count": 18,
+              "terminal_test_count": 11041
+            },
+            {
+              "slot": 5,
+              "parent_count": 22,
+              "terminal_test_count": 7867
+            },
+            {
+              "slot": 6,
+              "parent_count": 25,
+              "terminal_test_count": 12877
+            },
+            {
+              "slot": 7,
+              "parent_count": 16,
+              "terminal_test_count": 6563
+            }
+          ]
+        },
+        "os": "OpenBSD",
+        "patch_level": [
+          "001_xserver",
+          "002_smtpd",
+          "003_vmd",
+          "004_elf",
+          "005_sysv",
+          "006_nfs",
+          "007_ipsec",
+          "008_npppd",
+          "009_iked",
+          "010_ifioctl",
+          "011_nipledge",
+          "012_kernproc",
+          "013_ttyioctl",
+          "014_expat",
+          "015_smtpd",
+          "016_nfs",
+          "017_wscons",
+          "018_shmat",
+          "019_expat",
+          "020_xserver",
+          "021_ldapd",
+          "022_nsd",
+          "023_unbound",
+          "024_libressl",
+          "025_procargs",
+          "026_sysvipc",
+          "027_iked",
+          "028_wgbind",
+          "029_sysvsem",
+          "030_uidrange",
+          "031_isakmpd",
+          "032_xserver",
+          "033_expat",
+          "034_wsdisplay"
+        ],
+        "patch_method": "syspatch",
+        "go": "go version go1.27.2 openbsd/amd64",
+        "go_archive_sha256": "ab74a2b31761a8c34e9a1059b0f9c82a7db42780fde4e35bac270758d45816a1",
+        "python": "3.13.14",
+        "race_tests": {
+          "supported": false,
+          "reason": "Go race detector unavailable for openbsd/amd64"
+        },
+        "explicit_conformance_skips": [
+          "TestFixtureIsolationPublicIntegration",
+          "TestPerformancePublicIntegration",
+          "TestProcessResetPublicIntegration",
+          "TestResponseRecoveryPublicIntegration",
+          "TestStartupPublicIntegration",
+          "TestUpgradePublicIntegration"
+        ],
+        "tests": {
+          "core_tests": {
+            "pass": 427
+          },
+          "previous_core_tests": {
+            "pass": 426
+          },
+          "conformance_tests": {
+            "pass": 68276,
+            "skip": 6
+          }
+        },
+        "test_outcomes": {
+          "core_tests": 427,
+          "previous_core_tests": 426,
+          "conformance_tests": 68282
+        },
+        "cases": {
+          "sdk": 180,
+          "process_reset": 60,
+          "isolation": 181,
+          "recovery": 77,
+          "startup": 170,
+          "upgrade": 120
+        },
+        "total_operator_cases": 788,
+        "binary_sha256": {
+          "core_binary_sha256": "4c50b2c9a177794da8c5b237200b8a7296935b8f00806adacc229fb6f6af6bd8",
+          "previous_core_binary_sha256": "428894a3ee1a3ce0a83f46585b05c42214a8e13386c82bf245308a10ac35a20b",
+          "probe_binary_sha256": "ca216c7b2b2069b3ae5cda1a2aa9a99cef90b30e7e59906b28c120881aa8a6be",
+          "reset_binary_sha256": "f5e79d15043bf5cb3f1b32bf877bb11f38d1a53b4c964060bc7c00b23cc04a52",
+          "isolation_binary_sha256": "b7db8f8b226af1dc359efd4385caf23cb5e582acdd00dddf1273106d29db2575",
+          "recovery_binary_sha256": "f9cedd978caf800014190becaa6ffd93cb8e77f100a62dae70e53a7300726c73",
+          "startup_binary_sha256": "a1f385a39856d6bbb37456f94bfd47f3581f4764cf4616667651d821ab8d152a",
+          "upgrade_binary_sha256": "3aac8e5d0dc29d25866a48457bbbd687f67c8d2ac1d3d18b310d681f2205b728"
+        },
+        "report_sha256": "2ea657efbc280a61856c24cb5f2f4c8444d0b57ec78940ac1cabb4f25a230957",
+        "report_bytes": 14120558,
+        "package_archives": 11,
+        "vm": {
+          "release": "7.9",
+          "action": "5f7b2c933b8846a138361d6843c52af4bef5d945",
+          "builder": "2.1.0",
+          "python": "python3.13",
+          "backend": "local-qemu",
+          "acceleration": "tcg",
+          "host_os": "Darwin",
+          "host_arch": "arm64",
+          "image_archive_sha256": "d0a3a481488a1bdb4eccd4d24f0e4770714ea0f5d1c7c07ee92982ea5a6865b4",
+          "baseline_qcow2_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+          "cpu": 4,
+          "memory_mib": 4096,
+          "qemu": "QEMU emulator version 11.1.1",
+          "guest_workspace": {
+            "kind": "private-persistent-home-filesystem",
+            "candidate_path_mapping": "common-prefix-directory-alias",
+            "total_bytes": 121427367936,
+            "available_bytes_before_transfer": 115355996160,
+            "minimum_available_bytes": 4294967296
+          }
+        }
+      }
+    ],
+    "verification": {
+      "method": "independent Git blob SHA-256 manifest; complete declared top-level tests; exact fixed SDK/operator inventories",
+      "required_parent_tests": {
+        "core": 60,
+        "conformance": 139,
+        "previous_core": 59
+      },
+      "verifier_sha256": "8f8a0418076377eed52a009748e081cdaa9e1e1ca2ee4169f6e90f9f7bcdd545",
+      "tracked_files_verified": 619,
+      "all_required_parent_sets_exact": true,
+      "all_children_belong_to_declared_parents": true,
+      "complete_SDK_terminal_inventory_exact_match": true,
+      "SDK_Go_sources_identical_to_reviewed_complete_FreeBSD_reference": true,
+      "independent_SDK_slot_reconstruction": true
+    },
+    "verified_at_utc": "2026-10-09T15:20:53.776708+00:00",
+    "baseline_cleanup": {
+      "FreeBSD": {
+        "VM_removed": true,
+        "checkpoint_directories_remaining": 0,
+        "baseline_and_assets_independently_reverified": true,
+        "baseline_qcow2_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788",
+        "image_archive_sha256": "42b6377c065d8291f82e3c93c95e95fc7ef0cb1f321947946df4e240b8183bd3",
+        "failure_receipt_present": false,
+        "independently_observed_active_native_QEMU_processes": 0
+      },
+      "OpenBSD": {
+        "VM_removed": true,
+        "checkpoint_directories_remaining": 0,
+        "baseline_and_assets_independently_reverified": true,
+        "baseline_qcow2_sha256": "84bd3eb636fdcfbb10f710ffd9b65cd056f31bc0b3560cd9ae4630074f86b062",
+        "image_archive_sha256": "d0a3a481488a1bdb4eccd4d24f0e4770714ea0f5d1c7c07ee92982ea5a6865b4",
+        "failure_receipt_present": false,
+        "independently_observed_active_native_QEMU_processes": 0
+      }
+    },
+    "launcher_exit_codes": {
+      "FreeBSD": 0,
+      "OpenBSD_retry": 0
+    },
+    "preserved_failed_attempt": {
+      "OS": "OpenBSD",
+      "stage": "host-native-preparation",
+      "exit_code": 1,
+      "bounded_classification": "DNS-resolution marker in preparation stderr",
+      "product_tests_executed": false,
+      "passing_report_published": false,
+      "private_launcher_log_sha256": "92b5ec2c25d7035054eacb79f84c1ae3a6fae4b08877e76cdf0124ef50bd7a42",
+      "retry_product_or_deadline_changes": false,
+      "persistent_DNS_defect_or_repair_claim": false
+    },
+    "local_developer_native_qualification_complete": true,
+    "limits": [
+      "Exact recorded Go 1.27.2 source pair only; documentation merges do not inherit binary execution.",
+      "QEMU TCG correctness, not native measured performance; OpenBSD race is unsupported.",
+      "No M1 closure, C1/C2 release or AWS-observed equivalence claim."
+    ]
+  },
+  "fuzz": {
+    "targets": 11,
+    "minimum_mutation_seconds_per_target": 600,
+    "total_executions": 432914293,
+    "total_mutation_engine_seconds": 6660.0,
+    "evidence_sha256": "31273d5000adccfb0da40d0fbd38d8c30f25ae50f3eb06894522564e964e14e8"
+  },
+  "clients": {
+    "workflow_cases": 63,
+    "isolation_controls": 28,
+    "real_expiry_observations": 4,
+    "evidence_sha256": "56bd012cb5acd3735cc86d2b0dbfd9b0d8e4e57f91a464cac6ff811a5756b92e"
+  },
+  "host_smoke": {
+    "SDK_operator_audit_cases": 180,
+    "receipt_sha256": "e154a586d8eae101ca5a2fcf6a4769317a767b2c80cabe065770925fe51222c2",
+    "strict_TLS_health_receipt": {
+      "passed": true,
+      "core_sha": "5a92996215e3ee5371206a87c87c5547f5bc9cdf",
+      "go_version": "1.27.2",
+      "strict_tls_verification_enabled": true,
+      "checks": {
+        "iam_strict_tls_health": true,
+        "iam_wrong_hostname_rejected": true,
+        "iam_untrusted_CA_rejected": true,
+        "iam_documented_curl_health": true,
+        "sts_strict_tls_health": true,
+        "sts_wrong_hostname_rejected": true,
+        "sts_untrusted_CA_rejected": true,
+        "sts_documented_curl_health": true,
+        "protected_fixture_removed": true
+      },
+      "aws_calls": 0,
+      "scope": "exact merged host developer TLS and guide health checks"
+    }
+  },
+  "artifact_review_sha256": "416de1d9457eb1f1076ee30fd9bcb80b0e665296b686316ae4dac305015f45fb",
+  "live_AWS_calls": 0,
+  "hosted_BSD_dispatches": 0
+}
