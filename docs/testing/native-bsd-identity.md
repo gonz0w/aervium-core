@@ -150,6 +150,12 @@ the complete union and every child to belong to its assigned family. Then verify
 the six operator reports and existing source, runtime, teardown and baseline
 gates. A host inventory or synthetic selector check does not satisfy this lane.
 
+The [reviewed partitioned checkpoint](M1-openbsd-partitioned-native-evidence-2026-10-08.md)
+passes at Core `a5a4f68` / Conformance `48d9eee`: complete 139-parent/68,282-outcome
+SDK inventory, all 788 operator cases, source hashes and VM/baseline cleanup are
+independently verified. This is checkpoint evidence at those exact sources;
+final release-candidate qualification remains separate.
+
 ## Local OpenBSD workspace capacity
 
 The [October 8 OpenBSD workspace correction](M1-openbsd-workspace-capacity-2026-10-08.md)
@@ -157,8 +163,9 @@ places local candidate data in an owner-only persistent guest `/home` directory,
 with a common-prefix directory alias preserving the transfer paths. It rejects
 existing/broad/volatile paths and requires 4 GiB available before transfer.
 `vm.guest_workspace` records fixed topology labels and numeric capacity only.
-This avoids the builder's small root filesystem; full native acceptance of the
-reviewed correction remains separate. Hosted placement is unchanged.
+This avoids the builder's small root filesystem. The checkpoint above verifies
+the correction at its recorded sources; final release-candidate qualification
+remains separate. Hosted placement is unchanged.
 
 ## Optional hosted dispatch
 

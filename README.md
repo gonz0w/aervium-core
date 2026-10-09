@@ -19,17 +19,21 @@ AWS API-compatible cloud control plane and BSD-native infrastructure orchestrati
 See `docs/` and the program foundation package.
 
 The [approved M1 design](docs/milestones/M1-compatibility-identity/README.md)
-defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations, including `AssumeRole`. Local operator health/counters and diagnostic redaction checks are implemented. The October 5 merged pair, including complete user/role-policy pagination, passed the full native BSD SDK/operator lane; the [verified evidence](docs/testing/M1-policy-pagination-native-evidence-2026-10-05.md) identifies exact revisions and remaining release gates. All 788 separate client/operator cases pass per OS at that historical pair, including reset, isolation, recovery, unprivileged startup and distinct-revision upgrade/rollback. The [October 7 local refresh](docs/testing/local-native-budgets-2026-10-07.md) identified the emulated SDK package timeout and records its bounded runner correction; native acceptance remains pending. The [CPU-capacity follow-up](docs/testing/local-native-cpu-capacity-2026-10-07.md) records the subsequent one-hour SDK timeout and local VM resource correction. The [October 8 OpenBSD retry and partition correction](docs/testing/M1-openbsd-sdk-partitions-2026-10-08.md) records 44,551 passes before the package deadline and complete-family execution groups; partitioned native acceptance remains pending. Offline CLI/SDK workflows have separate reviewed evidence in Conformance #96. AWS reference, measured performance and final-candidate acceptance remain open.
+defines the full milestone. Steps 1–3 implement all 23 scoped IAM/STS operations,
+including `AssumeRole`. Local operator health/counters and diagnostic redaction
+checks are implemented. The [October 5 native evidence](docs/testing/M1-policy-pagination-native-evidence-2026-10-05.md)
+records the earlier complete BSD checkpoint, including policy pagination.
+Offline CLI/SDK workflows have separate reviewed evidence in Conformance #96.
 
-The [October 8 local checkpoint status](docs/testing/M1-local-native-status-2026-10-08.md)
-verifies FreeBSD completely at merged Core `ecfa828` / Conformance `1f4563f`: all
-788 client/operator cases and 68,276 Conformance outcomes pass. OpenBSD failed
-in the SDK test/build phase without a command receipt; its cause remains
-unclassified. The merged persistent-home correction passes workspace preparation.
-The [bootstrap follow-up](docs/testing/M1-openbsd-bootstrap-diagnostics-2026-10-08.md)
-records passing shell/DCO smoke and a DNS failure in Go bootstrap at the new
-reviewed pair. A phase-label correction distinguishes those commands; complete
-OpenBSD, combined native and final acceptance remain open.
+The [October 8 partitioned OpenBSD checkpoint](docs/testing/M1-openbsd-partitioned-native-evidence-2026-10-08.md)
+passes at merged Core `a5a4f68` / Conformance `48d9eee`: 426 current and 157 earlier
+Core tests, 68,276 SDK passes with six expected skips, and all 788 client/operator
+cases. All 139 parents and 68,282 terminal outcomes are independently verified;
+VM teardown and unchanged image baselines pass. The [earlier FreeBSD checkpoint](docs/testing/M1-local-native-status-2026-10-08.md)
+retains Core `ecfa828` / Conformance `1f4563f` and does not qualify the new pair.
+Historical timeout/bootstrap failures keep their own sources and classifications.
+Combined final-candidate native, client/fuzz/artifact/report, AWS reference and
+measured performance acceptance remain open.
 
 ## Development
 
