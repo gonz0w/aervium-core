@@ -1,11 +1,13 @@
 # M1 identity probe implementation matrix
 
-**October 8 follow-up:** the [local checkpoint status](../testing/M1-local-native-status-2026-10-08.md)
-verifies the merged pair on FreeBSD completely; OpenBSD remains unqualified
-after an SDK-phase failure without a usable command receipt. The records below
-retain their historical sources and results. No final M1/C1/C2 acceptance is declared.
+**October 9 patched local qualification:** the [same-source receipt](../testing/M1-patched-local-qualification-2026-10-09.md)
+passes both native BSD lanes, all eleven extended fuzz targets, offline CLI/SDK
+workflows and dated artifact review at merged Core `5a92996` / Conformance
+`d6755fb` with Go 1.27.2. Evidence review and personal testing remain next;
+AWS comparison and dedicated AMD64 performance stay deferred. Historical rows
+retain their exact sources. No M1 closure or released C1/C2 claim is declared.
 
-Status: developer snapshot, 2026-10-07. Approved scope: Core PR #4. This implements steps 1–3,
+Status: developer snapshot, 2026-10-09. Approved scope: Core PR #4. This implements steps 1–3,
 with C0 implementation evidence only; no released C1/C2 compatibility claim.
 
 | Surface | Implemented behavior | Evidence / remaining work |
@@ -43,7 +45,7 @@ with C0 implementation evidence only; no released C1/C2 compatibility claim.
 | Invalid startup and fixture permissions | Companion unprivileged probe runs 170 assertions across twelve invalid configuration/temp-path/permission scenarios; bounded rejection, no readiness/fixture residue, post-exit port refusal and same-port SDK positive controls | [Earlier both-OS checkpoint](../testing/M1-policy-pagination-native-evidence-2026-10-05.md) passes all 170 cases per OS after dropping root, with copied executable hashes and separate sanitized report verified; final release-candidate acceptance pending in [Conformance #17](https://github.com/gonz0w/bsdcloud-conformance/issues/17) |
 | Upgrade and rollback | Companion probe runs 120 public SDK/process assertions in both directions after SIGTERM and SIGKILL across different reviewed product binaries | [Earlier both-OS checkpoint](../testing/M1-policy-pagination-native-evidence-2026-10-05.md) passes all 120 cases per OS with both exact source trees, matching dependency/toolchain pins, earlier component/race outcomes and distinct executable hashes verified; final release-candidate acceptance pending in [Conformance #17](https://github.com/gonz0w/bsdcloud-conformance/issues/17); no persisted-state migration or rolling upgrade claim |
 | Component fuzz coverage | Eight Core targets cover signing, Query decoding, policy/trust, exact IAM resource ARNs, bound markers and XML response escaping; Conformance covers protected-fixture JSON and Query error-envelope admission, with merged success-envelope admission in PR #31 | [All nine then-declared checkpoint targets passed at least ten minutes](../testing/M1-release-fuzz-evidence-2026-10-03.md), with verified source/toolchain/corpus provenance; that historical record excludes the new tenth target, which separately passed its [ten-minute checkpoint](../testing/M1-query-error-fuzz-evidence-2026-10-04.md); the eleventh success target separately passed its [ten-minute checkpoint](../testing/M1-query-success-fuzz-evidence-2026-10-04.md); [the current eleven-target refresh](../testing/M1-release-fuzz-evidence-2026-10-04.md) passes in one sequential run at merged Core `092dba2335546c77ce75a62ce6f4d1b39938e369` and Conformance `8cc2213896d5d96a7db543d47d3634712491eae9`, with 368,727,058 executions and independently verified source/toolchain/duration/log/corpus provenance; intentional final release-candidate acceptance remains pending in [Core #18](https://github.com/gonz0w/bsdcloud-core/issues/18) |
-| Client/release gates | Official SDK local and native BSD identity/user/key/policy/role/session lifecycle and negative probes | AWS CLI and final-candidate native/operator/fuzz refresh pending; AWS reference and dedicated amd64 performance deferred without acceptance waiver; implemented operator and fuzz checkpoints have recorded passing evidence |
+| Client/release gates | Official SDK local and native BSD identity/user/key/policy/role/session lifecycle and negative probes | [Selected patched local qualification](../testing/M1-patched-local-qualification-2026-10-09.md) passes native/operator/fuzz and offline CLI/SDK workflows; evidence review and personal testing next; AWS reference and dedicated amd64 performance deferred; released M1/C1/C2 acceptance open |
 
 Errors are explicitly modeled developer behavior; exact AWS error/status
 observations remain open in the TDD. Issued-session expiry/reclamation and local role invalidation differences are recorded in the runbook. Terraform C3 and production/C4 stay deferred.

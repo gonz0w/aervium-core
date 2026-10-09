@@ -61,7 +61,7 @@ each with four workers.
 Passing these bounded runs does not close the ten-minute release gate.
 
 For release evidence, use reviewed clean exact Core and Conformance candidates
-and the verified pinned Go 1.27.1 toolchain. In each repository, invoke its own
+and the verified pinned Go 1.27.2 toolchain. In each repository, invoke its own
 wrapper from that repository's root. Run each inventory target separately:
 
 ```sh
@@ -136,3 +136,11 @@ attempts; their [investigation](local-native-budgets-2026-10-07.md) and native
 runner correction do not change this exact-source fuzz record. Maintainer review
 and complete release acceptance remain separate. No broad rerun is needed for
 evidence documentation alone; refresh deliberately when qualifying changed code.
+
+## Patched Go 1.27.2 local qualification — 2026-10-09
+
+[The selected merged pair](M1-release-fuzz-evidence-2026-10-09.md) passes all eleven
+targets with at least 600 actual mutation seconds each and complete independent
+source/toolchain/log/corpus verification. Historical Go 1.27.1 records retain
+their own inputs. Evidence review, personal testing and complete M1/C1/C2
+release acceptance remain separate.

@@ -25,15 +25,16 @@ checks are implemented. The [October 5 native evidence](docs/testing/M1-policy-p
 records the earlier complete BSD checkpoint, including policy pagination.
 Offline CLI/SDK workflows have separate reviewed evidence in Conformance #96.
 
-The [October 8 partitioned OpenBSD checkpoint](docs/testing/M1-openbsd-partitioned-native-evidence-2026-10-08.md)
-passes at merged Core `a5a4f68` / Conformance `48d9eee`: 426 current and 157 earlier
-Core tests, 68,276 SDK passes with six expected skips, and all 788 client/operator
-cases. All 139 parents and 68,282 terminal outcomes are independently verified;
-VM teardown and unchanged image baselines pass. The [earlier FreeBSD checkpoint](docs/testing/M1-local-native-status-2026-10-08.md)
-retains Core `ecfa828` / Conformance `1f4563f` and does not qualify the new pair.
-Historical timeout/bootstrap failures keep their own sources and classifications.
-Combined final-candidate native, client/fuzz/artifact/report, AWS reference and
-measured performance acceptance remain open.
+The [October 9 patched local qualification](docs/testing/M1-patched-local-qualification-2026-10-09.md)
+passes at merged Core `5a92996` / Conformance `d6755fb` with Go 1.27.2:
+both native BSD suites, all 788 client/operator cases per OS, eleven extended
+fuzz targets, offline CLI/SDK workflows and dated artifact review. Source,
+binary, inventory, corpus and teardown verification pass. This selected C0
+developer preview is ready for evidence review and personal testing.
+Historical checkpoints and failed attempts retain their own exact sources.
+AWS work remains deferred until local completion, personal testing and an
+explicit decision to resume; native AMD64 measured performance is separately
+deferred. M1 closure and released C1/C2 claims remain open.
 
 ## Development
 
@@ -63,7 +64,7 @@ and the error-envelope target separately passed its
 Those historical records exclude the new success validator, which separately passed
 its [ten-minute checkpoint](docs/testing/M1-query-success-fuzz-evidence-2026-10-04.md). The evidence
 was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/bsdcloud-core/pull/31);
-all eleven targets now pass the [current merged-checkpoint refresh](docs/testing/M1-release-fuzz-evidence-2026-10-04.md)
+all eleven targets passed the [October 4 merged-checkpoint refresh](docs/testing/M1-release-fuzz-evidence-2026-10-04.md)
 in one sequential run: 368,727,058 executions and at least 605 mutation seconds
 per target. Source/toolchain/log/corpus verification passes. Intentional final
 release-candidate acceptance remains open. The [October 7 merged-candidate refresh](docs/testing/M1-release-fuzz-evidence-2026-10-07.md)
