@@ -36,6 +36,13 @@ exact stale directory after confirming its process is no longer running. Never
 reuse a stale bundle. TLS certificates expire after 24 hours; restart the process
 before then. This is a local development fixture, not credential persistence.
 
+The generated server certificate carries an Authority Key Identifier matching
+its issued CA's Subject Key Identifier, including when checked by strict X.509
+clients. Use the generated `ca.pem` as the explicit trust anchor; hostname and
+certificate verification remain required. Restart to obtain a corrected chain
+if an older process reports a missing authority key identifier. This corrects
+certificate interoperability; it does not extend the API or release acceptance.
+
 ## Independent SDK probe
 
 Build the companion Conformance repository with `make go-tools go-build`. While
