@@ -290,11 +290,18 @@ func makeCertificate() (tls.Certificate, []byte, error) {
 	if err != nil {
 		return empty, nil, err
 	}
+	// CreateCertificate derives the CA's subject key identifier in the encoded
+	// certificate. Use that issued certificate as parent so the leaf inherits
+	// the matching authority key identifier required by strict X.509 clients.
+	issuer, err := x509.ParseCertificate(caDER)
+	if err != nil {
+		return empty, nil, fmt.Errorf("parse generated CA certificate: %w", err)
+	}
 	leaf := &x509.Certificate{SerialNumber: leafSerial, Subject: pkix.Name{CommonName: "BSD Cloud loopback probe"},
 		NotBefore: now.Add(-time.Minute), NotAfter: now.Add(24 * time.Hour), BasicConstraintsValid: true,
 		KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 		DNSNames: []string{"localhost"}, IPAddresses: []net.IP{net.ParseIP("127.0.0.1"), net.ParseIP("::1")}}
-	leafDER, err := x509.CreateCertificate(rand.Reader, leaf, ca, &leafKey.PublicKey, caKey)
+	leafDER, err := x509.CreateCertificate(rand.Reader, leaf, issuer, &leafKey.PublicKey, caKey)
 	if err != nil {
 		return empty, nil, err
 	}
