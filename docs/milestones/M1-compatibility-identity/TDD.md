@@ -1,6 +1,6 @@
 # TDD — Test Design — M1 compatibility spine and identity
 
-Status: Approved, 2026-10-01; adopted by [design PR #4](https://github.com/gonz0w/bsdcloud-core/pull/4). Owner: @gonz0w.
+Status: Approved, 2026-10-01; adopted by [design PR #4](https://github.com/gonz0w/aervium-core/pull/4). Owner: @gonz0w.
 [PRD](PRD.md), [EDD](EDD.md), [operation contract](operation-scope.md),
 [research](../../research/M1-compatibility-identity/manifest.md).
 This is the release test plan. The [developer implementation matrix](../../compatibility/M1-identity-probe.md) records the implemented subset and current local evidence; full release gates remain pending.

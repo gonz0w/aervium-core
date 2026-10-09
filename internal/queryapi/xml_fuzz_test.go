@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/gonz0w/bsdcloud-core/internal/identity"
-	"github.com/gonz0w/bsdcloud-core/internal/sigv4"
+	"github.com/gonz0w/aervium-core/internal/identity"
+	"github.com/gonz0w/aervium-core/internal/sigv4"
 )
 
 // M1-QUERY-001/M1-ERROR-001: caller text must round-trip as text, never create

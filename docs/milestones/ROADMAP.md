@@ -70,9 +70,9 @@ This file is intentionally high level. A milestone receives detailed PRD/EDD/TDD
 
 ## M8 — Self-hosted Console v1
 
-**Goal:** BSD Cloud becomes its own first meaningful customer.
+**Goal:** Aervium becomes its own first meaningful customer.
 
-**Required proof:** standard Terraform AWS provider provisions the console environment; the console deploys onto BSD Cloud; a user logs in and creates/manages a workload through APIs.
+**Required proof:** standard Terraform AWS provider provisions the console environment; the console deploys onto Aervium; a user logs in and creates/manages a workload through APIs.
 
 ## M9 — Observability, audit, and usage
 

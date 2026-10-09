@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gonz0w/bsdcloud-core/internal/identity"
-	"github.com/gonz0w/bsdcloud-core/internal/sigv4"
+	"github.com/gonz0w/aervium-core/internal/identity"
+	"github.com/gonz0w/aervium-core/internal/sigv4"
 )
 
 // M1-QUERY-001, M1-AUDIT-001: a independently signed IAM wire request uses state.

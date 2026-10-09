@@ -16,7 +16,7 @@ Fast local unit/component tests. No expectation of bhyve or production-like netw
 
 Disposable FreeBSD/OpenBSD VMs with required native packages/services. Used for database/event/object integrations without contaminating developer machines.
 
-## E3 — BSD Cloud lab
+## E3 — Aervium lab
 
 Bare-metal or production-representative environment for:
 

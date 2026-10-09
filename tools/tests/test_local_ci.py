@@ -43,7 +43,7 @@ class LocalCITests(unittest.TestCase):
         jobs = workflow['jobs']
         self.assertEqual({job['name'] for job in jobs.values()}, {'repo-hygiene', 'pr-title', 'dco'})
         for job in jobs.values():
-            self.assertEqual(job['runs-on'], ['self-hosted', 'macOS', 'ARM64', 'bsdcloud-local'])
+            self.assertEqual(job['runs-on'], ['self-hosted', 'macOS', 'ARM64', 'aervium-local'])
             guard = job['steps'][0]
             self.assertEqual(guard['name'], 'Require trusted maintainer candidate')
             self.assertIn('head.repo.full_name == github.repository', guard['env']['TRUSTED_CANDIDATE'])
@@ -149,7 +149,7 @@ class LocalCITests(unittest.TestCase):
                                    'internal/devserver/health_test.go', 'README.md'])
         self.assertEqual(plan, {'profile': 'focused', 'packages': ['./internal/devserver', './internal/identity'], 'tests': []})
         for name in ('internal/identity/store.go', 'internal/policy/policy.go',
-                     'internal/queryapi/iam.go', 'cmd/bsdcloud-dev/main.go',
+                     'internal/queryapi/iam.go', 'cmd/aervium-dev/main.go',
                      'internal/policy/arn_fuzz_test.go', 'internal/identity/unknown_test.go',
                      'go.mod', 'tools/go.sh'):
             self.assertEqual(selector.selection(['internal/identity/store_test.go', name])['profile'], 'full')
@@ -165,6 +165,45 @@ class LocalCITests(unittest.TestCase):
         for job in workflow['jobs'].values():
             self.assertEqual(job['if'], 'inputs.allow_hosted == true')
 
+    def test_runner_manager_reuses_existing_registration_and_rejects_ambiguity(self):
+        runner = load('local-runner')
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temporary:
+            state = Path(temporary)
+            with patch.object(runner, 'STATE', state):
+                self.assertEqual(runner.runner_directory('aervium-core'), state / 'aervium-core')
+                legacy = state / 'bsdcloud-core'
+                legacy.mkdir()
+                self.assertEqual(runner.runner_directory('aervium-core'), legacy)
+                (state / 'aervium-core').mkdir()
+                with self.assertRaises(ValueError):
+                    runner.runner_directory('aervium-core')
+                with self.assertRaises(ValueError):
+                    runner.runner_directory('another-repo')
+
+    def test_repository_rename_reuses_only_its_own_existing_cache(self):
+        cache = load('ci-cache')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / 'checkout'
+            root.mkdir()
+            version = cache.platform.python_version()
+            (root / '.python-version').write_text(version + '\n')
+            tool_cache = Path(temporary) / 'cache'
+            legacy = tool_cache / 'bsdcloud' / 'bsdcloud-core' / (cache.platform.system() + '-' + cache.platform.machine() + '-' + version)
+            legacy.mkdir(parents=True)
+            (legacy / 'keep').write_text('verified-cache')
+            for repository in ('gonz0w/bsdcloud-core', 'gonz0w/aervium-core'):
+                cache.attach(root, tool_cache, repository)
+                self.assertEqual((root / '.tools').resolve(), legacy.resolve())
+                self.assertEqual((root / '.tools/keep').read_text(), 'verified-cache')
+                (root / '.tools').unlink()
+            cache.attach(root, tool_cache, 'gonz0w/aervium-console')
+            self.assertNotEqual((root / '.tools').resolve(), legacy.resolve())
+            self.assertFalse((root / '.tools/keep').exists())
+            for repository in ('other/aervium-core', 'gonz0w/aervium-core/extra', 'gonz0w/unknown'):
+                with self.assertRaises(ValueError):
+                    cache.attach(root, tool_cache, repository)
+
     def test_cache_cannot_replace_a_developer_directory_or_cross_repositories(self):
         cache = load('ci-cache')
         with tempfile.TemporaryDirectory() as temporary:
@@ -173,9 +212,9 @@ class LocalCITests(unittest.TestCase):
             (root / '.python-version').write_text(cache.platform.python_version() + '\n')
             (root / '.tools').mkdir()
             with self.assertRaises(ValueError):
-                cache.attach(root, Path(temporary) / 'cache', 'gonz0w/bsdcloud-core')
+                cache.attach(root, Path(temporary) / 'cache', 'gonz0w/aervium-core')
             (root / '.tools').rmdir()
-            cache.attach(root, Path(temporary) / 'cache', 'gonz0w/bsdcloud-core')
+            cache.attach(root, Path(temporary) / 'cache', 'gonz0w/aervium-core')
             self.assertTrue((root / '.tools').is_symlink())
             with self.assertRaises(ValueError):
                 cache.attach(root, Path(temporary) / 'cache', 'another/repo')
@@ -186,7 +225,7 @@ class LocalCITests(unittest.TestCase):
             root = Path(temporary) / 'checkout'
             root.mkdir()
             (root / '.python-version').write_text(cache.platform.python_version() + '\n')
-            cache.attach(root, Path(temporary) / 'cache', 'gonz0w/bsdcloud-core')
+            cache.attach(root, Path(temporary) / 'cache', 'gonz0w/aervium-core')
             sentinel = (root / '.tools').resolve() / 'keep'
             sentinel.write_text('cached')
             subprocess.run(['git', 'init', '-q', str(root)], check=True)
@@ -194,5 +233,5 @@ class LocalCITests(unittest.TestCase):
             self.assertFalse((root / '.tools').is_symlink())
             self.assertEqual(sentinel.read_text(), 'cached')
             (root / '.python-version').write_text(cache.platform.python_version() + '\n')
-            cache.attach(root, Path(temporary) / 'cache', 'gonz0w/bsdcloud-core')
+            cache.attach(root, Path(temporary) / 'cache', 'gonz0w/aervium-core')
             self.assertEqual((root / '.tools/keep').read_text(), 'cached')

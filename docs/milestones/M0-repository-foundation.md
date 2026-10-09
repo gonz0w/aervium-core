@@ -16,9 +16,9 @@
 
 Create:
 
-- `bsdcloud-core`
-- `bsdcloud-console`
-- `bsdcloud-conformance`
+- `aervium-core`
+- `aervium-console`
+- `aervium-conformance`
 
 Enable Issues/Discussions only where they serve a clear purpose.
 

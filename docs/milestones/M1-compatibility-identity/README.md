@@ -1,6 +1,6 @@
 # M1 — Compatibility spine and identity
 
-Status: Approved, 2026-10-01; adopted by [design PR #4](https://github.com/gonz0w/bsdcloud-core/pull/4). Owner: @gonz0w.
+Status: Approved, 2026-10-01; adopted by [design PR #4](https://github.com/gonz0w/aervium-core/pull/4). Owner: @gonz0w.
 
 M0 is complete. The approved design defines a first executable developer slice with
 23 IAM/STS operations, shared signing and authorization, and CLI/SDK workflows.
@@ -17,7 +17,7 @@ acceptance remains a separate scope choice.
 
 ## Review decisions
 
-The maintainer merged [design PR #4](https://github.com/gonz0w/bsdcloud-core/pull/4)
+The maintainer merged [design PR #4](https://github.com/gonz0w/aervium-core/pull/4)
 at commit `e67c1b432afeb65acb2c8b2d7df6581375f66591`, approving the operation/field
 subset, restricted policy grammar, process-local credential state, and C2
 developer target with Terraform C3 deferred. The design is approved and ADR

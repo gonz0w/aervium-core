@@ -7,12 +7,12 @@ settings override inherited global automatic-maintenance thresholds and apply
 only to the disposable repository. Developer checkouts and product binaries are
 unaffected.
 
-[Conformance main run 37234655757](https://github.com/gonz0w/bsdcloud-conformance/actions/runs/37234655757)
+[Conformance main run 37234655757](https://github.com/gonz0w/aervium-conformance/actions/runs/37234655757)
 failed while Python removed `.git/objects` after the committed-whitespace test:
 `OSError: [Errno 39] Directory not empty`. The validation assertion itself passed.
 A concurrent Git object writer is the likely cause; the historical run has no
 Git process trace to prove which writer caused it. The latest Conformance main
-[run 37243254238](https://github.com/gonz0w/bsdcloud-conformance/actions/runs/37243254238)
+[run 37243254238](https://github.com/gonz0w/aervium-conformance/actions/runs/37243254238)
 passed, but a successful rerun does not remove this race.
 
 The new regression uses an isolated global Git configuration with automatic

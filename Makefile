@@ -35,4 +35,4 @@ go-focused:
 	python3 tools/go-focused.py $(if $(FILES),--files $(FILES))
 
 go-build:
-	sh tools/go.sh build -trimpath -o bin/bsdcloud-dev ./cmd/bsdcloud-dev
+	sh tools/go.sh build -trimpath -o bin/aervium-dev ./cmd/aervium-dev

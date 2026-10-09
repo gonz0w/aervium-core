@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"sync/atomic"
 
-	"github.com/gonz0w/bsdcloud-core/internal/identity"
-	"github.com/gonz0w/bsdcloud-core/internal/queryapi"
+	"github.com/gonz0w/aervium-core/internal/identity"
+	"github.com/gonz0w/aervium-core/internal/queryapi"
 )
 
 type healthHandler struct {

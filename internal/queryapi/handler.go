@@ -16,8 +16,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/gonz0w/bsdcloud-core/internal/identity"
-	"github.com/gonz0w/bsdcloud-core/internal/sigv4"
+	"github.com/gonz0w/aervium-core/internal/identity"
+	"github.com/gonz0w/aervium-core/internal/sigv4"
 )
 
 const MaxBodyBytes = 1 << 20

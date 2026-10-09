@@ -4,8 +4,8 @@ Approved scope: STS-SESSION-001, STS-TRUST-001, IAM-SIGV4-003,
 IAM-ATOMIC-001 and M1-AUDIT-001 in the [M1 TDD](../milestones/M1-compatibility-identity/TDD.md).
 These are Core T2 component regressions, supplementing the independent public
 SDK input/trust checks in maintainer-merged
-[Conformance #88](https://github.com/gonz0w/bsdcloud-conformance/pull/88) and
-[Conformance #93](https://github.com/gonz0w/bsdcloud-conformance/pull/93).
+[Conformance #88](https://github.com/gonz0w/aervium-conformance/pull/88) and
+[Conformance #93](https://github.com/gonz0w/aervium-conformance/pull/93).
 No product code, API, dependencies or Conformance report schema changes.
 
 Public IAM reads cannot prove a rejected AssumeRole allocated no inaccessible

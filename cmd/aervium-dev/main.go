@@ -11,7 +11,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/gonz0w/bsdcloud-core/internal/devserver"
+	"github.com/gonz0w/aervium-core/internal/devserver"
 )
 
 func main() {

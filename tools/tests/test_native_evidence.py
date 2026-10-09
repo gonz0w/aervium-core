@@ -19,6 +19,22 @@ SPEC.loader.exec_module(NATIVE)
 
 
 class NativeEvidenceTests(unittest.TestCase):
+    def test_upgrade_build_accepts_exact_old_or_new_command_without_editing_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ('aervium-dev', 'bsdcloud-dev'):
+                path = root / 'cmd' / name / 'main.go'
+                path.parent.mkdir(parents=True)
+                path.write_text('package main\n')
+                self.assertEqual(NATIVE.developer_package(root), './cmd/' + name)
+                path.unlink()
+            with self.assertRaises(NATIVE.GateError):
+                NATIVE.developer_package(root)
+            for name in ('aervium-dev', 'bsdcloud-dev'):
+                (root / 'cmd' / name / 'main.go').write_text('package main\n')
+            with self.assertRaises(NATIVE.GateError):
+                NATIVE.developer_package(root)
+
     def test_guest_distinguishes_shell_smoke_from_toolchain_failure(self):
         secret = 'ghp_' + 'x' * 32
         for failing_script, expected_phase in (
@@ -371,7 +387,7 @@ class NativeEvidenceTests(unittest.TestCase):
                         NATIVE.command_failure_summary({**safe, **change})
 
     def test_expanded_terminal_test_inventory_fits_bounded_report(self):
-        tests = [{'package': 'bsdcloud/internal/probe',
+        tests = [{'package': 'aervium/internal/probe',
                   'test': 'TestExpandedSDK/field-%06d' % number, 'outcome': 'pass'}
                  for number in range(50000)]
         payload = json.dumps({'tests': tests}).encode()
@@ -394,9 +410,9 @@ class NativeEvidenceTests(unittest.TestCase):
     def events(self, outcome='pass'):
         return '\n'.join(json.dumps(event) for event in (
             {'Action': 'output', 'Output': 'private captured response must disappear'},
-            {'Action': outcome, 'Package': 'bsdcloud/internal/test', 'Test': 'FuzzExample/seed#0',
+            {'Action': outcome, 'Package': 'aervium/internal/test', 'Test': 'FuzzExample/seed#0',
              'Output': 'private assertion must disappear'},
-            {'Action': outcome, 'Package': 'bsdcloud/internal/test'},
+            {'Action': outcome, 'Package': 'aervium/internal/test'},
         ))
 
     def test_output_is_dropped_even_when_attached_to_terminal_events(self):
@@ -617,7 +633,7 @@ class NativeEvidenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             core, companion = root / 'core', root / 'companion'
-            for directory, executable in ((core, 'bsdcloud-dev'), (companion, 'startup-probe')):
+            for directory, executable in ((core, 'aervium-dev'), (companion, 'startup-probe')):
                 (directory / 'bin').mkdir(parents=True)
                 (directory / 'bin' / executable).write_bytes(b'verified nonsecret executable')
             calls = []
@@ -632,7 +648,7 @@ class NativeEvidenceTests(unittest.TestCase):
                     self.assertEqual(Path(executable).stat().st_mode & 0o777, 0o555)
                     self.assertEqual(Path(executable).read_bytes(), b'verified nonsecret executable')
                 self.assertEqual({p.name for p in kwargs['cwd'].parent.iterdir()},
-                                 {'worker', 'bsdcloud-dev', 'startup-probe'})
+                                 {'worker', 'aervium-dev', 'startup-probe'})
                 return SimpleNamespace(returncode=0, stdout=b'{}')
             with patch.object(NATIVE, 'ROOT', core), patch.object(NATIVE.os, 'geteuid', return_value=0), \
                     patch.object(NATIVE.os, 'chown'), \

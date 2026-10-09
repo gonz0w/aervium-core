@@ -1,6 +1,6 @@
 # ADR-0001 — M1 developer identity slice and runtime boundary
 
-Status: Accepted by [design PR #4](https://github.com/gonz0w/bsdcloud-core/pull/4). Date: 2026-10-01. Owner: @gonz0w.
+Status: Accepted by [design PR #4](https://github.com/gonz0w/aervium-core/pull/4). Date: 2026-10-01. Owner: @gonz0w.
 
 ## Context
 

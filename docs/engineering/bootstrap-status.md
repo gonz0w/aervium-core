@@ -9,7 +9,7 @@ No production implementation is approved by this file.
 On 2026-10-01 the maintainer selected:
 
 - GitHub owner: `gonz0w`; all three repositories remain private.
-- Names: `bsdcloud-core`, `bsdcloud-console`, `bsdcloud-conformance`.
+- Names: `aervium-core`, `aervium-console`, `aervium-conformance`.
 - License: BSD-3-Clause.
 - Confidential security and conduct reports: admin@fungalo.co.
 - CODEOWNERS: @gonz0w initially.
@@ -41,10 +41,10 @@ On 2026-10-01 the maintainer selected:
   and disallowed workflow approvals.
 - Dependabot alerts/security updates enabled; 24 project labels and M0/M1
   milestones created in each repository.
-- Core's [native smoke run](https://github.com/gonz0w/bsdcloud-core/actions/runs/36879331907)
+- Core's [native smoke run](https://github.com/gonz0w/aervium-core/actions/runs/36879331907)
   passed on FreeBSD 15.1 and OpenBSD 7.9. This proves native shell/hook behavior
   only; [lab requirements](../testing/lab-gate.md) define later product gates.
-- [M1 research issue](https://github.com/gonz0w/bsdcloud-core/issues/1) is ready and
+- [M1 research issue](https://github.com/gonz0w/aervium-core/issues/1) is ready and
   unblocked. Its [initial reference snapshot](../research/M1-compatibility-identity/manifest.md)
   is captured; research and design remain in progress.
 
@@ -52,9 +52,9 @@ On 2026-10-01 the maintainer selected:
 
 | Repository | Merged review | Canonical commit |
 |---|---|---|
-| Core | [PR #2](https://github.com/gonz0w/bsdcloud-core/pull/2) | `f3d1d33a39d2fe61ac79a7d3e8d0949921497739` |
-| Console | [PR #1](https://github.com/gonz0w/bsdcloud-console/pull/1) | `bfbc526e136c2b8d9ea6088df40b3b8d357b8c62` |
-| Conformance | [PR #1](https://github.com/gonz0w/bsdcloud-conformance/pull/1) | `797a9b35e8ad69487ca5874860ffc6ea131efece` |
+| Core | [PR #2](https://github.com/gonz0w/aervium-core/pull/2) | `f3d1d33a39d2fe61ac79a7d3e8d0949921497739` |
+| Console | [PR #1](https://github.com/gonz0w/aervium-console/pull/1) | `bfbc526e136c2b8d9ea6088df40b3b8d357b8c62` |
+| Conformance | [PR #1](https://github.com/gonz0w/aervium-conformance/pull/1) | `797a9b35e8ad69487ca5874860ffc6ea131efece` |
 
 These merges adopt the documented process, test and conformance levels,
 dependency policy, and release baseline. This central closure record supersedes

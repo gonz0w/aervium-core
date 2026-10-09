@@ -1,4 +1,4 @@
-title = "BSD Cloud secret scanning"
+title = "Aervium secret scanning"
 
 [extend]
 useDefault = true

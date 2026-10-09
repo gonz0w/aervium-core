@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gonz0w/bsdcloud-core/internal/identity"
+	"github.com/gonz0w/aervium-core/internal/identity"
 )
 
 // M1-AUDIT-001: completed outcomes include failures and never count audit phases.

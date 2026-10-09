@@ -1,7 +1,7 @@
 # Local verification and Actions cost control
 
 Routine Actions jobs run on the maintainer's macOS ARM64 machine with labels
-`self-hosted`, `macOS`, `ARM64`, `bsdcloud-local`. GitHub still owns the checks:
+`self-hosted`, `macOS`, `ARM64`, `aervium-local`. Existing runners also retain the legacy `bsdcloud-local` label during the rename transition. GitHub still owns the checks:
 `repo-hygiene`, `dco`, `pr-title` remain required, with signed commits and
 maintainer review/merge. PR jobs accept owner-authored branches in this private
 repository. Bot, fork and other contributor candidates require maintainer review
@@ -91,7 +91,7 @@ These are personal-account repositories, so each has a separate runner
 registration. The shared management script lives in the sibling Core checkout:
 
 ```sh
-cd ../bsdcloud-core
+cd ../aervium-core
 python3 tools/local-runner.py install
 python3 tools/local-runner.py start
 python3 tools/local-runner.py status
@@ -135,14 +135,14 @@ match the actual VM. Budget at least those resources for a checkpoint; run
 the OS lanes sequentially to avoid host contention.
 
 ```sh
-cd ../bsdcloud-core
+cd ../aervium-core
 python3 tools/local-bsd.py boot-check --os FreeBSD
 python3 tools/local-bsd.py boot-check --os OpenBSD
 # Clean, exact committed candidates; earlier Core is a separate clean checkout.
 python3 tools/local-bsd.py run --os FreeBSD \
-  --conformance ../bsdcloud-conformance --previous-core <clean-earlier-core>
+  --conformance ../aervium-conformance --previous-core <clean-earlier-core>
 python3 tools/local-bsd.py run --os OpenBSD \
-  --conformance ../bsdcloud-conformance --previous-core <clean-earlier-core>
+  --conformance ../aervium-conformance --previous-core <clean-earlier-core>
 ```
 
 Run OS checkpoints sequentially and keep all candidate checkouts unchanged until

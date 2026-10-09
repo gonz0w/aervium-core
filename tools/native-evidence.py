@@ -558,6 +558,15 @@ def verify_revision_pair(current, previous):
         raise GateError('upgrade requires different product source')
 
 
+def developer_package(root):
+    """Keep exact pre-rename upgrade baselines buildable without editing them."""
+    packages = [name for name in ('aervium-dev', 'bsdcloud-dev')
+                if (root / 'cmd' / name / 'main.go').is_file()]
+    if len(packages) != 1:
+        raise GateError('missing or ambiguous developer command')
+    return './cmd/' + packages[0]
+
+
 def startup_capture(companion):
     """Drop root only for this probe; its own fixture loader retains UID checks.
 
@@ -566,7 +575,7 @@ def startup_capture(companion):
     remain 0700/0600. No source tree, cache, checkout credential or audit capture
     is exposed to the worker. Reports are captured privately and bounded.
     """
-    with tempfile.TemporaryDirectory(prefix='bsdcloud-startup-native-') as name:
+    with tempfile.TemporaryDirectory(prefix='aervium-startup-native-') as name:
         staging = Path(name)
         staging.chmod(0o711)
         worker = staging / 'worker'
@@ -581,7 +590,7 @@ def startup_capture(companion):
         elif os.getuid() != os.geteuid():
             raise GateError('unexpected native operator identity')
         binaries = []
-        for source in (companion / 'bin/startup-probe', ROOT / 'bin/bsdcloud-dev'):
+        for source in (companion / 'bin/startup-probe', ROOT / 'bin/aervium-dev'):
             destination = staging / source.name
             shutil.copyfile(source, destination)
             destination.chmod(0o555)
@@ -664,8 +673,8 @@ def guest(args):
     else:
         report['core_race_tests'] = {'supported': False, 'reason': 'Go race detector unavailable for openbsd/amd64'}
     PHASE = 'guest-core-build'
-    capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-buildvcs=false', '-o', 'bin/bsdcloud-dev', './cmd/bsdcloud-dev'])
-    report['core_binary_sha256'] = digest(ROOT / 'bin/bsdcloud-dev')
+    capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-buildvcs=false', '-o', 'bin/aervium-dev', './cmd/aervium-dev'])
+    report['core_binary_sha256'] = digest(ROOT / 'bin/aervium-dev')
     if args.conformance:
         PHASE = 'guest-previous-core-verification'
         previous = args.previous_core.resolve()
@@ -685,8 +694,8 @@ def guest(args):
         else:
             report['previous_core_race_tests'] = {'supported': False, 'reason': 'Go race detector unavailable for openbsd/amd64'}
         PHASE = 'guest-previous-core-build'
-        capture(['sh', go, 'build', '-trimpath', '-buildvcs=false', '-o', 'bin/bsdcloud-dev', './cmd/bsdcloud-dev'], previous)
-        report['previous_core_binary_sha256'] = digest(previous / 'bin/bsdcloud-dev')
+        capture(['sh', go, 'build', '-trimpath', '-buildvcs=false', '-o', 'bin/aervium-dev', developer_package(previous)], previous)
+        report['previous_core_binary_sha256'] = digest(previous / 'bin/aervium-dev')
         if report['previous_core_binary_sha256'] == report['core_binary_sha256']:
             raise GateError('upgrade requires different product binaries')
         PHASE = 'guest-sdk-tests-build'
@@ -703,22 +712,22 @@ def guest(args):
         report['probe_binary_sha256'] = digest(companion / 'bin/identity-probe')
         PHASE = 'guest-sdk-operator-probe'
         report['sdk'] = sdk_summary(json.loads(capture([sys.executable, 'tools/run-local-probe.py', '--roles', '--diagnostics',
-                                                      '--server', str(ROOT / 'bin/bsdcloud-dev')], companion)))
+                                                      '--server', str(ROOT / 'bin/aervium-dev')], companion)))
         PHASE = 'guest-process-reset-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/reset-probe', './cmd/reset-probe'], companion)
         report['reset_binary_sha256'] = digest(companion / 'bin/reset-probe')
         report['process_reset'] = reset_summary(json.loads(capture([
-            str(companion / 'bin/reset-probe'), '-server', str(ROOT / 'bin/bsdcloud-dev')], companion, timeout=300)))
+            str(companion / 'bin/reset-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)))
         PHASE = 'guest-isolation-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/isolation-probe', './cmd/isolation-probe'], companion)
         report['isolation_binary_sha256'] = digest(companion / 'bin/isolation-probe')
         report['isolation'] = isolation_summary(json.loads(capture([
-            str(companion / 'bin/isolation-probe'), '-server', str(ROOT / 'bin/bsdcloud-dev')], companion, timeout=300)))
+            str(companion / 'bin/isolation-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)))
         PHASE = 'guest-recovery-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/recovery-probe', './cmd/recovery-probe'], companion)
         report['recovery_binary_sha256'] = digest(companion / 'bin/recovery-probe')
         report['recovery'] = recovery_summary(json.loads(capture([
-            str(companion / 'bin/recovery-probe'), '-server', str(ROOT / 'bin/bsdcloud-dev')], companion, timeout=300)))
+            str(companion / 'bin/recovery-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)))
         PHASE = 'guest-startup-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/startup-probe', './cmd/startup-probe'], companion)
         report['startup_binary_sha256'] = digest(companion / 'bin/startup-probe')
@@ -727,8 +736,8 @@ def guest(args):
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/upgrade-probe', './cmd/upgrade-probe'], companion)
         report['upgrade_binary_sha256'] = digest(companion / 'bin/upgrade-probe')
         report['upgrade'] = upgrade_summary(json.loads(capture([
-            str(companion / 'bin/upgrade-probe'), '-server', str(ROOT / 'bin/bsdcloud-dev'),
-            '-previous-server', str(previous / 'bin/bsdcloud-dev')], companion, timeout=300)))
+            str(companion / 'bin/upgrade-probe'), '-server', str(ROOT / 'bin/aervium-dev'),
+            '-previous-server', str(previous / 'bin/aervium-dev')], companion, timeout=300)))
         report['conformance_sha'] = document['conformance']['sha']
         report['sdk_go_sum_sha256'] = digest(companion / 'go.sum')
         report['scope'] = 'core-components-sdk-operator-reset-isolation-recovery-startup-upgrade'

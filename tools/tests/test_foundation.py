@@ -14,7 +14,7 @@ SOURCE = Path(__file__).resolve().parents[2]
 
 class FoundationTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="bsdcloud-foundation-")
+        self.temp = tempfile.TemporaryDirectory(prefix="aervium-foundation-")
         self.addCleanup(self.temp.cleanup)
         self.repo = Path(self.temp.name) / "repo"
         shutil.copytree(SOURCE, self.repo, ignore=shutil.ignore_patterns(".git", ".tools", "__pycache__", "bin", "dist"))

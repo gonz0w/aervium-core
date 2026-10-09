@@ -7,7 +7,7 @@ FreeBSD checkpoint](M1-local-native-status-2026-10-08.md) keeps its distinct exa
 sources. Historical failed attempts remain failed; combined final-candidate and
 M1/C1/C2 acceptance remain open.
 
-Core service TDDs and test environment details live here. Black-box AWS compatibility implementation belongs in `bsdcloud-conformance`.
+Core service TDDs and test environment details live here. Black-box AWS compatibility implementation belongs in `aervium-conformance`.
 
 The [policy pagination native refresh](M1-policy-pagination-native-evidence-2026-10-05.md) and
 [aggregate verification summary](M1-policy-pagination-native-evidence-2026-10-05.json) record the latest

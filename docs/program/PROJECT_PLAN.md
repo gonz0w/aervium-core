@@ -1,4 +1,4 @@
-# BSD Cloud — High-Level Project Plan
+# Aervium — High-Level Project Plan
 
 **Status:** Approved planning baseline candidate  
 **Planning horizon:** Multi-milestone; detailed design is intentionally deferred  
@@ -13,7 +13,7 @@ Build an open-source, AWS API-compatible cloud that runs primarily on bare-metal
 
 The platform is not an attempt to re-create AWS internally. AWS compatibility exists at the northbound API. Internally, the design should remain BSD-native, small, composable, observable, and understandable.
 
-The first meaningful product proof is **self-hosting**: bootstrap the core platform, use ordinary AWS-compatible APIs and Terraform to provision the network/compute/storage/DNS/load-balancing resources for the BSD Cloud Web Console, deploy the console onto those resources, then use that console to create another workload.
+The first meaningful product proof is **self-hosting**: bootstrap the core platform, use ordinary AWS-compatible APIs and Terraform to provision the network/compute/storage/DNS/load-balancing resources for the Aervium Web Console, deploy the console onto those resources, then use that console to create another workload.
 
 ## 2. Program principles
 
@@ -32,7 +32,7 @@ The first meaningful product proof is **self-hosting**: bootstrap the core platf
 
 ## 3. Program repositories
 
-### 3.1 `bsdcloud-core`
+### 3.1 `aervium-core`
 
 Owns the cloud platform:
 
@@ -47,7 +47,7 @@ Owns the cloud platform:
 
 The core starts as a **monorepo of small binaries**. Repository boundaries should not be used as a substitute for clean service boundaries. Split a component into its own repository only when release cadence, ownership, or reuse justifies the operational cost.
 
-### 3.2 `bsdcloud-console`
+### 3.2 `aervium-console`
 
 Owns human management surfaces:
 
@@ -59,7 +59,7 @@ Owns human management surfaces:
 
 It has an independent release cycle and remains replaceable.
 
-### 3.3 `bsdcloud-conformance`
+### 3.3 `aervium-conformance`
 
 Owns black-box truth:
 
@@ -86,7 +86,7 @@ The order is dependency-driven. Detailed PRD/EDD/TDD documents are produced at m
 | **M5** EBS/snapshots | zvol-backed volumes, attach/detach, snapshots, fencing/ownership, baseline durability classes | M4 |
 | **M6** S3/object service | Native object backend integrated with global identity; artifacts, multipart, presign, versioning basics | M1/M2; useful to M4/M5 |
 | **M7** Route 53 + ELBv2 | Authoritative DNS and load-balanced ingress sufficient for hosted applications | M3/M4 |
-| **M8** Self-hosted Console v1 | Terraform provisions console VPC/VMs/storage/DNS/LB; Go/HTMX console runs on BSD Cloud and creates workloads | M1–M7 |
+| **M8** Self-hosted Console v1 | Terraform provisions console VPC/VMs/storage/DNS/LB; Go/HTMX console runs on Aervium and creates workloads | M1–M7 |
 | **M9** Observability & audit productionization | CloudTrail-style API audit, CloudWatch-style metrics/logs, service health, usage meters | M2–M8 |
 | **M10** HA, recovery & Auto Scaling | Control-plane HA, instance recovery, storage failover validation, ASG/launch templates | M4/M5/M7/M9 |
 | **M11** EFS | NFS/ZFS managed file service | M3/M9/M10 |
