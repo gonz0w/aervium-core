@@ -10,3 +10,7 @@ Canonical structure:
 - `compatibility/` — service/operation support matrix generated with conformance evidence.
 
 Detailed future service designs are intentionally absent until their milestones start.
+
+The [M2 planning proposal](program/M2-planning-brief.md) prepares the next scope
+review while M1 acceptance remains open. It is not an approved implementation
+design.
