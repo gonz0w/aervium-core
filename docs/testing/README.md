@@ -1,11 +1,11 @@
 # Testing
 
-**October 8 follow-up:** the [earlier local checkpoint](M1-local-native-status-2026-10-08.md)
-verifies its exact pair on FreeBSD. The [reviewed OpenBSD retry](M1-openbsd-sdk-partitions-2026-10-08.md)
-reached the SDK package deadline after 44,551 passes and four skips; no passing
-OpenBSD report was produced. Complete-family partitioned execution awaits native
-qualification. Historical records retain their sources and results; final M1/C1/C2
-acceptance remains open.
+**October 8 follow-up:** the [partitioned OpenBSD checkpoint](M1-openbsd-partitioned-native-evidence-2026-10-08.md)
+passes completely at Core `a5a4f68` / Conformance `48d9eee`, with all 139 SDK parents,
+68,282 terminal outcomes and 788 client/operator cases verified. The [earlier
+FreeBSD checkpoint](M1-local-native-status-2026-10-08.md) keeps its distinct exact
+sources. Historical failed attempts remain failed; combined final-candidate and
+M1/C1/C2 acceptance remain open.
 
 Core service TDDs and test environment details live here. Black-box AWS compatibility implementation belongs in `bsdcloud-conformance`.
 
