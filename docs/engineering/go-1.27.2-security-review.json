@@ -1,0 +1,91 @@
+{
+  "reviewed_on": "2026-10-08",
+  "version": "go1.27.2",
+  "official_download_metadata_sha256": "1c4adcd4a38044b2ee040eb1a640c06f8d76b3afa59fd117f5fb633ba6651f78",
+  "artifacts": {
+    "darwin_arm64": {
+      "url": "https://go.dev/dl/go1.27.2.darwin-arm64.tar.gz",
+      "sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5"
+    },
+    "freebsd_amd64": {
+      "url": "https://go.dev/dl/go1.27.2.freebsd-amd64.tar.gz",
+      "sha256": "3baf61eec549b0c3f638d82636388e36abf94aa14814a011f011d2648ad1eded"
+    },
+    "freebsd_arm64": {
+      "url": "https://go.dev/dl/go1.27.2.freebsd-arm64.tar.gz",
+      "sha256": "b77d9b8aa9cde90e1045a13f6166e46e370ef7225556e9c2043d351c59557ecb"
+    },
+    "linux_amd64": {
+      "url": "https://go.dev/dl/go1.27.2.linux-amd64.tar.gz",
+      "sha256": "ecbadb99091a3f46e31f5f934b068b1864eafa7995211b39eaddf76996045fe5"
+    },
+    "openbsd_amd64": {
+      "url": "https://go.dev/dl/go1.27.2.openbsd-amd64.tar.gz",
+      "sha256": "ab74a2b31761a8c34e9a1059b0f9c82a7db42780fde4e35bac270758d45816a1"
+    }
+  },
+  "advisory_fixed_versions": [
+    {
+      "id": "GO-2026-6603",
+      "summary": "HTTP/2 server memory exhaustion due to Trailer headers in net/http",
+      "fixed_versions": [
+        "1.26.9",
+        "1.27.2"
+      ]
+    },
+    {
+      "id": "GO-2026-6604",
+      "summary": "Root.Mkdir(All) can follow junctions out of the root on Windows in os",
+      "fixed_versions": [
+        "1.26.9",
+        "1.27.2"
+      ]
+    },
+    {
+      "id": "GO-2026-6607",
+      "summary": "Reject malformed ECH outer extension references in crypto/tls",
+      "fixed_versions": [
+        "1.26.9",
+        "1.27.2"
+      ]
+    },
+    {
+      "id": "GO-2026-6611",
+      "summary": "Excessive CPU consumption from repeated initial window changes in net/http",
+      "fixed_versions": [
+        "1.26.9",
+        "1.27.2"
+      ]
+    },
+    {
+      "id": "GO-2026-6612",
+      "summary": "Double flow control refund on HTTP/2 server streams in net/http",
+      "fixed_versions": [
+        "1.26.9",
+        "1.27.2"
+      ]
+    },
+    {
+      "id": "GO-2026-6613",
+      "summary": "HTTP/1 server connection desynchronization after 2xx CONNECT response in net/http",
+      "fixed_versions": [
+        "1.26.9",
+        "1.27.2"
+      ]
+    },
+    {
+      "id": "GO-2026-6617",
+      "summary": "HTTP/2 server crash due to HPACK encoder race in net/http",
+      "fixed_versions": [
+        "1.26.9",
+        "1.27.2"
+      ]
+    }
+  ],
+  "third_party_module_graph_changed": false,
+  "native_qualification_claim": false,
+  "scope": "reviewed patch-level security update; execution recorded separately",
+  "host_archive_sha256_verified": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+  "go_license_sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+  "go_license_identical_to_prior_patch": true
+}
