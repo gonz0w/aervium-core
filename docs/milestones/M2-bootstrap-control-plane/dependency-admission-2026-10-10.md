@@ -1,6 +1,13 @@
 # M2 dependency admission — 2026-10-10
 
 Status: Source review candidate; native deployment admission remains open.
+Source review was accepted by maintainer merge of
+[Core #74](https://github.com/gonz0w/aervium-core/pull/74), revision
+`8e4d08948f69ea3c8ff6df796ed63a0273994b26`. The subsequent
+[native deployment candidate](dependency-native-admission-2026-10-10.md) records
+the bounded FreeBSD connection/privilege/removal probe and remaining review
+boundary. Statements below describe this earlier source-only checkpoint;
+its receipt has not been rewritten as native qualification.
 Owner: @gonz0w. Design approval: [Core #72](https://github.com/gonz0w/aervium-core/pull/72),
 merge `403b93d408699615ad6d2064ff3969324b7b2a6f`.
 The [machine-readable receipt](dependency-source-receipt-2026-10-10.json)

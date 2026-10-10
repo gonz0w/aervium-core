@@ -37,8 +37,11 @@ those acceptance items, without waiving them.
    package; old program links point here. CI alone does not approve a design.
 2. Complete dependency admission: selected Go driver module graph/checksums,
    all licenses/advisories, exact native PostgreSQL build/package options and
-   provenance, BSD service accounts/paths and removal procedure. PostgreSQL
-   18.6/pgx v5.11.0 are candidate pins, not a completed deployment review.
+   provenance, BSD service accounts/paths and removal procedure. The
+   [native candidate](dependency-native-admission-2026-10-10.md) now records
+   PostgreSQL 18.6/pgx v5.11.0 interoperability, exact packages and a clean final
+   lab audit. Maintainer acceptance includes explicit ICU bundled-notice review;
+   it does not accept persistent formats or qualify host/CI Python tooling.
 3. Implement and test the isolated key-file/envelope and bounded offline
    provisioning contracts before exposing the durable listeners.
 4. Add transactions and durable audit admission, then reuse the existing public
@@ -61,5 +64,9 @@ resource/recovery bounds still need measurement. M1 personal
 testing and the two deferred environments remain separate manual/acceptance
 items. No AWS setup or new performance machine is requested for this design PR.
 
-The [dependency admission record](dependency-admission-2026-10-10.md) tracks
-completed source review and the remaining native deployment gates.
+The [source admission record](dependency-admission-2026-10-10.md) and
+[native deployment candidate](dependency-native-admission-2026-10-10.md) retain
+their separate locks and observations. The native candidate records 15 distinct
+focused checks, 29 observations, removal/reinstall and verified VM teardown.
+The [Python development-tool advisory follow-up](https://github.com/gonz0w/aervium-core/issues/76)
+tracks the separate host/CI interpreter disposition.
