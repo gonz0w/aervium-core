@@ -1,7 +1,7 @@
 # ADR-0002 — Limited M2 entry with open M1 acceptance
 
-Status: Proposed, 2026-10-10. Owner: @gonz0w.
-Package: [M2 first-slice review](../program/M2-durable-identity-design/README.md).
+Status: Accepted, 2026-10-10. Owner: @gonz0w.
+Package: [M2 first-slice review](../milestones/M2-bootstrap-control-plane/README.md).
 
 ## Context and options
 
@@ -16,9 +16,9 @@ and approving a bounded M2 lab slice while retaining those gates. The second
 option would misstate evidence; indefinite waiting conflicts with the existing
 scheduling decisions.
 
-## Proposed decision
+## Decision
 
-On explicit maintainer approval, enter only M2's durable identity/bootstrap
+Enter only M2's durable identity/bootstrap
 slice under its linked PRD/EDD/TDD and ADRs. Keep M1 acceptance issues open and
 all compatibility/release claims bounded to recorded evidence. Entry does not
 waive an authentication, authorization, isolation, secret-handling or recovery
@@ -32,10 +32,9 @@ remain deferred; AMD64 native performance remains independently deferred.
 
 ## Approval and consequences
 
-This ADR is a proposal, not current milestone activation. Maintainer approval
-of the complete design package and this explicit entry disposition is required.
-Record its approving PR/revision and promote the package to the active milestone
-location before implementation. CI success alone is not approval.
+Approved by maintainer merge of [Core PR #72](https://github.com/gonz0w/aervium-core/pull/72), 2026-10-10, revision `403b93d408699615ad6d2064ff3969324b7b2a6f`. The limited slice
+is active; dependency admission still gates implementation. CI success alone
+is not approval.
 
 Parallel work can progress without inventing M1 completion. It increases the
 need to distinguish developer modes, exact candidates and acceptance inventories.
@@ -46,4 +45,4 @@ deferred evidence is not automatically satisfied by M2 progress.
 
 Revisit on a prerequisite security/compatibility defect, request for public/HA
 deployment, broader M2 scope or final release selection. Supersedes no M1 design
-or release gate; this is a proposed scheduling boundary only.
+or release gate; this is a limited scheduling boundary only.

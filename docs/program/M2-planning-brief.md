@@ -9,11 +9,11 @@ source-verified storage/driver candidates, key-custody alternatives and the
 transaction/recovery questions for the first design review. It remains planning
 evidence rather than dependency or implementation approval.
 
-The [first-slice draft design package](M2-durable-identity-design/README.md)
-proposes a limited entry decision, PRD/EDD/TDD and transaction/key-custody ADRs.
-It is pending maintainer approval. The maintainer selected unattended restart
-with an owner-restricted local key file; approval of that preference does not
-approve the entire design or activate M2.
+The [approved first-slice design package](../milestones/M2-bootstrap-control-plane/README.md)
+was accepted by maintainer merge of Core PR #72 on 2026-10-10. Its limited entry
+ADR permits durable identity/bootstrap work with open M1 acceptance. The broader
+slices below remain planning scope, and dependency/format admission still gates
+product use.
 
 ## Starting point
 

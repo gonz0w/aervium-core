@@ -1,0 +1,669 @@
+{
+  "date": "2026-10-10",
+  "status": "Source admission candidate for review; native deployment admission incomplete",
+  "approved_design_merge": "403b93d408699615ad6d2064ff3969324b7b2a6f",
+  "go_version": "go1.27.2",
+  "isolated_probe": {
+    "module": "aervium.local/research/pgx-admission",
+    "source": "package main\n\nimport (\n _ \"github.com/jackc/pgx/v5\"\n _ \"github.com/jackc/pgx/v5/pgxpool\"\n)\n\nfunc main() {}\n",
+    "go_mod": "module aervium.local/research/pgx-admission\n\ngo 1.27.2\n\nrequire github.com/jackc/pgx/v5 v5.11.0\n\nrequire (\n\tgithub.com/jackc/pgpassfile v1.0.0 // indirect\n\tgithub.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect\n\tgithub.com/jackc/puddle/v2 v2.2.2 // indirect\n\tgolang.org/x/sync v0.22.0 // indirect\n\tgolang.org/x/text v0.41.0 // indirect\n)\n",
+    "go_sum": "github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=\ngithub.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=\ngithub.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=\ngithub.com/jackc/pgpassfile v1.0.0 h1:/6Hmqy13Ss2zCq62VdNG8tM1wchn8zjSGOBJ6icpsIM=\ngithub.com/jackc/pgpassfile v1.0.0/go.mod h1:CEx0iS5ambNFdcRtxPj5JhEz+xB6uRky5eyVu/W2HEg=\ngithub.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 h1:iCEnooe7UlwOQYpKFhBabPMi4aNAfoODPEFNiAnClxo=\ngithub.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761/go.mod h1:5TJZWKEWniPve33vlWYSoGYefn3gLQRzjfDlhSJ9ZKM=\ngithub.com/jackc/pgx/v5 v5.11.0 h1:IzBBtyK9AHqf98cctWFifYSci2hgQR/cd56wB4p+ogg=\ngithub.com/jackc/pgx/v5 v5.11.0/go.mod h1:mal1tBGAFfLHvZzaYh77YS/eC6IX9OWbRV1QIIM0Jn4=\ngithub.com/jackc/puddle/v2 v2.2.2 h1:PR8nw+E/1w0GLuRFSmiioY6UooMp6KJv0/61nB7icHo=\ngithub.com/jackc/puddle/v2 v2.2.2/go.mod h1:vriiEXHvEE654aYKXXjOvZM39qJ0q+azkZFrfEOc3H4=\ngithub.com/kr/pretty v0.3.0 h1:WgNl7dwNpEZ6jJ9k1snq4pZsg7DOEN8hP9Xw0Tsjwk0=\ngithub.com/kr/pretty v0.3.0/go.mod h1:640gp4NfQd8pI5XOwp5fnNeVWj67G7CFk/SaSQn7NBk=\ngithub.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=\ngithub.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=\ngithub.com/stretchr/objx v0.1.0 h1:4G4v2dO3VZwixGIRoQ5Lfboy6nUhCyYzaqnIAPPhYs4=\ngithub.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=\ngithub.com/stretchr/testify v1.3.0/go.mod h1:M5WIy9Dh21IEIfnGCwXGc5bZfKNJtfHm1UVUgZn+9EI=\ngithub.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=\ngithub.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=\ngithub.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=\ngolang.org/x/mod v0.38.0 h1:MECBjubtXD7yj4HrhIUcywNaGeNVUdfVnxmPajOk4yk=\ngolang.org/x/mod v0.38.0/go.mod h1:V6Xz0pq8TQ3dGqVQ1FVHuelZpAL0uNhSkk9ogYP3c40=\ngolang.org/x/sync v0.22.0 h1:SZjpbeLmrCk4xhRSZFNZW5gFUeCeFgjekvI/+gfScek=\ngolang.org/x/sync v0.22.0/go.mod h1:9xrNwdLfx4jkKbNva9FpL6vEN7evnE43NNNJQ2LF3+0=\ngolang.org/x/text v0.41.0 h1:vz/seA0lnX87Othu2f/0L24RcgrXD9/YFTSuGjj3rH8=\ngolang.org/x/text v0.41.0/go.mod h1:jvf1O8ajNzZqhSrQBPbutR/EB83Cc0CFrezNQIwbb5M=\ngolang.org/x/tools v0.48.0 h1:3+hClM1aLL5mjMKm5ovokw9epgRXPuu2tILgismM6RE=\ngolang.org/x/tools v0.48.0/go.mod h1:08xX0orndb/F7jJxGDicx061tyd5pcMto75YMAXr6lk=\ngopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8huTwlJQCZ016jof/cbN4VW5Yz0=\ngopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c h1:Hei/4ADfdWqJk1ZMxUNpqntNwaWcugrBjAiHlqqRiVk=\ngopkg.in/check.v1 v1.0.0-20201130134442-10cb98267c6c/go.mod h1:JHkPIbrfpd72SG/EVd6muEfDQjcINNoR0C8j2r3qZ4Q=\ngopkg.in/yaml.v3 v3.0.0-20200313102051-9f266ea9e77c/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=\ngopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=\ngopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=\n",
+    "go_mod_sha256": "b68973d85980a8fe3ff22fc12e5e568ff20abddf8c6caab82545cc9335825efc",
+    "go_sum_sha256": "141fbf979cfd7d5f69b611721e6ff517c952f67ad3e6f5f909aedb9a2190252e",
+    "proxy": "https://proxy.golang.org",
+    "sumdb": "sum.golang.org",
+    "verify_result": "all modules verified",
+    "runtime_module_count": 6,
+    "selected_external_module_count": 15,
+    "cross_builds": [
+      {
+        "goos": "darwin",
+        "goarch": "amd64",
+        "cgo_enabled": false,
+        "binary_sha256": "2e5f8ba26d4dc90cc611c2fd8318c4db9b3c5a2a50ae4b5ec43a54f36b6945e2",
+        "executed": false
+      },
+      {
+        "goos": "freebsd",
+        "goarch": "amd64",
+        "cgo_enabled": false,
+        "binary_sha256": "e16793557b12adee12de89c685cbee7be191ad1904d858b28b295349859b673a",
+        "executed": false
+      },
+      {
+        "goos": "openbsd",
+        "goarch": "amd64",
+        "cgo_enabled": false,
+        "binary_sha256": "83b6acf50e73c128755ea8875fab527a8744ed982309a422da832b6850963478",
+        "executed": false
+      }
+    ]
+  },
+  "modules": [
+    {
+      "path": "github.com/davecgh/go-spew",
+      "version": "v1.1.1",
+      "probe_role": "selected graph only; not imported by probe",
+      "sum": "h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=",
+      "go_mod_sum": "h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=",
+      "zip_sha256": "6b44a843951f371b7010c754ecc3cabefe815d5ced1c5b9409fb2d697e8a890d",
+      "go_mod_sha256": "bcb29393251237b79a17b6c19bf29134f43e8f438c3198988fcd461a1cdf05cc",
+      "license_spdx": "ISC",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "1b93a317849ee09d3d7e4f1d20c2b78ddb230b4becb12d7c224c927b9d470251",
+          "bytes": 766
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/github.com/davecgh/go-spew@v1.1.1"
+    },
+    {
+      "path": "github.com/jackc/pgpassfile",
+      "version": "v1.0.0",
+      "probe_role": "runtime import",
+      "sum": "h1:/6Hmqy13Ss2zCq62VdNG8tM1wchn8zjSGOBJ6icpsIM=",
+      "go_mod_sum": "h1:CEx0iS5ambNFdcRtxPj5JhEz+xB6uRky5eyVu/W2HEg=",
+      "zip_sha256": "1cc79fb0b80f54b568afd3f4648dd1c349f746ad7c379df8d7f9e0eb1cac938b",
+      "go_mod_sha256": "8ea95fa2499f4c600f7fd1f0afe745ecc0ae25121a3c823408f4a2961a05ee48",
+      "license_spdx": "MIT",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "adb1663fda031df8f4344aa68f299fd87d80353e31339406742ded21dae65702",
+          "bytes": 1073
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/github.com/jackc/pgpassfile@v1.0.0"
+    },
+    {
+      "path": "github.com/jackc/pgservicefile",
+      "version": "v0.0.0-20240606120523-5a60cdf6a761",
+      "probe_role": "runtime import",
+      "sum": "h1:iCEnooe7UlwOQYpKFhBabPMi4aNAfoODPEFNiAnClxo=",
+      "go_mod_sum": "h1:5TJZWKEWniPve33vlWYSoGYefn3gLQRzjfDlhSJ9ZKM=",
+      "zip_sha256": "c9e31c91aebf96eb246bd410d1849cc7666d955a1e20ca2eba1c30b4eb89335f",
+      "go_mod_sha256": "5f70111b892c17eecec6f97e0cd961cc3922b5daece59c099c855e1062ed0277",
+      "license_spdx": "MIT",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "fc505773403fe869ed64cc2235cdd13988a427bb7e3a7e7004a3f4b27420f8fc",
+          "bytes": 1073
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761"
+    },
+    {
+      "path": "github.com/jackc/pgx/v5",
+      "version": "v5.11.0",
+      "probe_role": "runtime import",
+      "sum": "h1:IzBBtyK9AHqf98cctWFifYSci2hgQR/cd56wB4p+ogg=",
+      "go_mod_sum": "h1:mal1tBGAFfLHvZzaYh77YS/eC6IX9OWbRV1QIIM0Jn4=",
+      "zip_sha256": "ada62e95244336484f86c274e04a6845f0c494c93b69d24f2ac4181b7c58b11d",
+      "go_mod_sha256": "5bb85082d4aef07908c0ea914a1603ab40454968a95bf569cd89eb0c4df03d74",
+      "license_spdx": "MIT",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "467f95e074fe23079a5623ed652619682692041b8551da27e3c2ddb9659a1507",
+          "bytes": 1078
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/github.com/jackc/pgx/v5@v5.11.0"
+    },
+    {
+      "path": "github.com/jackc/puddle/v2",
+      "version": "v2.2.2",
+      "probe_role": "runtime import",
+      "sum": "h1:PR8nw+E/1w0GLuRFSmiioY6UooMp6KJv0/61nB7icHo=",
+      "go_mod_sum": "h1:vriiEXHvEE654aYKXXjOvZM39qJ0q+azkZFrfEOc3H4=",
+      "zip_sha256": "f1f0789098a0bcb5ff3c7024f9ee387a6748446e1bc6713b13a63d763a9fb11e",
+      "go_mod_sha256": "b2be8f437fdf5c550522c8bca62194c2c1afb221b29bbf984db0599d33c55224",
+      "license_spdx": "MIT",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "2d50e98a4900b4d6457a38d39c1432fdc156fc2f7b365f2e33ec9344acbb0057",
+          "bytes": 1073
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/github.com/jackc/puddle/v2@v2.2.2"
+    },
+    {
+      "path": "github.com/kr/pretty",
+      "version": "v0.3.0",
+      "probe_role": "selected graph only; not imported by probe",
+      "sum": "h1:WgNl7dwNpEZ6jJ9k1snq4pZsg7DOEN8hP9Xw0Tsjwk0=",
+      "go_mod_sum": "h1:640gp4NfQd8pI5XOwp5fnNeVWj67G7CFk/SaSQn7NBk=",
+      "zip_sha256": "3ac65e185f956d889d77485173fadcc30e959b6bcfdaa8acafaec5f4dac5cd48",
+      "go_mod_sha256": "42e7784e04b9652586b5f9dedff6f9518376b745761a9fd1a0c2178eb86dc97a",
+      "license_spdx": "MIT",
+      "license_notice_files": [
+        {
+          "path": "License",
+          "sha256": "283c28b781bc7487bd7bcaf453cbd811f5ee8d7ce625cfcf8dcacae6ba1f4bb5",
+          "bytes": 1052
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/github.com/kr/pretty@v0.3.0"
+    },
+    {
+      "path": "github.com/pmezard/go-difflib",
+      "version": "v1.0.0",
+      "probe_role": "selected graph only; not imported by probe",
+      "sum": "h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=",
+      "go_mod_sum": "h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=",
+      "zip_sha256": "de04cecc1a4b8d53e4357051026794bcbc54f2e6a260cfac508ce69d5d6457a0",
+      "go_mod_sha256": "74b2e766eb215377864d587badf57e95521f692d2a7860b3c7759093f9c9bec2",
+      "license_spdx": "BSD-3-Clause",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "2eb550be6801c1ea434feba53bf6d12e7c71c90253e0a9de4a4f46cf88b56477",
+          "bytes": 1445
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/github.com/pmezard/go-difflib@v1.0.0"
+    },
+    {
+      "path": "github.com/stretchr/objx",
+      "version": "v0.1.0",
+      "probe_role": "selected graph only; not imported by probe",
+      "sum": "h1:4G4v2dO3VZwixGIRoQ5Lfboy6nUhCyYzaqnIAPPhYs4=",
+      "go_mod_sum": "h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=",
+      "zip_sha256": "1fa10dab404ed7fc8ed2a033f8784187d5df3513ced3841ce39e46d37850eb1d",
+      "go_mod_sha256": "1350354d52d2287a62336ecc0d56232d4c47699af9bba49c67c2b48254da98f1",
+      "license_spdx": "MIT",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "b2663894033a05fd80261176cd8da1d72546e25842d5c1abcc852ca23b6b61b0",
+          "bytes": 1117
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/github.com/stretchr/objx@v0.1.0"
+    },
+    {
+      "path": "github.com/stretchr/testify",
+      "version": "v1.11.1",
+      "probe_role": "selected graph only; not imported by probe",
+      "sum": "h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=",
+      "go_mod_sum": "h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=",
+      "zip_sha256": "b7325b561ead5304b72b9f32aebc871ff49b3823667d530a49fd6c8f3adfc96e",
+      "go_mod_sha256": "5846af204043f29df285026109bf32db6519c3d7e1d5c3a65fefb174f9d81d33",
+      "license_spdx": "MIT",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "f8e536c1c7b695810427095dc85f5f80d44ff7c10535e8a9486cf393e2599189",
+          "bytes": 1103
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/github.com/stretchr/testify@v1.11.1"
+    },
+    {
+      "path": "golang.org/x/mod",
+      "version": "v0.38.0",
+      "probe_role": "selected graph only; not imported by probe",
+      "sum": "h1:MECBjubtXD7yj4HrhIUcywNaGeNVUdfVnxmPajOk4yk=",
+      "go_mod_sum": "h1:V6Xz0pq8TQ3dGqVQ1FVHuelZpAL0uNhSkk9ogYP3c40=",
+      "zip_sha256": "b19d1a19527f75bf148198b44be37784f7d7d22597b46e260bf22d1b320fe12c",
+      "go_mod_sha256": "c584b29967a2cf46a7b8eacd85cb34d5bb0ab2d61a7a46ebc0a1ee362516e410",
+      "license_spdx": "BSD-3-Clause",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "bytes": 1453
+        },
+        {
+          "path": "PATENTS",
+          "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "bytes": 1303
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/golang.org/x/mod@v0.38.0"
+    },
+    {
+      "path": "golang.org/x/sync",
+      "version": "v0.22.0",
+      "probe_role": "runtime import",
+      "sum": "h1:SZjpbeLmrCk4xhRSZFNZW5gFUeCeFgjekvI/+gfScek=",
+      "go_mod_sum": "h1:9xrNwdLfx4jkKbNva9FpL6vEN7evnE43NNNJQ2LF3+0=",
+      "zip_sha256": "4bc67d258ce7867cfc1a43765c43d98b4c49b90c46dd0b86f896a5a4909fade0",
+      "go_mod_sha256": "a3e29e76060bd561060454b1fa2bdcd66674f60c9ca93833b8106355e34c603c",
+      "license_spdx": "BSD-3-Clause",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "bytes": 1453
+        },
+        {
+          "path": "PATENTS",
+          "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "bytes": 1303
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/golang.org/x/sync@v0.22.0"
+    },
+    {
+      "path": "golang.org/x/text",
+      "version": "v0.41.0",
+      "probe_role": "runtime import",
+      "sum": "h1:vz/seA0lnX87Othu2f/0L24RcgrXD9/YFTSuGjj3rH8=",
+      "go_mod_sum": "h1:jvf1O8ajNzZqhSrQBPbutR/EB83Cc0CFrezNQIwbb5M=",
+      "zip_sha256": "e63f35daaae749d0ffff97a295ad8f4837a662938a46b7a87f18a88e85a5cbf9",
+      "go_mod_sha256": "d9ed44f15d8656abad2642d0052ce966b8135f00c8f80c469d9e6940b49d5e0c",
+      "license_spdx": "BSD-3-Clause",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "bytes": 1453
+        },
+        {
+          "path": "PATENTS",
+          "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "bytes": 1303
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/golang.org/x/text@v0.41.0"
+    },
+    {
+      "path": "golang.org/x/tools",
+      "version": "v0.48.0",
+      "probe_role": "selected graph only; not imported by probe",
+      "sum": "h1:3+hClM1aLL5mjMKm5ovokw9epgRXPuu2tILgismM6RE=",
+      "go_mod_sum": "h1:08xX0orndb/F7jJxGDicx061tyd5pcMto75YMAXr6lk=",
+      "zip_sha256": "8529e7bd696890fd79d3e1c37c7d1a3e2e26fb4b392b5beebfa7134ad2f65755",
+      "go_mod_sha256": "e6b55566a172ecfd21e5f4a8750f2d25665287288b24ff8d4e6cea5d5078c608",
+      "license_spdx": "BSD-3-Clause",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "bytes": 1453
+        },
+        {
+          "path": "PATENTS",
+          "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "bytes": 1303
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/golang.org/x/tools@v0.48.0"
+    },
+    {
+      "path": "gopkg.in/check.v1",
+      "version": "v1.0.0-20201130134442-10cb98267c6c",
+      "probe_role": "selected graph only; not imported by probe",
+      "sum": "h1:Hei/4ADfdWqJk1ZMxUNpqntNwaWcugrBjAiHlqqRiVk=",
+      "go_mod_sum": "h1:JHkPIbrfpd72SG/EVd6muEfDQjcINNoR0C8j2r3qZ4Q=",
+      "zip_sha256": "f555684e5c5dacc2850dddb345fef1b8f93f546b72685589789da6d2b062710e",
+      "go_mod_sha256": "6e6e2fca40eb8fe1455e6a08cd39833c7c2e9a2341a81fb181b89d0b1c725f48",
+      "license_spdx": "BSD-2-Clause",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "69ce77f2b1c9c608d27f2d749b0e7d0c13960ed3b0dc07b973ac940e362e5d9c",
+          "bytes": 1377
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/gopkg.in/check.v1@v1.0.0-20201130134442-10cb98267c6c"
+    },
+    {
+      "path": "gopkg.in/yaml.v3",
+      "version": "v3.0.1",
+      "probe_role": "selected graph only; not imported by probe",
+      "sum": "h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=",
+      "go_mod_sum": "h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=",
+      "zip_sha256": "aab8fbc4e6300ea08e6afe1caea18a21c90c79f489f52c53e2f20431f1a9a015",
+      "go_mod_sha256": "21579860a20306fcf43b1bd234d1fba319499c77611b71c05f9bf3ba90dab939",
+      "license_spdx": "MIT AND Apache-2.0",
+      "license_notice_files": [
+        {
+          "path": "LICENSE",
+          "sha256": "d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b",
+          "bytes": 2151
+        },
+        {
+          "path": "NOTICE",
+          "sha256": "f6c2dd3a67b576eafb89b80200b8b1627230bf3821a0c14cb99a22ac19107d00",
+          "bytes": 560
+        }
+      ],
+      "primary_package_url": "https://pkg.go.dev/gopkg.in/yaml.v3@v3.0.1"
+    }
+  ],
+  "advisory_scans": {
+    "declared": {
+      "module": {
+        "config": {
+          "protocol_version": "v1.0.0",
+          "scanner_name": "govulncheck",
+          "scanner_version": "v1.8.0",
+          "db": "https://vuln.go.dev",
+          "db_last_modified": "2026-10-08T22:31:09Z",
+          "go_version": "go1.27.2",
+          "scan_level": "module",
+          "scan_mode": "source"
+        },
+        "output_sha256": "2c16148fee3bc057b4b1dd3f004fe10e2838df24714998a1bee7760c6d30c7aa",
+        "findings": [
+          {
+            "osv": "GO-2026-5970",
+            "fixed_version": "v0.39.0",
+            "trace": [
+              {
+                "module": "golang.org/x/text",
+                "version": "v0.29.0"
+              }
+            ]
+          },
+          {
+            "osv": "GO-2026-6629",
+            "fixed_version": "v0.41.0",
+            "trace": [
+              {
+                "module": "golang.org/x/text",
+                "version": "v0.29.0"
+              }
+            ]
+          }
+        ]
+      },
+      "symbol": {
+        "config": {
+          "protocol_version": "v1.0.0",
+          "scanner_name": "govulncheck",
+          "scanner_version": "v1.8.0",
+          "db": "https://vuln.go.dev",
+          "db_last_modified": "2026-10-08T22:31:09Z",
+          "go_version": "go1.27.2",
+          "scan_level": "symbol",
+          "scan_mode": "source"
+        },
+        "output_sha256": "c7a3ec4a3533c2e6d266411b6ae4cb9834dd74819f7cc91dd21b6b8ad49f5d82",
+        "findings": [
+          {
+            "osv": "GO-2026-5970",
+            "fixed_version": "v0.39.0",
+            "trace": [
+              {
+                "module": "golang.org/x/text",
+                "version": "v0.29.0"
+              }
+            ]
+          },
+          {
+            "osv": "GO-2026-6629",
+            "fixed_version": "v0.41.0",
+            "trace": [
+              {
+                "module": "golang.org/x/text",
+                "version": "v0.29.0"
+              }
+            ]
+          },
+          {
+            "osv": "GO-2026-6629",
+            "fixed_version": "v0.41.0",
+            "trace": [
+              {
+                "module": "golang.org/x/text",
+                "version": "v0.29.0",
+                "package": "golang.org/x/text/secure/precis"
+              }
+            ]
+          },
+          {
+            "osv": "GO-2026-5970",
+            "fixed_version": "v0.39.0",
+            "trace": [
+              {
+                "module": "golang.org/x/text",
+                "version": "v0.29.0",
+                "package": "golang.org/x/text/unicode/norm"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "module": {
+        "config": {
+          "protocol_version": "v1.0.0",
+          "scanner_name": "govulncheck",
+          "scanner_version": "v1.8.0",
+          "db": "https://vuln.go.dev",
+          "db_last_modified": "2026-10-08T22:31:09Z",
+          "go_version": "go1.27.2",
+          "scan_level": "module",
+          "scan_mode": "source"
+        },
+        "output_sha256": "b961bfe11f598a5aab6f96e7f61f83e3ccb5e3fe4ed00fbfa00709b467ed0006",
+        "findings": []
+      },
+      "symbol": {
+        "config": {
+          "protocol_version": "v1.0.0",
+          "scanner_name": "govulncheck",
+          "scanner_version": "v1.8.0",
+          "db": "https://vuln.go.dev",
+          "db_last_modified": "2026-10-08T22:31:09Z",
+          "go_version": "go1.27.2",
+          "scan_level": "symbol",
+          "scan_mode": "source"
+        },
+        "output_sha256": "169f9b961b04ff196c93d1179b0d56ad86b178179705167afbccb5fbec54f831",
+        "findings": []
+      }
+    }
+  },
+  "freebsd_port_recipe": {
+    "commit": "60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e",
+    "verified_source_files": [
+      {
+        "path": "databases/postgresql18-server/Makefile",
+        "git_blob": "856afdc4af04e3fe5d54cb018bd7178d3edc0e22",
+        "sha256": "a9a8b501eb6338b23f825278308efd57bbccd0dd42f2507d5db569a597e8ed43",
+        "bytes": 848,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/Makefile"
+      },
+      {
+        "path": "databases/postgresql18-server/distinfo",
+        "git_blob": "1135279b3830f75c0faead9bfd0be27091be3810",
+        "sha256": "8dbfe4546960c15c620709968ba8a86ed5728a05b79c02349f5d785e169c2d6b",
+        "bytes": 187,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/distinfo"
+      },
+      {
+        "path": "databases/postgresql18-server/files/502.pgsql.in",
+        "git_blob": "604ad3dadab85445a01e256ef92f483b64c3905e",
+        "sha256": "4e73c525feb23c5c59c191cc5b564933f8c5c0608714088864f985f927619b9d",
+        "bytes": 3094,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/502.pgsql.in"
+      },
+      {
+        "path": "databases/postgresql18-server/files/dot.cshrc.in",
+        "git_blob": "17c9ee69a7d0614c29fe55a26291a6ee05e4e05b",
+        "sha256": "cc4d0ea1195654c47f5aa7c1639039e376725827fad998bb97251d78b9030ea4",
+        "bytes": 288,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/dot.cshrc.in"
+      },
+      {
+        "path": "databases/postgresql18-server/files/dot.profile.in",
+        "git_blob": "5be3e6a36ca9a18ae13428457c29936c182ae8c9",
+        "sha256": "a5060f51c7322d724f4ed5c8ce225c700813571b49bfe6bc2b0b334a74afd39f",
+        "bytes": 531,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/dot.profile.in"
+      },
+      {
+        "path": "databases/postgresql18-server/files/patch-src-Makefile.shlib",
+        "git_blob": "2435ffe1d2801b8790027cb17858329eaace99ef",
+        "sha256": "69fe15b35dc5b20747267831faa051d7f0ebbd18bb63d0c0278208ad144788b0",
+        "bytes": 443,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/patch-src-Makefile.shlib"
+      },
+      {
+        "path": "databases/postgresql18-server/files/patch-src-backend-Makefile",
+        "git_blob": "ce8a8d558de11c74cc17c6aeaa3a8f72cac4fca5",
+        "sha256": "97dcc34dfe7a81208c252749ae6cd55415c2a6aff10506370100645040c1b6b9",
+        "bytes": 609,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/patch-src-backend-Makefile"
+      },
+      {
+        "path": "databases/postgresql18-server/files/patch-src_backend_utils_misc_postgresql.conf.sample",
+        "git_blob": "9469421174a0aab7ca0a150c503309380e02e98c",
+        "sha256": "69306400e9e067b5db7d3b462f45953b2ed8e834f2cf29eea5038bc834dd17c5",
+        "bytes": 351,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/patch-src_backend_utils_misc_postgresql.conf.sample"
+      },
+      {
+        "path": "databases/postgresql18-server/files/pkg-message-client.in",
+        "git_blob": "bb0ecefef6962046c32799ade4e64143a3d26893",
+        "sha256": "a34344792397774cb9b08828e1cf611a31a7549c95250cede07fa71618a43421",
+        "bytes": 869,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/pkg-message-client.in"
+      },
+      {
+        "path": "databases/postgresql18-server/files/pkg-message-contrib.in",
+        "git_blob": "006f700a3ae1bcb55cd18fdad9fda5494aaad4e6",
+        "sha256": "a7c8c5b10e2de8e5b0d8eb48017bd153e85a75c4ad47247b71edb0841faa937e",
+        "bytes": 157,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/pkg-message-contrib.in"
+      },
+      {
+        "path": "databases/postgresql18-server/files/pkg-message-plperl.in",
+        "git_blob": "dbda7daff5c2ff659a3bc8eb997dfe3f89161a0a",
+        "sha256": "484067a56dadbb11e83bc838846b12ae2a58ef483760b216796218ac6c1b7b65",
+        "bytes": 228,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/pkg-message-plperl.in"
+      },
+      {
+        "path": "databases/postgresql18-server/files/pkg-message-plpython.in",
+        "git_blob": "3bd80d73d1772bc13b52ff9cc696a5bc71cb6946",
+        "sha256": "5005e81e652b8a228a917a1f9d532de16270cae6a2ca55873db8ed1dadd721b9",
+        "bytes": 221,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/pkg-message-plpython.in"
+      },
+      {
+        "path": "databases/postgresql18-server/files/pkg-message-pltcl.in",
+        "git_blob": "c1776f7d6fb38251e47d80f96801b2bee4e838a3",
+        "sha256": "fba43e3702ec0faedec1695c889f981e0fb1bc1dc9c37e8bd46aa871a9674fe1",
+        "bytes": 224,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/pkg-message-pltcl.in"
+      },
+      {
+        "path": "databases/postgresql18-server/files/pkg-message-server.in",
+        "git_blob": "03eee1b31117161aad24458a55e5655a9ae759bc",
+        "sha256": "765064c9a61e9f23a023cb4a3729ef84067d135c1d9826ce5dfbd8c483cd7815",
+        "bytes": 2562,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/pkg-message-server.in"
+      },
+      {
+        "path": "databases/postgresql18-server/files/pkgIndex.tcl.in",
+        "git_blob": "bd8329b15c69ee9a368c309a2a0a7b9eb490f46a",
+        "sha256": "0afe304c39f0e5eec261a167e78f3da8e7c90e6da96c1e5c98bfdc8baa1867d5",
+        "bytes": 222,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/pkgIndex.tcl.in"
+      },
+      {
+        "path": "databases/postgresql18-server/files/postgresql.in",
+        "git_blob": "3227deee0b5d11cd950d78e36e01807ad8cd390b",
+        "sha256": "baa1539aeb933dd9d3514272a7dcafa007cdcb8edf1a92f5613e5ea99be6cbb5",
+        "bytes": 3677,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/files/postgresql.in"
+      },
+      {
+        "path": "databases/postgresql18-server/pkg-descr",
+        "git_blob": "cbef6ffab2d89230439d0a10c9fc530cc64f7c16",
+        "sha256": "cabf61668682e0b03d81d6d0597c7806c9a745317b9023f6f7a0a6ae9e945a12",
+        "bytes": 1238,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/pkg-descr"
+      },
+      {
+        "path": "databases/postgresql18-server/pkg-install-server",
+        "git_blob": "94486e0dff98a458e8a7c2ca4c9dec025126caa2",
+        "sha256": "4b1fe6b428c7be18c639f35c52c0dd530eb1fabc4e82720fffefa2556bf36c98",
+        "bytes": 482,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/pkg-install-server"
+      },
+      {
+        "path": "databases/postgresql18-server/pkg-plist-client",
+        "git_blob": "4cbbf5f80ade6ccf74f5868230eff8c1737b3a1e",
+        "sha256": "9c1de6685c817e7cc3c17983a59b4b691b481d571aa945b91d5a8a52833c496d",
+        "bytes": 63171,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/pkg-plist-client"
+      },
+      {
+        "path": "databases/postgresql18-server/pkg-plist-contrib",
+        "git_blob": "1948ec6af6d1563f9bfb52d5edc3f31188b26dd0",
+        "sha256": "79a3aa09fb151f5a8173263e39bf2f7864bde36919bf8893344efa3c84a3b8fc",
+        "bytes": 11687,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/pkg-plist-contrib"
+      },
+      {
+        "path": "databases/postgresql18-server/pkg-plist-plperl",
+        "git_blob": "67112b25bfb0af99218ed1bb82f3531ffac640cf",
+        "sha256": "4de85840d2acc65af4a8c2df3a0e42ba0f7a17c5c6d45b6edfb9c814cc90650f",
+        "bytes": 936,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/pkg-plist-plperl"
+      },
+      {
+        "path": "databases/postgresql18-server/pkg-plist-plpython",
+        "git_blob": "23631de669b7b5472e49312aa7a3c27796eb79ad",
+        "sha256": "1e95a224d531c011ef57f1faf8145b7cde6cb3a03208c3871f97abc77a14ac5d",
+        "bytes": 1389,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/pkg-plist-plpython"
+      },
+      {
+        "path": "databases/postgresql18-server/pkg-plist-pltcl",
+        "git_blob": "05cf5edaac031265fcc0bdba702af7ef69ed98f2",
+        "sha256": "5cf494ba3415422d00058534ebe8806fd5f83373a208edc4bb5f3e614c6d8621",
+        "bytes": 197,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/pkg-plist-pltcl"
+      },
+      {
+        "path": "databases/postgresql18-server/pkg-plist-server",
+        "git_blob": "4cbb5f4b2bdd9ba56c30e22c65f49749b319d0f2",
+        "sha256": "3b2421fc469fa2691b37715bd1907ef9be65e753aad5089da0460b73c646e05b",
+        "bytes": 98650,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/pkg-plist-server"
+      },
+      {
+        "path": "databases/postgresql18-client/Makefile",
+        "git_blob": "a8997543b326dd5676be1b7b13fbe4ff053f29fd",
+        "sha256": "ffd5a6d5e17650a47821c4894becc691e18c9018d48ce3d692632e1a6b1d0384",
+        "bytes": 791,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-client/Makefile"
+      },
+      {
+        "path": "databases/postgresql19-server/Makefile",
+        "git_blob": "815a1315851d63ef4212b0ca79641ae542aad52d",
+        "sha256": "edadbeddfc0f8c86bf53370f90fd86c6b62cfcf63767697fd6f097d2403e92c8",
+        "bytes": 7436,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql19-server/Makefile"
+      }
+    ],
+    "framework_and_transitive_package_lock": "not captured",
+    "intended_server_options_on": [
+      "SSL"
+    ],
+    "intended_client_options_on": [
+      "SSL",
+      "LIBEDIT"
+    ],
+    "effective_native_options_and_package_checksums": "pending",
+    "built_installed_executed": false
+  },
+  "remaining_gates": [
+    "Native FreeBSD package graph, checksums, licenses, advisories and provenance",
+    "Effective build options and pg_config/ldd receipt",
+    "Peer auth, runtime/migrator privileges, path permissions and removal probe",
+    "Reviewed exact schema/envelope/config/CLI manifest before first writes",
+    "Actual backend reachability/advisory scan at implementation"
+  ]
+}
