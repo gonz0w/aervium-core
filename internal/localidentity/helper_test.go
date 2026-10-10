@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"os/signal"
 	"reflect"
 	"strconv"
 	"strings"
@@ -291,47 +292,62 @@ func TestHelperConcurrentSequence(t *testing.T) {
 }
 
 func TestHelperInheritedPipeShutdown(t *testing.T) {
-	e, commands, _ := helperFixture(t, "held-pipe")
-	makeCommand := e.command
-	pidPath := t.TempDir() + "/synthetic-pipe-owner.pid"
-	e.command = func(ctx context.Context, args []string) *exec.Cmd {
-		cmd := makeCommand(ctx, args)
-		cmd.Args = append(cmd.Args, pidPath)
-		return cmd
+	for _, mode := range []string{"held-pipe", "held-pipe-nonzero"} {
+		t.Run(mode, func(t *testing.T) {
+			e, commands, _ := helperFixture(t, "held-pipe")
+			makeCommand := e.command
+			pidPath := t.TempDir() + "/synthetic-pipe-owner.pid"
+			e.command = func(ctx context.Context, args []string) *exec.Cmd {
+				cmd := makeCommand(ctx, args)
+				cmd.Args = append(cmd.Args, pidPath)
+				return cmd
+			}
+			// This test-only forked pipe owner is explicitly removed by the fixture
+			// owner. Product getent never receives a command/PID/path override.
+			defer func() {
+				b, err := os.ReadFile(pidPath) // #nosec G304 -- private synthetic PID fixture only.
+				if err != nil {
+					t.Fatal("pipe owner provenance missing")
+				}
+				pid, err := strconv.Atoi(string(b))
+				if err != nil || pid <= 0 {
+					t.Fatal("invalid synthetic pipe owner")
+				}
+				process, err := os.FindProcess(pid)
+				if err != nil {
+					t.Fatal("synthetic process unavailable")
+				}
+				_ = process.Kill()
+				deadline := time.Now().Add(2 * time.Second)
+				for process.Signal(syscall.Signal(0)) == nil && time.Now().Before(deadline) {
+					time.Sleep(10 * time.Millisecond)
+				}
+				if process.Signal(syscall.Signal(0)) == nil {
+					t.Fatal("synthetic pipe owner remains")
+				}
+			}()
+			o, err := e.observe(context.Background(), fixturePlan(t))
+			if err != errHelperShutdown || len(*commands) != 1 || !e.unusable || e.pending != nil {
+				t.Fatal("unqualified pipe owner did not require shutdown")
+			}
+			assertEmptyHelperResult(t, o)
+			assertHelperReaped(t, *commands)
+			if _, err := e.observe(context.Background(), fixturePlan(t)); err != errHelper || len(*commands) != 1 {
+				t.Fatal("pipe failure engine reused")
+			}
+		})
 	}
-	// This test-only forked pipe owner is explicitly removed by the fixture
-	// owner. Product getent never receives a command/PID/path override.
-	defer func() {
-		b, err := os.ReadFile(pidPath) // #nosec G304 -- private synthetic PID fixture only.
-		if err != nil {
-			t.Fatal("pipe owner provenance missing")
-		}
-		pid, err := strconv.Atoi(string(b))
-		if err != nil || pid <= 0 {
-			t.Fatal("invalid synthetic pipe owner")
-		}
-		process, err := os.FindProcess(pid)
-		if err != nil {
-			t.Fatal("synthetic process unavailable")
-		}
-		_ = process.Kill()
-		deadline := time.Now().Add(2 * time.Second)
-		for process.Signal(syscall.Signal(0)) == nil && time.Now().Before(deadline) {
-			time.Sleep(10 * time.Millisecond)
-		}
-		if process.Signal(syscall.Signal(0)) == nil {
-			t.Fatal("synthetic pipe owner remains")
-		}
-	}()
-	o, err := e.observe(context.Background(), fixturePlan(t))
-	if err != errHelperShutdown || len(*commands) != 1 || !e.unusable || e.pending != nil {
-		t.Fatal("unqualified pipe owner did not require shutdown")
+}
+
+func TestHelperFailedWaitShutdown(t *testing.T) {
+	// Isolate SIGCHLD disposition from the parent test process. SIG_IGN makes
+	// the kernel reap the synthetic helper, so Wait cannot return an exit state.
+	e, commands, _ := helperFixture(t, "failed-wait-controller")
+	b, err := e.execute(context.Background(), []string{"passwd"}, time.Now().Add(helperBudget), helperCleanupReserve)
+	if err != nil || len(b) != 0 || len(*commands) != 1 {
+		t.Fatal("actual wait-error shutdown fixture failed")
 	}
-	assertEmptyHelperResult(t, o)
 	assertHelperReaped(t, *commands)
-	if _, err := e.observe(context.Background(), fixturePlan(t)); err != errHelper || len(*commands) != 1 {
-		t.Fatal("pipe failure engine reused")
-	}
 }
 
 func TestHelperChild(t *testing.T) {
@@ -361,13 +377,26 @@ func TestHelperChild(t *testing.T) {
 		os.Exit(94)
 	}
 	out := observation(fixtureObservations(), slot)
+	if mode == "failed-wait-controller" {
+		signal.Ignore(syscall.SIGCHLD)
+		e, commands, _ := helperFixture(t, "positive")
+		o, err := e.observe(context.Background(), fixturePlan(t))
+		if err != errHelperShutdown || len(*commands) != 1 || (*commands)[0].ProcessState != nil || e.pending != nil || !e.unusable {
+			syscall.Exit(111)
+		}
+		assertEmptyHelperResult(t, o)
+		if _, err := e.observe(context.Background(), fixturePlan(t)); err != errHelper || len(*commands) != 1 {
+			syscall.Exit(112)
+		}
+		syscall.Exit(0)
+	}
 	if mode == "reject-"+strconv.Itoa(slot) {
 		out = nil
 	}
 	switch mode {
 	case "hold-pipe":
 		time.Sleep(3 * time.Second)
-	case "held-pipe":
+	case "held-pipe", "held-pipe-nonzero":
 		if len(os.Args) != index+4 {
 			os.Exit(97)
 		}
@@ -414,6 +443,9 @@ func TestHelperChild(t *testing.T) {
 		time.Sleep(3 * time.Second)
 	case "slow":
 		time.Sleep(100 * time.Millisecond)
+	}
+	if mode == "held-pipe-nonzero" {
+		syscall.Exit(17)
 	}
 	if _, err := os.Stdout.Write(out); err != nil {
 		os.Exit(96)

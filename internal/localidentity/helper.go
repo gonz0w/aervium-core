@@ -166,7 +166,7 @@ func (e *helperExecutor) execute(ctx context.Context, args []string, deadline ti
 			// A child that exits while inherited pipes remain open has an
 			// unqualified pipe owner. Closing readers is not evidence that
 			// every process is gone. Treat WaitDelay as terminal shutdown.
-			done <- helperResult{shutdown: errors.Is(err, exec.ErrWaitDelay)}
+			done <- helperResult{shutdown: cmd.ProcessState == nil || out.interrupted || diagnostic.interrupted || errors.Is(err, exec.ErrWaitDelay)}
 		}
 	}()
 	cleanup := time.NewTimer(max(time.Duration(0), time.Until(deadline)))
@@ -192,10 +192,31 @@ func (e *helperExecutor) execute(ctx context.Context, args []string, deadline ti
 // One writer per stream, read only after Wait. Storage never exceeds the cap;
 // the first over-limit write cancels the child rather than draining indefinitely.
 type helperBuffer struct {
-	bytes    []byte
-	limit    int
-	exceeded bool
-	cancel   context.CancelFunc
+	bytes       []byte
+	limit       int
+	exceeded    bool
+	interrupted bool
+	cancel      context.CancelFunc
+}
+
+// Cmd.Wait preserves an earlier exit error over ErrWaitDelay. Track actual
+// reader errors too, so nonzero exit cannot hide forced pipe-reader cleanup.
+// The Writer wrapper prevents recursive selection of this ReadFrom method.
+func (b *helperBuffer) ReadFrom(r io.Reader) (int64, error) {
+	return io.Copy(struct{ io.Writer }{b}, helperPipeReader{r, b})
+}
+
+type helperPipeReader struct {
+	io.Reader
+	buffer *helperBuffer
+}
+
+func (r helperPipeReader) Read(p []byte) (int, error) {
+	n, err := r.Reader.Read(p)
+	if err != nil && !errors.Is(err, io.EOF) {
+		r.buffer.interrupted = true
+	}
+	return n, err
 }
 
 func (b *helperBuffer) Write(p []byte) (int, error) {

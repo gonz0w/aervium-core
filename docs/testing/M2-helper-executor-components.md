@@ -34,6 +34,9 @@ returns the distinct fixed **process shutdown required** error, with no reusable
 engine. An inherited pipe remaining open after child exit also requires shutdown:
 closing its readers does not prove the pipe owner is gone. Tests explicitly remove
 their synthetic pipe owner and release their blocked cancellation fixture.
+Missing process state after `Wait` also mandates shutdown. The stream adapters
+track reader errors separately because Go preserves an earlier exit error over
+`ErrWaitDelay`; a nonzero exit must not hide forced pipe cleanup.
 This component reports the mandatory shutdown condition; it does not yet supply
 a service supervisor, terminate the application or grant operation authority.
 
@@ -47,7 +50,8 @@ a service supervisor, terminate the application or grant operation authority.
 | `TestHelperInvalidAndSpawnFailure` | Nil/zero objects/callbacks, canceled/expired context, invalid test budget, absent child and spawn failure; no result/retry |
 | `TestHelperUnconfirmedCleanup` | Deterministically blocked test cancellation crosses the cleanup deadline, mandates shutdown and cannot reuse the engine; fixture then confirms cleanup |
 | `TestHelperConcurrentSequence` | A second invocation cannot start while the first owns the engine |
-| `TestHelperInheritedPipeShutdown` | Child exit with a forked test pipe owner rejects after bounded reader cleanup and mandates shutdown; fixture separately kills/confirms removal of its pipe owner |
+| `TestHelperInheritedPipeShutdown` | Zero/nonzero child exits with a forked test pipe owner require shutdown after bounded reader cleanup, including cleanup errors masked by exit failure; fixture separately removes its pipe owner |
+| `TestHelperFailedWaitShutdown` | Isolated child controller ignores SIGCHLD so the kernel automatically reaps its helper; actual `Wait` error/no exit state mandates shutdown and prohibits reuse |
 | `TestNativeHelperRoles` / `TestNativeHelperRoleChild` | Actual numeric non-root writer/migrator credentials before every synthetic child and after the sequence; native root policy rejects before spawning |
 
 The [native receipt](M2-helper-executor-native-receipt-2026-10-10.json) binds
