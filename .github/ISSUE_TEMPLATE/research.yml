@@ -1,29 +1,52 @@
-name: Research / spike
-description: Time-box a technical question before design
-title: "research(<scope>): "
-labels: ["kind/research"]
+name: Research task
+description: Propose bounded research before design or dependency admission.
+title: "[Research]: "
+labels: ["status:backlog", "type:research", "priority:P2"]
 body:
-  - type: textarea
-    id: question
+  - type: markdown
     attributes:
-      label: Question
-      description: What decision or unknown are we trying to resolve?
-    validations:
-      required: true
-  - type: textarea
-    id: artifacts
-    attributes:
-      label: Reference artifacts / versions
-      description: OS, AWS model, tool, dependency versions to investigate.
-  - type: input
-    id: timebox
-    attributes:
-      label: Time box
-      placeholder: e.g. 1 day
-    validations:
-      required: true
+      value: |
+        Reuse an existing tracker where possible. Triage must set the actual type/priority, one workflow status, milestone, native parent/blockers and shared Project fields. No secrets, private inventories or customer captures. Confidential security reports: admin@fungalo.co.
   - type: textarea
     id: outcome
     attributes:
-      label: Expected output
-      description: Research note, ADR recommendation, benchmark, or prototype evidence.
+      label: Outcome
+      description: Describe one concrete outcome in this repository; include proposed work kind and owning phase.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance
+      description: Observable checklist criteria and the relevant evidence required for this issue's closure.
+      placeholder: "- [ ] Observable result and evidence"
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Design and requirements
+      description: Stable requirement IDs and authoritative Git PRD/EDD/Test Design, contract and ADR links. Identify reviews/IDs still needed.
+    validations:
+      required: true
+  - type: textarea
+    id: relationships
+    attributes:
+      label: Relationships
+      description: Parent acceptance gate, blocking issue URLs and proposed existing M0–M16 phase. Triage must add native sub-issue/blocked-by edges.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Existing evidence
+      description: Merged PRs and exact-candidate receipts, with failed/skipped/historical limits. Say none when unavailable; planned checks are not passes.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Tracking scope
+      description: Boundaries, exclusions and remaining work. Components do not close broader native/integration/browser/performance/release gates.
+    validations:
+      required: true

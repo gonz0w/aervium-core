@@ -101,3 +101,10 @@ Proceed only from demonstrated demand and stable prerequisites:
 - M14 SQS/SNS/EventBridge + Valkey/ElastiCache.
 - M15 CloudFormation/API Gateway/Step Functions/ACM/account hierarchy/billing breadth.
 - M16 Linux guest compatibility islands for EKS/ECS/Fargate/Lambda-like products.
+
+## Live work tracking
+
+Use the [stable GitHub roadmap index](github-roadmap-index.md) and
+[shared private Project](https://github.com/users/gonz0w/projects/4) for live status,
+priority and native dependencies. This document retains capability sequencing
+and requirements; detailed implementation slices are reviewed at phase entry.

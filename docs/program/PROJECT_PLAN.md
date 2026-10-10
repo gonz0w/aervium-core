@@ -177,3 +177,10 @@ The platform becomes compelling when all of the following are true:
 - Core hosts are FreeBSD/OpenBSD and Linux remains an explicit guest compatibility tier.
 - Operators can understand the failure path without a large orchestration framework.
 - Every release is tested, attributable, auditable, rollback-aware, and accompanied by provenance/SBOM information.
+
+## Live work tracking
+
+Use the [stable GitHub roadmap index](../milestones/github-roadmap-index.md) and
+[shared private Project](https://github.com/users/gonz0w/projects/4) for live status,
+priority and native dependencies. This document retains capability sequencing
+and requirements; detailed implementation slices are reviewed at phase entry.

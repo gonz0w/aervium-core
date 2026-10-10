@@ -121,3 +121,9 @@ for security-sensitive work when the team permits it.
 When squash-merging, preserve contributor DCO trailers and include the final
 maintainer author's `Signed-off-by` trailer in the squash commit message. The
 PR body includes that trailer for these bootstrap follow-up changes.
+
+## Live work tracking
+
+Use the [GitHub workflow](github-workflow.md) for issue-driven pickup, cross-repository
+relationships and manual Project status synchronization. This preserves the signed
+DCO, Conventional Commit, release-tag and solo-review standards above.

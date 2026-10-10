@@ -44,9 +44,9 @@ On 2026-10-01 the maintainer selected:
 - Core's [native smoke run](https://github.com/gonz0w/aervium-core/actions/runs/36879331907)
   passed on FreeBSD 15.1 and OpenBSD 7.9. This proves native shell/hook behavior
   only; [lab requirements](../testing/lab-gate.md) define later product gates.
-- [M1 research issue](https://github.com/gonz0w/aervium-core/issues/1) is ready and
-  unblocked. Its [initial reference snapshot](../research/M1-compatibility-identity/manifest.md)
-  is captured; research and design remain in progress.
+- The initial [M1 handoff](https://github.com/gonz0w/aervium-core/issues/1) and
+  [reference snapshot](../research/M1-compatibility-identity/manifest.md) were captured.
+  That issue now retains the acceptance umbrella; live status belongs to GitHub.
 
 ## Maintainer review and closure
 
@@ -70,5 +70,6 @@ the pre-review status snapshots in the Console and Conformance repositories.
 - Physical lab access/hardware, AWS reference resources, product binaries, release
   attestations, and SBOM generation belong to the relevant later milestone gates.
 
-M0 has exited. M1 starts with research; production implementation still needs its own
-approved PRD, EDD, and Test Design Document.
+M0 exited at this historical checkpoint. Subsequent work uses the
+[stable GitHub roadmap index](../milestones/github-roadmap-index.md); this receipt
+is not a current progress queue or acceptance of later implementation.

@@ -1,0 +1,365 @@
+# GitHub roadmap index
+
+Live status, priorities and dependencies belong to the [shared private Project](https://github.com/users/gonz0w/projects/4)
+and linked issues. The [canonical workflow](../engineering/github-workflow.md)
+defines pickup, manual synchronization and evidence-based closure.
+
+The [capability roadmap](ROADMAP.md), [program plan](../program/PROJECT_PLAN.md),
+[dependency map](DEPENDENCY_MAP.md), approved designs/contracts/ADRs/Test Designs
+and candidate receipts remain authoritative in Git. These stable links are not a
+duplicate progress checklist. Milestones have no delivery dates.
+
+## Coordinating capability gates
+
+| Phase | Core gate | Core milestone | Console milestone | Conformance milestone |
+| --- | --- | --- | --- | --- |
+| M0 — Repository and Engineering Foundation | [M0 acceptance gate: repository and engineering foundation](https://github.com/gonz0w/aervium-core/issues/102) | [Core](https://github.com/gonz0w/aervium-core/milestone/1) | [Console](https://github.com/gonz0w/aervium-console/milestone/1) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/1) |
+| M1 — Compatibility Spine and Identity | [M1 acceptance gate: compatibility spine and identity](https://github.com/gonz0w/aervium-core/issues/1) | [Core](https://github.com/gonz0w/aervium-core/milestone/2) | [Console](https://github.com/gonz0w/aervium-console/milestone/2) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/2) |
+| M2 — Bootstrap Control Plane | [M2 acceptance gate: bootstrap control plane](https://github.com/gonz0w/aervium-core/issues/104) | [Core](https://github.com/gonz0w/aervium-core/milestone/3) | [Console](https://github.com/gonz0w/aervium-console/milestone/3) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/3) |
+| M3 — VPC/Network Foundation | [M3 acceptance gate: VPC/Network Foundation](https://github.com/gonz0w/aervium-core/issues/121) | [Core](https://github.com/gonz0w/aervium-core/milestone/4) | [Console](https://github.com/gonz0w/aervium-console/milestone/4) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/4) |
+| M4 — EC2/AMI Compute | [M4 acceptance gate: EC2/AMI Compute](https://github.com/gonz0w/aervium-core/issues/123) | [Core](https://github.com/gonz0w/aervium-core/milestone/5) | [Console](https://github.com/gonz0w/aervium-console/milestone/5) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/5) |
+| M5 — EBS/Snapshots | [M5 acceptance gate: EBS/Snapshots](https://github.com/gonz0w/aervium-core/issues/125) | [Core](https://github.com/gonz0w/aervium-core/milestone/6) | [Console](https://github.com/gonz0w/aervium-console/milestone/6) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/6) |
+| M6 — S3/Object Service | [M6 acceptance gate: S3/Object Service](https://github.com/gonz0w/aervium-core/issues/127) | [Core](https://github.com/gonz0w/aervium-core/milestone/7) | [Console](https://github.com/gonz0w/aervium-console/milestone/7) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/7) |
+| M7 — Route 53 and ELBv2 | [M7 acceptance gate: Route 53 and ELBv2](https://github.com/gonz0w/aervium-core/issues/129) | [Core](https://github.com/gonz0w/aervium-core/milestone/8) | [Console](https://github.com/gonz0w/aervium-console/milestone/8) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/8) |
+| M8 — Self-hosted Console v1 | [M8 acceptance gate: Self-hosted Console v1](https://github.com/gonz0w/aervium-core/issues/131) | [Core](https://github.com/gonz0w/aervium-core/milestone/9) | [Console](https://github.com/gonz0w/aervium-console/milestone/9) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/9) |
+| M9 — Observability and Audit | [M9 acceptance gate: Observability and Audit](https://github.com/gonz0w/aervium-core/issues/133) | [Core](https://github.com/gonz0w/aervium-core/milestone/10) | [Console](https://github.com/gonz0w/aervium-console/milestone/10) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/10) |
+| M10 — HA, Recovery and Auto Scaling | [M10 acceptance gate: HA, Recovery and Auto Scaling](https://github.com/gonz0w/aervium-core/issues/135) | [Core](https://github.com/gonz0w/aervium-core/milestone/11) | [Console](https://github.com/gonz0w/aervium-console/milestone/11) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/11) |
+| M11 — EFS | [M11 acceptance gate: EFS](https://github.com/gonz0w/aervium-core/issues/137) | [Core](https://github.com/gonz0w/aervium-core/milestone/12) | [Console](https://github.com/gonz0w/aervium-console/milestone/12) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/12) |
+| M12 — KMS/Secrets/Parameter Store | [M12 acceptance gate: KMS/Secrets/Parameter Store](https://github.com/gonz0w/aervium-core/issues/139) | [Core](https://github.com/gonz0w/aervium-core/milestone/13) | [Console](https://github.com/gonz0w/aervium-console/milestone/13) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/13) |
+| M13 — RDS | [M13 acceptance gate: RDS](https://github.com/gonz0w/aervium-core/issues/141) | [Core](https://github.com/gonz0w/aervium-core/milestone/14) | [Console](https://github.com/gonz0w/aervium-console/milestone/14) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/14) |
+| M14 — Queues/Cache/Events | [M14 acceptance gate: Queues/Cache/Events](https://github.com/gonz0w/aervium-core/issues/143) | [Core](https://github.com/gonz0w/aervium-core/milestone/15) | [Console](https://github.com/gonz0w/aervium-console/milestone/15) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/15) |
+| M15 — Ecosystem Breadth | [M15 acceptance gate: Ecosystem Breadth](https://github.com/gonz0w/aervium-core/issues/145) | [Core](https://github.com/gonz0w/aervium-core/milestone/16) | [Console](https://github.com/gonz0w/aervium-console/milestone/16) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/16) |
+| M16 — Linux Compatibility Islands | [M16 acceptance gate: Linux Compatibility Islands](https://github.com/gonz0w/aervium-core/issues/147) | [Core](https://github.com/gonz0w/aervium-core/milestone/17) | [Console](https://github.com/gonz0w/aervium-console/milestone/17) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/17) |
+
+M0 closure is historical and retains unavailable private security controls.
+Core #1 is the original M1 umbrella, not a new duplicate. Selected C0 preview
+evidence does not accept M1/C1/C2. M2's limited durable first slice is admitted
+under ADR-0002 while broader M2 and M1 acceptance remain separate.
+
+AWS work and dedicated native AMD64 measured performance remain deferred.
+Console's C0–C3 are UI planning tracks, not platform compatibility levels.
+Uncommitted local dashboard drafts are not adopted by this migration.
+
+## Scoped outcome links
+
+### M0 — Repository and Engineering Foundation
+
+**Core**
+
+- [M0 evidence: core foundation review](https://github.com/gonz0w/aervium-core/issues/103)
+
+**Console**
+
+- [M0 evidence: console foundation review](https://github.com/gonz0w/aervium-console/issues/10)
+
+**Conformance**
+
+- [M0 evidence: conformance foundation review](https://github.com/gonz0w/aervium-conformance/issues/114)
+
+
+### M1 — Compatibility Spine and Identity
+
+**Core**
+
+- [ci: focus routine regressions and batch full checkpoints](https://github.com/gonz0w/aervium-core/issues/51)
+- [ci: move verification to local compute](https://github.com/gonz0w/aervium-core/issues/48)
+- [ci: prevent background Git maintenance during fixture cleanup](https://github.com/gonz0w/aervium-core/issues/40)
+- [test(performance): measure the M1 FreeBSD release budget](https://github.com/gonz0w/aervium-core/issues/19)
+- [test(release): record extended fuzz acceptance](https://github.com/gonz0w/aervium-core/issues/18)
+- [docs(iam): record merged native M1 acceptance evidence](https://github.com/gonz0w/aervium-core/issues/16)
+- [ci: execute M1 product acceptance on native BSD](https://github.com/gonz0w/aervium-core/issues/14)
+- [feat(dev): add bounded M1 operator diagnostics](https://github.com/gonz0w/aervium-core/issues/12)
+- [feat(sts): implement roles trust and temporary sessions](https://github.com/gonz0w/aervium-core/issues/10)
+- [feat(iam): implement users keys and inline policies](https://github.com/gonz0w/aervium-core/issues/8)
+- [feat(sts): implement the signed developer identity probe](https://github.com/gonz0w/aervium-core/issues/5)
+- [M1: select candidate and review release evidence](https://github.com/gonz0w/aervium-core/issues/120)
+
+**Console**
+
+- [ci: move verification to local compute](https://github.com/gonz0w/aervium-console/issues/4)
+- [ci: prevent background Git maintenance during fixture cleanup](https://github.com/gonz0w/aervium-console/issues/2)
+
+**Conformance**
+
+- [test(query): complete all-operation raw GET and POST coverage](https://github.com/gonz0w/aervium-conformance/issues/97)
+- [ci: move verification to local compute](https://github.com/gonz0w/aervium-conformance/issues/53)
+- [test(iam): complete role policy pagination coverage](https://github.com/gonz0w/aervium-conformance/issues/50)
+- [test(iam): complete user policy pagination coverage](https://github.com/gonz0w/aervium-conformance/issues/48)
+- [test(iam): exercise role replacement between ListRoles pages](https://github.com/gonz0w/aervium-conformance/issues/45)
+- [test(iam): cover complete ListRoles SDK pagination](https://github.com/gonz0w/aervium-conformance/issues/43)
+- [ci: prevent background Git maintenance during fixture cleanup](https://github.com/gonz0w/aervium-conformance/issues/41)
+- [test(cli): run the two pinned M1 client workflows](https://github.com/gonz0w/aervium-conformance/issues/21)
+- [test(reference): prepare the bounded M1 AWS comparison](https://github.com/gonz0w/aervium-conformance/issues/20)
+- [test(recovery): cover lost-response mutation outcomes](https://github.com/gonz0w/aervium-conformance/issues/19)
+- [test(isolation): compare independent identity fixtures](https://github.com/gonz0w/aervium-conformance/issues/18)
+- [test(operator): prove process reset and fail-closed startup](https://github.com/gonz0w/aervium-conformance/issues/17)
+- [research(cli): verify installer and record dependency review gaps](https://github.com/gonz0w/aervium-conformance/issues/15)
+- [fix(native): use safe identifiers for endpoint rejection subtests](https://github.com/gonz0w/aervium-conformance/issues/13)
+- [ci: execute native BSD SDK and operator acceptance](https://github.com/gonz0w/aervium-conformance/issues/11)
+- [test(dev): verify M1 operator diagnostics and audit redaction](https://github.com/gonz0w/aervium-conformance/issues/9)
+- [test(sts): cover role trust and temporary session lifecycle](https://github.com/gonz0w/aervium-conformance/issues/7)
+- [test(iam): cover users keys and inline policies](https://github.com/gonz0w/aervium-conformance/issues/5)
+- [test(sts): add the independent developer identity probe](https://github.com/gonz0w/aervium-conformance/issues/2)
+- [M1: record maintainer local preview testing](https://github.com/gonz0w/aervium-conformance/issues/117)
+
+
+### M2 — Bootstrap Control Plane
+
+**Core**
+
+- [test: qualify installed FreeBSD identity helper](https://github.com/gonz0w/aervium-core/issues/100)
+- [M2: bound sequential libc helper observation and cleanup](https://github.com/gonz0w/aervium-core/issues/98)
+- [feat: retain M2 registry and helper source custody](https://github.com/gonz0w/aervium-core/issues/96)
+- [feat: capture native M2 kernel credentials](https://github.com/gonz0w/aervium-core/issues/94)
+- [Implement isolated M2 local identity inventory and policy checks](https://github.com/gonz0w/aervium-core/issues/92)
+- [Define the M2 local identity and group admission boundary](https://github.com/gonz0w/aervium-core/issues/90)
+- [feat: qualify read-only native configuration custody](https://github.com/gonz0w/aervium-core/issues/88)
+- [feat: implement isolated durable configuration admission](https://github.com/gonz0w/aervium-core/issues/86)
+- [Review M2 durable configuration and target ownership contract](https://github.com/gonz0w/aervium-core/issues/84)
+- [Qualify read-only FreeBSD wrapping-key file custody](https://github.com/gonz0w/aervium-core/issues/82)
+- [Implement admitted v1 key-ring parsing and envelope decryption](https://github.com/gonz0w/aervium-core/issues/80)
+- [Admit M2 wrapping-key and encrypted-envelope formats before writes](https://github.com/gonz0w/aervium-core/issues/78)
+- [Review Python development tooling against CVE-2025-15367](https://github.com/gonz0w/aervium-core/issues/76)
+- [Complete native PostgreSQL dependency admission in an isolated FreeBSD lab](https://github.com/gonz0w/aervium-core/issues/75)
+- [Record M2 design approval and source dependency admission](https://github.com/gonz0w/aervium-core/issues/73)
+- [design(m2): review durable identity bootstrap and limited entry](https://github.com/gonz0w/aervium-core/issues/71)
+- [research(m2): review initial durable identity and bootstrap evidence](https://github.com/gonz0w/aervium-core/issues/69)
+- [M2 first-slice acceptance: durable identity and bootstrap](https://github.com/gonz0w/aervium-core/issues/105)
+- [M2: Integrate live local identity custody](https://github.com/gonz0w/aervium-core/issues/106)
+- [M2: Retain configuration and wrapping-key custody](https://github.com/gonz0w/aervium-core/issues/107)
+- [M2: Qualify native target separation and PGDATA binding](https://github.com/gonz0w/aervium-core/issues/108)
+- [M2: Implement environment and PostgreSQL ownership guards](https://github.com/gonz0w/aervium-core/issues/109)
+- [M2: Admit initial durable schema and typed payloads](https://github.com/gonz0w/aervium-core/issues/110)
+- [M2: Admit offline provisioning and runtime operator contracts](https://github.com/gonz0w/aervium-core/issues/111)
+- [M2: Implement durable state and atomic audit admission](https://github.com/gonz0w/aervium-core/issues/112)
+- [M2: Deliver explicit offline provisioning](https://github.com/gonz0w/aervium-core/issues/113)
+- [M2: Deliver durable restart and public adapter integration](https://github.com/gonz0w/aervium-core/issues/114)
+- [M2: Deliver bounded durable audit export](https://github.com/gonz0w/aervium-core/issues/115)
+- [M2: Admit backup, restore and rotation formats](https://github.com/gonz0w/aervium-core/issues/116)
+- [M2: Deliver isolated backup and fresh-authority restore](https://github.com/gonz0w/aervium-core/issues/117)
+- [M2: Deliver recoverable offline key rotation](https://github.com/gonz0w/aervium-core/issues/118)
+- [M2: Qualify durable upgrade and rollback rejection](https://github.com/gonz0w/aervium-core/issues/119)
+- [docs: adopt issue-driven GitHub roadmap workflow](https://github.com/gonz0w/aervium-core/issues/149)
+
+**Console**
+
+- [docs: adopt issue-driven GitHub roadmap workflow](https://github.com/gonz0w/aervium-console/issues/21)
+- [research: inventory Python advisory reachability in console](https://github.com/gonz0w/aervium-console/issues/22)
+
+**Conformance**
+
+- [M2 acceptance: durable public identity compatibility](https://github.com/gonz0w/aervium-conformance/issues/115)
+- [M2 acceptance: native recovery and operator budgets](https://github.com/gonz0w/aervium-conformance/issues/116)
+- [docs: adopt issue-driven GitHub roadmap workflow](https://github.com/gonz0w/aervium-conformance/issues/132)
+- [research: inventory Python advisory reachability in conformance](https://github.com/gonz0w/aervium-conformance/issues/133)
+
+
+### M3 — VPC/Network Foundation
+
+**Core**
+
+- [M3 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/122)
+
+**Conformance**
+
+- [M3 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/118)
+
+
+### M4 — EC2/AMI Compute
+
+**Core**
+
+- [M4 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/124)
+
+**Conformance**
+
+- [M4 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/119)
+
+
+### M5 — EBS/Snapshots
+
+**Core**
+
+- [M5 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/126)
+
+**Conformance**
+
+- [M5 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/120)
+
+
+### M6 — S3/Object Service
+
+**Core**
+
+- [M6 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/128)
+
+**Conformance**
+
+- [M6 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/121)
+
+
+### M7 — Route 53 and ELBv2
+
+**Core**
+
+- [M7 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/130)
+
+**Conformance**
+
+- [M7 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/122)
+
+
+### M8 — Self-hosted Console v1
+
+**Core**
+
+- [M8 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/132)
+
+**Console**
+
+- [Console C0 research: admit shell, session and read-only identity design](https://github.com/gonz0w/aervium-console/issues/11)
+- [M8 Console research: review self-hosted IaaS workflows](https://github.com/gonz0w/aervium-console/issues/12)
+
+**Conformance**
+
+- [M8 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/123)
+
+
+### M9 — Observability and Audit
+
+**Core**
+
+- [M9 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/134)
+
+**Console**
+
+- [M9 Console research: review operations and observable evidence](https://github.com/gonz0w/aervium-console/issues/13)
+
+**Conformance**
+
+- [M9 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/124)
+
+
+### M10 — HA, Recovery and Auto Scaling
+
+**Core**
+
+- [M10 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/136)
+
+**Console**
+
+- [M10 Console research: review Auto Scaling and recovery](https://github.com/gonz0w/aervium-console/issues/14)
+
+**Conformance**
+
+- [M10 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/125)
+
+
+### M11 — EFS
+
+**Core**
+
+- [M11 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/138)
+
+**Console**
+
+- [M11 Console research: review managed file service](https://github.com/gonz0w/aervium-console/issues/15)
+
+**Conformance**
+
+- [M11 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/126)
+
+
+### M12 — KMS/Secrets/Parameter Store
+
+**Core**
+
+- [M12 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/140)
+
+**Console**
+
+- [M12 Console research: review secret management](https://github.com/gonz0w/aervium-console/issues/16)
+
+**Conformance**
+
+- [M12 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/127)
+
+
+### M13 — RDS
+
+**Core**
+
+- [M13 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/142)
+
+**Console**
+
+- [M13 Console research: review managed databases](https://github.com/gonz0w/aervium-console/issues/17)
+
+**Conformance**
+
+- [M13 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/128)
+
+
+### M14 — Queues/Cache/Events
+
+**Core**
+
+- [M14 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/144)
+
+**Console**
+
+- [M14 Console research: review queues/cache/events](https://github.com/gonz0w/aervium-console/issues/18)
+
+**Conformance**
+
+- [M14 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/129)
+
+
+### M15 — Ecosystem Breadth
+
+**Core**
+
+- [M15 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/146)
+
+**Console**
+
+- [M15 Console research: review ecosystem and account workflows](https://github.com/gonz0w/aervium-console/issues/19)
+
+**Conformance**
+
+- [M15 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/130)
+
+
+### M16 — Linux Compatibility Islands
+
+**Core**
+
+- [M16 research: review capability entry and implementation slices](https://github.com/gonz0w/aervium-core/issues/148)
+
+**Console**
+
+- [M16 Console research: review Linux guest services](https://github.com/gonz0w/aervium-console/issues/20)
+
+**Conformance**
+
+- [M16 research: review independent capability qualification plan](https://github.com/gonz0w/aervium-conformance/issues/131)
+
+## Evidence boundaries and maintenance
+
+The [M0 closure receipt](../engineering/bootstrap-status.md),
+[M1 selected local qualification](../testing/M1-patched-local-qualification-2026-10-09.md),
+[M1 compatibility matrix](../compatibility/M1-identity-probe.md) and
+[M2 approved first slice](M2-bootstrap-control-plane/README.md) establish scope.
+Merged isolated M2 byte/native/helper components retain their own receipts; they
+do not qualify live identity lifetime, target/ownership, persistence, restore or
+complete runtime acceptance. Installed-helper PR #101 is still a review candidate
+at migration, not merged evidence. Failed, skipped and historical results remain
+in their Git receipts and preserved issue histories.
+
+Future phase entry issues own bounded research/design outcomes. Requirement IDs
+and executable implementation slices must be reviewed at pickup; the roadmap does
+not invent future operations, APIs or delivery dates. Use native parent/blocker
+relationships in addition to the body links.
+
+See [migration verification](github-roadmap-migration-2026-10-10.md) for the one-time
+audit. Later issue changes are not synchronized back into progress lists in Git.
