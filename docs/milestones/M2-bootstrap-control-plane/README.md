@@ -5,14 +5,18 @@ Status: Approved, 2026-10-10. Owner: @gonz0w.
 Approved by maintainer merge of [Core PR #72](https://github.com/gonz0w/aervium-core/pull/72), 2026-10-10, revision `403b93d408699615ad6d2064ff3969324b7b2a6f`.
 
 Only the durable identity/bootstrap slice is active. Dependency admission is
-accepted; exact format admission remains a prerequisite to product use. The broader M2
+accepted; key-file/envelope v1 byte formats are admitted through
+[Core #79](https://github.com/gonz0w/aervium-core/pull/79), merge
+`23d1aad9b3fb7a0db6514d356aac0156846022ac`. Other persistent formats and
+ownership/reservation integration still require admission. The broader M2
 roadmap and release claims retain their separate gates.
 
 - [PRD: operator outcomes and scope](PRD.md)
 - [EDD: runtime, state and recovery contracts](EDD.md)
 - [TDD: requirement traceability and acceptance gates](TDD.md)
-- [Key-file and envelope v1 admission candidate](key-envelope-format-v1.md)
+- [Admitted key-file and envelope v1 specification](key-envelope-format-v1.md)
 - [Checked synthetic format vectors](key-envelope-vectors-v1.json)
+- [Isolated byte components and remaining acceptance](../../testing/M2-secret-format-components.md)
 - [Research and pinned source evidence](../../program/M2-durable-identity-research.md)
 - [Accepted entry decision](../../adr/0002-m2-limited-entry.md)
 - [Accepted storage/commit decision](../../adr/0003-m2-durable-identity-transactions.md)
@@ -26,8 +30,9 @@ local key file**. Preserve the ephemeral `aervium-dev` command and its reset
 contract. The commit/audit, restore/revocation and bounded implementation sequence
 are approved together. Source/native dependencies are accepted through
 [Core #74](https://github.com/gonz0w/aervium-core/pull/74) and
-[Core #77](https://github.com/gonz0w/aervium-core/pull/77). Exact persistent
-encodings need their remaining admission reviews before use.
+[Core #77](https://github.com/gonz0w/aervium-core/pull/77). Key-file/envelope v1
+encoding admission is recorded above; schema/config/payload/backup formats
+need their remaining admission reviews before use.
 
 This package does not close M1. M1 personal testing has no specific result on
 record; AWS work remains fully deferred and native AMD64 measured performance
@@ -43,8 +48,10 @@ those acceptance items, without waiving them.
    are accepted, including ICU bundled-notice review. PostgreSQL 18.6/pgx v5.11.0
    interoperability, exact packages and the final lab audit have dated evidence;
    host/CI Python tooling remains a separate review.
-3. Review the [exact key-file/envelope candidate](key-envelope-format-v1.md),
-   then implement/test the isolated component. Review initial DDL, typed secret
+3. The [exact key-file/envelope format](key-envelope-format-v1.md) is admitted.
+   Implement/test the isolated byte and native custody components; the
+   [byte implementation](../../testing/M2-secret-format-components.md) has separate
+   regression coverage and open integration gates. Review initial DDL, typed secret
    payloads and config/CLI before offline provisioning; authenticated backup
    formats precede backup/restore use. No durable listener starts implicitly.
 4. Add transactions and durable audit admission, then reuse the existing public
