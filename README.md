@@ -19,7 +19,9 @@ has [isolated byte/lexical coverage](docs/testing/M2-config-components.md). Nati
 read-only native checks. Process/group identity and lifetime ownership, schema,
 CLI delivery and backup gates remain open.
 The [local identity/group lookup contract](docs/milestones/M2-bootstrap-control-plane/local-identity-contract-v1.md)
-is proposed for review before its bounded inventory/helper profile is implemented.
+is admitted through [Core #91](https://github.com/gonz0w/aervium-core/pull/91).
+[Portable inventory/policy/observation components](docs/testing/M2-local-identity-components.md)
+have isolated coverage; native identity/helper and lifetime qualification remain open.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 
@@ -74,7 +76,7 @@ The process prints endpoint metadata and an owner-only temporary bundle path.
 that path. The [support matrix](docs/compatibility/M1-identity-probe.md) records
 current evidence and limitations.
 
-The [release fuzz inventory](docs/testing/release-fuzz.md) maps eleven Core targets
+The [release fuzz inventory](docs/testing/release-fuzz.md) maps thirteen Core targets
 and three Conformance targets to the approved test plan, including the merged
 Query success-envelope validator in Conformance PR #31. The nine then-declared
 targets passed [recorded ten-minute checkpoint runs](docs/testing/M1-release-fuzz-evidence-2026-10-03.md),

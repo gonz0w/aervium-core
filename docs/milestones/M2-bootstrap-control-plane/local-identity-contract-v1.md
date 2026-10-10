@@ -1,11 +1,15 @@
 # M2 local identity and group contract v1
 
-Status: Proposed for maintainer admission, 2026-10-10. Tracks
+Status: Admitted, 2026-10-10, through maintainer merge of
+[Core #91](https://github.com/gonz0w/aervium-core/pull/91), revision
+`6b4bfe23ca89a79a1377cf1c8d670a982a3fe8c0`. Tracks
 [Core #90](https://github.com/gonz0w/aervium-core/issues/90). Refines the admitted
 [configuration/target contract](config-target-contract-v1.md), especially
-M2-CONFIG-002 and M2-OWN-001. This document specifies a candidate local-only
-lookup boundary; it implements nothing and contains no native acceptance claim.
-Maintainer acceptance permits isolated components. Product integration still
+M2-CONFIG-002 and M2-OWN-001. This document specifies the admitted local-only
+lookup boundary and contains no native acceptance claim. The
+[isolated portable components](../../testing/M2-local-identity-components.md)
+implement byte/policy/supplied-observation comparisons. Admission permits
+isolated native components too. Product integration still
 requires native qualification and retained custody/ownership guards.
 
 ## Decision and source basis
@@ -124,7 +128,8 @@ group sets must be exactly their own private primary group plus operator and
 socket. Postgres's set must be exactly its private primary group plus socket.
 Reject extra groups, including wheel/root, rather than accepting a subset.
 Shared control readability grants the migrator no writer-private key/profile
-access. These stricter installation constraints require maintainer admission.
+access. These installation constraints are admitted; native deployment
+qualification remains open.
 
 At an eventual action boundary, use the fixed writer identity for approved
 writer actions and fixed migrator identity only for the reviewed schema action.
@@ -164,7 +169,7 @@ no config bytes or secrets become command syntax.
 Use one cancellation-aware five-second dependency budget for the entire
 observation sequence, not a fresh budget per child. Each stdout is bounded at
 1,048,576 bytes, each stderr at 4,096 bytes; exceeding either cap immediately
-cancels, kills and reaps that child before returning failure. Parse bounded
+cancels, kills and reaps that child before returning failure.
 Keep termination and pipe-reader cleanup inside the same deadline; an
 unconfirmed reap/cleanup admits no subsequent operation or reusable custody
 handle and requires process shutdown. Parse stdout only after confirmed successful exit; suppress all raw output/errors,

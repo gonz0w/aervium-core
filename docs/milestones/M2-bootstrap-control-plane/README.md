@@ -16,8 +16,12 @@ ownership/reservation integration still require admission. The
 isolated from an operator interface. The
 [read-only config custody component](../../testing/M2-control-custody-components.md)
 adds native file-profile checks; process identity/group and lifetime guards remain open.
-The [local identity/group refinement](local-identity-contract-v1.md) is proposed
-for maintainer admission before its new inventory/helper profile is implemented. The broader M2
+The [local identity/group refinement](local-identity-contract-v1.md) is admitted
+through [Core #91](https://github.com/gonz0w/aervium-core/pull/91), merge
+`6b4bfe23ca89a79a1377cf1c8d670a982a3fe8c0`. Its
+[portable components](../../testing/M2-local-identity-components.md) add isolated
+inventory/policy/supplied-observation comparisons; actual native identity and
+helper qualification remain open. The broader M2
 roadmap and release claims retain their separate gates.
 
 - [PRD: operator outcomes and scope](PRD.md)
@@ -29,7 +33,8 @@ roadmap and release claims retain their separate gates.
 - [Read-only native key-file component](../../testing/M2-key-custody-components.md)
 - [Read-only native configuration custody](../../testing/M2-control-custody-components.md)
 - [Admitted configuration and target ownership v1](config-target-contract-v1.md)
-- [Proposed local identity and group v1 refinement](local-identity-contract-v1.md)
+- [Admitted local identity and group v1 refinement](local-identity-contract-v1.md)
+- [Isolated portable local identity components](../../testing/M2-local-identity-components.md)
 - [Canonical synthetic config example](config-target-v1.example.json)
 - [Research and pinned source evidence](../../program/M2-durable-identity-research.md)
 - [Accepted entry decision](../../adr/0002-m2-limited-entry.md)
@@ -70,8 +75,9 @@ those acceptance items, without waiving them.
    `6a6234b4ece5fea5cad99d1967bbb77bf9a4fd44`; its receipt does not admit custody
    lifecycle/startup. The admitted configuration has portable parser and lexical
    separation coverage; the isolated read-only config custody component adds
-   file-profile checks. Admit the exact local identity/group lookup profile, then
-   implement/qualify installed process/group identity,
+   file-profile checks. The local identity/group lookup profile is admitted;
+   isolated portable comparisons have regression coverage. Implement/qualify
+   native installed process/group identity and the bounded helper executor,
    target identities and lifetime ownership guards next. Review initial DDL, typed secret
    payloads and remaining operator/profile contracts before offline provisioning;
    authenticated backup formats precede backup/restore use. No durable listener starts implicitly.

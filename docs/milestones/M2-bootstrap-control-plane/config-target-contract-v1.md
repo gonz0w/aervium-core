@@ -78,11 +78,12 @@ The operator group is dedicated to the writer and migrator; its installed
 membership/primary-group inventory is part of native deployment qualification.
 PostgreSQL and unrelated users must not join it. Root remains a trusted installer.
 
-The [proposed local identity/group refinement](local-identity-contract-v1.md)
+The [admitted local identity/group refinement](local-identity-contract-v1.md)
 specifies complete public inventory, primary-group membership, libc consistency,
 kernel credentials and retained lookup custody. Its stricter installation and
-bounded base-helper profile requires separate maintainer admission and native
-qualification; this admitted contract does not imply those checks exist.
+bounded base-helper profile was admitted through Core #91. The
+[portable components](../../testing/M2-local-identity-components.md) implement
+isolated comparisons; native lookup/helper/custody qualification remains open.
 
 Read config on an inspected no-follow, close-on-exec, nonblocking descriptor
 through retained component descriptors. Before using parsed values, bind the
