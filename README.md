@@ -18,6 +18,8 @@ has [isolated byte/lexical coverage](docs/testing/M2-config-components.md). Nati
 [configuration custody](docs/testing/M2-control-custody-components.md) adds isolated
 read-only native checks. Process/group identity and lifetime ownership, schema,
 CLI delivery and backup gates remain open.
+The [local identity/group lookup contract](docs/milestones/M2-bootstrap-control-plane/local-identity-contract-v1.md)
+is proposed for review before its bounded inventory/helper profile is implemented.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 
