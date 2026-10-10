@@ -1,0 +1,360 @@
+{
+  "date": "2026-10-10",
+  "status": "Key-file and envelope v1 admission candidate; no product implementation",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/78",
+  "source_revision": "831a88e9e45a109f4ba609f48bf44d0a9c027d60",
+  "contract": {
+    "path": "key-envelope-format-v1.md",
+    "sha256": "6df1741668962a55f9c59dfa733ddf8c5acbd5ac251029fbf5946e27833c581b",
+    "header_bytes": 32,
+    "aad_bytes": 98,
+    "minimum_plaintext_bytes": 1,
+    "maximum_plaintext_bytes": 16384,
+    "minimum_envelope_bytes": 61,
+    "maximum_envelope_bytes": 16444,
+    "keyring_maximum_bytes": 16384,
+    "keyring_maximum_keys": 16,
+    "encryption_attempts_per_key_cap": 16777216
+  },
+  "vector_inputs": {
+    "material_pattern_description": "ascending-octets-0-through-31",
+    "environment_hex": "101112131415161718191a1b1c1d1e1f",
+    "account": "000000000001",
+    "record_hex": "202122232425262728292a2b2c2d2e2f",
+    "wrapping_id_hex": "303132333435363738393a3b3c3d3e3f"
+  },
+  "synthetic_only": "Public arithmetic patterns, not generated production keys. Deterministic classic GCM exists only in the standalone generator. Service encryption must use the random-nonce wrapper and confirmed durable capacity.",
+  "vectors": [
+    {
+      "id": "M2-FORMAT-001",
+      "purpose": 1,
+      "plaintext_recipe": "ascii:aervium-format-fixture/v1/purpose-1",
+      "plaintext_bytes": 35,
+      "nonce_hex": "101112131415161718191a1b",
+      "header_hex": "414552565345430000010101303132333435363738393a3b3c3d3e3f0000003f",
+      "aad_hex": "6165727669756d2f7365637265742d6161642f763100414552565345430000010101303132333435363738393a3b3c3d3e3f0000003f101112131415161718191a1b1c1d1e1f303030303030303030303031202122232425262728292a2b2c2d2e2f",
+      "payload_hex": "101112131415161718191a1b1c9bea6020bc579eac1a7a706e0d4435be283a7b69a778c7d6d692122c243ba835c4669cd50e74682d80092b01055a80f6f222",
+      "envelope_hex": "414552565345430000010101303132333435363738393a3b3c3d3e3f0000003f101112131415161718191a1b1c9bea6020bc579eac1a7a706e0d4435be283a7b69a778c7d6d692122c243ba835c4669cd50e74682d80092b01055a80f6f222",
+      "payload_sha256": "4142c8a410c1ad589c6b0ba550e8fcca23d98172d7145ccd0afc413687f353ab",
+      "envelope_sha256": "181b7bd62773d8d5fa4a8511b7677253c55d85a01bbc9e5986994ae92252c100",
+      "tag_hex": "9cd50e74682d80092b01055a80f6f222",
+      "checks": {
+        "altered-ciphertext": true,
+        "altered-nonce": true,
+        "altered-tag": true,
+        "appended-payload": true,
+        "golden-open": true,
+        "random-nonce-roundtrip": true,
+        "truncated-payload": true,
+        "wrong-account": true,
+        "wrong-algorithm": true,
+        "wrong-environment": true,
+        "wrong-format-version": true,
+        "wrong-key-material": true,
+        "wrong-purpose": true,
+        "wrong-record": true,
+        "wrong-wrapping-id": true
+      }
+    },
+    {
+      "id": "M2-FORMAT-002",
+      "purpose": 2,
+      "plaintext_recipe": "ascii:aervium-format-fixture/v1/purpose-2",
+      "plaintext_bytes": 35,
+      "nonce_hex": "202122232425262728292a2b",
+      "header_hex": "414552565345430000010102303132333435363738393a3b3c3d3e3f0000003f",
+      "aad_hex": "6165727669756d2f7365637265742d6161642f763100414552565345430000010102303132333435363738393a3b3c3d3e3f0000003f101112131415161718191a1b1c1d1e1f303030303030303030303031202122232425262728292a2b2c2d2e2f",
+      "payload_hex": "202122232425262728292a2bb35fd40605ed77237c1330a3a06cd99fb93198e9f5e54c985dd91c673bfa317a10a3d7c816d8b668f70d2f7b124e44d741d9a6",
+      "envelope_hex": "414552565345430000010102303132333435363738393a3b3c3d3e3f0000003f202122232425262728292a2bb35fd40605ed77237c1330a3a06cd99fb93198e9f5e54c985dd91c673bfa317a10a3d7c816d8b668f70d2f7b124e44d741d9a6",
+      "payload_sha256": "064d947d08307f6d2e26bf84181a220ac57cf7096e7e149ec672d07c1d7b1cc7",
+      "envelope_sha256": "bef6761c90dece89a314c581829a3d0b42b7cf8dd6a4bbf98c902fc49133b7c4",
+      "tag_hex": "c816d8b668f70d2f7b124e44d741d9a6",
+      "checks": {
+        "altered-ciphertext": true,
+        "altered-nonce": true,
+        "altered-tag": true,
+        "appended-payload": true,
+        "golden-open": true,
+        "random-nonce-roundtrip": true,
+        "truncated-payload": true,
+        "wrong-account": true,
+        "wrong-algorithm": true,
+        "wrong-environment": true,
+        "wrong-format-version": true,
+        "wrong-key-material": true,
+        "wrong-purpose": true,
+        "wrong-record": true,
+        "wrong-wrapping-id": true
+      }
+    },
+    {
+      "id": "M2-FORMAT-003",
+      "purpose": 3,
+      "plaintext_recipe": "ascii:aervium-format-fixture/v1/purpose-3",
+      "plaintext_bytes": 35,
+      "nonce_hex": "303132333435363738393a3b",
+      "header_hex": "414552565345430000010103303132333435363738393a3b3c3d3e3f0000003f",
+      "aad_hex": "6165727669756d2f7365637265742d6161642f763100414552565345430000010103303132333435363738393a3b3c3d3e3f0000003f101112131415161718191a1b1c1d1e1f303030303030303030303031202122232425262728292a2b2c2d2e2f",
+      "payload_hex": "303132333435363738393a3bd25043b6801a272e4c5cfc8173ed130ef55f3b22b15b6b73169121399ac3114d264d3fced62f14451b283828e162d1af5df521",
+      "envelope_hex": "414552565345430000010103303132333435363738393a3b3c3d3e3f0000003f303132333435363738393a3bd25043b6801a272e4c5cfc8173ed130ef55f3b22b15b6b73169121399ac3114d264d3fced62f14451b283828e162d1af5df521",
+      "payload_sha256": "1ae7e88deadcd382eacf0a5776ccdb677c12a8280fb4a348ba2d3d438b1aa709",
+      "envelope_sha256": "878152a8843443afa913b769570027f3928f78cc3c5a3ee1356f23b189906418",
+      "tag_hex": "ced62f14451b283828e162d1af5df521",
+      "checks": {
+        "altered-ciphertext": true,
+        "altered-nonce": true,
+        "altered-tag": true,
+        "appended-payload": true,
+        "golden-open": true,
+        "random-nonce-roundtrip": true,
+        "truncated-payload": true,
+        "wrong-account": true,
+        "wrong-algorithm": true,
+        "wrong-environment": true,
+        "wrong-format-version": true,
+        "wrong-key-material": true,
+        "wrong-purpose": true,
+        "wrong-record": true,
+        "wrong-wrapping-id": true
+      }
+    },
+    {
+      "id": "M2-FORMAT-004",
+      "purpose": 4,
+      "plaintext_recipe": "ascii:aervium-format-fixture/v1/purpose-4",
+      "plaintext_bytes": 35,
+      "nonce_hex": "404142434445464748494a4b",
+      "header_hex": "414552565345430000010104303132333435363738393a3b3c3d3e3f0000003f",
+      "aad_hex": "6165727669756d2f7365637265742d6161642f763100414552565345430000010104303132333435363738393a3b3c3d3e3f0000003f101112131415161718191a1b1c1d1e1f303030303030303030303031202122232425262728292a2b2c2d2e2f",
+      "payload_hex": "404142434445464748494a4b83dcdc554f49ea2eabab655bfa103e3d10be2629c550205546683e90e56382a8fd25c7983d7b035e6fbfc67e6cf5c22fb84343",
+      "envelope_hex": "414552565345430000010104303132333435363738393a3b3c3d3e3f0000003f404142434445464748494a4b83dcdc554f49ea2eabab655bfa103e3d10be2629c550205546683e90e56382a8fd25c7983d7b035e6fbfc67e6cf5c22fb84343",
+      "payload_sha256": "261e763a11747fc23d1b6ac3aad12fc897e2b69ff6c99b6d7f43ba255e3e70c6",
+      "envelope_sha256": "ecc8215d0bc53f9072468e97856276a92d4049c219a59b12bfa68251d9e2c658",
+      "tag_hex": "983d7b035e6fbfc67e6cf5c22fb84343",
+      "checks": {
+        "altered-ciphertext": true,
+        "altered-nonce": true,
+        "altered-tag": true,
+        "appended-payload": true,
+        "golden-open": true,
+        "random-nonce-roundtrip": true,
+        "truncated-payload": true,
+        "wrong-account": true,
+        "wrong-algorithm": true,
+        "wrong-environment": true,
+        "wrong-format-version": true,
+        "wrong-key-material": true,
+        "wrong-purpose": true,
+        "wrong-record": true,
+        "wrong-wrapping-id": true
+      }
+    },
+    {
+      "id": "M2-FORMAT-005",
+      "purpose": 5,
+      "plaintext_recipe": "ascii:aervium-format-fixture/v1/purpose-5",
+      "plaintext_bytes": 35,
+      "nonce_hex": "505152535455565758595a5b",
+      "header_hex": "414552565345430000010105303132333435363738393a3b3c3d3e3f0000003f",
+      "aad_hex": "6165727669756d2f7365637265742d6161642f763100414552565345430000010105303132333435363738393a3b3c3d3e3f0000003f101112131415161718191a1b1c1d1e1f303030303030303030303031202122232425262728292a2b2c2d2e2f",
+      "payload_hex": "505152535455565758595a5bf34244028d25d4cb3ad94f08ac95aeb38a57899e5014b55415a690ae8230fa0734c2bf6d1c23c47b44fdc97575857f1f2d792a",
+      "envelope_hex": "414552565345430000010105303132333435363738393a3b3c3d3e3f0000003f505152535455565758595a5bf34244028d25d4cb3ad94f08ac95aeb38a57899e5014b55415a690ae8230fa0734c2bf6d1c23c47b44fdc97575857f1f2d792a",
+      "payload_sha256": "3a2c0e758d3c93542dd266fafe1cff70bbaeeaec493386919fc955e9dab1cedc",
+      "envelope_sha256": "adff660d6e2bd4d6aa40082b447b34c62e8361ddb60dbfd752159d56e471e2ec",
+      "tag_hex": "6d1c23c47b44fdc97575857f1f2d792a",
+      "checks": {
+        "altered-ciphertext": true,
+        "altered-nonce": true,
+        "altered-tag": true,
+        "appended-payload": true,
+        "golden-open": true,
+        "random-nonce-roundtrip": true,
+        "truncated-payload": true,
+        "wrong-account": true,
+        "wrong-algorithm": true,
+        "wrong-environment": true,
+        "wrong-format-version": true,
+        "wrong-key-material": true,
+        "wrong-purpose": true,
+        "wrong-record": true,
+        "wrong-wrapping-id": true
+      }
+    },
+    {
+      "id": "M2-FORMAT-006",
+      "purpose": 1,
+      "plaintext_recipe": "repeat-byte:41:1",
+      "plaintext_bytes": 1,
+      "nonce_hex": "606162636465666768696a6b",
+      "header_hex": "414552565345430000010101303132333435363738393a3b3c3d3e3f0000001d",
+      "aad_hex": "6165727669756d2f7365637265742d6161642f763100414552565345430000010101303132333435363738393a3b3c3d3e3f0000001d101112131415161718191a1b1c1d1e1f303030303030303030303031202122232425262728292a2b2c2d2e2f",
+      "payload_hex": "606162636465666768696a6bab98fc32a7cf1e75a9609392d41274e452",
+      "envelope_hex": "414552565345430000010101303132333435363738393a3b3c3d3e3f0000001d606162636465666768696a6bab98fc32a7cf1e75a9609392d41274e452",
+      "payload_sha256": "b8ae78873849fe0daf3720f85ad16f045763e6fba278dfb9df11caf572a00c0f",
+      "envelope_sha256": "a4409fab277bff7eb790401bc0b14bf2bb9e728683a940df40512ed0b82136ff",
+      "tag_hex": "98fc32a7cf1e75a9609392d41274e452",
+      "checks": {
+        "altered-ciphertext": true,
+        "altered-nonce": true,
+        "altered-tag": true,
+        "appended-payload": true,
+        "golden-open": true,
+        "random-nonce-roundtrip": true,
+        "truncated-payload": true,
+        "wrong-account": true,
+        "wrong-algorithm": true,
+        "wrong-environment": true,
+        "wrong-format-version": true,
+        "wrong-key-material": true,
+        "wrong-purpose": true,
+        "wrong-record": true,
+        "wrong-wrapping-id": true
+      }
+    },
+    {
+      "id": "M2-FORMAT-007",
+      "purpose": 1,
+      "plaintext_recipe": "repeat-byte:41:16384",
+      "plaintext_bytes": 16384,
+      "nonce_hex": "707172737475767778797a7b",
+      "header_hex": "414552565345430000010101303132333435363738393a3b3c3d3e3f0000401c",
+      "aad_hex": "6165727669756d2f7365637265742d6161642f763100414552565345430000010101303132333435363738393a3b3c3d3e3f0000401c101112131415161718191a1b1c1d1e1f303030303030303030303031202122232425262728292a2b2c2d2e2f",
+      "payload_sha256": "041f4fb4f771c93f469c99b5c80afc879c95cbb0a74ed184a3270a1f57e8fd1d",
+      "envelope_sha256": "2c23c258c75b685717fbbcabaa5e3a3f6f1012760252f4d0b64c2cdf05d3da76",
+      "tag_hex": "39a89d078ad2b39028d7b5e79ad4216e",
+      "checks": {
+        "altered-ciphertext": true,
+        "altered-nonce": true,
+        "altered-tag": true,
+        "appended-payload": true,
+        "golden-open": true,
+        "random-nonce-roundtrip": true,
+        "truncated-payload": true,
+        "wrong-account": true,
+        "wrong-algorithm": true,
+        "wrong-environment": true,
+        "wrong-format-version": true,
+        "wrong-key-material": true,
+        "wrong-purpose": true,
+        "wrong-record": true,
+        "wrong-wrapping-id": true
+      }
+    }
+  ],
+  "canonical_keyring_writer_fixture": {
+    "canonical_keyring_bytes": 244,
+    "canonical_keyring_sha256": "a9b2b3acd58d00b221234c42dcce2126b177565164a283e00d376f3e7856cdc0",
+    "entry_recipes": [
+      {
+        "id_recipe": "ascending-octets-48-through-63",
+        "material_recipe": "ascending-octets-0-through-31"
+      },
+      {
+        "id_recipe": "ascending-octets-64-through-79",
+        "material_recipe": "ascending-octets-32-through-63"
+      }
+    ]
+  },
+  "observations": {
+    "fixtures": 7,
+    "go_true_checks": 105,
+    "independent_ciphertext_tag_header_aad_checks": 7,
+    "independent_keyring_serialization_agrees": true,
+    "negative_check_scope": "AEAD failure under altered bytes/context. No product parser or filesystem/counter test was executed."
+  },
+  "provenance": {
+    "go": {
+      "version": "go1.27.2",
+      "execution": "darwin/arm64",
+      "dependencies": "Go standard library only",
+      "command": "GOTOOLCHAIN=local GOENV=off GOWORK=off go run -trimpath .",
+      "generator_source": "// SPDX-License-Identifier: BSD-3-Clause\n// Isolated synthetic format-vector generator. Never use its fixed key/nonce patterns in a service.\npackage main\n\nimport (\n\t\"bytes\"\n\t\"crypto/aes\"\n\t\"crypto/cipher\"\n\t\"crypto/sha256\"\n\t\"encoding/base64\"\n\t\"encoding/binary\"\n\t\"encoding/hex\"\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc pattern(first, count int) []byte {\n\tb := make([]byte, count)\n\tfor i := range b {\n\t\tb[i] = byte(first + i)\n\t}\n\treturn b\n}\nfunc digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }\nfunc header(purpose byte, length int) []byte {\n\tb := make([]byte, 32)\n\tcopy(b, []byte(\"AERVSEC\\x00\"))\n\tbinary.BigEndian.PutUint16(b[8:10], 1)\n\tb[10] = 1\n\tb[11] = purpose\n\tcopy(b[12:28], pattern(48, 16))\n\tbinary.BigEndian.PutUint32(b[28:32], uint32(length+28))\n\treturn b\n}\nfunc aad(h, env, account, record []byte) []byte {\n\tb := []byte(\"aervium/secret-aad/v1\\x00\")\n\tb = append(b, h...)\n\tb = append(b, env...)\n\tb = append(b, account...)\n\tb = append(b, record...)\n\treturn b\n}\nfunc check(ok bool) {\n\tif !ok {\n\t\tpanic(\"synthetic format check failed\")\n\t}\n}\nfunc flip(b []byte, index int) []byte { c := bytes.Clone(b); c[index] ^= 1; return c }\n\ntype Vector struct {\n\tID              string          `json:\"id\"`\n\tPurpose         int             `json:\"purpose\"`\n\tPlaintextRecipe string          `json:\"plaintext_recipe\"`\n\tPlaintextBytes  int             `json:\"plaintext_bytes\"`\n\tNonceHex        string          `json:\"nonce_hex\"`\n\tHeaderHex       string          `json:\"header_hex\"`\n\tAADHex          string          `json:\"aad_hex\"`\n\tPayloadHex      string          `json:\"payload_hex,omitempty\"`\n\tEnvelopeHex     string          `json:\"envelope_hex,omitempty\"`\n\tPayloadSHA      string          `json:\"payload_sha256\"`\n\tEnvelopeSHA     string          `json:\"envelope_sha256\"`\n\tTagHex          string          `json:\"tag_hex\"`\n\tChecks          map[string]bool `json:\"checks\"`\n}\ntype Entry struct {\n\tID  string `json:\"id\"`\n\tKey string `json:\"key\"`\n}\ntype Ring struct {\n\tFormat  string  `json:\"format\"`\n\tVersion int     `json:\"version\"`\n\tKeys    []Entry `json:\"keys\"`\n}\n\nfunc main() {\n\tkey := pattern(0, 32)\n\tblock, err := aes.NewCipher(key)\n\tcheck(err == nil)\n\tclassic, err := cipher.NewGCM(block)\n\tcheck(err == nil)\n\trandom, err := cipher.NewGCMWithRandomNonce(block)\n\tcheck(err == nil)\n\tcheck(random.NonceSize() == 0 && random.Overhead() == 28)\n\tenv, account, record := pattern(16, 16), []byte(\"000000000001\"), pattern(32, 16)\n\tvectors := []Vector{}\n\tfor i := 1; i <= 7; i++ {\n\t\tpurpose := byte(i)\n\t\tif i > 5 {\n\t\t\tpurpose = 1\n\t\t}\n\t\trecipe := fmt.Sprintf(\"ascii:aervium-format-fixture/v1/purpose-%d\", purpose)\n\t\tplain := []byte(recipe[len(\"ascii:\"):])\n\t\tif i == 6 {\n\t\t\trecipe = \"repeat-byte:41:1\"\n\t\t\tplain = bytes.Repeat([]byte{0x41}, 1)\n\t\t}\n\t\tif i == 7 {\n\t\t\trecipe = \"repeat-byte:41:16384\"\n\t\t\tplain = bytes.Repeat([]byte{0x41}, 16384)\n\t\t}\n\t\tnonce := pattern(i*16, 12)\n\t\th := header(purpose, len(plain))\n\t\tassociated := aad(h, env, account, record)\n\t\tcheck(len(h) == 32 && len(associated) == 98)\n\t\tpayload := append(bytes.Clone(nonce), classic.Seal(nil, nonce, plain, associated)...)\n\t\tenvelope := append(bytes.Clone(h), payload...)\n\t\topened, err := random.Open(nil, nil, payload, associated)\n\t\tcheck(err == nil && bytes.Equal(opened, plain))\n\t\tresults := map[string]bool{\"golden-open\": true}\n\t\tdifferent := byte(1)\n\t\tif purpose == 1 {\n\t\t\tdifferent = 2\n\t\t}\n\t\tdifferentPurpose := bytes.Clone(h)\n\t\tdifferentPurpose[11] = different\n\t\tmutations := map[string][]byte{\n\t\t\t\"wrong-environment\":    aad(h, flip(env, 0), account, record),\n\t\t\t\"wrong-account\":        aad(h, env, []byte(\"000000000002\"), record),\n\t\t\t\"wrong-record\":         aad(h, env, account, flip(record, 0)),\n\t\t\t\"wrong-purpose\":        aad(differentPurpose, env, account, record),\n\t\t\t\"wrong-wrapping-id\":    aad(flip(h, 12), env, account, record),\n\t\t\t\"wrong-format-version\": aad(flip(h, 9), env, account, record),\n\t\t\t\"wrong-algorithm\":      aad(flip(h, 10), env, account, record),\n\t\t}\n\t\tfor name, bad := range mutations {\n\t\t\t_, err := random.Open(nil, nil, payload, bad)\n\t\t\tcheck(err != nil)\n\t\t\tresults[name] = true\n\t\t}\n\t\tchangedBlock, err := aes.NewCipher(flip(key, 0))\n\t\tcheck(err == nil)\n\t\tchanged, err := cipher.NewGCMWithRandomNonce(changedBlock)\n\t\tcheck(err == nil)\n\t\t_, err = changed.Open(nil, nil, payload, associated)\n\t\tcheck(err != nil)\n\t\tresults[\"wrong-key-material\"] = true\n\t\tbadPayloads := map[string][]byte{\n\t\t\t\"altered-nonce\": flip(payload, 0), \"altered-ciphertext\": flip(payload, 12),\n\t\t\t\"altered-tag\":       flip(payload, len(payload)-1),\n\t\t\t\"truncated-payload\": payload[:len(payload)-1], \"appended-payload\": append(bytes.Clone(payload), 0),\n\t\t}\n\t\tfor name, bad := range badPayloads {\n\t\t\t_, err := random.Open(nil, nil, bad, associated)\n\t\t\tcheck(err != nil)\n\t\t\tresults[name] = true\n\t\t}\n\t\tfresh := random.Seal(nil, nil, plain, associated)\n\t\topened, err = random.Open(nil, nil, fresh, associated)\n\t\tcheck(err == nil && bytes.Equal(opened, plain) && len(fresh) == len(payload))\n\t\tresults[\"random-nonce-roundtrip\"] = true\n\t\tv := Vector{ID: fmt.Sprintf(\"M2-FORMAT-%03d\", i), Purpose: int(purpose), PlaintextRecipe: recipe,\n\t\t\tPlaintextBytes: len(plain), NonceHex: hex.EncodeToString(nonce), HeaderHex: hex.EncodeToString(h),\n\t\t\tAADHex: hex.EncodeToString(associated), PayloadSHA: digest(payload), EnvelopeSHA: digest(envelope),\n\t\t\tTagHex: hex.EncodeToString(payload[len(payload)-16:]), Checks: results}\n\t\tif len(payload) <= 256 {\n\t\t\tv.PayloadHex = hex.EncodeToString(payload)\n\t\t\tv.EnvelopeHex = hex.EncodeToString(envelope)\n\t\t}\n\t\tvectors = append(vectors, v)\n\t}\n\tring := Ring{Format: \"aervium-wrapping-keys\", Version: 1, Keys: []Entry{\n\t\t{ID: hex.EncodeToString(pattern(48, 16)), Key: base64.RawURLEncoding.EncodeToString(key)},\n\t\t{ID: hex.EncodeToString(pattern(64, 16)), Key: base64.RawURLEncoding.EncodeToString(pattern(32, 32))},\n\t}}\n\tencoded, err := json.Marshal(ring)\n\tcheck(err == nil)\n\tencoded = append(encoded, '\\n')\n\tcheck(os.WriteFile(\"keyring.fixture.private.json\", encoded, 0600) == nil)\n\tresult := map[string]any{\"vectors\": vectors, \"canonical_keyring_bytes\": len(encoded),\n\t\t\"canonical_keyring_sha256\": digest(encoded), \"material_pattern_description\": \"ascending-octets-0-through-31\",\n\t\t\"environment_hex\": hex.EncodeToString(env), \"account\": \"000000000001\",\n\t\t\"record_hex\": hex.EncodeToString(record), \"wrapping_id_hex\": hex.EncodeToString(pattern(48, 16))}\n\tencoder := json.NewEncoder(os.Stdout)\n\tencoder.SetIndent(\"\", \"  \")\n\tcheck(encoder.Encode(result) == nil)\n}\n",
+      "generator_sha256": "0887052d20b201496f8666c626a4b79710abadb99d7b503997c58b715046e7ea",
+      "go_mod": "module aervium.local/research/format-vectors\n\ngo 1.27.2\n",
+      "go_mod_sha256": "42d3c7b4713b0a81550afd81a081cb2579e05235ebd258a5a8ec078756c366f3",
+      "stable_output_sha256": "570b8f2976fb3e68fcb817986f3ab65ff8a15a0b53bd2ab5422eba9ccf109304",
+      "reviewed_standard_library_source_hashes": [
+        {
+          "path": "crypto/cipher/gcm.go",
+          "sha256": "1c438306f268e692037dbb2e98a34ba91b2ee23d0c452954d6ab415591f6f459"
+        },
+        {
+          "path": "crypto/rand/rand.go",
+          "sha256": "7c289648d453d0bdca0f05091d00bb86c94b69637080c748ff3d3476677521ac"
+        },
+        {
+          "path": "crypto/internal/fips140/aes/gcm/gcm_nonces.go",
+          "sha256": "7c31156b2fb9ab3ca6478332b52f68cccc086d361ab430a56eb127b48eb0ac6d"
+        },
+        {
+          "path": "os/root_openat.go",
+          "sha256": "ed015476176e245d77cd330242eb19fb4abcb9b81b125eece3b43b3a290f35f2"
+        },
+        {
+          "path": "internal/syscall/unix/at_sysnum_freebsd.go",
+          "sha256": "1e85831a943c0875c29e68f88d68d6b423a3dd4653ed98615e62595e06a870db"
+        }
+      ]
+    },
+    "oracle": {
+      "implementation": "OpenSSL 3.6.3 9 Jun 2026",
+      "library_sha256": "9df9f11d64f403f2afa367057f68f1e878f63f485494bfdbfd086b760412ff0d",
+      "synthetic_fixture_count": 7,
+      "go_true_observations": 105,
+      "openssl_cross_checks": [
+        {
+          "id": "M2-FORMAT-001",
+          "ciphertext_tag_header_aad_agree": true
+        },
+        {
+          "id": "M2-FORMAT-002",
+          "ciphertext_tag_header_aad_agree": true
+        },
+        {
+          "id": "M2-FORMAT-003",
+          "ciphertext_tag_header_aad_agree": true
+        },
+        {
+          "id": "M2-FORMAT-004",
+          "ciphertext_tag_header_aad_agree": true
+        },
+        {
+          "id": "M2-FORMAT-005",
+          "ciphertext_tag_header_aad_agree": true
+        },
+        {
+          "id": "M2-FORMAT-006",
+          "ciphertext_tag_header_aad_agree": true
+        },
+        {
+          "id": "M2-FORMAT-007",
+          "ciphertext_tag_header_aad_agree": true
+        }
+      ],
+      "canonical_keyring_agrees": true,
+      "scope": "Host-only EVP vector oracle; not a product runtime dependency or native BSD qualification",
+      "python_version": "3.14.7",
+      "host": "Darwin/arm64",
+      "command": "OPENSSL_CONF=/dev/null python3 openssl_check.py",
+      "source": "# SPDX-License-Identifier: BSD-3-Clause\n\"\"\"Independent synthetic vector calculation; no product code or new dependency.\"\"\"\nimport ctypes\nimport hashlib\nimport json\nimport struct\nfrom pathlib import Path\n\nLIBRARY = Path('/opt/homebrew/opt/openssl@3/lib/libcrypto.3.dylib')\nlib = ctypes.CDLL(str(LIBRARY))\nP, I = ctypes.c_void_p, ctypes.c_int\n\ndef signature(name, args, result=I):\n    f = getattr(lib, name)\n    f.argtypes, f.restype = args, result\n    return f\n\nnew = signature('EVP_CIPHER_CTX_new', [], P)\nfree = signature('EVP_CIPHER_CTX_free', [P], None)\naes = signature('EVP_aes_256_gcm', [], P)\ninit = signature('EVP_EncryptInit_ex', [P, P, P, P, P])\nupdate = signature('EVP_EncryptUpdate', [P, P, ctypes.POINTER(I), P, I])\nfinal = signature('EVP_EncryptFinal_ex', [P, P, ctypes.POINTER(I)])\nctrl = signature('EVP_CIPHER_CTX_ctrl', [P, I, I, P])\nversion = signature('OpenSSL_version', [I], ctypes.c_char_p)\n\ndef digest(b):\n    return hashlib.sha256(b).hexdigest()\n\ndef encrypt(key, nonce, plaintext, aad):\n    ctx = new()\n    assert ctx\n    try:\n        assert init(ctx, aes(), None, None, None) == 1\n        assert ctrl(ctx, 0x9, len(nonce), None) == 1\n        assert init(ctx, None, None, key, nonce) == 1\n        n = I()\n        assert update(ctx, None, ctypes.byref(n), aad, len(aad)) == 1\n        out = ctypes.create_string_buffer(len(plaintext) + 16)\n        assert update(ctx, out, ctypes.byref(n), plaintext, len(plaintext)) == 1\n        used = n.value\n        assert final(ctx, ctypes.byref(out, used), ctypes.byref(n)) == 1\n        used += n.value\n        tag = ctypes.create_string_buffer(16)\n        assert ctrl(ctx, 0x10, 16, tag) == 1\n        assert used == len(plaintext)\n        return nonce + out.raw[:used] + tag.raw\n    finally:\n        free(ctx)\n\nrecords = json.loads(Path('go-vectors.private.json').read_text())\nkey, env, record, wrapping = bytes(range(32)), bytes(range(16, 32)), bytes(range(32, 48)), bytes(range(48, 64))\nchecked = []\nfor index, v in enumerate(records['vectors'], 1):\n    recipe = v['plaintext_recipe']\n    if recipe.startswith('ascii:'):\n        plaintext = recipe[6:].encode('ascii')\n    else:\n        _, value, count = recipe.split(':')\n        plaintext = bytes([int(value, 16)]) * int(count)\n    assert len(plaintext) == v['plaintext_bytes']\n    nonce = bytes(range(index * 16, index * 16 + 12))\n    header = struct.pack('>8sHBB16sI', b'AERVSEC\\0', 1, 1, v['purpose'], wrapping, len(plaintext) + 28)\n    aad = b'aervium/secret-aad/v1\\0' + header + env + b'000000000001' + record\n    assert len(header) == 32 and len(aad) == 98\n    assert header.hex() == v['header_hex'] and aad.hex() == v['aad_hex'] and nonce.hex() == v['nonce_hex']\n    payload = encrypt(key, nonce, plaintext, aad)\n    assert digest(payload) == v['payload_sha256']\n    assert digest(header + payload) == v['envelope_sha256']\n    assert payload[-16:].hex() == v['tag_hex']\n    if 'payload_hex' in v:\n        assert payload.hex() == v['payload_hex']\n        assert (header + payload).hex() == v['envelope_hex']\n    assert len(v['checks']) == 15 and all(v['checks'].values())\n    checked.append({'id': v['id'], 'ciphertext_tag_header_aad_agree': True})\n\nimport base64\nring = {'format': 'aervium-wrapping-keys', 'version': 1, 'keys': [\n    {'id': wrapping.hex(), 'key': base64.urlsafe_b64encode(key).rstrip(b'=').decode('ascii')},\n    {'id': bytes(range(64, 80)).hex(), 'key': base64.urlsafe_b64encode(bytes(range(32, 64))).rstrip(b'=').decode('ascii')},\n]}\nencoded = (json.dumps(ring, separators=(',', ':')) + '\\n').encode('ascii')\nassert encoded == Path('keyring.fixture.private.json').read_bytes()\nassert len(encoded) == records['canonical_keyring_bytes']\nassert digest(encoded) == records['canonical_keyring_sha256']\n\nwith LIBRARY.open('rb') as f:\n    lib_digest = hashlib.file_digest(f, 'sha256').hexdigest()\nresult = {'implementation': version(0).decode('ascii'), 'library_sha256': lib_digest,\n          'synthetic_fixture_count': len(checked), 'go_true_observations': 105,\n          'openssl_cross_checks': checked, 'canonical_keyring_agrees': True,\n          'scope': 'Host-only EVP vector oracle; not a product runtime dependency or native BSD qualification'}\nPath('openssl-check.private.json').write_text(json.dumps(result, indent=2) + '\\n')\nprint('Seven synthetic fixtures and canonical keyring agree; 105 Go observations passed.')\n",
+      "source_sha256": "1c813c6d851362fd212785337df8d92ba100e3e1a0e9313cc03a341f3fa3cd1e",
+      "evp_header_sha256": "0c2e950834c4cd0ac8a887f039400932e7cb1d6aaf2f80da73698a8ed5c3b318",
+      "advisory_scope": "Existing host-only development oracle. No new library/interpreter pin, advisory waiver or native package qualification; Python tooling review remains issue #76."
+    }
+  },
+  "parser_and_native_fixture_requirements": [
+    "Reject malformed UTF-8/BOM/unpaired surrogates/duplicate decoded names/case or unknown members/trailing values",
+    "Reject keyring sizes 0 and 16385, key counts 0 and 17, zero/duplicate IDs and duplicate decoded material",
+    "Reject noncanonical key encoding/padding/CRLF/alphabet/length/unused bits and non-integer v1 tokens",
+    "Reject secret plaintext 0 and 16385; unknown header magic/version/algorithm/purpose and inconsistent length",
+    "Reject zero environment/record IDs, invalid account, missing key and mismatched authoritative metadata",
+    "Prove descriptor owner/mode/no-follow/type/link/path-alias/ancestor-edge/substitution/ACL/flush failures on native FreeBSD",
+    "Prove confirmed durable per-key counter cap, ambiguity/crash/rollback accounting before production Seal",
+    "Prove typed payload codecs, DDL/config/CLI/provision/backup/restore integration before corresponding product use"
+  ],
+  "limitations": [
+    "Byte/AEAD oracle only; no product parser, key creation/custody or schema deployed",
+    "No M2-KEY-001/002/003 acceptance, dump/WAL/log exclusion, native filesystem or counter qualification",
+    "No AWS, dedicated AMD64 performance, OpenBSD durable deployment or M1/M2 release acceptance"
+  ]
+}

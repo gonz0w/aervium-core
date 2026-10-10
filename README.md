@@ -5,11 +5,12 @@ repository/module names, developer commands and the CI transition.
 
 AWS API-compatible cloud control plane and BSD-native infrastructure orchestration.
 
-**Current phase:** M2 durable identity/bootstrap dependency admission under the
+**Current phase:** M2 durable identity/bootstrap persistent-format admission under the
 [approved first-slice design](docs/milestones/M2-bootstrap-control-plane/README.md).
-The [native dependency candidate](docs/milestones/M2-bootstrap-control-plane/dependency-native-admission-2026-10-10.md)
-passes its focused FreeBSD PostgreSQL/pgx checks; maintainer admission and exact
-persistent-format review precede product implementation.
+The [native dependency admission](docs/milestones/M2-bootstrap-control-plane/dependency-native-admission-2026-10-10.md)
+is accepted. The [key-file/envelope v1 candidate](docs/milestones/M2-bootstrap-control-plane/key-envelope-format-v1.md)
+and checked synthetic vectors precede the first component implementation;
+schema, config/CLI and backup formats retain their separate gates.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

@@ -1,9 +1,13 @@
 # M2 native dependency admission — 2026-10-10
 
-Status: Review candidate, owner @gonz0w. This completes the bounded native
+Status: Accepted native dependency admission, owner @gonz0w. This completes the bounded native
 dependency probe requested by [issue #75](https://github.com/gonz0w/aervium-core/issues/75).
-Maintainer merge accepts this deployment candidate, including the ICU notice
-review below. The [source admission](dependency-admission-2026-10-10.md) and
+Accepted by maintainer merge of [Core #77](https://github.com/gonz0w/aervium-core/pull/77),
+revision `831a88e9e45a109f4ba609f48bf44d0a9c027d60`, 2026-10-10. The receipt retains
+its original pre-review status and observations; this acceptance does not change
+its dated evidence or qualify persistent formats/host Python tooling.
+Acceptance includes the ICU notice review below.
+The [source admission](dependency-admission-2026-10-10.md) and
 [native receipt](dependency-native-receipt-2026-10-10.json) retain separate evidence.
 Product modules, executables and persistent formats are unchanged.
 
