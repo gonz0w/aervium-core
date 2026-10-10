@@ -11,7 +11,7 @@ From the Core repository:
 make tools go-tools
 make check lint test secrets go-quality
 make go-build
-bin/bsdcloud-dev
+bin/aervium-dev
 ```
 
 Go 1.27.1 downloads into ignored `.tools/` from reviewed archive hashes. The
@@ -62,7 +62,7 @@ case IDs, pass/fail and endpoint metadata only.
 For an automated operator run, from Conformance:
 
 ```sh
-python3 tools/run-local-probe.py --roles --server /absolute/path/to/bsdcloud-core/bin/bsdcloud-dev
+python3 tools/run-local-probe.py --roles --server /absolute/path/to/aervium-core/bin/aervium-dev
 ```
 
 The runner starts Core, runs the probe, stops Core and verifies fixture cleanup
@@ -115,7 +115,7 @@ the TDD's separate FreeBSD p95/RSS measurement. Health shares the listener's
 From Conformance, the demonstrated combined acceptance command is:
 
 ```sh
-python3 tools/run-local-probe.py --roles --diagnostics --server /absolute/path/to/bsdcloud-core/bin/bsdcloud-dev
+python3 tools/run-local-probe.py --roles --diagnostics --server /absolute/path/to/aervium-core/bin/aervium-dev
 ```
 
 This passes 180 local cases: the 161 SDK cases, 17 operator endpoint/workflow

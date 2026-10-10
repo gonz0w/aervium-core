@@ -8,9 +8,9 @@
 
 ## Repositories
 
-- [x] create core repo from `repos/bsdcloud-core`
-- [x] create console repo from `repos/bsdcloud-console`
-- [x] create conformance repo from `repos/bsdcloud-conformance`
+- [x] create core repo from `repos/aervium-core`
+- [x] create console repo from `repos/aervium-console`
+- [x] create conformance repo from `repos/aervium-conformance`
 - [x] replace `@PROJECT-MAINTAINERS` in CODEOWNERS
 - [x] run `make hooks` in each clone
 - [x] run `make check`

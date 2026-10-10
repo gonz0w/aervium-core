@@ -3,7 +3,7 @@ package queryapi
 
 import (
 	"encoding/xml"
-	"github.com/gonz0w/bsdcloud-core/internal/identity"
+	"github.com/gonz0w/aervium-core/internal/identity"
 	"net/http"
 )
 

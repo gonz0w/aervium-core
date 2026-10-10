@@ -4,9 +4,9 @@
 
 Start with three repositories:
 
-1. `bsdcloud-core`
-2. `bsdcloud-console`
-3. `bsdcloud-conformance`
+1. `aervium-core`
+2. `aervium-console`
+3. `aervium-conformance`
 
 ## Why not one repository for everything?
 

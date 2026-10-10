@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gonz0w/bsdcloud-core/internal/policy"
-	"github.com/gonz0w/bsdcloud-core/internal/sigv4"
+	"github.com/gonz0w/aervium-core/internal/policy"
+	"github.com/gonz0w/aervium-core/internal/sigv4"
 )
 
 const MaxRoles = 100

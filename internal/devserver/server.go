@@ -28,9 +28,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/gonz0w/bsdcloud-core/internal/identity"
-	"github.com/gonz0w/bsdcloud-core/internal/queryapi"
-	"github.com/gonz0w/bsdcloud-core/internal/sigv4"
+	"github.com/gonz0w/aervium-core/internal/identity"
+	"github.com/gonz0w/aervium-core/internal/queryapi"
+	"github.com/gonz0w/aervium-core/internal/sigv4"
 )
 
 type Config struct {
@@ -107,7 +107,7 @@ func Start(config Config) (*Server, error) {
 			return nil, err
 		}
 	}
-	dir, err := os.MkdirTemp("", "bsdcloud-dev-")
+	dir, err := os.MkdirTemp("", "aervium-dev-")
 	if err != nil {
 		return nil, errors.New("cannot create the protected developer directory")
 	}
@@ -283,7 +283,7 @@ func makeCertificate() (tls.Certificate, []byte, error) {
 		return empty, nil, err
 	}
 	now := time.Now().UTC()
-	ca := &x509.Certificate{SerialNumber: caSerial, Subject: pkix.Name{CommonName: "BSD Cloud developer CA"},
+	ca := &x509.Certificate{SerialNumber: caSerial, Subject: pkix.Name{CommonName: "Aervium developer CA"},
 		NotBefore: now.Add(-time.Minute), NotAfter: now.Add(24 * time.Hour), IsCA: true, BasicConstraintsValid: true,
 		KeyUsage: x509.KeyUsageCertSign | x509.KeyUsageDigitalSignature}
 	caDER, err := x509.CreateCertificate(rand.Reader, ca, ca, &caKey.PublicKey, caKey)
@@ -297,7 +297,7 @@ func makeCertificate() (tls.Certificate, []byte, error) {
 	if err != nil {
 		return empty, nil, fmt.Errorf("parse generated CA certificate: %w", err)
 	}
-	leaf := &x509.Certificate{SerialNumber: leafSerial, Subject: pkix.Name{CommonName: "BSD Cloud loopback probe"},
+	leaf := &x509.Certificate{SerialNumber: leafSerial, Subject: pkix.Name{CommonName: "Aervium loopback probe"},
 		NotBefore: now.Add(-time.Minute), NotAfter: now.Add(24 * time.Hour), BasicConstraintsValid: true,
 		KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 		DNSNames: []string{"localhost"}, IPAddresses: []net.IP{net.ParseIP("127.0.0.1"), net.ParseIP("::1")}}

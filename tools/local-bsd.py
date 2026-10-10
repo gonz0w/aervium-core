@@ -46,7 +46,7 @@ def fetch(osname):
         if path.exists() and not path.is_symlink() and digest(path) == asset['sha256']:
             continue
         temporary = path.with_suffix('.part')
-        request = urllib.request.Request(asset['url'], headers={'User-Agent': 'bsdcloud-local-bsd'})
+        request = urllib.request.Request(asset['url'], headers={'User-Agent': 'aervium-local-bsd'})
         with urllib.request.urlopen(request, timeout=60) as response, temporary.open('wb') as output:
             while block := response.read(1 << 20):
                 output.write(block)
@@ -103,7 +103,7 @@ def prepare_openbsd_workspace(config, args):
         if getattr(args, name, None):
             candidates.append(getattr(args, name).resolve())
     prefix = Path(os.path.commonpath(candidates))
-    storage = Path('/home/bsdcloud-native-workspace')
+    storage = Path('/home/aervium-native-workspace')
     if (len(prefix.parts) < 3 or storage.is_relative_to(prefix)
             or any(prefix.is_relative_to(path) for path in (Path('/tmp'), Path('/var/run'), Path('/var/tmp')))):
         raise ValueError('candidate workspace prefix is too broad')

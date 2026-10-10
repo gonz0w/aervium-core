@@ -14,9 +14,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / '.tools/local-runners'
-REPOSITORIES = ('bsdcloud-core', 'bsdcloud-conformance', 'bsdcloud-console')
+REPOSITORIES = ('aervium-core', 'aervium-conformance', 'aervium-console')
 VERSION = '2.337.0'
 ARCHIVE_SHA = '5a2cd92908a93d7276a194e1de6008099f3e7946f3f8e14aa7a1a7b4a31fdec2'
+
+
+def runner_directory(repository):
+    if repository not in REPOSITORIES:
+        raise ValueError('unrecognized repository')
+    canonical = STATE / repository
+    legacy = STATE / repository.replace('aervium', 'bsdcloud')
+    if canonical.exists() and legacy.exists():
+        raise ValueError('ambiguous runner state; inspect both directories')
+    return legacy if legacy.exists() else canonical
 
 
 def process_environment():
@@ -44,7 +54,7 @@ def install():
     archive = STATE / ('actions-runner-osx-arm64-' + VERSION + '.tar.gz')
     if not archive.exists() or hashlib.file_digest(archive.open('rb'), 'sha256').hexdigest() != ARCHIVE_SHA:
         request = urllib.request.Request('https://github.com/actions/runner/releases/download/v' + VERSION + '/' + archive.name,
-                                         headers={'User-Agent': 'bsdcloud-local-runner'})
+                                         headers={'User-Agent': 'aervium-local-runner'})
         temporary = archive.with_suffix('.part')
         with urllib.request.urlopen(request, timeout=60) as response, temporary.open('wb') as output:
             while block := response.read(1 << 20):
@@ -55,7 +65,7 @@ def install():
                 raise ValueError('runner archive checksum mismatch')
         temporary.replace(archive)
     for repository in REPOSITORIES:
-        directory = STATE / repository
+        directory = runner_directory(repository)
         directory.mkdir(exist_ok=True, mode=0o700)
         if not (directory / 'config.sh').exists():
             with tarfile.open(archive) as bundle:
@@ -65,7 +75,7 @@ def install():
                                       capture_output=True, check=True)
             token = json.loads(response.stdout)['token']
             result = subprocess.run([str(directory / 'config.sh'), '--unattended', '--url', 'https://github.com/gonz0w/' + repository,
-                                     '--token', token, '--name', 'bsdcloud-local-' + repository, '--labels', 'bsdcloud-local', '--work', '_work'],
+                                     '--token', token, '--name', 'aervium-local-' + repository, '--labels', 'aervium-local,bsdcloud-local', '--work', '_work'],
                                     cwd=directory, env=process_environment(), capture_output=True)
             if result.returncode:
                 raise ValueError('runner registration failed; inspect GitHub repository runner settings')
@@ -74,7 +84,7 @@ def install():
 
 def manage(mode):
     for repository in REPOSITORIES:
-        directory = STATE / repository
+        directory = runner_directory(repository)
         marker = directory / 'listener.pid'
         pid = int(marker.read_text()) if marker.exists() else None
         running = pid is not None and alive(pid, directory)

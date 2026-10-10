@@ -65,7 +65,7 @@ The bootstrap layer exists below the cloud and must be minimal. After core APIs 
 
 The first flagship dogfood deployment is the Web Console:
 
-1. Terraform points to BSD Cloud endpoints.
+1. Terraform points to Aervium endpoints.
 2. Terraform creates console VPC/subnets/security groups.
 3. It provisions FreeBSD console VMs and any volumes/buckets.
 4. It creates DNS and load-balancer resources.

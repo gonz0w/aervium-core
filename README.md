@@ -1,4 +1,7 @@
-# BSD Cloud Core
+# Aervium Core
+
+Formerly BSD Cloud. The [rename guide](docs/engineering/aervium-rename.md) covers
+repository/module names, developer commands and the CI transition.
 
 AWS API-compatible cloud control plane and BSD-native infrastructure orchestration.
 
@@ -47,7 +50,7 @@ make tools go-tools hooks
 make check lint test secrets
 # Use the focused lane for eligible changes; go-quality is the full checkpoint.
 make go-build
-bin/bsdcloud-dev
+bin/aervium-dev
 ```
 
 The process prints endpoint metadata and an owner-only temporary bundle path.
@@ -63,7 +66,7 @@ and the error-envelope target separately passed its
 [recorded ten-minute checkpoint](docs/testing/M1-query-error-fuzz-evidence-2026-10-04.md).
 Those historical records exclude the new success validator, which separately passed
 its [ten-minute checkpoint](docs/testing/M1-query-success-fuzz-evidence-2026-10-04.md). The evidence
-was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/bsdcloud-core/pull/31);
+was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/aervium-core/pull/31);
 all eleven targets passed the [October 4 merged-checkpoint refresh](docs/testing/M1-release-fuzz-evidence-2026-10-04.md)
 in one sequential run: 368,727,058 executions and at least 605 mutation seconds
 per target. Source/toolchain/log/corpus verification passes. Intentional final
@@ -72,18 +75,18 @@ passes all eleven targets with 321,010,512 executions and independently verified
 source/toolchain/corpus provenance. Native and CLI refresh results remain
 separate; failed deadlines do not qualify those lanes.
 
-The [23-operation SDK inventory](https://github.com/gonz0w/bsdcloud-conformance/blob/3623a79823a636b8d60457e961edc83bfc4d739d/docs/testing/M1-operation-traceability.md) maps each operation to
+The [23-operation SDK inventory](https://github.com/gonz0w/aervium-conformance/blob/3623a79823a636b8d60457e961edc83bfc4d739d/docs/testing/M1-operation-traceability.md) maps each operation to
 positive/negative cases, decoded field relationships and public effects. Merged
 Conformance PR #30 strengthens SDK errors and policy/key paging. Merged PR #31
-adds [complete success-envelope checks and selected defaults](https://github.com/gonz0w/bsdcloud-conformance/blob/12c27720527272f83a5205c923cada967bf8ebac/docs/testing/query-success-contract.md),
+adds [complete success-envelope checks and selected defaults](https://github.com/gonz0w/aervium-conformance/blob/12c27720527272f83a5205c923cada967bf8ebac/docs/testing/query-success-contract.md),
 preserving existing reports. Remaining input/default combinations, reference and
 final candidate acceptance stay open; dedicated amd64 performance is deferred.
 
-Maintainer-merged [Conformance PR #33](https://github.com/gonz0w/bsdcloud-conformance/pull/33)
+Maintainer-merged [Conformance PR #33](https://github.com/gonz0w/aervium-conformance/pull/33)
 adds known first/next/final ListUsers pages, complete fields, cursor/filter bindings,
 page-size limits, empty results and public restoration. Maintainer-merged
-[Conformance PR #34](https://github.com/gonz0w/bsdcloud-conformance/pull/34) extends the
-[focused pagination contract](https://github.com/gonz0w/bsdcloud-conformance/blob/edee41641e54082d2a93277ef316e5bcfec9dd76/docs/testing/user-pagination-contract.md)
+[Conformance PR #34](https://github.com/gonz0w/aervium-conformance/pull/34) extends the
+[focused pagination contract](https://github.com/gonz0w/aervium-conformance/blob/edee41641e54082d2a93277ef316e5bcfec9dd76/docs/testing/user-pagination-contract.md)
 with controlled deletion/insertion between pages: resume the original opaque
 cursor, require the new distinct-ID user and surviving fields, omit the deleted
 user and verify current state and public cleanup. All 180 existing cases pass
@@ -92,8 +95,8 @@ ordered names/schema and SDK pins. This covers one sequential developer scenario
 additional interleavings and AWS mutation equivalence remain open. Final
 native/reference acceptance remains pending.
 
-Maintainer-merged [Conformance PR #35](https://github.com/gonz0w/bsdcloud-conformance/pull/35)
-adds [rejected-mutation state checks](https://github.com/gonz0w/bsdcloud-conformance/blob/3b60f82e45de5f6928f3180fb5f5cf3631e891f1/docs/testing/rejected-mutation-state.md)
+Maintainer-merged [Conformance PR #35](https://github.com/gonz0w/aervium-conformance/pull/35)
+adds [rejected-mutation state checks](https://github.com/gonz0w/aervium-conformance/blob/3b60f82e45de5f6928f3180fb5f5cf3631e891f1/docs/testing/rejected-mutation-state.md)
 to sixteen existing rejection cases. Immediate public reads require known
 user/role fields, current key metadata/status and complete policy names/text to
 survive. The passing path adds 32 bounded reads and no allocations or mutations.
@@ -102,8 +105,8 @@ All 180 SDK/operator/audit cases pass against reviewed Core
 SDK pins. Remaining rejected inputs, hidden allocations, concurrent atomicity,
 reference and final acceptance remain separate.
 
-Maintainer-merged [Conformance PR #36](https://github.com/gonz0w/bsdcloud-conformance/pull/36)
-extends the [rejection-state catalogue](https://github.com/gonz0w/bsdcloud-conformance/blob/3623a79823a636b8d60457e961edc83bfc4d739d/docs/testing/rejected-mutation-state.md)
+Maintainer-merged [Conformance PR #36](https://github.com/gonz0w/aervium-conformance/pull/36)
+extends the [rejection-state catalogue](https://github.com/gonz0w/aervium-conformance/blob/3623a79823a636b8d60457e961edc83bfc4d739d/docs/testing/rejected-mutation-state.md)
 to all 22 currently declared direct IAM mutation-rejection cases in the primary
 workflows. Invalid-name requests preserve a complete before/after account
 inventory; repeated policy/entity deletion preserves absence, surviving fields,
@@ -113,8 +116,8 @@ checks pass against reviewed Core `a1bca1bda0e288b23f799af746c9950bd5564170`.
 Final candidate acceptance remains pending; further input
 combinations, STS allocations and concurrent atomicity remain separate.
 
-Maintainer-merged [Conformance PR #37](https://github.com/gonz0w/bsdcloud-conformance/pull/37)
-adds [complete session result checks](https://github.com/gonz0w/bsdcloud-conformance/blob/e20c91e702d130bb750b87eb5a7c8b37aca12050/docs/testing/session-result-contract.md)
+Maintainer-merged [Conformance PR #37](https://github.com/gonz0w/aervium-conformance/pull/37)
+adds [complete session result checks](https://github.com/gonz0w/aervium-conformance/blob/e20c91e702d130bb750b87eb5a7c8b37aca12050/docs/testing/session-result-contract.md)
 to all eight successful primary AssumeRole calls. Credentials, known role/session
 identity, configured-account ARN, requested/default lifetime and optional field
 omissions are required. Repeated session names must produce distinct key IDs,
@@ -124,8 +127,8 @@ with unchanged calls, resource allocations, ordered report cases/schema and pins
 Same-host expiration bounds allow whole-second serialization; remote clock skew,
 reference equivalence and final candidate acceptance remain separate.
 
-Maintainer-merged [Conformance PR #38](https://github.com/gonz0w/bsdcloud-conformance/pull/38)
-strengthens [thirteen lifecycle field cases](https://github.com/gonz0w/bsdcloud-conformance/blob/48b0a6f4b4d3e9dc146317d314d66ec9660ff1cb/docs/testing/sdk-field-contract.md#lifecycle-reads-and-recreation).
+Maintainer-merged [Conformance PR #38](https://github.com/gonz0w/aervium-conformance/pull/38)
+strengthens [thirteen lifecycle field cases](https://github.com/gonz0w/aervium-conformance/blob/48b0a6f4b4d3e9dc146317d314d66ec9660ff1cb/docs/testing/sdk-field-contract.md#lifecycle-reads-and-recreation).
 Authorized User/Role reads preserve complete known fields; caller identity
 remains exact after policy denial or source-key deactivation. User/key recreation
 requires complete modeled creation fields alongside fresh user IDs and stable
@@ -146,8 +149,8 @@ FreeBSD current/earlier Core race tests pass; OpenBSD race is unsupported.
 The aggregate summary records verified source, artifact, report and binary hashes.
 This checkpoint does not close final-candidate or dedicated performance gates.
 
-Maintainer-merged [Conformance PR #44](https://github.com/gonz0w/bsdcloud-conformance/pull/44) adds
-[complete ListRoles pagination checks](https://github.com/gonz0w/bsdcloud-conformance/blob/fe72b6707aeadfccd2fd14119794ca93687c4e30/docs/testing/role-pagination-contract.md)
+Maintainer-merged [Conformance PR #44](https://github.com/gonz0w/aervium-conformance/pull/44) adds
+[complete ListRoles pagination checks](https://github.com/gonz0w/aervium-conformance/blob/fe72b6707aeadfccd2fd14119794ca93687c4e30/docs/testing/role-pagination-contract.md)
 within the existing `first-role-page` case. Three known roles must traverse bounded
 first/next/final pages with complete fields and distinct opaque cursors; omitted/
 maximum page sizes, empty filters and altered/wrong-action/upper-size rejections
@@ -161,8 +164,8 @@ now executes both role helpers at the exact merged pair; historical fuzz evidenc
 retains its older inputs, and final-candidate acceptance remains open. AWS reference
 and dedicated amd64 performance stay deferred; CLI dependency/workflows and M1/C1/C2 gates remain open.
 
-Maintainer-merged [Conformance PR #46](https://github.com/gonz0w/bsdcloud-conformance/pull/46) extends
-[role pagination](https://github.com/gonz0w/bsdcloud-conformance/blob/a6719f1125551a64d9da7e4bde0ff96d1c886fa3/docs/testing/role-pagination-contract.md)
+Maintainer-merged [Conformance PR #46](https://github.com/gonz0w/aervium-conformance/pull/46) extends
+[role pagination](https://github.com/gonz0w/aervium-conformance/blob/a6719f1125551a64d9da7e4bde0ff96d1c886fa3/docs/testing/role-pagination-contract.md)
 with a controlled unseen-role deletion/replacement. Resume the original opaque
 cursor, require complete surviving/replacement fields and correct next/final
 markers, then verify current state and public restoration to the two original
@@ -175,8 +178,8 @@ additional interleavings, AWS equivalence and final native/fuzz acceptance open.
 AWS reference and dedicated amd64 performance stay deferred; CLI and M1/C1/C2
 gates remain open.
 
-Maintainer-merged [Conformance PR #49](https://github.com/gonz0w/bsdcloud-conformance/pull/49) adds
-[complete ListUserPolicies pagination checks](https://github.com/gonz0w/bsdcloud-conformance/blob/fed17a2c9a9f5aab2c5a9d12124d16ef29b85893/docs/testing/user-policy-pagination-contract.md) within the existing first-policy-page case.
+Maintainer-merged [Conformance PR #49](https://github.com/gonz0w/aervium-conformance/pull/49) adds
+[complete ListUserPolicies pagination checks](https://github.com/gonz0w/aervium-conformance/blob/fed17a2c9a9f5aab2c5a9d12124d16ef29b85893/docs/testing/user-policy-pagination-contract.md) within the existing first-policy-page case.
 Three known policy names must traverse bounded first/next/final pages with exact
 order and distinct opaque markers; omitted/maximum sizes, changed-user/altered/
 wrong-action markers and size bounds are checked. Removing the temporary policy
@@ -192,8 +195,8 @@ retain older inputs. Additional interleavings, reference and final-candidate
 acceptance remain open; AWS reference
 and dedicated amd64 performance stay deferred, with CLI/M1/C1/C2 gates open.
 
-Maintainer-merged [Conformance PR #51](https://github.com/gonz0w/bsdcloud-conformance/pull/51) adds
-[complete ListRolePolicies pagination checks](https://github.com/gonz0w/bsdcloud-conformance/blob/0000abe70510e0b3f72728d3c067b6871f7309ba/docs/testing/role-policy-pagination-contract.md) within the existing first-role-policy-page case.
+Maintainer-merged [Conformance PR #51](https://github.com/gonz0w/aervium-conformance/pull/51) adds
+[complete ListRolePolicies pagination checks](https://github.com/gonz0w/aervium-conformance/blob/0000abe70510e0b3f72728d3c067b6871f7309ba/docs/testing/role-policy-pagination-contract.md) within the existing first-role-policy-page case.
 Three exact ordered first/next/final pages, distinct opaque markers, omitted/
 maximum sizes, changed-role/altered/wrong-action markers and size bounds are
 checked. Removing the temporary policy and resuming the unchanged second-page

@@ -1,6 +1,6 @@
 # EDD — M1 compatibility spine and identity
 
-Status: Approved, 2026-10-01; adopted by [design PR #4](https://github.com/gonz0w/bsdcloud-core/pull/4). Owner: @gonz0w.
+Status: Approved, 2026-10-01; adopted by [design PR #4](https://github.com/gonz0w/aervium-core/pull/4). Owner: @gonz0w.
 [PRD](PRD.md), [TDD](TDD.md), [research](../../research/M1-compatibility-identity/manifest.md),
 [ADR-0001](../../adr/0001-m1-developer-identity-slice.md).
 

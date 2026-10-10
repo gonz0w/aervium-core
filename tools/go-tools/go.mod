@@ -1,4 +1,4 @@
-module github.com/gonz0w/bsdcloud-core/development-tools
+module github.com/gonz0w/aervium-core/development-tools
 
 go 1.27.2
 

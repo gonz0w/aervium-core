@@ -36,10 +36,10 @@ jobs:
           sync: 'no'
           copyback: false
           disable-cache: true
-          data-dir: ${{ runner.temp }}/bsdcloud-vm
+          data-dir: ${{ runner.temp }}/aervium-vm
       - name: Verify sources, patch, reboot and execute native product tests
         env:
-          VM_DATA: ${{ runner.temp }}/bsdcloud-vm
+          VM_DATA: ${{ runner.temp }}/aervium-vm
         run: python3 tools/native-evidence.py execute --os FreeBSD --vm-data "$VM_DATA" --actions-dir "$RUNNER_WORKSPACE/../_actions"
       - name: Publish sanitized native evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -74,10 +74,10 @@ jobs:
           sync: 'no'
           copyback: false
           disable-cache: true
-          data-dir: ${{ runner.temp }}/bsdcloud-vm
+          data-dir: ${{ runner.temp }}/aervium-vm
       - name: Verify sources, patch, reboot and execute native product tests
         env:
-          VM_DATA: ${{ runner.temp }}/bsdcloud-vm
+          VM_DATA: ${{ runner.temp }}/aervium-vm
         run: python3 tools/native-evidence.py execute --os OpenBSD --vm-data "$VM_DATA" --actions-dir "$RUNNER_WORKSPACE/../_actions"
       - name: Publish sanitized native evidence
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

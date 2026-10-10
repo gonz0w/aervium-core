@@ -17,12 +17,12 @@ Higher-level applications should move above that boundary.
 
 ## First dogfood workload: Web Console
 
-The Console must be provisioned with standard AWS-compatible tooling, ideally the Terraform AWS Provider pointed at BSD Cloud endpoints.
+The Console must be provisioned with standard AWS-compatible tooling, ideally the Terraform AWS Provider pointed at Aervium endpoints.
 
 Target topology:
 
 ```text
-BSD Cloud API
+Aervium API
    |
 Terraform
    |

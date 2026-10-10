@@ -74,7 +74,7 @@ Authentication and authorization are validated at ingress and enforced again whe
 - Familiar AWS information architecture without visual imitation.
 - No cloud access keys exposed to browser JavaScript.
 - Stateless/horizontally scalable service where practical.
-- Console deployment is one of the first real workloads on BSD Cloud.
+- Console deployment is one of the first real workloads on Aervium.
 
 ## Anti-patterns
 

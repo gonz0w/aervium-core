@@ -59,7 +59,7 @@ For safe/low-cost operations:
 1. Pin exact AWS API model and client versions.
 2. Execute a scenario against AWS reference infrastructure.
 3. Capture normalized request/response/state-transition observations.
-4. Execute the same scenario against BSD Cloud.
+4. Execute the same scenario against Aervium.
 5. Compare behavior, not nondeterministic IDs/timestamps.
 6. Record intentional differences.
 7. Add regression coverage before declaring operation support.

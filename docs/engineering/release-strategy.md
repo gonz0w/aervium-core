@@ -4,9 +4,9 @@
 
 Each repository versions independently with SemVer:
 
-- `bsdcloud-core` platform release.
-- `bsdcloud-console` console release.
-- `bsdcloud-conformance` test-suite release.
+- `aervium-core` platform release.
+- `aervium-console` console release.
+- `aervium-conformance` test-suite release.
 
 Do not independently version every internal daemon in the core monorepo initially. A coordinated platform release is simpler to test and operate. Split release trains only when demonstrated need outweighs complexity.
 

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gonz0w/bsdcloud-core/internal/sigv4"
+	"github.com/gonz0w/aervium-core/internal/sigv4"
 )
 
 // M1-AUDIT-001: counts track successful lifecycle and expiry without side effects.

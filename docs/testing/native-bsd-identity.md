@@ -179,21 +179,21 @@ remains separate. Hosted placement is unchanged.
 For Core component evidence:
 
 ```sh
-gh workflow run bsd-smoke.yml --repo gonz0w/bsdcloud-core --ref <trusted-branch> -f allow_hosted=true
+gh workflow run bsd-smoke.yml --repo gonz0w/aervium-core --ref <trusted-branch> -f allow_hosted=true
 ```
 
 For full native SDK evidence, the Conformance workflow requires `core_sha` as a
 full 40-character commit containing this harness, and `previous_core_sha` as
 a distinct reviewed earlier Core commit. Dispatch a trusted Conformance
 branch; its own exact `github.sha` is recorded automatically. The repository
-secret `BSDCLOUD_CORE_READ_TOKEN` must be a fine-grained token with only Contents:
-read on `gonz0w/bsdcloud-core`. It is used by the Core checkout step with
+secret `AERVIUM_CORE_READ_TOKEN` must be a fine-grained token with only Contents:
+read on `gonz0w/aervium-core`. It is used by the Core checkout step with
 `persist-credentials: false`; it is not supplied to guest environment variables,
 test processes or artifacts. The ordinary job token cannot read the other
 private repository. Never paste the token into an issue, PR or chat.
 
 ```sh
-gh workflow run bsd-smoke.yml --repo gonz0w/bsdcloud-conformance \
+gh workflow run bsd-smoke.yml --repo gonz0w/aervium-conformance \
   --ref <trusted-conformance-branch> -f core_sha=<exact-core-commit> \
   -f previous_core_sha=<reviewed-earlier-core-commit> -f allow_hosted=true
 ```
@@ -226,3 +226,6 @@ separates passing shell/DCO smoke from a DNS failure in Go bootstrap. The
 `guest-foundation-smoke` phase covers shell smoke; `guest-toolchain-bootstrap`
 covers the following Go bootstrap/version/module verification/vet commands.
 Neither a passing focused diagnostic nor a failed setup qualifies product tests.
+
+The Aervium rename retains `BSDCLOUD_CORE_READ_TOKEN` as a fallback for the
+optional native checkout workflow; no new secret is needed. See the [rename guide](https://github.com/gonz0w/aervium-core/blob/main/docs/engineering/aervium-rename.md).

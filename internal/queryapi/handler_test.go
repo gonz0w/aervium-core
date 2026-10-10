@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gonz0w/bsdcloud-core/internal/sigv4"
+	"github.com/gonz0w/aervium-core/internal/sigv4"
 )
 
 type vector struct {
@@ -137,7 +137,7 @@ func TestRejectedWireRequests(t *testing.T) {
 		{"iam-action", 5, func(*http.Request) {}, 400, "InvalidAction"},
 		{"path", 0, func(r *http.Request) { r.URL.Path = "/other" }, 400, "InvalidParameterValue"},
 		{"method", 0, func(r *http.Request) { r.Method = "PUT" }, 400, "InvalidParameterValue"},
-		{"host", 0, func(r *http.Request) { r.Host = "other.bsdcloud.test" }, 403, "SignatureDoesNotMatch"},
+		{"host", 0, func(r *http.Request) { r.Host = "other.aervium.test" }, 403, "SignatureDoesNotMatch"},
 		{"oversized-known-body", 0, func(r *http.Request) { r.ContentLength = MaxBodyBytes + 1 }, 413, "InvalidParameterValue"},
 		{"oversized-stream", 0, func(r *http.Request) {
 			r.ContentLength = -1

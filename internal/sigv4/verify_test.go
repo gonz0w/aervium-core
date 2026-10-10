@@ -89,7 +89,7 @@ func TestTamperedRequests(t *testing.T) {
 		code string
 	}{
 		{"body", func(_ *http.Request, b *[]byte) { (*b)[len(*b)-1] = '9' }, "SignatureDoesNotMatch"},
-		{"host", func(r *http.Request, _ *[]byte) { r.Host = "other.bsdcloud.test" }, "SignatureDoesNotMatch"},
+		{"host", func(r *http.Request, _ *[]byte) { r.Host = "other.aervium.test" }, "SignatureDoesNotMatch"},
 		{"region", func(r *http.Request, _ *[]byte) {
 			r.Header.Set("Authorization", strings.ReplaceAll(r.Header.Get("Authorization"), "us-east-1", "us-west-2"))
 		}, "SignatureDoesNotMatch"},

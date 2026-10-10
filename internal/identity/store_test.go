@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gonz0w/bsdcloud-core/internal/sigv4"
+	"github.com/gonz0w/aervium-core/internal/sigv4"
 )
 
 const bootstrapKey = "TESTKEY00000000000001"

@@ -1,10 +1,10 @@
-# BSD Cloud Project Foundation
+# Aervium Project Foundation
 
 **Status:** Planning baseline  
 **Baseline date:** 2026-10-01  
 **Purpose:** Establish the engineering, documentation, testing, repository, and execution model before production code is written.
 
-This package turns the initial BSD Cloud research into an executable program structure. It intentionally does **not** contain full PRDs or engineering designs for future services. Those documents are created just-in-time when a milestone begins, after a fresh research pass against the versions and deployed artifacts that exist at that time.
+This package turns the initial Aervium research into an executable program structure. It intentionally does **not** contain full PRDs or engineering designs for future services. Those documents are created just-in-time when a milestone begins, after a fresh research pass against the versions and deployed artifacts that exist at that time.
 
 ## Start in this order
 
@@ -19,9 +19,9 @@ This package turns the initial BSD Cloud research into an executable program str
 
 The program is deliberately split into three repositories:
 
-- **`bsdcloud-core`** — AWS-compatible control plane, controllers, BSD node agents, and platform services.
-- **`bsdcloud-console`** — independent Go + HTML5 + CSS + HTMX customer/operator console that uses APIs only.
-- **`bsdcloud-conformance`** — black-box compatibility and end-to-end test suite that treats AWS and BSD Cloud as external systems.
+- **`aervium-core`** — AWS-compatible control plane, controllers, BSD node agents, and platform services.
+- **`aervium-console`** — independent Go + HTML5 + CSS + HTMX customer/operator console that uses APIs only.
+- **`aervium-conformance`** — black-box compatibility and end-to-end test suite that treats AWS and Aervium as external systems.
 
 This separation is intentional. A broken or disabled console must not reduce API capability, and conformance testing must not accidentally reach into implementation internals.
 

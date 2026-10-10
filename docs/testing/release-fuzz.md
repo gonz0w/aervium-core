@@ -1,7 +1,7 @@
 # M1 release fuzz acceptance
 
 Approved scope: [TDD section 12](../milestones/M1-compatibility-identity/TDD.md),
-tracked in [Core issue #18](https://github.com/gonz0w/bsdcloud-core/issues/18).
+tracked in [Core issue #18](https://github.com/gonz0w/aervium-core/issues/18).
 These are component/harness tests with synthetic inputs. They make no AWS calls
 and do not start the developer TLS process.
 
@@ -18,25 +18,25 @@ and do not start the developer TLS process.
 | Core internal/policy | FuzzResourceARN | IAM-ID-001 / IAM-POLICY-001/002: independent exact-resource grammar oracle, name/path boundaries, JSON-safe policy admission and exact-resource/account isolation |
 | Core internal/identity | FuzzMarker | IAM-PAGE-001: arbitrary decoding plus valid cursor round trips, altered payload/tag rejection, wrong operation/filter bindings and independent process-key rejection |
 | Conformance internal/probe | FuzzUniqueJSON | M1-QUERY-002 / M1-AUDIT-001: bounded protected-fixture duplicate-key/nesting admission |
-| Conformance internal/probe | FuzzQueryErrorEnvelope | M1-ERROR-001 / M1-QUERY-002: bounded synthetic error XML admission with service, code, status-class/type and request-ID binding; introduced by [Conformance PR #29](https://github.com/gonz0w/bsdcloud-conformance/pull/29) |
-| Conformance internal/probe | FuzzQuerySuccessEnvelope | M1-QUERY-001: bounded independent synthetic success XML admission for all 23 scoped operations, required fields, UTC dates, pagination and listener/action/status/request-ID bindings; introduced by [Conformance PR #31](https://github.com/gonz0w/bsdcloud-conformance/pull/31) |
+| Conformance internal/probe | FuzzQueryErrorEnvelope | M1-ERROR-001 / M1-QUERY-002: bounded synthetic error XML admission with service, code, status-class/type and request-ID binding; introduced by [Conformance PR #29](https://github.com/gonz0w/aervium-conformance/pull/29) |
+| Conformance internal/probe | FuzzQuerySuccessEnvelope | M1-QUERY-001: bounded independent synthetic success XML admission for all 23 scoped operations, required fields, UTC dates, pagination and listener/action/status/request-ID bindings; introduced by [Conformance PR #31](https://github.com/gonz0w/aervium-conformance/pull/31) |
 
 The error-envelope Conformance target was maintainer-reviewed and merged in Query
-error-check PR #29 at `d443899fa46dfd2d79d1ca6fc7dddbf1c06ea916`. Its [focused contract](https://github.com/gonz0w/bsdcloud-conformance/blob/4636687598df42c50073fdc15d965291b25ad327/docs/testing/query-error-contract.md)
+error-check PR #29 at `d443899fa46dfd2d79d1ca6fc7dddbf1c06ea916`. Its [focused contract](https://github.com/gonz0w/aervium-conformance/blob/4636687598df42c50073fdc15d965291b25ad327/docs/testing/query-error-contract.md)
 documents exact current-developer assertions and their limits. It exercises only
 synthetic client-side XML admission, not product serialization, a live failure
 response or AWS equivalence. Core imports and network calls are absent.
 
 The success-envelope target was maintainer-reviewed and merged in Conformance
 PR #31 at `a293d412956522c79a4196cf4a3ad1faa7af7878`, adding the eleventh inventory entry. Its
-[focused contract](https://github.com/gonz0w/bsdcloud-conformance/blob/a293d412956522c79a4196cf4a3ad1faa7af7878/docs/testing/query-success-contract.md)
+[focused contract](https://github.com/gonz0w/aervium-conformance/blob/a293d412956522c79a4196cf4a3ad1faa7af7878/docs/testing/query-success-contract.md)
 separates wire admission from decoded SDK value relationships and documents its
 harness limits. It uses independent synthetic fixtures without Core imports or
 network calls. Its [recorded ten-minute checkpoint](M1-query-success-fuzz-evidence-2026-10-04.md) passed
 on the exact merged sources, with fresh-cache source/toolchain/corpus verification.
-The aggregate evidence was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/bsdcloud-core/pull/31)
+The aggregate evidence was maintainer-reviewed/merged in [Core PR #31](https://github.com/gonz0w/aervium-core/pull/31)
 at `a8d8ec02f6576d7ded1bc9e40689e7851cd03ac1`; Conformance checkpoint docs merged
-in [PR #32](https://github.com/gonz0w/bsdcloud-conformance/pull/32) at
+in [PR #32](https://github.com/gonz0w/aervium-conformance/pull/32) at
 `d0f4df4c52c9ebac53eca4da20d092f039475fd0`. Final-candidate acceptance remains pending.
 
 XML fuzzing maps arbitrary bytes to valid XML 1.0 text independently of the
