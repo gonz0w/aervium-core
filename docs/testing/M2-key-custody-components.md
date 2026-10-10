@@ -119,3 +119,13 @@ typed secret codecs, database identity and durable sealing capacity remain open.
 M2-KEY-002 is incomplete until all applicable lifecycle, target and startup
 checks pass; M2-KEY-001/003 and M1/M2 release gates remain open. AWS work and
 native AMD64 measured performance stay deferred.
+
+## Shared configuration inspector follow-up
+
+The [read-only configuration custody component](M2-control-custody-components.md)
+shares the descriptor/filesystem/ABI reader with this component. Its control
+ACL predicate permits bounded group read/search; the wrapping-key metadata and
+private ACL predicates retain their original restrictions. New focused native
+key-reader regressions qualify the factoring on their own source hashes; the
+original dated receipt above remains unchanged. Both readers return snapshots
+and close descriptors, with locked runtime/lifecycle integration still open.

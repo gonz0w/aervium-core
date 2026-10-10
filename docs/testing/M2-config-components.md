@@ -54,8 +54,9 @@ M1 receipts. A 30-second run does not establish extended-fuzz acceptance.
 
 This supplies the portable grammar/environment portion of M2-CONFIG-001 and
 lexical portion of M2-TARGET-001. It does not close either whole acceptance ID.
-Native config descriptor/ACL/owner/mode/GID custody and installed UID/group checks
-(M2-CONFIG-002), inode/hard-link/mount/edge separation and missing-file parent
+The [read-only native config component](M2-control-custody-components.md) adds
+descriptor/ACL/owner/mode/GID checks under M2-CONFIG-002. Installed UID/group and
+lifetime custody integration, inode/hard-link/mount/edge separation and missing-file parent
 authority (remaining M2-TARGET-001), metadata-only PGDATA and actual cluster
 storage binding (M2-TARGET-002), environment flock/session guards (M2-OWN-001/002)
 remain open. Derived control filenames are spellings only; their full native

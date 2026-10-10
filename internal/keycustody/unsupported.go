@@ -3,9 +3,16 @@
 
 package keycustody
 
-import "github.com/gonz0w/aervium-core/internal/secretformat"
+import (
+	"github.com/gonz0w/aervium-core/internal/durableconfig"
+	"github.com/gonz0w/aervium-core/internal/secretformat"
+)
 
 // ReadKeyFile has no pathname fallback on an unqualified platform.
 func ReadKeyFile(_ string, _ uint32) (*secretformat.KeyRing, error) {
 	return nil, ErrUnsupported
+}
+
+func ReadConfig(_ string) (*durableconfig.Config, error) {
+	return nil, ErrConfigUnsupported
 }

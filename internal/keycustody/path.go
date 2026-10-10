@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Package keycustody supplies isolated read-only native file checks. Its result
+// Package keycustody supplies isolated read-only key/control file checks. Its result
 // does not admit target separation, ownership locks or durable runtime startup.
 package keycustody
 
@@ -10,6 +10,8 @@ import (
 
 var ErrAdmission = errors.New("wrapping-key file admission rejected")
 var ErrUnsupported = errors.New("wrapping-key file custody unsupported")
+var ErrConfigAdmission = errors.New("configuration file admission rejected")
+var ErrConfigUnsupported = errors.New("configuration file custody unsupported")
 
 // FreeBSD PATH_MAX includes the final NUL; component names have NAME_MAX 255.
 func components(path string) ([]string, bool) {
