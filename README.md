@@ -7,6 +7,9 @@ AWS API-compatible cloud control plane and BSD-native infrastructure orchestrati
 
 **Current phase:** M2 durable identity/bootstrap dependency admission under the
 [approved first-slice design](docs/milestones/M2-bootstrap-control-plane/README.md).
+The [native dependency candidate](docs/milestones/M2-bootstrap-control-plane/dependency-native-admission-2026-10-10.md)
+passes its focused FreeBSD PostgreSQL/pgx checks; maintainer admission and exact
+persistent-format review precede product implementation.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

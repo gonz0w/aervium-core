@@ -1,0 +1,2709 @@
+{
+  "date": "2026-10-10",
+  "status": "Native dependency admission candidate; maintainer review including ICU notices required",
+  "core_source_revision": "8e4d08948f69ea3c8ff6df796ed63a0273994b26",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/75",
+  "scope": "Disposable native PostgreSQL/pgx interoperability; no product module, format or state changes",
+  "source_receipt_sha256": "bfd1b8e2c961c59ded575459d9e4fe2620f5d6a306bffc6c8c548e24a5d993fc",
+  "platform": {
+    "os": "FreeBSD",
+    "arch": "amd64",
+    "abi": "FreeBSD:15:amd64",
+    "os_version": "1501000",
+    "kernel_running_userland": [
+      "15.1-RELEASE-p4",
+      "15.1-RELEASE-p4",
+      "15.1-RELEASE-p4"
+    ],
+    "execution": "QEMU TCG snapshot on macOS ARM; correctness only",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "baseline": {
+      "release": "15.1",
+      "builder": "2.2.8",
+      "assets": {
+        "freebsd-15.1-host.id_rsa": {
+          "url": "https://github.com/anyvm-org/freebsd-builder/releases/download/v2.2.8/freebsd-15.1-host.id_rsa",
+          "sha256": "9924efd297012529c3a79f9ea6c4dac1fbf033397b6a8bfe3e41d2790bc23208"
+        },
+        "freebsd-15.1.qcow2.zst": {
+          "url": "https://github.com/anyvm-org/freebsd-builder/releases/download/v2.2.8/freebsd-15.1.qcow2.zst",
+          "sha256": "42b6377c065d8291f82e3c93c95e95fc7ef0cb1f321947946df4e240b8183bd3"
+        }
+      },
+      "qcow2_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788"
+    },
+    "rotated_ephemeral_ssh_key": true,
+    "database_stopped_rc_profile_disabled": true,
+    "teardown": {
+      "phase": "stopped",
+      "baseline_checksum_verified_after_teardown": true
+    }
+  },
+  "ports": {
+    "commit": "60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e",
+    "tree": "baaf2db7a179ff19e7e1d7ec6eab9314db1cd98c",
+    "archive_sha256": "4e1dff82dd001a1633c172f5d37781180e2c12fe7080253e7455ffd41e4e76ed",
+    "postgresql_source_archive_sha256": "555610c24d53e4316da5b7d3fc25c279d96856d5e0e23ee308c328c5fa881d9f",
+    "make_conf_observed": "PORTSDIR=/var/tmp/aervium-m2-admission/ports\nDISTDIR=/var/tmp/aervium-m2-admission/distfiles\nPACKAGES=/var/tmp/aervium-m2-admission/packages-built\nWRKDIRPREFIX=/var/tmp/aervium-m2-admission/work\nPORT_DBDIR=/var/tmp/aervium-m2-admission/options\nDEFAULT_VERSIONS+=ssl=base\nOPTIONS_SET=SSL LIBEDIT\nOPTIONS_UNSET=DEBUG DOCS DTRACE GSSAPI LDAP LLVM LZ4 NLS OPTIMIZED_CFLAGS PAM TZDATA XML ZSTD\nMAKE_JOBS_NUMBER=4\nBATCH=yes\nMAKE_ENV+=MAKEFLAGS=-j4\n",
+    "compiler_observed": "FreeBSD clang version 19.1.7 (https://github.com/llvm/llvm-project.git llvmorg-19.1.7-0-gcd708029e0b2)\nTarget: x86_64-unknown-freebsd15.1\nThread model: posix\nInstalledDir: /usr/bin\n",
+    "configure_arguments": {
+      "client": "'--with-libraries=/usr/local/lib' '--with-includes=/usr/local/include' '--enable-thread-safety' '--without-icu' '--disable-debug' '--without-gssapi' '--with-libedit-preferred' '--disable-nls' '--without-pam' '--with-openssl' '--without-zstd' '--prefix=/usr/local' '--localstatedir=/var' '--mandir=/usr/local/share/man' '--infodir=/usr/local/share/info/' '--build=amd64-portbld-freebsd15.1' 'build_alias=amd64-portbld-freebsd15.1' 'CC=cc' 'CFLAGS=-O2 -pipe  -fstack-protector-strong -isystem /usr/local/include -fno-strict-aliasing ' 'LDFLAGS= -L/usr/local/lib -lpthread  ' 'LIBS=-L/usr/local/lib' 'CPPFLAGS=-isystem /usr/local/include' 'CXX=c++' 'CXXFLAGS=-O2 -pipe -fstack-protector-strong -isystem /usr/local/include -fno-strict-aliasing   -isystem /usr/local/include ' 'CPP=cpp' 'PKG_CONFIG=pkgconf' 'PKG_CONFIG_LIBDIR=/var/tmp/aervium-m2-admission/work/var/tmp/aervium-m2-admission/ports/databases/postgresql18-client/work/.pkgconfig:/usr/local/libdata/pkgconfig:/usr/local/share/pkgconfig:/usr/libdata/pkgconfig' 'LDFLAGS_SL='",
+      "server": "'--with-libraries=/usr/local/lib' '--with-includes=/usr/local/include' '--enable-thread-safety' '--with-icu' '--disable-debug' '--disable-dtrace' '--without-gssapi' '--without-ldap' '--without-llvm' '--without-lz4' '--disable-nls' '--without-pam' '--with-openssl' '--with-system-tzdata=/usr/share/zoneinfo' '--without-libxml' '--without-zstd' '--prefix=/usr/local' '--localstatedir=/var' '--mandir=/usr/local/share/man' '--infodir=/usr/local/share/info/' '--build=amd64-portbld-freebsd15.1' 'build_alias=amd64-portbld-freebsd15.1' 'CC=cc' 'CFLAGS=-O2 -pipe  -fstack-protector-strong -fno-strict-aliasing ' 'LDFLAGS= -L/usr/local/lib -lpthread -L/usr/local/lib  ' 'LIBS=' 'CPPFLAGS=-I/usr/local/include' 'CXX=c++' 'CXXFLAGS=-O2 -pipe -fstack-protector-strong -fno-strict-aliasing   ' 'CPP=cpp' 'PKG_CONFIG=pkgconf' 'PKG_CONFIG_LIBDIR=/var/tmp/aervium-m2-admission/work/var/tmp/aervium-m2-admission/ports/databases/postgresql18-server/work/.pkgconfig:/usr/local/libdata/pkgconfig:/usr/local/share/pkgconfig:/usr/libdata/pkgconfig' 'LDFLAGS_SL='"
+    },
+    "build_note": "Client serial. Initial server build interrupted (exit 1); explicit gmake -j4 resumes same objects. MAKE_ENV/MAKE_JOBS_NUMBER alone were ineffective; no timing/reproducible-byte claim."
+  },
+  "runtime_packages": [
+    {
+      "name": "postgresql18-client",
+      "version": "18.6",
+      "origin": "databases/postgresql18-client",
+      "arch": "freebsd:15:x86:64",
+      "maintainer": "pgsql@FreeBSD.org",
+      "licenses": [
+        "PostgreSQL"
+      ],
+      "licenselogic": "single",
+      "deps": {
+        "libedit": {
+          "origin": "devel/libedit",
+          "version": "3.1.20260512,1"
+        }
+      },
+      "options": {
+        "DEBUG": "off",
+        "DOCS": "off",
+        "GSSAPI": "off",
+        "LIBEDIT": "on",
+        "NLS": "off",
+        "OPTIMIZED_CFLAGS": "off",
+        "PAM": "off",
+        "SSL": "on",
+        "ZSTD": "off"
+      },
+      "shlibs_required": [
+        "libc.so.7",
+        "libcrypto.so.35",
+        "libedit.so.0",
+        "libm.so.5",
+        "libssl.so.35",
+        "libthr.so.3",
+        "libz.so.6"
+      ],
+      "annotations": {
+        "FreeBSD_version": "1501000",
+        "cpe": "cpe:2.3:a:postgresql:postgresql:18.6:::::freebsd15:x64"
+      },
+      "raw_installed_manifest_sha256": "002e2760211b4862b221dfdcb01b8352d0f70cf4140c2e81bbe3dfd241db6f9b",
+      "installed_file_count": 1261,
+      "license_review": {
+        "spdx": "PostgreSQL"
+      }
+    },
+    {
+      "name": "postgresql18-server",
+      "version": "18.6",
+      "origin": "databases/postgresql18-server",
+      "arch": "freebsd:15:x86:64",
+      "maintainer": "pgsql@FreeBSD.org",
+      "licenses": [
+        "PostgreSQL"
+      ],
+      "licenselogic": "single",
+      "deps": {
+        "icu": {
+          "origin": "devel/icu",
+          "version": "76.1,1"
+        },
+        "postgresql18-client": {
+          "origin": "databases/postgresql18-client",
+          "version": "18.6"
+        }
+      },
+      "options": {
+        "DEBUG": "off",
+        "DOCS": "off",
+        "DTRACE": "off",
+        "GSSAPI": "off",
+        "LDAP": "off",
+        "LLVM": "off",
+        "LZ4": "off",
+        "NLS": "off",
+        "OPTIMIZED_CFLAGS": "off",
+        "PAM": "off",
+        "SSL": "on",
+        "TZDATA": "off",
+        "XML": "off",
+        "ZSTD": "off"
+      },
+      "shlibs_required": [
+        "libc.so.7",
+        "libcrypto.so.35",
+        "libexecinfo.so.1",
+        "libicui18n.so.76",
+        "libicuuc.so.76",
+        "libm.so.5",
+        "libpq.so.5",
+        "libssl.so.35",
+        "libthr.so.3",
+        "libz.so.6"
+      ],
+      "annotations": {
+        "FreeBSD_version": "1501000",
+        "cpe": "cpe:2.3:a:postgresql:postgresql:18.6:::::freebsd15:x64"
+      },
+      "raw_installed_manifest_sha256": "a8074eb2162a70da56dc21be69971a31a96fcfa85d10f9429bda0ed083f6e67f",
+      "installed_file_count": 102,
+      "license_review": {
+        "spdx": "PostgreSQL"
+      }
+    },
+    {
+      "name": "icu",
+      "version": "76.1,1",
+      "origin": "devel/icu",
+      "arch": "freebsd:15:x86:64",
+      "maintainer": "office@FreeBSD.org",
+      "licenses": [
+        "ICU"
+      ],
+      "licenselogic": "single",
+      "shlibs_required": [
+        "libc++.so.1",
+        "libc.so.7",
+        "libcxxrt.so.1",
+        "libgcc_s.so.1",
+        "libm.so.5",
+        "libthr.so.3"
+      ],
+      "annotations": {
+        "FreeBSD_version": "1501000",
+        "build_timestamp": "2026-10-04T01:11:43+0000",
+        "built_by": "poudriere-git-3.4.8-3-gd92fb7c0",
+        "cpe": "cpe:2.3:a:icu-project:international_components_for_unicode:76.1:::::freebsd15:x64",
+        "port_checkout_unclean": "no",
+        "port_git_hash": "3a8403289a534a29e468934d590eb6a4d807a57d",
+        "ports_top_checkout_unclean": "no",
+        "ports_top_git_hash": "67f48ac8ea194f1746214ff18095e08c2e8244da",
+        "repo_type": "binary",
+        "repository": "FreeBSD-ports"
+      },
+      "raw_installed_manifest_sha256": "d3f7d5f8b9d232cb847abd3ebf634c8a63902d81efa3ebf5513e3eed512d4e73",
+      "installed_file_count": 276,
+      "license_review": {
+        "primary_spdx": "Unicode-3.0",
+        "additional_notice_review": "LicenseRef-ICU-bundled-notices",
+        "disposition": "Requires explicit maintainer notice review with this admission; not a single-license assertion for all files",
+        "upstream_notice": "https://github.com/unicode-org/icu/blob/release-76-1/LICENSE",
+        "verified_notice": {
+          "tag": "release-76-1",
+          "ref_object": {
+            "sha": "8eca245c7484ac6cc179e3e5f7c1ea7680810f39",
+            "type": "commit",
+            "url": "https://api.github.com/repos/unicode-org/icu/git/commits/8eca245c7484ac6cc179e3e5f7c1ea7680810f39"
+          },
+          "license_git_blob": "180db98fcc66ca7797940b7fad5a7f3987d9f145",
+          "license_sha256": "01edac20612b1e590c1c1cfb02b7218c6adc7b0a944eda7a1e03aeee10725aed",
+          "packaged_full_notice_matches_upstream": true
+        }
+      }
+    },
+    {
+      "name": "libedit",
+      "version": "3.1.20260512,1",
+      "origin": "devel/libedit",
+      "arch": "freebsd:15:x86:64",
+      "maintainer": "osa@FreeBSD.org",
+      "licenses": [
+        "BSD2CLAUSE"
+      ],
+      "licenselogic": "single",
+      "shlibs_required": [
+        "libc.so.7",
+        "libncursesw.so.9",
+        "libtinfow.so.9"
+      ],
+      "annotations": {
+        "FreeBSD_version": "1501000",
+        "build_timestamp": "2026-10-04T01:04:08+0000",
+        "built_by": "poudriere-git-3.4.8-3-gd92fb7c0",
+        "cpe": "cpe:2.3:a:libedit_project:libedit:3.1.20260512:::::freebsd15:x64",
+        "port_checkout_unclean": "no",
+        "port_git_hash": "e86d34a5186f2ca26c9a05c9282cb9a90763fe5c",
+        "ports_top_checkout_unclean": "no",
+        "ports_top_git_hash": "67f48ac8ea194f1746214ff18095e08c2e8244da",
+        "repo_type": "binary",
+        "repository": "FreeBSD-ports"
+      },
+      "raw_installed_manifest_sha256": "c62c03f7de6c1fc33ef72ee15d2927c791ed2663d7c9cd8c12c507e5480442c4",
+      "installed_file_count": 53,
+      "license_review": {
+        "spdx": "BSD-2-Clause"
+      }
+    }
+  ],
+  "runtime_integrity": {
+    "command": "pkg check -s postgresql18-client postgresql18-server icu libedit",
+    "exit": 0,
+    "stdout": "Checking postgresql18-client: . done\nChecking postgresql18-server: . done\nChecking icu: . done\nChecking libedit: . done\n"
+  },
+  "package_archive_hashes": [
+    {
+      "name": "FreeBSD-acct-15.1p4~95faeb4c12.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 48005,
+      "sha256": "95faeb4c124b09361f9a71f96941e3fe4144339244feb468463eb92d5fc2fdb9"
+    },
+    {
+      "name": "FreeBSD-acct-dbg-15.1p4~d8a721d7ba.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 124117,
+      "sha256": "d8a721d7ba8b0796268346d2cd1d64b59d36ce261d7cf2eefbb514f0d0d81f63"
+    },
+    {
+      "name": "FreeBSD-audit-15.1p4~3042236055.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 113317,
+      "sha256": "30422360551bf3e097763c2491c74b14bb276123ef52172cf10f8431c2d48ca6"
+    },
+    {
+      "name": "FreeBSD-audit-dbg-15.1p4~29b2a2d6d8.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 252989,
+      "sha256": "29b2a2d6d85ec740b25cb4f7e38c61d28aa22b7d3ecf5c291598c210ad363bf1"
+    },
+    {
+      "name": "FreeBSD-bhyve-15.1p4~833ec1ad9c.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 265715,
+      "sha256": "833ec1ad9c0a99a2d1c4b3cd697db18a420ed1564e44d95c6eccb63965304611"
+    },
+    {
+      "name": "FreeBSD-bhyve-dbg-15.1p4~418ed767b8.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 683235,
+      "sha256": "418ed767b8fd8fbe66c2ab49d85e2986652e58b23e159e02afe02a1c030db8b2"
+    },
+    {
+      "name": "FreeBSD-clibs-15.1p4~d2b6c4f365.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 1371544,
+      "sha256": "d2b6c4f3654e8e5bb9b04866e91ed8f0fb59bc2c22a03297841ff693c39af413"
+    },
+    {
+      "name": "FreeBSD-clibs-dbg-15.1p4~b388fa1d4e.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 3924626,
+      "sha256": "b388fa1d4e0df2743d9f3e51c6f0ed35592276cb52b9ae0ef1813f1343717c46"
+    },
+    {
+      "name": "FreeBSD-clibs-dbg-lib32-15.1p4~15d5be8cf5.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 3694494,
+      "sha256": "15d5be8cf5eeb0689a895a93c65cc0b3f1385dae335a73bd9bd336e68f5bb7fe"
+    },
+    {
+      "name": "FreeBSD-clibs-dev-15.1p4~6b88a17793.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 17530837,
+      "sha256": "6b88a177937b5bd89019a541356822758230c8fa233c19fcb9f89b0fc6355f22"
+    },
+    {
+      "name": "FreeBSD-clibs-dev-lib32-15.1p4~503edb8354.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 12458698,
+      "sha256": "503edb8354dff67093c073a8b8f99fd55752eb83c7514ca24dcc149ff32ce99e"
+    },
+    {
+      "name": "FreeBSD-clibs-lib32-15.1p4~6652718edf.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 1329124,
+      "sha256": "6652718edf8db5db37c7ba6e18ff58c9b07ecf4173d9fa484d20ccd1b7362e13"
+    },
+    {
+      "name": "FreeBSD-ctl-15.1p4~c34a1ff30e.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 181302,
+      "sha256": "c34a1ff30ec69d9afbda1c200498c3e3d2a25deeb67cae9eeb51c62a69d22cb9"
+    },
+    {
+      "name": "FreeBSD-ctl-dbg-15.1p4~0c0ee7ddd6.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 1616779,
+      "sha256": "0c0ee7ddd654166e77c3466893bba3d99abac45f10a2bb2d655c8882c892f4d5"
+    },
+    {
+      "name": "FreeBSD-dhclient-15.1p4~ccceb37fe9.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 71662,
+      "sha256": "ccceb37fe9fd9a08e34f3788d74261d69227ec0dc87eb6be03cc11926c17649b"
+    },
+    {
+      "name": "FreeBSD-dhclient-dbg-15.1p4~e05a9500af.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 98728,
+      "sha256": "e05a9500af82364facba92089801f3a79df9992fc860ce9fa453f0fceceb6fb0"
+    },
+    {
+      "name": "FreeBSD-dma-15.1p4~3e8d83c4d0.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 36483,
+      "sha256": "3e8d83c4d0bd9bec67d1ac865b5a54948e67d566fd2a8c7f0aa85deafc71d78d"
+    },
+    {
+      "name": "FreeBSD-dma-dbg-15.1p4~ea4699971c.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 73032,
+      "sha256": "ea4699971ce551637fa3b6a10930ff7dac275dfc2963962167f25cc7a2a0bb8f"
+    },
+    {
+      "name": "FreeBSD-games-15.1p4~cb0661691e.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 15308,
+      "sha256": "cb0661691e63e460b6587bc7b0263853faff342ebc7369db9c9776e1784b2135"
+    },
+    {
+      "name": "FreeBSD-games-dbg-15.1p4~13585f2e3c.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 21308,
+      "sha256": "13585f2e3cdff98eab34de10349310de9a6ef552ff2ab7019843f36de6ed0130"
+    },
+    {
+      "name": "FreeBSD-hast-15.1p4~0d5f5f628c.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 104838,
+      "sha256": "0d5f5f628c107b924242e804814a0ce7a01cde548f9806875eb496f97ef7e46e"
+    },
+    {
+      "name": "FreeBSD-hast-dbg-15.1p4~79db835339.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 265687,
+      "sha256": "79db835339430e9018395144de44df99cee3c7e2c69fae39e0f9dde17dac0458"
+    },
+    {
+      "name": "FreeBSD-iscsi-15.1p4~79c1598810.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 43974,
+      "sha256": "79c15988102dd8a535c6c5910ad54b9b14b9d98b69599d730608b1a2654f370e"
+    },
+    {
+      "name": "FreeBSD-iscsi-dbg-15.1p4~4b3257aff4.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 97010,
+      "sha256": "4b3257aff413198367611808d0121941aaa87c5f670c0ff6e72f77284b28bf51"
+    },
+    {
+      "name": "FreeBSD-kernel-generic-15.1p4~994efbdd27.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 47385876,
+      "sha256": "994efbdd273831c20b5a5fa1ec22a6d9e8e3c9b03ed475154e42504d4b9e579a"
+    },
+    {
+      "name": "FreeBSD-kernel-generic-dbg-15.1p4~3592346993.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 130636338,
+      "sha256": "359234699363d546f2a07889c4286888ea25f4f5476951767fedc7548a4f518f"
+    },
+    {
+      "name": "FreeBSD-kernel-man-15.1p4~a477cee8a7.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 2854505,
+      "sha256": "a477cee8a74340e2c493e12b44f08304b85f0bc527e78257c22fbba57791c1b7"
+    },
+    {
+      "name": "FreeBSD-libcasper-15.1p4~800baaa336.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 40509,
+      "sha256": "800baaa336b61dbf1938569bb19d93f95b24ac06e300c6c66a30d599b062822c"
+    },
+    {
+      "name": "FreeBSD-libcasper-dbg-15.1p4~54fbfb4ef3.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 82705,
+      "sha256": "54fbfb4ef31e18b17a2ef3e754dd53c464643b6e018bd4342fa2d727de32f98f"
+    },
+    {
+      "name": "FreeBSD-libcasper-dbg-lib32-15.1p4~05e7c1a2de.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 69795,
+      "sha256": "05e7c1a2de0cafe679b580b68437c2eb8cbd5796c098ce7af0d53093cf24d12c"
+    },
+    {
+      "name": "FreeBSD-libcasper-lib32-15.1p4~8261cfb113.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 38477,
+      "sha256": "8261cfb11374c17d2c29a724747695d72a59ce249caa9afc6fe379861cf04b1b"
+    },
+    {
+      "name": "FreeBSD-libvmmapi-15.1p4~52685b1065.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 13114,
+      "sha256": "52685b10651a318ae09fe6f775b635c7a0b0262372e6721e7d9d8a5d43145be4"
+    },
+    {
+      "name": "FreeBSD-libvmmapi-dbg-15.1p4~fc4934b791.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 32287,
+      "sha256": "fc4934b791b11f071cec25b9e38669be2953bc642d0e867f1f7bde1ff0dd2451"
+    },
+    {
+      "name": "FreeBSD-libvmmapi-dev-15.1p4~423a7e7447.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 54740,
+      "sha256": "423a7e74472bec5460518e38db23ec9652e1bf75fad7aac9586d0e35eee2cda2"
+    },
+    {
+      "name": "FreeBSD-openssl-dbg-15.1p4~c16987b700.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 5536472,
+      "sha256": "c16987b7001f585c444037bbc1bedd4ad241327fac4da447bd756da0dca6d894"
+    },
+    {
+      "name": "FreeBSD-openssl-dbg-lib32-15.1p4~0ee24cd02d.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 3919969,
+      "sha256": "0ee24cd02d2c1845190b5333624a0eb28c6cd99d28f6d6c4cad1540105d994d7"
+    },
+    {
+      "name": "FreeBSD-openssl-dev-15.1p4~309a810997.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 13370326,
+      "sha256": "309a81099703587fcda2ba4c86cba39ee2444bda29e145ae8ef165f50ad60aaf"
+    },
+    {
+      "name": "FreeBSD-openssl-dev-lib32-15.1p4~1b2c54ffe8.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 9257585,
+      "sha256": "1b2c54ffe869bac79ed92a34297f6a3fa2801fc304e21ccec6f19041b356e863"
+    },
+    {
+      "name": "FreeBSD-openssl-lib-15.1p4~8176474917.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 2290480,
+      "sha256": "81764749171217a332add77f86ef1d840d1fe017a7dafe317e94a0f15ca2e207"
+    },
+    {
+      "name": "FreeBSD-openssl-lib32-15.1p4~c1ca0fa08c.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 2073357,
+      "sha256": "c1ca0fa08c60c856aaa718b321c8c4e50344eb219680d73acf7467404b4a967b"
+    },
+    {
+      "name": "FreeBSD-rcmds-15.1p4~6235fdb1f6.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 39991,
+      "sha256": "6235fdb1f6d68d61919c0043ca6fd0bba6d780efa833d8b3e7e38648e8d45502"
+    },
+    {
+      "name": "FreeBSD-rcmds-dbg-15.1p4~823e261c61.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 88113,
+      "sha256": "823e261c613ff9bd27fde8d7a98dd4ef9cb1bf8209ead3c83d4e9cdfd66eed24"
+    },
+    {
+      "name": "FreeBSD-rescue-15.1p4~dfbc68e5ef.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 6919621,
+      "sha256": "dfbc68e5efa7dd05f6e05d252e17db7300022bd6d2df49ba2fd4b0d620e4280c"
+    },
+    {
+      "name": "FreeBSD-runtime-15.1p4~e5cf723f1f.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 2761965,
+      "sha256": "e5cf723f1fa02dcf251608649e6719584434381dd30d3d044871cb3bd176c21d"
+    },
+    {
+      "name": "FreeBSD-runtime-dbg-15.1p4~36066964bb.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 5933705,
+      "sha256": "36066964bbfa977c1abef4af8878770b7f869900767039fe8fd1df1d6ae7039d"
+    },
+    {
+      "name": "FreeBSD-runtime-dbg-lib32-15.1p4~1f2d596e4d.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 1110495,
+      "sha256": "1f2d596e4db9dceb098f0f79fda1c9bdf970b1629f661b43e3f205820c49d265"
+    },
+    {
+      "name": "FreeBSD-runtime-dev-15.1p4~bcc0567086.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 2729183,
+      "sha256": "bcc056708632aee6c00da0449cd4f52cb34eab824b620550f2189bc536fd9b19"
+    },
+    {
+      "name": "FreeBSD-runtime-dev-lib32-15.1p4~bcc6f21438.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 2323023,
+      "sha256": "bcc6f2143860b4aa858e82db9c1ecbd8474849ebf92a8698661cc26c334c6950"
+    },
+    {
+      "name": "FreeBSD-runtime-lib32-15.1p4~dde462be48.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 553884,
+      "sha256": "dde462be4809aff9b6cc43a15887d30e755164cf7086d47229681c3a048614d4"
+    },
+    {
+      "name": "FreeBSD-sound-15.1p4~083f331c8a.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 1418937,
+      "sha256": "083f331c8aa18a49d652daad74425dc0e556b28743b47c5a207ffde36406320d"
+    },
+    {
+      "name": "FreeBSD-sound-dbg-15.1p4~c520cdf836.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 159194,
+      "sha256": "c520cdf836707e1bd3fcef39d9e74a1dff1edc0987b940ef0c4062aa09581db9"
+    },
+    {
+      "name": "FreeBSD-ssh-15.1p4~b88535252a.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 1037504,
+      "sha256": "b88535252af388cf3f0cb673875e4a7bcd9f3bc1c2e5c1784a0a67fbc4adced8"
+    },
+    {
+      "name": "FreeBSD-ssh-dbg-15.1p4~00931d9729.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 2373863,
+      "sha256": "00931d97298ad3f34596db3be9d60bcd14cfbb90862f7b944d45ec55b5bce09b"
+    },
+    {
+      "name": "FreeBSD-syslogd-15.1p4~0255ced4ea.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 42713,
+      "sha256": "0255ced4eabca1f670000bc01bf60fa284c8305bbc9f80e24b49b241fd0bc2fc"
+    },
+    {
+      "name": "FreeBSD-syslogd-dbg-15.1p4~84c71f2a01.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 65251,
+      "sha256": "84c71f2a0130e3ab0291c51eb2f656dba3e0562a868ae6c9ea5d5894c36ac309"
+    },
+    {
+      "name": "FreeBSD-tests-15.1p4~0a202c0eb7.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 20111625,
+      "sha256": "0a202c0eb7ed0ab591ff94e9f5c2d89116ae0a28b57bebbc5a47f5c1ec1e87cd"
+    },
+    {
+      "name": "FreeBSD-tests-dbg-15.1p4~0c789f66ac.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 68885485,
+      "sha256": "0c789f66acc7fb9b2483b482d7abfbd5de2b0f62e71f49ba9849d0becfceaefb"
+    },
+    {
+      "name": "FreeBSD-toolchain-15.1p4~5092774e73.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 575544,
+      "sha256": "5092774e73e315b2d2080f7e46ba343079456a279db361f2d4289009b607c61d"
+    },
+    {
+      "name": "FreeBSD-toolchain-dbg-15.1p4~7f480bc594.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 984478,
+      "sha256": "7f480bc5947ac63ce84b62df586bdec80d1ee8f2f28077bba4afe530c8b98da9"
+    },
+    {
+      "name": "FreeBSD-utilities-15.1p4~d5135f99d4.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 8142172,
+      "sha256": "d5135f99d4d2738bbdb3a95eb33f3f7794a4ae1feac4496a46283db567ec7639"
+    },
+    {
+      "name": "FreeBSD-utilities-dbg-15.1p4~ec97925537.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 14033882,
+      "sha256": "ec9792553730f060ae94a12268bb1cdde71ef274c5552e1ee25b13b512bd8473"
+    },
+    {
+      "name": "FreeBSD-utilities-dbg-lib32-15.1p4~6c300d92d7.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 2599156,
+      "sha256": "6c300d92d795d97724cf4396581c814baf0cec4953e7f6b8e7a698556773726b"
+    },
+    {
+      "name": "FreeBSD-utilities-dev-15.1p4~2265d51039.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 5648021,
+      "sha256": "2265d5103944763e210bb8628d8f91a6ef7107d70597ef7276dd478ce72f72bc"
+    },
+    {
+      "name": "FreeBSD-utilities-dev-lib32-15.1p4~2aa7a647a9.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 3149020,
+      "sha256": "2aa7a647a961da2af3076334370ec13970e45be16b9545369b35cc6016190fab"
+    },
+    {
+      "name": "FreeBSD-utilities-lib32-15.1p4~82d74e1653.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 1057538,
+      "sha256": "82d74e1653ed3ca6288ebcd20218af51e0f90f0e15abc6a5d75cfb1655353aa6"
+    },
+    {
+      "name": "FreeBSD-xz-15.1p4~ba6bcb73f5.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 70321,
+      "sha256": "ba6bcb73f56d7c556e0fde85a628d9bce109bcdb5cca01af9980722eebd3ec63"
+    },
+    {
+      "name": "FreeBSD-xz-dbg-15.1p4~177526ca47.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 305634,
+      "sha256": "177526ca47e6605625e8dd16f1d95506dcdc1ada5f7c0abd99a0ac71829036bd"
+    },
+    {
+      "name": "FreeBSD-zoneinfo-15.1p4~2fbc7a5914.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 122725,
+      "sha256": "2fbc7a5914efe566f4389639e2b7f2e600f79110c60ecae954b36b9bb77fc5ac"
+    },
+    {
+      "name": "bison-3.8.2_2,1~2$ccfq3c4n.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 746455,
+      "sha256": "bd83ea8f176c1e2175252958d9c83b89a93ce31f6e36fdd7aafe854d52b6dd31"
+    },
+    {
+      "name": "docbook-1.5~2$9udtoab7.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 1209,
+      "sha256": "a6125fe5ecb6dcc8802600d5d1fa850a54d95f5fd43df38438bee6086befb507"
+    },
+    {
+      "name": "docbook-sgml-4.5_1~2$azp8qgq9.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 144537,
+      "sha256": "6edd69fb34e59f4c7d72b89471768a3738e1fe2e2610c90ca060bef3816d5947"
+    },
+    {
+      "name": "docbook-xml-5.0_3~2$z5cejkgu.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 564904,
+      "sha256": "f30b64bbd288826fca28a08ca478c2fb85a796203c3aacea10194595324b3e3d"
+    },
+    {
+      "name": "docbook-xsl-1.79.1_1,1~2$fptsyjog.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 20688599,
+      "sha256": "a272ce1fd409c66833919c4e53d07146490934b287896040b87cac5b584a3600"
+    },
+    {
+      "name": "expat-2.8.5~2$37ynn4oa.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 135982,
+      "sha256": "64415f50f9cb08337ba4a2ccc7cce72dae9e11b76d43987fadaf39d105d9f0b7"
+    },
+    {
+      "name": "gettext-runtime-1.0_1~2$gmn61pxx.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 308169,
+      "sha256": "51b742f3dd8d3cb1cc27cb66076b3723ba2b963771f65825fbee21bd40e4fd07"
+    },
+    {
+      "name": "gmake-4.4.1~2$zsb8qkiq.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 493105,
+      "sha256": "ca3318309384996f1c4f3c68f888bbf50313c44b4199a889d69d16d5662e1d39"
+    },
+    {
+      "name": "icu-76.1,1~2$y7dx3kue.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 13629466,
+      "sha256": "1d2e5c46df697a1fbf1f7046baf11d3d88360e8a7dd106f6b1005bce12da69c6"
+    },
+    {
+      "name": "indexinfo-0.3.1_1~2$zbs5uy67.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 6053,
+      "sha256": "0236fa39640f48ed28a585a8e828085b5617a666714eff64a63b520378940fef"
+    },
+    {
+      "name": "iso8879-1986_3~2$63azz95j.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 15469,
+      "sha256": "e6d5ade583052e2d4dd887fe30e0cb0e2f674de3f85193a9c3733c0238e2c42a"
+    },
+    {
+      "name": "libedit-3.1.20260512,1~2$jueifc73.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 158755,
+      "sha256": "41d73e88bf0e3ebc0ba6c7c44a3072864cf940e098401334ed88a78224351d2c"
+    },
+    {
+      "name": "libffi-3.8.0~2$azgpxkj3.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 57623,
+      "sha256": "c1fdbb894d9cbbb3b963d00e8675578af70799e3fe7ea710a8ebf04b7a114757"
+    },
+    {
+      "name": "libgcrypt-1.12.4~2$mreu4d1z.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 1234733,
+      "sha256": "8c28907bc1afc1455254d3b12b70ec4986f24ba11c3290427d64569eb39748e5"
+    },
+    {
+      "name": "libgpg-error-1.61~2$m8ktdz5n.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 399076,
+      "sha256": "c9e1783209b0c3b9ffd123af98c79af9ad00850c0cdee3e365573417a8f3dcf6"
+    },
+    {
+      "name": "liblz4-1.10.0_2,1~2$tbwhwjj6.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 182764,
+      "sha256": "2e664ffd09f8e48b158daeb5d049254c264bc412a6006bb6cdcca2110cc09db7"
+    },
+    {
+      "name": "libtextstyle-1.0~2$63wfcqmb.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 488535,
+      "sha256": "8c244868176880ad19d4e8537c22c793d4de7c0ef71319f158558cf95e38dc04"
+    },
+    {
+      "name": "libxml2-2.15.4~2$g7ai7iqm.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 928171,
+      "sha256": "eca6acae7a17331cdb8ee320127a8e45a92118cb481dab1c95d7de57a08a6a25"
+    },
+    {
+      "name": "libxslt-1.1.45~2$uz9qtgrh.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 299526,
+      "sha256": "40c38a96076ed1cdab8c06f0041ad2c55e47dc45e62648265bb6af8555f0822e"
+    },
+    {
+      "name": "m4-1.4.21,1~2$y6tug15h.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 348832,
+      "sha256": "fe6246b10258535107351f5c3534b3751640273161c04e3f5cb20b4366d7871e"
+    },
+    {
+      "name": "mpdecimal-4.0.1~2$zfon8m74.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 160298,
+      "sha256": "8702cd2af609b29017edace5be5517b58db0133a3a65d31236f79552a598e5b9"
+    },
+    {
+      "name": "perl5-5.42.3~2$uk9c4ot1.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 16730893,
+      "sha256": "5a81f790356fee148d1ed8279166baeb938ffce8dc0e780d9c2860d06ac3f08e"
+    },
+    {
+      "name": "pkgconf-3.0.7,1~2$xnppyk5k.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 143769,
+      "sha256": "b4bc1b8a090b88e63a9d320a892563dcf16257882cb1ac9c6aea3b21f7308927"
+    },
+    {
+      "name": "python312-3.12.14_1~2$cqeji9qm.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 38388913,
+      "sha256": "baba210990f902e70fd414f418bb8e436ea1a9c4c77b150f69d7712109ad291d"
+    },
+    {
+      "name": "python314-3.14.7~2$khqm3w9t.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 42923382,
+      "sha256": "79e6a99c24468b03b65a4bfd4d5fbd6d631a9f6ee3facb827ef862c97f965511"
+    },
+    {
+      "name": "readline-8.3.6~2$heanxxjq.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 489456,
+      "sha256": "11beb43b65baf3c298489790f9bf9e99f1eafea75b434cd257b6f1b14c2de06e"
+    },
+    {
+      "name": "sdocbook-xml-1.1_2,2~2$7ue9g1qe.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 16809,
+      "sha256": "365adcfdd7dec461376a35b59fd078180a48a5fb0d7707783b71da32177a660e"
+    },
+    {
+      "name": "xmlcatmgr-2.2_4~2$k789bin5.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 23471,
+      "sha256": "825f2aff39b535dc7512ce438bad86af225667daad5d00e0b0c2653b5c64e95e"
+    },
+    {
+      "name": "xmlcharent-0.3_2~2$11g1w41e.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 14534,
+      "sha256": "a5401868d483b460e3bb33560426c2076a8d95756fa4e68cb4ced71fd7e74364"
+    },
+    {
+      "name": "zstd-1.5.7_2~2$tbw9jpur.pkg",
+      "kind": "authenticated repository input",
+      "bytes": 523067,
+      "sha256": "c6e0c30e5523d24a7c96c6f9c461023bfe842add0dbf2958b73117e58e3021ac"
+    },
+    {
+      "name": "postgresql18-client-18.6.pkg",
+      "kind": "native local build",
+      "bytes": 3073297,
+      "sha256": "d17638d3cc605085c6f71d559f7afda4179c98c6fc686adc5b15e224224ca9ac"
+    },
+    {
+      "name": "postgresql18-server-18.6.pkg",
+      "kind": "native local build",
+      "bytes": 4700678,
+      "sha256": "664b48bc590e3450033c25955dd54ea9d2f7a0627d36e92bd319c6627c8dfa9e"
+    }
+  ],
+  "build_graph": {
+    "direct_inputs": [
+      "icu",
+      "libedit",
+      "gmake",
+      "bison",
+      "perl5",
+      "pkgconf",
+      "docbook-xml",
+      "docbook-xsl",
+      "libxml2",
+      "libxslt"
+    ],
+    "recursive_package_count": 23,
+    "package_manifest_summary": [
+      {
+        "name": "bison",
+        "version": "3.8.2_2,1",
+        "origin": "devel/bison",
+        "maintainer": "sunpoet@FreeBSD.org",
+        "licenses": [
+          "GPLv3+"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "gettext-runtime": {
+            "origin": "devel/gettext-runtime",
+            "version": "1.0_1"
+          },
+          "indexinfo": {
+            "origin": "print/indexinfo",
+            "version": "0.3.1_1"
+          },
+          "libtextstyle": {
+            "origin": "devel/libtextstyle",
+            "version": "1.0"
+          },
+          "m4": {
+            "origin": "devel/m4",
+            "version": "1.4.21,1"
+          }
+        }
+      },
+      {
+        "name": "docbook",
+        "version": "1.5",
+        "origin": "textproc/docbook",
+        "maintainer": "doceng@FreeBSD.org",
+        "licenses": [
+          "NA"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "docbook-sgml": {
+            "origin": "textproc/docbook-sgml",
+            "version": "4.5_1"
+          },
+          "docbook-xml": {
+            "origin": "textproc/docbook-xml",
+            "version": "5.0_3"
+          },
+          "sdocbook-xml": {
+            "origin": "textproc/sdocbook-xml",
+            "version": "1.1_2,2"
+          }
+        }
+      },
+      {
+        "name": "docbook-sgml",
+        "version": "4.5_1",
+        "origin": "textproc/docbook-sgml",
+        "maintainer": "doceng@FreeBSD.org",
+        "licenses": [
+          "MIT"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "iso8879": {
+            "origin": "textproc/iso8879",
+            "version": "1986_3"
+          },
+          "xmlcatmgr": {
+            "origin": "textproc/xmlcatmgr",
+            "version": "2.2_4"
+          }
+        }
+      },
+      {
+        "name": "docbook-xml",
+        "version": "5.0_3",
+        "origin": "textproc/docbook-xml",
+        "maintainer": "doceng@FreeBSD.org",
+        "licenses": [
+          "DOCBOOK"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "xmlcatmgr": {
+            "origin": "textproc/xmlcatmgr",
+            "version": "2.2_4"
+          },
+          "xmlcharent": {
+            "origin": "textproc/xmlcharent",
+            "version": "0.3_2"
+          }
+        }
+      },
+      {
+        "name": "docbook-xsl",
+        "version": "1.79.1_1,1",
+        "origin": "textproc/docbook-xsl",
+        "maintainer": "sunpoet@FreeBSD.org",
+        "licenses": [
+          "MIT"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "docbook": {
+            "origin": "textproc/docbook",
+            "version": "1.5"
+          },
+          "xmlcatmgr": {
+            "origin": "textproc/xmlcatmgr",
+            "version": "2.2_4"
+          }
+        }
+      },
+      {
+        "name": "gettext-runtime",
+        "version": "1.0_1",
+        "origin": "devel/gettext-runtime",
+        "maintainer": "tijl@FreeBSD.org",
+        "licenses": [
+          "GPLv3+, LGPL21+"
+        ],
+        "licenselogic": "and",
+        "deps": {
+          "indexinfo": {
+            "origin": "print/indexinfo",
+            "version": "0.3.1_1"
+          }
+        }
+      },
+      {
+        "name": "gmake",
+        "version": "4.4.1",
+        "origin": "devel/gmake",
+        "maintainer": "tijl@FreeBSD.org",
+        "licenses": [
+          "GPLv3"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "gettext-runtime": {
+            "origin": "devel/gettext-runtime",
+            "version": "1.0_1"
+          },
+          "indexinfo": {
+            "origin": "print/indexinfo",
+            "version": "0.3.1_1"
+          }
+        }
+      },
+      {
+        "name": "icu",
+        "version": "76.1,1",
+        "origin": "devel/icu",
+        "maintainer": "office@FreeBSD.org",
+        "licenses": [
+          "ICU"
+        ],
+        "licenselogic": "single"
+      },
+      {
+        "name": "indexinfo",
+        "version": "0.3.1_1",
+        "origin": "print/indexinfo",
+        "maintainer": "bapt@FreeBSD.org",
+        "licenses": [
+          "BSD2CLAUSE"
+        ],
+        "licenselogic": "single"
+      },
+      {
+        "name": "iso8879",
+        "version": "1986_3",
+        "origin": "textproc/iso8879",
+        "maintainer": "ports@FreeBSD.org",
+        "licenses": [
+          "IOS"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "xmlcatmgr": {
+            "origin": "textproc/xmlcatmgr",
+            "version": "2.2_4"
+          }
+        }
+      },
+      {
+        "name": "libedit",
+        "version": "3.1.20260512,1",
+        "origin": "devel/libedit",
+        "maintainer": "osa@FreeBSD.org",
+        "licenses": [
+          "BSD2CLAUSE"
+        ],
+        "licenselogic": "single"
+      },
+      {
+        "name": "libgcrypt",
+        "version": "1.12.4",
+        "origin": "security/libgcrypt",
+        "maintainer": "cy@FreeBSD.org",
+        "licenses": [
+          "LGPL21+, GPLv2+"
+        ],
+        "licenselogic": "and",
+        "deps": {
+          "indexinfo": {
+            "origin": "print/indexinfo",
+            "version": "0.3.1_1"
+          },
+          "libgpg-error": {
+            "origin": "security/libgpg-error",
+            "version": "1.61"
+          }
+        }
+      },
+      {
+        "name": "libgpg-error",
+        "version": "1.61",
+        "origin": "security/libgpg-error",
+        "maintainer": "novel@FreeBSD.org",
+        "licenses": [
+          "GPLv2, LGPL21"
+        ],
+        "licenselogic": "and",
+        "deps": {
+          "gettext-runtime": {
+            "origin": "devel/gettext-runtime",
+            "version": "1.0_1"
+          },
+          "indexinfo": {
+            "origin": "print/indexinfo",
+            "version": "0.3.1_1"
+          }
+        }
+      },
+      {
+        "name": "libtextstyle",
+        "version": "1.0",
+        "origin": "devel/libtextstyle",
+        "maintainer": "tijl@FreeBSD.org",
+        "licenses": [
+          "GPLv3+"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "indexinfo": {
+            "origin": "print/indexinfo",
+            "version": "0.3.1_1"
+          }
+        }
+      },
+      {
+        "name": "libxml2",
+        "version": "2.15.4",
+        "origin": "textproc/libxml2",
+        "maintainer": "desktop@FreeBSD.org",
+        "licenses": [
+          "MIT"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "readline": {
+            "origin": "devel/readline",
+            "version": "8.3.6"
+          }
+        }
+      },
+      {
+        "name": "libxslt",
+        "version": "1.1.45",
+        "origin": "textproc/libxslt",
+        "maintainer": "desktop@FreeBSD.org",
+        "licenses": [
+          "MIT"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "libgcrypt": {
+            "origin": "security/libgcrypt",
+            "version": "1.12.4"
+          },
+          "libgpg-error": {
+            "origin": "security/libgpg-error",
+            "version": "1.61"
+          },
+          "libxml2": {
+            "origin": "textproc/libxml2",
+            "version": "2.15.4"
+          }
+        }
+      },
+      {
+        "name": "m4",
+        "version": "1.4.21,1",
+        "origin": "devel/m4",
+        "maintainer": "sunpoet@FreeBSD.org",
+        "licenses": [
+          "GPLv3"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "gettext-runtime": {
+            "origin": "devel/gettext-runtime",
+            "version": "1.0_1"
+          },
+          "indexinfo": {
+            "origin": "print/indexinfo",
+            "version": "0.3.1_1"
+          }
+        }
+      },
+      {
+        "name": "perl5",
+        "version": "5.42.3",
+        "origin": "lang/perl5.42",
+        "maintainer": "mat@FreeBSD.org",
+        "licenses": [
+          "ART10, GPLv1+"
+        ],
+        "licenselogic": "or"
+      },
+      {
+        "name": "pkgconf",
+        "version": "3.0.7,1",
+        "origin": "devel/pkgconf",
+        "maintainer": "bapt@FreeBSD.org",
+        "licenses": [
+          "ISCL"
+        ],
+        "licenselogic": "single"
+      },
+      {
+        "name": "readline",
+        "version": "8.3.6",
+        "origin": "devel/readline",
+        "maintainer": "sunpoet@FreeBSD.org",
+        "licenses": [
+          "GPLv3"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "indexinfo": {
+            "origin": "print/indexinfo",
+            "version": "0.3.1_1"
+          }
+        }
+      },
+      {
+        "name": "sdocbook-xml",
+        "version": "1.1_2,2",
+        "origin": "textproc/sdocbook-xml",
+        "maintainer": "sunpoet@FreeBSD.org",
+        "licenses": [
+          "OASIS"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "xmlcatmgr": {
+            "origin": "textproc/xmlcatmgr",
+            "version": "2.2_4"
+          }
+        }
+      },
+      {
+        "name": "xmlcatmgr",
+        "version": "2.2_4",
+        "origin": "textproc/xmlcatmgr",
+        "maintainer": "hrs@FreeBSD.org",
+        "licenses": [
+          "BSD3CLAUSE"
+        ],
+        "licenselogic": "single"
+      },
+      {
+        "name": "xmlcharent",
+        "version": "0.3_2",
+        "origin": "textproc/xmlcharent",
+        "maintainer": "hrs@FreeBSD.org",
+        "licenses": [
+          "OASIS"
+        ],
+        "licenselogic": "single",
+        "deps": {
+          "xmlcatmgr": {
+            "origin": "textproc/xmlcatmgr",
+            "version": "2.2_4"
+          }
+        }
+      }
+    ],
+    "license_note": "These are port license labels; build tools/ambiguous data notices are not admitted for product redistribution."
+  },
+  "final_installed_inventory": {
+    "package_count": 536,
+    "inventory_sha256": "ac795c9e8c910d92e9d2c5f301fb6c4002741b3bcf5e0180f86f9ca0136d4d0d",
+    "full_manifest_sha256": "1c5db09c6e72694eedb3f5c5c084227d502b3324c36523c17d6492cb188fba79",
+    "rows": [
+      "FreeBSD-acct 15.1p4 base/FreeBSD-acct BSD2CLAUSE",
+      "FreeBSD-acct-dbg 15.1p4 base/FreeBSD-acct-dbg BSD2CLAUSE",
+      "FreeBSD-acpi 15.1 base/FreeBSD-acpi BSD2CLAUSE",
+      "FreeBSD-acpi-dbg 15.1 base/FreeBSD-acpi-dbg BSD2CLAUSE",
+      "FreeBSD-apm 15.1 base/FreeBSD-apm BSD2CLAUSE",
+      "FreeBSD-apm-dbg 15.1 base/FreeBSD-apm-dbg BSD2CLAUSE",
+      "FreeBSD-at 15.1 base/FreeBSD-at BSD2CLAUSE",
+      "FreeBSD-at-dbg 15.1 base/FreeBSD-at-dbg BSD2CLAUSE",
+      "FreeBSD-atf 15.1 base/FreeBSD-atf BSD2CLAUSE",
+      "FreeBSD-atf-dbg 15.1 base/FreeBSD-atf-dbg BSD2CLAUSE",
+      "FreeBSD-atf-dev 15.1 base/FreeBSD-atf-dev BSD2CLAUSE",
+      "FreeBSD-atf-lib 15.1 base/FreeBSD-atf-lib BSD2CLAUSE",
+      "FreeBSD-audit 15.1p4 base/FreeBSD-audit BSD2CLAUSE",
+      "FreeBSD-audit-dbg 15.1p4 base/FreeBSD-audit-dbg BSD2CLAUSE",
+      "FreeBSD-audit-dbg-lib32 15.1 base/FreeBSD-audit-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-audit-dev 15.1 base/FreeBSD-audit-dev BSD2CLAUSE",
+      "FreeBSD-audit-dev-lib32 15.1 base/FreeBSD-audit-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-audit-lib 15.1 base/FreeBSD-audit-lib BSD2CLAUSE",
+      "FreeBSD-audit-lib32 15.1 base/FreeBSD-audit-lib32 BSD2CLAUSE",
+      "FreeBSD-autofs 15.1p2 base/FreeBSD-autofs BSD2CLAUSE",
+      "FreeBSD-autofs-dbg 15.1p2 base/FreeBSD-autofs-dbg BSD2CLAUSE",
+      "FreeBSD-bhyve 15.1p4 base/FreeBSD-bhyve BSD2CLAUSE",
+      "FreeBSD-bhyve-dbg 15.1p4 base/FreeBSD-bhyve-dbg BSD2CLAUSE",
+      "FreeBSD-blocklist 15.1 base/FreeBSD-blocklist BSD2CLAUSE",
+      "FreeBSD-blocklist-dbg 15.1 base/FreeBSD-blocklist-dbg BSD2CLAUSE",
+      "FreeBSD-blocklist-dbg-lib32 15.1 base/FreeBSD-blocklist-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-blocklist-dev 15.1 base/FreeBSD-blocklist-dev BSD2CLAUSE",
+      "FreeBSD-blocklist-dev-lib32 15.1 base/FreeBSD-blocklist-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-blocklist-lib32 15.1 base/FreeBSD-blocklist-lib32 BSD2CLAUSE",
+      "FreeBSD-bluetooth 15.1 base/FreeBSD-bluetooth BSD2CLAUSE",
+      "FreeBSD-bluetooth-dbg 15.1 base/FreeBSD-bluetooth-dbg BSD2CLAUSE",
+      "FreeBSD-bluetooth-dbg-lib32 15.1 base/FreeBSD-bluetooth-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-bluetooth-dev 15.1 base/FreeBSD-bluetooth-dev BSD2CLAUSE",
+      "FreeBSD-bluetooth-dev-lib32 15.1 base/FreeBSD-bluetooth-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-bluetooth-lib 15.1 base/FreeBSD-bluetooth-lib BSD2CLAUSE",
+      "FreeBSD-bluetooth-lib32 15.1 base/FreeBSD-bluetooth-lib32 BSD2CLAUSE",
+      "FreeBSD-bmake 15.1 base/FreeBSD-bmake BSD2CLAUSE",
+      "FreeBSD-bmake-dbg 15.1 base/FreeBSD-bmake-dbg BSD2CLAUSE",
+      "FreeBSD-bootloader 15.1 base/FreeBSD-bootloader BSD2CLAUSE",
+      "FreeBSD-bootloader-dbg 15.1 base/FreeBSD-bootloader-dbg BSD2CLAUSE",
+      "FreeBSD-bootloader-dev 15.1 base/FreeBSD-bootloader-dev BSD2CLAUSE",
+      "FreeBSD-bsdconfig 15.1 base/FreeBSD-bsdconfig BSD2CLAUSE",
+      "FreeBSD-bsdinstall 15.1 base/FreeBSD-bsdinstall BSD2CLAUSE",
+      "FreeBSD-bsdinstall-dbg 15.1 base/FreeBSD-bsdinstall-dbg BSD2CLAUSE",
+      "FreeBSD-bsnmp 15.1p1 base/FreeBSD-bsnmp BSD2CLAUSE",
+      "FreeBSD-bsnmp-dbg 15.1p1 base/FreeBSD-bsnmp-dbg BSD2CLAUSE",
+      "FreeBSD-bsnmp-dbg-lib32 15.1 base/FreeBSD-bsnmp-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-bsnmp-dev 15.1 base/FreeBSD-bsnmp-dev BSD2CLAUSE",
+      "FreeBSD-bsnmp-dev-lib32 15.1 base/FreeBSD-bsnmp-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-bsnmp-lib32 15.1 base/FreeBSD-bsnmp-lib32 BSD2CLAUSE",
+      "FreeBSD-bzip2 15.1 base/FreeBSD-bzip2 BSD2CLAUSE",
+      "FreeBSD-bzip2-dbg 15.1 base/FreeBSD-bzip2-dbg BSD2CLAUSE",
+      "FreeBSD-bzip2-dbg-lib32 15.1 base/FreeBSD-bzip2-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-bzip2-dev 15.1 base/FreeBSD-bzip2-dev BSD2CLAUSE",
+      "FreeBSD-bzip2-dev-lib32 15.1 base/FreeBSD-bzip2-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-bzip2-lib 15.1 base/FreeBSD-bzip2-lib BSD2CLAUSE",
+      "FreeBSD-bzip2-lib32 15.1 base/FreeBSD-bzip2-lib32 BSD2CLAUSE",
+      "FreeBSD-caroot 15.1 base/FreeBSD-caroot BSD2CLAUSE",
+      "FreeBSD-ccdconfig 15.1 base/FreeBSD-ccdconfig BSD2CLAUSE",
+      "FreeBSD-ccdconfig-dbg 15.1 base/FreeBSD-ccdconfig-dbg BSD2CLAUSE",
+      "FreeBSD-certctl 15.1 base/FreeBSD-certctl BSD2CLAUSE",
+      "FreeBSD-certctl-dbg 15.1 base/FreeBSD-certctl-dbg BSD2CLAUSE",
+      "FreeBSD-clang 15.1p2 base/FreeBSD-clang Apache-2.0 WITH LLVM-exception",
+      "FreeBSD-clang-dbg 15.1p2 base/FreeBSD-clang-dbg Apache-2.0 WITH LLVM-exception",
+      "FreeBSD-clang-dev 15.1p1 base/FreeBSD-clang-dev Apache-2.0 WITH LLVM-exception",
+      "FreeBSD-clibs 15.1p4 base/FreeBSD-clibs BSD2CLAUSE",
+      "FreeBSD-clibs-dbg 15.1p4 base/FreeBSD-clibs-dbg BSD2CLAUSE",
+      "FreeBSD-clibs-dbg-lib32 15.1p4 base/FreeBSD-clibs-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-clibs-dev 15.1p4 base/FreeBSD-clibs-dev BSD2CLAUSE",
+      "FreeBSD-clibs-dev-lib32 15.1p4 base/FreeBSD-clibs-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-clibs-lib32 15.1p4 base/FreeBSD-clibs-lib32 BSD2CLAUSE",
+      "FreeBSD-console-tools 15.1p2 base/FreeBSD-console-tools BSD2CLAUSE",
+      "FreeBSD-console-tools-dbg 15.1p2 base/FreeBSD-console-tools-dbg BSD2CLAUSE",
+      "FreeBSD-cron 15.1 base/FreeBSD-cron BSD2CLAUSE",
+      "FreeBSD-cron-dbg 15.1 base/FreeBSD-cron-dbg BSD2CLAUSE",
+      "FreeBSD-csh 15.1 base/FreeBSD-csh BSD2CLAUSE",
+      "FreeBSD-csh-dbg 15.1 base/FreeBSD-csh-dbg BSD2CLAUSE",
+      "FreeBSD-ctf 15.1 base/FreeBSD-ctf CDDL-1.0",
+      "FreeBSD-ctf-dbg 15.1 base/FreeBSD-ctf-dbg CDDL-1.0",
+      "FreeBSD-ctf-dbg-lib32 15.1 base/FreeBSD-ctf-dbg-lib32 CDDL-1.0",
+      "FreeBSD-ctf-dev 15.1 base/FreeBSD-ctf-dev CDDL-1.0",
+      "FreeBSD-ctf-dev-lib32 15.1 base/FreeBSD-ctf-dev-lib32 CDDL-1.0",
+      "FreeBSD-ctf-lib 15.1 base/FreeBSD-ctf-lib CDDL-1.0",
+      "FreeBSD-ctf-lib32 15.1 base/FreeBSD-ctf-lib32 CDDL-1.0",
+      "FreeBSD-ctl 15.1p4 base/FreeBSD-ctl BSD2CLAUSE",
+      "FreeBSD-ctl-dbg 15.1p4 base/FreeBSD-ctl-dbg BSD2CLAUSE",
+      "FreeBSD-cxgbe-tools 15.1 base/FreeBSD-cxgbe-tools BSD2CLAUSE",
+      "FreeBSD-cxgbe-tools-dbg 15.1 base/FreeBSD-cxgbe-tools-dbg BSD2CLAUSE",
+      "FreeBSD-devd 15.1 base/FreeBSD-devd BSD2CLAUSE",
+      "FreeBSD-devd-dbg 15.1 base/FreeBSD-devd-dbg BSD2CLAUSE",
+      "FreeBSD-devmatch 15.1 base/FreeBSD-devmatch BSD2CLAUSE",
+      "FreeBSD-devmatch-dbg 15.1 base/FreeBSD-devmatch-dbg BSD2CLAUSE",
+      "FreeBSD-devmatch-dbg-lib32 15.1 base/FreeBSD-devmatch-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-devmatch-dev 15.1 base/FreeBSD-devmatch-dev BSD2CLAUSE",
+      "FreeBSD-devmatch-dev-lib32 15.1 base/FreeBSD-devmatch-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-devmatch-lib32 15.1 base/FreeBSD-devmatch-lib32 BSD2CLAUSE",
+      "FreeBSD-dhclient 15.1p4 base/FreeBSD-dhclient BSD-3-Clause",
+      "FreeBSD-dhclient-dbg 15.1p4 base/FreeBSD-dhclient-dbg BSD-3-Clause",
+      "FreeBSD-diff3 15.1 base/FreeBSD-diff3 GPL-2.0-or-later",
+      "FreeBSD-diff3-dbg 15.1 base/FreeBSD-diff3-dbg GPL-2.0-or-later",
+      "FreeBSD-dma 15.1p4 base/FreeBSD-dma BSD2CLAUSE",
+      "FreeBSD-dma-dbg 15.1p4 base/FreeBSD-dma-dbg BSD2CLAUSE",
+      "FreeBSD-dtrace 15.1 base/FreeBSD-dtrace BSD2CLAUSE",
+      "FreeBSD-dtrace-dbg 15.1 base/FreeBSD-dtrace-dbg BSD2CLAUSE",
+      "FreeBSD-dtrace-dbg-lib32 15.1 base/FreeBSD-dtrace-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-dtrace-dev 15.1 base/FreeBSD-dtrace-dev BSD2CLAUSE",
+      "FreeBSD-dtrace-dev-lib32 15.1 base/FreeBSD-dtrace-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-dtrace-lib32 15.1 base/FreeBSD-dtrace-lib32 BSD2CLAUSE",
+      "FreeBSD-dwatch 15.1 base/FreeBSD-dwatch BSD2CLAUSE",
+      "FreeBSD-ee 15.1 base/FreeBSD-ee BSD2CLAUSE",
+      "FreeBSD-ee-dbg 15.1 base/FreeBSD-ee-dbg BSD2CLAUSE",
+      "FreeBSD-efi-tools 15.1 base/FreeBSD-efi-tools BSD2CLAUSE",
+      "FreeBSD-efi-tools-dbg 15.1 base/FreeBSD-efi-tools-dbg BSD2CLAUSE",
+      "FreeBSD-efi-tools-dev 15.1 base/FreeBSD-efi-tools-dev BSD2CLAUSE",
+      "FreeBSD-examples 15.1 base/FreeBSD-examples BSD2CLAUSE",
+      "FreeBSD-fd 15.1 base/FreeBSD-fd BSD2CLAUSE",
+      "FreeBSD-fd-dbg 15.1 base/FreeBSD-fd-dbg BSD2CLAUSE",
+      "FreeBSD-fetch 15.1 base/FreeBSD-fetch BSD2CLAUSE",
+      "FreeBSD-fetch-dbg 15.1 base/FreeBSD-fetch-dbg BSD2CLAUSE",
+      "FreeBSD-fetch-dbg-lib32 15.1 base/FreeBSD-fetch-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-fetch-dev 15.1 base/FreeBSD-fetch-dev BSD2CLAUSE",
+      "FreeBSD-fetch-dev-lib32 15.1 base/FreeBSD-fetch-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-fetch-lib32 15.1 base/FreeBSD-fetch-lib32 BSD2CLAUSE",
+      "FreeBSD-firmware-iwm 15.1 base/FreeBSD-firmware-iwm BSD2CLAUSE",
+      "FreeBSD-flua 15.1 base/FreeBSD-flua BSD2CLAUSE",
+      "FreeBSD-flua-dbg 15.1 base/FreeBSD-flua-dbg BSD2CLAUSE",
+      "FreeBSD-flua-dev 15.1 base/FreeBSD-flua-dev BSD2CLAUSE",
+      "FreeBSD-ftp 15.1 base/FreeBSD-ftp BSD2CLAUSE",
+      "FreeBSD-ftp-dbg 15.1 base/FreeBSD-ftp-dbg BSD2CLAUSE",
+      "FreeBSD-fwget 15.1 base/FreeBSD-fwget BSD2CLAUSE",
+      "FreeBSD-games 15.1p4 base/FreeBSD-games BSD2CLAUSE",
+      "FreeBSD-games-dbg 15.1p4 base/FreeBSD-games-dbg BSD2CLAUSE",
+      "FreeBSD-geom 15.1 base/FreeBSD-geom BSD2CLAUSE",
+      "FreeBSD-geom-dbg 15.1 base/FreeBSD-geom-dbg BSD2CLAUSE",
+      "FreeBSD-geom-dbg-lib32 15.1 base/FreeBSD-geom-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-geom-lib32 15.1 base/FreeBSD-geom-lib32 BSD2CLAUSE",
+      "FreeBSD-ggate 15.1 base/FreeBSD-ggate BSD2CLAUSE",
+      "FreeBSD-ggate-dbg 15.1 base/FreeBSD-ggate-dbg BSD2CLAUSE",
+      "FreeBSD-gssd 15.1 base/FreeBSD-gssd BSD2CLAUSE",
+      "FreeBSD-gssd-dbg 15.1 base/FreeBSD-gssd-dbg BSD2CLAUSE",
+      "FreeBSD-hast 15.1p4 base/FreeBSD-hast BSD2CLAUSE",
+      "FreeBSD-hast-dbg 15.1p4 base/FreeBSD-hast-dbg BSD2CLAUSE",
+      "FreeBSD-hostapd 15.1 base/FreeBSD-hostapd BSD2CLAUSE",
+      "FreeBSD-hostapd-dbg 15.1 base/FreeBSD-hostapd-dbg BSD2CLAUSE",
+      "FreeBSD-hyperv-tools 15.1 base/FreeBSD-hyperv-tools BSD2CLAUSE",
+      "FreeBSD-hyperv-tools-dbg 15.1 base/FreeBSD-hyperv-tools-dbg BSD2CLAUSE",
+      "FreeBSD-inetd 15.1 base/FreeBSD-inetd BSD2CLAUSE",
+      "FreeBSD-inetd-dbg 15.1 base/FreeBSD-inetd-dbg BSD2CLAUSE",
+      "FreeBSD-ipf 15.1 base/FreeBSD-ipf BSD2CLAUSE",
+      "FreeBSD-ipf-dbg 15.1 base/FreeBSD-ipf-dbg BSD2CLAUSE",
+      "FreeBSD-ipfw 15.1 base/FreeBSD-ipfw BSD2CLAUSE",
+      "FreeBSD-ipfw-dbg 15.1 base/FreeBSD-ipfw-dbg BSD2CLAUSE",
+      "FreeBSD-iscsi 15.1p4 base/FreeBSD-iscsi BSD2CLAUSE",
+      "FreeBSD-iscsi-dbg 15.1p4 base/FreeBSD-iscsi-dbg BSD2CLAUSE",
+      "FreeBSD-jail 15.1p2 base/FreeBSD-jail BSD2CLAUSE",
+      "FreeBSD-jail-dbg 15.1p2 base/FreeBSD-jail-dbg BSD2CLAUSE",
+      "FreeBSD-kerberos 15.1 base/FreeBSD-kerberos BSD2CLAUSE",
+      "FreeBSD-kerberos-dbg 15.1 base/FreeBSD-kerberos-dbg BSD2CLAUSE",
+      "FreeBSD-kerberos-dbg-lib32 15.1 base/FreeBSD-kerberos-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-kerberos-dev 15.1 base/FreeBSD-kerberos-dev BSD2CLAUSE",
+      "FreeBSD-kerberos-dev-lib32 15.1 base/FreeBSD-kerberos-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-kerberos-kdc 15.1 base/FreeBSD-kerberos-kdc BSD2CLAUSE",
+      "FreeBSD-kerberos-kdc-dbg 15.1 base/FreeBSD-kerberos-kdc-dbg BSD2CLAUSE",
+      "FreeBSD-kerberos-lib 15.1 base/FreeBSD-kerberos-lib BSD2CLAUSE",
+      "FreeBSD-kerberos-lib32 15.1 base/FreeBSD-kerberos-lib32 BSD2CLAUSE",
+      "FreeBSD-kernel-generic 15.1p4 base/FreeBSD-kernel-generic BSD2CLAUSE",
+      "FreeBSD-kernel-generic-dbg 15.1p4 base/FreeBSD-kernel-generic-dbg BSD2CLAUSE",
+      "FreeBSD-kernel-man 15.1p4 base/FreeBSD-kernel-man BSD2CLAUSE",
+      "FreeBSD-kyua 15.1 base/FreeBSD-kyua BSD2CLAUSE",
+      "FreeBSD-kyua-dbg 15.1 base/FreeBSD-kyua-dbg BSD2CLAUSE",
+      "FreeBSD-lib9p 15.1p2 base/FreeBSD-lib9p BSD2CLAUSE",
+      "FreeBSD-lib9p-dbg 15.1p2 base/FreeBSD-lib9p-dbg BSD2CLAUSE",
+      "FreeBSD-lib9p-dbg-lib32 15.1p2 base/FreeBSD-lib9p-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-lib9p-dev 15.1p2 base/FreeBSD-lib9p-dev BSD2CLAUSE",
+      "FreeBSD-lib9p-dev-lib32 15.1p2 base/FreeBSD-lib9p-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-lib9p-lib32 15.1p2 base/FreeBSD-lib9p-lib32 BSD2CLAUSE",
+      "FreeBSD-libarchive 15.1 base/FreeBSD-libarchive BSD2CLAUSE",
+      "FreeBSD-libarchive-dbg 15.1 base/FreeBSD-libarchive-dbg BSD2CLAUSE",
+      "FreeBSD-libarchive-dbg-lib32 15.1 base/FreeBSD-libarchive-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libarchive-dev 15.1 base/FreeBSD-libarchive-dev BSD2CLAUSE",
+      "FreeBSD-libarchive-dev-lib32 15.1 base/FreeBSD-libarchive-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libarchive-lib32 15.1 base/FreeBSD-libarchive-lib32 BSD2CLAUSE",
+      "FreeBSD-libbegemot 15.1 base/FreeBSD-libbegemot BSD2CLAUSE",
+      "FreeBSD-libbegemot-dbg 15.1 base/FreeBSD-libbegemot-dbg BSD2CLAUSE",
+      "FreeBSD-libbegemot-dbg-lib32 15.1 base/FreeBSD-libbegemot-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libbegemot-dev 15.1 base/FreeBSD-libbegemot-dev BSD2CLAUSE",
+      "FreeBSD-libbegemot-dev-lib32 15.1 base/FreeBSD-libbegemot-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libbegemot-lib32 15.1 base/FreeBSD-libbegemot-lib32 BSD2CLAUSE",
+      "FreeBSD-libblocksruntime 15.1 base/FreeBSD-libblocksruntime BSD2CLAUSE",
+      "FreeBSD-libblocksruntime-dbg 15.1 base/FreeBSD-libblocksruntime-dbg BSD2CLAUSE",
+      "FreeBSD-libblocksruntime-dbg-lib32 15.1 base/FreeBSD-libblocksruntime-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libblocksruntime-dev 15.1 base/FreeBSD-libblocksruntime-dev BSD2CLAUSE",
+      "FreeBSD-libblocksruntime-dev-lib32 15.1 base/FreeBSD-libblocksruntime-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libblocksruntime-lib32 15.1 base/FreeBSD-libblocksruntime-lib32 BSD2CLAUSE",
+      "FreeBSD-libbsdstat 15.1 base/FreeBSD-libbsdstat BSD2CLAUSE",
+      "FreeBSD-libbsdstat-dbg 15.1 base/FreeBSD-libbsdstat-dbg BSD2CLAUSE",
+      "FreeBSD-libbsdstat-dbg-lib32 15.1 base/FreeBSD-libbsdstat-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libbsdstat-dev 15.1 base/FreeBSD-libbsdstat-dev BSD2CLAUSE",
+      "FreeBSD-libbsdstat-dev-lib32 15.1 base/FreeBSD-libbsdstat-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libbsdstat-lib32 15.1 base/FreeBSD-libbsdstat-lib32 BSD2CLAUSE",
+      "FreeBSD-libcasper 15.1p4 base/FreeBSD-libcasper BSD2CLAUSE",
+      "FreeBSD-libcasper-dbg 15.1p4 base/FreeBSD-libcasper-dbg BSD2CLAUSE",
+      "FreeBSD-libcasper-dbg-lib32 15.1p4 base/FreeBSD-libcasper-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libcasper-dev 15.1 base/FreeBSD-libcasper-dev BSD2CLAUSE",
+      "FreeBSD-libcasper-dev-lib32 15.1 base/FreeBSD-libcasper-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libcasper-lib32 15.1p4 base/FreeBSD-libcasper-lib32 BSD2CLAUSE",
+      "FreeBSD-libcompat-dev 15.1 base/FreeBSD-libcompat-dev BSD2CLAUSE",
+      "FreeBSD-libcompat-dev-lib32 15.1 base/FreeBSD-libcompat-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libcompiler_rt-dev 15.1 base/FreeBSD-libcompiler_rt-dev BSD2CLAUSE",
+      "FreeBSD-libcompiler_rt-dev-lib32 15.1 base/FreeBSD-libcompiler_rt-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libcuse 15.1 base/FreeBSD-libcuse BSD2CLAUSE",
+      "FreeBSD-libcuse-dbg 15.1 base/FreeBSD-libcuse-dbg BSD2CLAUSE",
+      "FreeBSD-libcuse-dbg-lib32 15.1 base/FreeBSD-libcuse-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libcuse-dev 15.1 base/FreeBSD-libcuse-dev BSD2CLAUSE",
+      "FreeBSD-libcuse-dev-lib32 15.1 base/FreeBSD-libcuse-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libcuse-lib32 15.1 base/FreeBSD-libcuse-lib32 BSD2CLAUSE",
+      "FreeBSD-libdwarf 15.1 base/FreeBSD-libdwarf BSD2CLAUSE",
+      "FreeBSD-libdwarf-dbg 15.1 base/FreeBSD-libdwarf-dbg BSD2CLAUSE",
+      "FreeBSD-libdwarf-dbg-lib32 15.1 base/FreeBSD-libdwarf-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libdwarf-dev 15.1 base/FreeBSD-libdwarf-dev BSD2CLAUSE",
+      "FreeBSD-libdwarf-dev-lib32 15.1 base/FreeBSD-libdwarf-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libdwarf-lib32 15.1 base/FreeBSD-libdwarf-lib32 BSD2CLAUSE",
+      "FreeBSD-libevent1 15.1p2 base/FreeBSD-libevent1 BSD2CLAUSE",
+      "FreeBSD-libevent1-dbg 15.1p2 base/FreeBSD-libevent1-dbg BSD2CLAUSE",
+      "FreeBSD-libevent1-dbg-lib32 15.1p2 base/FreeBSD-libevent1-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libevent1-dev 15.1p2 base/FreeBSD-libevent1-dev BSD2CLAUSE",
+      "FreeBSD-libevent1-dev-lib32 15.1p2 base/FreeBSD-libevent1-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libevent1-lib32 15.1p2 base/FreeBSD-libevent1-lib32 BSD2CLAUSE",
+      "FreeBSD-libexecinfo 15.1 base/FreeBSD-libexecinfo BSD2CLAUSE",
+      "FreeBSD-libexecinfo-dbg 15.1 base/FreeBSD-libexecinfo-dbg BSD2CLAUSE",
+      "FreeBSD-libexecinfo-dbg-lib32 15.1 base/FreeBSD-libexecinfo-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libexecinfo-dev 15.1 base/FreeBSD-libexecinfo-dev BSD2CLAUSE",
+      "FreeBSD-libexecinfo-dev-lib32 15.1 base/FreeBSD-libexecinfo-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libexecinfo-lib32 15.1 base/FreeBSD-libexecinfo-lib32 BSD2CLAUSE",
+      "FreeBSD-libipt 15.1 base/FreeBSD-libipt BSD2CLAUSE",
+      "FreeBSD-libipt-dbg 15.1 base/FreeBSD-libipt-dbg BSD2CLAUSE",
+      "FreeBSD-libipt-dev 15.1 base/FreeBSD-libipt-dev BSD2CLAUSE",
+      "FreeBSD-libldns 15.1 base/FreeBSD-libldns BSD2CLAUSE",
+      "FreeBSD-libldns-dbg 15.1 base/FreeBSD-libldns-dbg BSD2CLAUSE",
+      "FreeBSD-libldns-dbg-lib32 15.1 base/FreeBSD-libldns-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libldns-dev 15.1 base/FreeBSD-libldns-dev BSD2CLAUSE",
+      "FreeBSD-libldns-dev-lib32 15.1 base/FreeBSD-libldns-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libldns-lib32 15.1 base/FreeBSD-libldns-lib32 BSD2CLAUSE",
+      "FreeBSD-libmagic 15.1 base/FreeBSD-libmagic BSD2CLAUSE",
+      "FreeBSD-libmagic-dbg 15.1 base/FreeBSD-libmagic-dbg BSD2CLAUSE",
+      "FreeBSD-libmagic-dbg-lib32 15.1 base/FreeBSD-libmagic-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libmagic-dev 15.1 base/FreeBSD-libmagic-dev BSD2CLAUSE",
+      "FreeBSD-libmagic-dev-lib32 15.1 base/FreeBSD-libmagic-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libmagic-lib32 15.1 base/FreeBSD-libmagic-lib32 BSD2CLAUSE",
+      "FreeBSD-libmilter 15.1 base/FreeBSD-libmilter BSD2CLAUSE",
+      "FreeBSD-libmilter-dbg 15.1 base/FreeBSD-libmilter-dbg BSD2CLAUSE",
+      "FreeBSD-libmilter-dbg-lib32 15.1 base/FreeBSD-libmilter-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libmilter-dev 15.1 base/FreeBSD-libmilter-dev BSD2CLAUSE",
+      "FreeBSD-libmilter-dev-lib32 15.1 base/FreeBSD-libmilter-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libmilter-lib32 15.1 base/FreeBSD-libmilter-lib32 BSD2CLAUSE",
+      "FreeBSD-libpathconv 15.1 base/FreeBSD-libpathconv BSD2CLAUSE",
+      "FreeBSD-libpathconv-dbg 15.1 base/FreeBSD-libpathconv-dbg BSD2CLAUSE",
+      "FreeBSD-libpathconv-dbg-lib32 15.1 base/FreeBSD-libpathconv-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libpathconv-dev 15.1 base/FreeBSD-libpathconv-dev BSD2CLAUSE",
+      "FreeBSD-libpathconv-dev-lib32 15.1 base/FreeBSD-libpathconv-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libpathconv-lib32 15.1 base/FreeBSD-libpathconv-lib32 BSD2CLAUSE",
+      "FreeBSD-librpcsec_gss 15.1 base/FreeBSD-librpcsec_gss BSD2CLAUSE",
+      "FreeBSD-librpcsec_gss-dbg 15.1 base/FreeBSD-librpcsec_gss-dbg BSD2CLAUSE",
+      "FreeBSD-librpcsec_gss-dbg-lib32 15.1 base/FreeBSD-librpcsec_gss-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-librpcsec_gss-dev 15.1 base/FreeBSD-librpcsec_gss-dev BSD2CLAUSE",
+      "FreeBSD-librpcsec_gss-dev-lib32 15.1 base/FreeBSD-librpcsec_gss-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-librpcsec_gss-lib32 15.1 base/FreeBSD-librpcsec_gss-lib32 BSD2CLAUSE",
+      "FreeBSD-librss 15.1 base/FreeBSD-librss BSD2CLAUSE",
+      "FreeBSD-librss-dbg 15.1 base/FreeBSD-librss-dbg BSD2CLAUSE",
+      "FreeBSD-librss-dbg-lib32 15.1 base/FreeBSD-librss-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-librss-dev 15.1 base/FreeBSD-librss-dev BSD2CLAUSE",
+      "FreeBSD-librss-dev-lib32 15.1 base/FreeBSD-librss-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-librss-lib32 15.1 base/FreeBSD-librss-lib32 BSD2CLAUSE",
+      "FreeBSD-libsqlite3 15.1 base/FreeBSD-libsqlite3 BSD2CLAUSE",
+      "FreeBSD-libsqlite3-dbg 15.1 base/FreeBSD-libsqlite3-dbg BSD2CLAUSE",
+      "FreeBSD-libsqlite3-dbg-lib32 15.1 base/FreeBSD-libsqlite3-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libsqlite3-dev 15.1 base/FreeBSD-libsqlite3-dev BSD2CLAUSE",
+      "FreeBSD-libsqlite3-dev-lib32 15.1 base/FreeBSD-libsqlite3-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libsqlite3-lib32 15.1 base/FreeBSD-libsqlite3-lib32 BSD2CLAUSE",
+      "FreeBSD-libthread_db 15.1 base/FreeBSD-libthread_db BSD2CLAUSE",
+      "FreeBSD-libthread_db-dbg 15.1 base/FreeBSD-libthread_db-dbg BSD2CLAUSE",
+      "FreeBSD-libthread_db-dbg-lib32 15.1 base/FreeBSD-libthread_db-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libthread_db-dev 15.1 base/FreeBSD-libthread_db-dev BSD2CLAUSE",
+      "FreeBSD-libthread_db-dev-lib32 15.1 base/FreeBSD-libthread_db-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libthread_db-lib32 15.1 base/FreeBSD-libthread_db-lib32 BSD2CLAUSE",
+      "FreeBSD-libucl 15.1 base/FreeBSD-libucl BSD2CLAUSE",
+      "FreeBSD-libucl-dbg 15.1 base/FreeBSD-libucl-dbg BSD2CLAUSE",
+      "FreeBSD-libucl-dbg-lib32 15.1 base/FreeBSD-libucl-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libucl-dev 15.1 base/FreeBSD-libucl-dev BSD2CLAUSE",
+      "FreeBSD-libucl-dev-lib32 15.1 base/FreeBSD-libucl-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libucl-lib32 15.1 base/FreeBSD-libucl-lib32 BSD2CLAUSE",
+      "FreeBSD-libvgl 15.1 base/FreeBSD-libvgl BSD2CLAUSE",
+      "FreeBSD-libvgl-dbg 15.1 base/FreeBSD-libvgl-dbg BSD2CLAUSE",
+      "FreeBSD-libvgl-dbg-lib32 15.1 base/FreeBSD-libvgl-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libvgl-dev 15.1 base/FreeBSD-libvgl-dev BSD2CLAUSE",
+      "FreeBSD-libvgl-dev-lib32 15.1 base/FreeBSD-libvgl-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libvgl-lib32 15.1 base/FreeBSD-libvgl-lib32 BSD2CLAUSE",
+      "FreeBSD-libvmmapi 15.1p4 base/FreeBSD-libvmmapi BSD2CLAUSE",
+      "FreeBSD-libvmmapi-dbg 15.1p4 base/FreeBSD-libvmmapi-dbg BSD2CLAUSE",
+      "FreeBSD-libvmmapi-dev 15.1p4 base/FreeBSD-libvmmapi-dev BSD2CLAUSE",
+      "FreeBSD-libyaml 15.1 base/FreeBSD-libyaml BSD2CLAUSE",
+      "FreeBSD-libyaml-dbg 15.1 base/FreeBSD-libyaml-dbg BSD2CLAUSE",
+      "FreeBSD-libyaml-dbg-lib32 15.1 base/FreeBSD-libyaml-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-libyaml-dev 15.1 base/FreeBSD-libyaml-dev BSD2CLAUSE",
+      "FreeBSD-libyaml-dev-lib32 15.1 base/FreeBSD-libyaml-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-libyaml-lib32 15.1 base/FreeBSD-libyaml-lib32 BSD2CLAUSE",
+      "FreeBSD-lld 15.1 base/FreeBSD-lld NCSA",
+      "FreeBSD-lld-dbg 15.1 base/FreeBSD-lld-dbg NCSA",
+      "FreeBSD-lldb 15.1 base/FreeBSD-lldb NCSA",
+      "FreeBSD-lldb-dbg 15.1 base/FreeBSD-lldb-dbg NCSA",
+      "FreeBSD-local-unbound 15.1 base/FreeBSD-local-unbound BSD4CLAUSE",
+      "FreeBSD-local-unbound-dbg 15.1 base/FreeBSD-local-unbound-dbg BSD4CLAUSE",
+      "FreeBSD-local-unbound-dbg-lib32 15.1 base/FreeBSD-local-unbound-dbg-lib32 BSD4CLAUSE",
+      "FreeBSD-local-unbound-dev 15.1 base/FreeBSD-local-unbound-dev BSD4CLAUSE",
+      "FreeBSD-local-unbound-dev-lib32 15.1 base/FreeBSD-local-unbound-dev-lib32 BSD4CLAUSE",
+      "FreeBSD-local-unbound-lib32 15.1 base/FreeBSD-local-unbound-lib32 BSD4CLAUSE",
+      "FreeBSD-locales 15.1 base/FreeBSD-locales BSD2CLAUSE",
+      "FreeBSD-lp 15.1 base/FreeBSD-lp BSD2CLAUSE",
+      "FreeBSD-lp-dbg 15.1 base/FreeBSD-lp-dbg BSD2CLAUSE",
+      "FreeBSD-mandoc 15.1 base/FreeBSD-mandoc BSD2CLAUSE",
+      "FreeBSD-mandoc-dbg 15.1 base/FreeBSD-mandoc-dbg BSD2CLAUSE",
+      "FreeBSD-mlx-tools 15.1 base/FreeBSD-mlx-tools BSD2CLAUSE",
+      "FreeBSD-mlx-tools-dbg 15.1 base/FreeBSD-mlx-tools-dbg BSD2CLAUSE",
+      "FreeBSD-mtree 15.1p2 base/FreeBSD-mtree BSD2CLAUSE",
+      "FreeBSD-mtree-dbg 15.1 base/FreeBSD-mtree-dbg BSD2CLAUSE",
+      "FreeBSD-natd 15.1p1 base/FreeBSD-natd BSD2CLAUSE",
+      "FreeBSD-natd-dbg 15.1p1 base/FreeBSD-natd-dbg BSD2CLAUSE",
+      "FreeBSD-natd-dbg-lib32 15.1p1 base/FreeBSD-natd-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-natd-dev 15.1p1 base/FreeBSD-natd-dev BSD2CLAUSE",
+      "FreeBSD-natd-dev-lib32 15.1p1 base/FreeBSD-natd-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-natd-lib32 15.1p1 base/FreeBSD-natd-lib32 BSD2CLAUSE",
+      "FreeBSD-ncurses 15.1 base/FreeBSD-ncurses BSD2CLAUSE",
+      "FreeBSD-ncurses-dbg 15.1 base/FreeBSD-ncurses-dbg BSD2CLAUSE",
+      "FreeBSD-ncurses-dbg-lib32 15.1 base/FreeBSD-ncurses-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-ncurses-dev 15.1 base/FreeBSD-ncurses-dev BSD2CLAUSE",
+      "FreeBSD-ncurses-dev-lib32 15.1 base/FreeBSD-ncurses-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-ncurses-lib 15.1 base/FreeBSD-ncurses-lib BSD2CLAUSE",
+      "FreeBSD-ncurses-lib32 15.1 base/FreeBSD-ncurses-lib32 BSD2CLAUSE",
+      "FreeBSD-netmap 15.1 base/FreeBSD-netmap BSD2CLAUSE",
+      "FreeBSD-netmap-dbg 15.1 base/FreeBSD-netmap-dbg BSD2CLAUSE",
+      "FreeBSD-netmap-dbg-lib32 15.1 base/FreeBSD-netmap-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-netmap-dev 15.1 base/FreeBSD-netmap-dev BSD2CLAUSE",
+      "FreeBSD-netmap-dev-lib32 15.1 base/FreeBSD-netmap-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-netmap-lib32 15.1 base/FreeBSD-netmap-lib32 BSD2CLAUSE",
+      "FreeBSD-newsyslog 15.1 base/FreeBSD-newsyslog BSD2CLAUSE",
+      "FreeBSD-newsyslog-dbg 15.1 base/FreeBSD-newsyslog-dbg BSD2CLAUSE",
+      "FreeBSD-nfs 15.1 base/FreeBSD-nfs BSD2CLAUSE",
+      "FreeBSD-nfs-dbg 15.1 base/FreeBSD-nfs-dbg BSD2CLAUSE",
+      "FreeBSD-ntp 15.1p2 base/FreeBSD-ntp BSD2CLAUSE",
+      "FreeBSD-ntp-dbg 15.1p2 base/FreeBSD-ntp-dbg BSD2CLAUSE",
+      "FreeBSD-nuageinit 15.1 base/FreeBSD-nuageinit BSD2CLAUSE",
+      "FreeBSD-nvme-tools 15.1 base/FreeBSD-nvme-tools BSD2CLAUSE",
+      "FreeBSD-nvme-tools-dbg 15.1 base/FreeBSD-nvme-tools-dbg BSD2CLAUSE",
+      "FreeBSD-openssl 15.1 base/FreeBSD-openssl BSD2CLAUSE",
+      "FreeBSD-openssl-dbg 15.1p4 base/FreeBSD-openssl-dbg BSD2CLAUSE",
+      "FreeBSD-openssl-dbg-lib32 15.1p4 base/FreeBSD-openssl-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-openssl-dev 15.1p4 base/FreeBSD-openssl-dev BSD2CLAUSE",
+      "FreeBSD-openssl-dev-lib32 15.1p4 base/FreeBSD-openssl-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-openssl-lib 15.1p4 base/FreeBSD-openssl-lib BSD2CLAUSE",
+      "FreeBSD-openssl-lib32 15.1p4 base/FreeBSD-openssl-lib32 BSD2CLAUSE",
+      "FreeBSD-pam 15.1 base/FreeBSD-pam BSD2CLAUSE",
+      "FreeBSD-pam-dbg 15.1 base/FreeBSD-pam-dbg BSD2CLAUSE",
+      "FreeBSD-pam-dbg-lib32 15.1 base/FreeBSD-pam-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-pam-dev 15.1 base/FreeBSD-pam-dev BSD2CLAUSE",
+      "FreeBSD-pam-dev-lib32 15.1 base/FreeBSD-pam-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-pam-lib 15.1 base/FreeBSD-pam-lib BSD2CLAUSE",
+      "FreeBSD-pam-lib32 15.1 base/FreeBSD-pam-lib32 BSD2CLAUSE",
+      "FreeBSD-periodic 15.1 base/FreeBSD-periodic BSD2CLAUSE",
+      "FreeBSD-pf 15.1 base/FreeBSD-pf BSD2CLAUSE",
+      "FreeBSD-pf-dbg 15.1 base/FreeBSD-pf-dbg BSD2CLAUSE",
+      "FreeBSD-pf-dev 15.1 base/FreeBSD-pf-dev BSD2CLAUSE",
+      "FreeBSD-pkg-bootstrap 15.1 base/FreeBSD-pkg-bootstrap BSD2CLAUSE",
+      "FreeBSD-pkg-bootstrap-dbg 15.1 base/FreeBSD-pkg-bootstrap-dbg BSD2CLAUSE",
+      "FreeBSD-pmc 15.1p2 base/FreeBSD-pmc BSD2CLAUSE",
+      "FreeBSD-pmc-dbg 15.1p2 base/FreeBSD-pmc-dbg BSD2CLAUSE",
+      "FreeBSD-pmc-dbg-lib32 15.1 base/FreeBSD-pmc-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-pmc-dev 15.1 base/FreeBSD-pmc-dev BSD2CLAUSE",
+      "FreeBSD-pmc-dev-lib32 15.1 base/FreeBSD-pmc-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-pmc-lib32 15.1 base/FreeBSD-pmc-lib32 BSD2CLAUSE",
+      "FreeBSD-powerd 15.1 base/FreeBSD-powerd BSD2CLAUSE",
+      "FreeBSD-powerd-dbg 15.1 base/FreeBSD-powerd-dbg BSD2CLAUSE",
+      "FreeBSD-ppp 15.1p3 base/FreeBSD-ppp BSD2CLAUSE",
+      "FreeBSD-ppp-dbg 15.1p3 base/FreeBSD-ppp-dbg BSD2CLAUSE",
+      "FreeBSD-quotacheck 15.1 base/FreeBSD-quotacheck BSD2CLAUSE",
+      "FreeBSD-quotacheck-dbg 15.1 base/FreeBSD-quotacheck-dbg BSD2CLAUSE",
+      "FreeBSD-rc 15.1 base/FreeBSD-rc BSD2CLAUSE",
+      "FreeBSD-rc-dbg 15.1 base/FreeBSD-rc-dbg BSD2CLAUSE",
+      "FreeBSD-rcmds 15.1p4 base/FreeBSD-rcmds BSD2CLAUSE",
+      "FreeBSD-rcmds-dbg 15.1p4 base/FreeBSD-rcmds-dbg BSD2CLAUSE",
+      "FreeBSD-rdma 15.1 base/FreeBSD-rdma BSD2CLAUSE",
+      "FreeBSD-rdma-dbg 15.1 base/FreeBSD-rdma-dbg BSD2CLAUSE",
+      "FreeBSD-rescue 15.1p4 base/FreeBSD-rescue BSD2CLAUSE",
+      "FreeBSD-resolvconf 15.1 base/FreeBSD-resolvconf BSD2CLAUSE",
+      "FreeBSD-rip 15.1 base/FreeBSD-rip BSD2CLAUSE",
+      "FreeBSD-rip-dbg 15.1 base/FreeBSD-rip-dbg BSD2CLAUSE",
+      "FreeBSD-runtime 15.1p4 base/FreeBSD-runtime BSD2CLAUSE",
+      "FreeBSD-runtime-dbg 15.1p4 base/FreeBSD-runtime-dbg BSD2CLAUSE",
+      "FreeBSD-runtime-dbg-lib32 15.1p4 base/FreeBSD-runtime-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-runtime-dev 15.1p4 base/FreeBSD-runtime-dev BSD2CLAUSE",
+      "FreeBSD-runtime-dev-lib32 15.1p4 base/FreeBSD-runtime-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-runtime-lib32 15.1p4 base/FreeBSD-runtime-lib32 BSD2CLAUSE",
+      "FreeBSD-sendmail 15.1 base/FreeBSD-sendmail BSD2CLAUSE",
+      "FreeBSD-sendmail-dbg 15.1 base/FreeBSD-sendmail-dbg BSD2CLAUSE",
+      "FreeBSD-set-base 15.1 base/FreeBSD-set-base BSD2CLAUSE",
+      "FreeBSD-set-base-dbg 15.1 base/FreeBSD-set-base-dbg BSD2CLAUSE",
+      "FreeBSD-set-devel 15.1 base/FreeBSD-set-devel BSD2CLAUSE",
+      "FreeBSD-set-devel-dbg 15.1 base/FreeBSD-set-devel-dbg BSD2CLAUSE",
+      "FreeBSD-set-kernels 15.1 base/FreeBSD-set-kernels BSD2CLAUSE",
+      "FreeBSD-set-kernels-dbg 15.1 base/FreeBSD-set-kernels-dbg BSD2CLAUSE",
+      "FreeBSD-set-lib32 15.1 base/FreeBSD-set-lib32 BSD2CLAUSE",
+      "FreeBSD-set-lib32-dbg 15.1 base/FreeBSD-set-lib32-dbg BSD2CLAUSE",
+      "FreeBSD-set-minimal 15.1 base/FreeBSD-set-minimal BSD2CLAUSE",
+      "FreeBSD-set-minimal-dbg 15.1 base/FreeBSD-set-minimal-dbg BSD2CLAUSE",
+      "FreeBSD-set-optional 15.1 base/FreeBSD-set-optional BSD2CLAUSE",
+      "FreeBSD-set-optional-dbg 15.1 base/FreeBSD-set-optional-dbg BSD2CLAUSE",
+      "FreeBSD-set-tests 15.1 base/FreeBSD-set-tests BSD2CLAUSE",
+      "FreeBSD-smbutils 15.1 base/FreeBSD-smbutils BSD2CLAUSE",
+      "FreeBSD-smbutils-dbg 15.1 base/FreeBSD-smbutils-dbg BSD2CLAUSE",
+      "FreeBSD-smbutils-dbg-lib32 15.1 base/FreeBSD-smbutils-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-smbutils-dev 15.1 base/FreeBSD-smbutils-dev BSD2CLAUSE",
+      "FreeBSD-smbutils-dev-lib32 15.1 base/FreeBSD-smbutils-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-smbutils-lib32 15.1 base/FreeBSD-smbutils-lib32 BSD2CLAUSE",
+      "FreeBSD-sound 15.1p4 base/FreeBSD-sound BSD2CLAUSE",
+      "FreeBSD-sound-dbg 15.1p4 base/FreeBSD-sound-dbg BSD2CLAUSE",
+      "FreeBSD-sound-dbg-lib32 15.1 base/FreeBSD-sound-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-sound-dev 15.1 base/FreeBSD-sound-dev BSD2CLAUSE",
+      "FreeBSD-sound-dev-lib32 15.1 base/FreeBSD-sound-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-sound-lib32 15.1 base/FreeBSD-sound-lib32 BSD2CLAUSE",
+      "FreeBSD-ssh 15.1p4 base/FreeBSD-ssh ISCL",
+      "FreeBSD-ssh-dbg 15.1p4 base/FreeBSD-ssh-dbg ISCL",
+      "FreeBSD-ssh-dbg-lib32 15.1 base/FreeBSD-ssh-dbg-lib32 ISCL",
+      "FreeBSD-ssh-dev 15.1 base/FreeBSD-ssh-dev ISCL",
+      "FreeBSD-ssh-dev-lib32 15.1 base/FreeBSD-ssh-dev-lib32 ISCL",
+      "FreeBSD-ssh-lib32 15.1 base/FreeBSD-ssh-lib32 ISCL",
+      "FreeBSD-syscons-data 15.1 base/FreeBSD-syscons-data BSD2CLAUSE",
+      "FreeBSD-syslogd 15.1p4 base/FreeBSD-syslogd BSD2CLAUSE",
+      "FreeBSD-syslogd-dbg 15.1p4 base/FreeBSD-syslogd-dbg BSD2CLAUSE",
+      "FreeBSD-tcpd 15.1 base/FreeBSD-tcpd BSD2CLAUSE",
+      "FreeBSD-tcpd-dbg 15.1 base/FreeBSD-tcpd-dbg BSD2CLAUSE",
+      "FreeBSD-tcpd-dbg-lib32 15.1 base/FreeBSD-tcpd-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-tcpd-dev 15.1 base/FreeBSD-tcpd-dev BSD2CLAUSE",
+      "FreeBSD-tcpd-dev-lib32 15.1 base/FreeBSD-tcpd-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-tcpd-lib32 15.1 base/FreeBSD-tcpd-lib32 BSD2CLAUSE",
+      "FreeBSD-telnet 15.1 base/FreeBSD-telnet BSD2CLAUSE",
+      "FreeBSD-telnet-dbg 15.1 base/FreeBSD-telnet-dbg BSD2CLAUSE",
+      "FreeBSD-tests 15.1p4 base/FreeBSD-tests BSD2CLAUSE",
+      "FreeBSD-tests-dbg 15.1p4 base/FreeBSD-tests-dbg BSD2CLAUSE",
+      "FreeBSD-toolchain 15.1p4 base/FreeBSD-toolchain BSD2CLAUSE",
+      "FreeBSD-toolchain-dbg 15.1p4 base/FreeBSD-toolchain-dbg BSD2CLAUSE",
+      "FreeBSD-toolchain-dev 15.1 base/FreeBSD-toolchain-dev BSD2CLAUSE",
+      "FreeBSD-toolchain-dev-lib32 15.1 base/FreeBSD-toolchain-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-ufs 15.1 base/FreeBSD-ufs BSD2CLAUSE",
+      "FreeBSD-ufs-dbg 15.1 base/FreeBSD-ufs-dbg BSD2CLAUSE",
+      "FreeBSD-ufs-dbg-lib32 15.1 base/FreeBSD-ufs-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-ufs-dev 15.1 base/FreeBSD-ufs-dev BSD2CLAUSE",
+      "FreeBSD-ufs-dev-lib32 15.1 base/FreeBSD-ufs-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-ufs-lib 15.1 base/FreeBSD-ufs-lib BSD2CLAUSE",
+      "FreeBSD-ufs-lib32 15.1 base/FreeBSD-ufs-lib32 BSD2CLAUSE",
+      "FreeBSD-utilities 15.1p4 base/FreeBSD-utilities BSD2CLAUSE",
+      "FreeBSD-utilities-dbg 15.1p4 base/FreeBSD-utilities-dbg BSD2CLAUSE",
+      "FreeBSD-utilities-dbg-lib32 15.1p4 base/FreeBSD-utilities-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-utilities-dev 15.1p4 base/FreeBSD-utilities-dev BSD2CLAUSE",
+      "FreeBSD-utilities-dev-lib32 15.1p4 base/FreeBSD-utilities-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-utilities-lib32 15.1p4 base/FreeBSD-utilities-lib32 BSD2CLAUSE",
+      "FreeBSD-vi 15.1 base/FreeBSD-vi BSD2CLAUSE",
+      "FreeBSD-vi-dbg 15.1 base/FreeBSD-vi-dbg BSD2CLAUSE",
+      "FreeBSD-vt-data 15.1 base/FreeBSD-vt-data BSD2CLAUSE",
+      "FreeBSD-wpa 15.1 base/FreeBSD-wpa BSD2CLAUSE",
+      "FreeBSD-wpa-dbg 15.1 base/FreeBSD-wpa-dbg BSD2CLAUSE",
+      "FreeBSD-xz 15.1p4 base/FreeBSD-xz BSD2CLAUSE",
+      "FreeBSD-xz-dbg 15.1p4 base/FreeBSD-xz-dbg BSD2CLAUSE",
+      "FreeBSD-xz-dbg-lib32 15.1 base/FreeBSD-xz-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-xz-dev 15.1 base/FreeBSD-xz-dev BSD2CLAUSE",
+      "FreeBSD-xz-dev-lib32 15.1 base/FreeBSD-xz-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-xz-lib 15.1 base/FreeBSD-xz-lib BSD2CLAUSE",
+      "FreeBSD-xz-lib32 15.1 base/FreeBSD-xz-lib32 BSD2CLAUSE",
+      "FreeBSD-yp 15.1 base/FreeBSD-yp BSD2CLAUSE",
+      "FreeBSD-yp-dbg 15.1 base/FreeBSD-yp-dbg BSD2CLAUSE",
+      "FreeBSD-zfs 15.1 base/FreeBSD-zfs CDDL-1.0",
+      "FreeBSD-zfs-dbg 15.1p1 base/FreeBSD-zfs-dbg CDDL-1.0",
+      "FreeBSD-zfs-dbg-lib32 15.1p1 base/FreeBSD-zfs-dbg-lib32 CDDL-1.0",
+      "FreeBSD-zfs-dev 15.1p1 base/FreeBSD-zfs-dev CDDL-1.0",
+      "FreeBSD-zfs-dev-lib32 15.1p1 base/FreeBSD-zfs-dev-lib32 CDDL-1.0",
+      "FreeBSD-zfs-lib 15.1p1 base/FreeBSD-zfs-lib CDDL-1.0",
+      "FreeBSD-zfs-lib32 15.1p1 base/FreeBSD-zfs-lib32 CDDL-1.0",
+      "FreeBSD-zlib 15.1 base/FreeBSD-zlib Zlib",
+      "FreeBSD-zlib-dbg 15.1 base/FreeBSD-zlib-dbg Zlib",
+      "FreeBSD-zlib-dbg-lib32 15.1 base/FreeBSD-zlib-dbg-lib32 Zlib",
+      "FreeBSD-zlib-dev 15.1 base/FreeBSD-zlib-dev Zlib",
+      "FreeBSD-zlib-dev-lib32 15.1 base/FreeBSD-zlib-dev-lib32 Zlib",
+      "FreeBSD-zlib-lib32 15.1 base/FreeBSD-zlib-lib32 Zlib",
+      "FreeBSD-zoneinfo 15.1p4 base/FreeBSD-zoneinfo PD",
+      "FreeBSD-zstd 15.1 base/FreeBSD-zstd BSD2CLAUSE",
+      "FreeBSD-zstd-dbg 15.1 base/FreeBSD-zstd-dbg BSD2CLAUSE",
+      "FreeBSD-zstd-dbg-lib32 15.1 base/FreeBSD-zstd-dbg-lib32 BSD2CLAUSE",
+      "FreeBSD-zstd-dev 15.1 base/FreeBSD-zstd-dev BSD2CLAUSE",
+      "FreeBSD-zstd-dev-lib32 15.1 base/FreeBSD-zstd-dev-lib32 BSD2CLAUSE",
+      "FreeBSD-zstd-lib 15.1 base/FreeBSD-zstd-lib BSD2CLAUSE",
+      "FreeBSD-zstd-lib32 15.1 base/FreeBSD-zstd-lib32 BSD2CLAUSE",
+      "bison 3.8.2_2,1 devel/bison GPLv3+",
+      "docbook 1.5 textproc/docbook NA",
+      "docbook-sgml 4.5_1 textproc/docbook-sgml MIT",
+      "docbook-xml 5.0_3 textproc/docbook-xml DOCBOOK",
+      "docbook-xsl 1.79.1_1,1 textproc/docbook-xsl MIT",
+      "expat 2.8.5 textproc/expat2 MIT",
+      "fusefs-libs3 3.18.3 filesystems/fusefs-libs3 GPLv2, LGPL21",
+      "gettext-runtime 1.0_1 devel/gettext-runtime GPLv3+, LGPL21+",
+      "gmake 4.4.1 devel/gmake GPLv3",
+      "icu 76.1,1 devel/icu ICU",
+      "indexinfo 0.3.1_1 print/indexinfo BSD2CLAUSE",
+      "iso8879 1986_3 textproc/iso8879 IOS",
+      "libedit 3.1.20260512,1 devel/libedit BSD2CLAUSE",
+      "libffi 3.8.0 devel/libffi MIT",
+      "libgcrypt 1.12.4 security/libgcrypt LGPL21+, GPLv2+",
+      "libgpg-error 1.61 security/libgpg-error GPLv2, LGPL21",
+      "libiconv 1.18_1 converters/libiconv GPLv3",
+      "liblz4 1.10.0_2,1 archivers/liblz4 BSD2CLAUSE, GPLv2",
+      "libtextstyle 1.0 devel/libtextstyle GPLv3+",
+      "libxml2 2.15.4 textproc/libxml2 MIT",
+      "libxslt 1.1.45 textproc/libxslt MIT",
+      "m4 1.4.21,1 devel/m4 GPLv3",
+      "mpdecimal 4.0.1 math/mpdecimal BSD2CLAUSE",
+      "pcre2 10.48 devel/pcre2 BSD3CLAUSE",
+      "perl5 5.42.3 lang/perl5.42 ART10, GPLv1+",
+      "pkg 2.8.4 ports-mgmt/pkg BSD2CLAUSE",
+      "pkgconf 3.0.7,1 devel/pkgconf ISCL",
+      "postgresql18-client 18.6 databases/postgresql18-client PostgreSQL",
+      "postgresql18-server 18.6 databases/postgresql18-server PostgreSQL",
+      "readline 8.3.6 devel/readline GPLv3",
+      "rsync 3.5.0 net/rsync GPLv3+",
+      "sdocbook-xml 1.1_2,2 textproc/sdocbook-xml OASIS",
+      "tree 2.3.2 sysutils/tree GPLv2+",
+      "xmlcatmgr 2.2_4 textproc/xmlcatmgr BSD3CLAUSE",
+      "xmlcharent 0.3_2 textproc/xmlcharent OASIS",
+      "xxhash 0.8.3 devel/xxhash BSD2CLAUSE",
+      "zstd 1.5.7_2 archivers/zstd GPLv2, BSD3CLAUSE"
+    ],
+    "scope": "Entire disposable builder including inherited base/tools; not a proposed runtime distribution"
+  },
+  "license_notice_hashes_before_collector_removal": [
+    {
+      "path": "bison-3.8.2_2,1/GPLv3+",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "bison-3.8.2_2,1/LICENSE",
+      "bytes": 93,
+      "sha256": "81a3d167e307d01c55fe575aba9c2ac76fcbf62dc6ecf855391eeac920912627"
+    },
+    {
+      "path": "docbook-1.5/LICENSE",
+      "bytes": 56,
+      "sha256": "e2c48da91f2bd1a296848ca1edbf830a2c4be4a8613cc1448bea990300b70931"
+    },
+    {
+      "path": "docbook-1.5/NA",
+      "bytes": 40,
+      "sha256": "5abdf2911ff1d0772149b7a5e74866b87175a66d68535f94d4bafac4fd87546a"
+    },
+    {
+      "path": "docbook-sgml-4.5_1/LICENSE",
+      "bytes": 68,
+      "sha256": "8a9617637463b68fc0584861100926c56e2af396c013024314c285549b9c9642"
+    },
+    {
+      "path": "docbook-sgml-4.5_1/MIT",
+      "bytes": 84,
+      "sha256": "3507caa9b70264bdbe49eff56f570238ee9294ead5d32982e642c249e3053bd4"
+    },
+    {
+      "path": "docbook-xml-5.0_3/DOCBOOK",
+      "bytes": 1083,
+      "sha256": "bcc9991dee900bcdcce4c29bed3d766463eb3a00dfde130dfb909cbd3f87b8c3"
+    },
+    {
+      "path": "docbook-xml-5.0_3/LICENSE",
+      "bytes": 62,
+      "sha256": "ec02431022a2d5adbd00861239c1dc7779352411356a95eb9322eee833b81fa2"
+    },
+    {
+      "path": "docbook-xsl-1.79.1_1,1/LICENSE",
+      "bytes": 68,
+      "sha256": "8a9617637463b68fc0584861100926c56e2af396c013024314c285549b9c9642"
+    },
+    {
+      "path": "docbook-xsl-1.79.1_1,1/MIT",
+      "bytes": 1999,
+      "sha256": "0505354efe9c3b3d01c49a03bfe5e19358174f112f683c63f36fa2f723368764"
+    },
+    {
+      "path": "expat-2.8.5/LICENSE",
+      "bytes": 68,
+      "sha256": "8a9617637463b68fc0584861100926c56e2af396c013024314c285549b9c9642"
+    },
+    {
+      "path": "expat-2.8.5/MIT",
+      "bytes": 1144,
+      "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87"
+    },
+    {
+      "path": "fusefs-libs3-3.18.3/GPLv2",
+      "bytes": 435,
+      "sha256": "b8832d9caaa075bbbd2aef24efa09f8b7ab66a832812d88c602da0c7b4397fad"
+    },
+    {
+      "path": "fusefs-libs3-3.18.3/LGPL21",
+      "bytes": 435,
+      "sha256": "b8832d9caaa075bbbd2aef24efa09f8b7ab66a832812d88c602da0c7b4397fad"
+    },
+    {
+      "path": "fusefs-libs3-3.18.3/LICENSE",
+      "bytes": 149,
+      "sha256": "c5884fd3fa9015f4209c790f88a69c9eef70ce854584ba4eec63be8f59741c02"
+    },
+    {
+      "path": "gettext-runtime-1.0_1/GPLv3+",
+      "bytes": 35151,
+      "sha256": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b"
+    },
+    {
+      "path": "gettext-runtime-1.0_1/LGPL21+",
+      "bytes": 26419,
+      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+      "path": "gettext-runtime-1.0_1/LICENSE",
+      "bytes": 173,
+      "sha256": "d6f8e290dd2b26b0e416024f7078623bf7bc13b0f446d87b215927a6c4f02b1b"
+    },
+    {
+      "path": "gmake-4.4.1/GPLv3",
+      "bytes": 35151,
+      "sha256": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b"
+    },
+    {
+      "path": "gmake-4.4.1/LICENSE",
+      "bytes": 81,
+      "sha256": "feb018c22cc4001bbeccc04db5569c5aeaec18f1ebbee51a52d56c251418e243"
+    },
+    {
+      "path": "icu-76.1,1/ICU",
+      "bytes": 26487,
+      "sha256": "01edac20612b1e590c1c1cfb02b7218c6adc7b0a944eda7a1e03aeee10725aed"
+    },
+    {
+      "path": "icu-76.1,1/LICENSE",
+      "bytes": 54,
+      "sha256": "bd94c6824197680e6d9693b7b763943da6affdc6e1ea1f1f518d18d399bd6844"
+    },
+    {
+      "path": "indexinfo-0.3.1_1/BSD2CLAUSE",
+      "bytes": 1395,
+      "sha256": "1f5bf6112c6c74e5aa1dfbee2c4d6a15a52a8643a5e252316e4e573768e2d2c5"
+    },
+    {
+      "path": "indexinfo-0.3.1_1/LICENSE",
+      "bytes": 81,
+      "sha256": "5a0d3730c307e5043500dfa15cbf67dbd44c48215a7cacc445347d55b8c6bf77"
+    },
+    {
+      "path": "iso8879-1986_3/IOS",
+      "bytes": 227,
+      "sha256": "bb2ba3f1415627e9440931db94f225f0d0810814e0317e8053e20e0b75cf76b9"
+    },
+    {
+      "path": "iso8879-1986_3/LICENSE",
+      "bytes": 97,
+      "sha256": "a7a5deec9b2245f71db29cef060c19d957cf56727c510c1f243aa6ce383d227b"
+    },
+    {
+      "path": "libedit-3.1.20260512,1/BSD2CLAUSE",
+      "bytes": 1615,
+      "sha256": "9da6c9c74987a36c84302982799d17d2f748ba1c1c0c471425716173c1d07649"
+    },
+    {
+      "path": "libedit-3.1.20260512,1/LICENSE",
+      "bytes": 81,
+      "sha256": "5a0d3730c307e5043500dfa15cbf67dbd44c48215a7cacc445347d55b8c6bf77"
+    },
+    {
+      "path": "libffi-3.8.0/LICENSE",
+      "bytes": 68,
+      "sha256": "8a9617637463b68fc0584861100926c56e2af396c013024314c285549b9c9642"
+    },
+    {
+      "path": "libffi-3.8.0/MIT",
+      "bytes": 1132,
+      "sha256": "17b64dc60f3b6897a60f971e288b973f655c2edcdf08b25f3c3dd5549857881c"
+    },
+    {
+      "path": "libgcrypt-1.12.4/GPLv2+",
+      "bytes": 109,
+      "sha256": "c9c8b16f22e6a982f5db30e22e975092423081e0d414c2bf4190d81eb77d2d94"
+    },
+    {
+      "path": "libgcrypt-1.12.4/LGPL21+",
+      "bytes": 119,
+      "sha256": "0b9d14fd956f0d63d58bfaf5dfb8227dfb053fc72323197e4e4bbb33f5eb2d2e"
+    },
+    {
+      "path": "libgcrypt-1.12.4/LICENSE",
+      "bytes": 173,
+      "sha256": "20ca0a7aed4c4ecc49789ff917dc99856acd511d403ef81a823c95e0faebe280"
+    },
+    {
+      "path": "libgpg-error-1.61/GPLv2",
+      "bytes": 18002,
+      "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+    },
+    {
+      "path": "libgpg-error-1.61/LGPL21",
+      "bytes": 26527,
+      "sha256": "a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861"
+    },
+    {
+      "path": "libgpg-error-1.61/LICENSE",
+      "bytes": 149,
+      "sha256": "c5884fd3fa9015f4209c790f88a69c9eef70ce854584ba4eec63be8f59741c02"
+    },
+    {
+      "path": "libiconv-1.18_1/GPLv3",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "libiconv-1.18_1/LICENSE",
+      "bytes": 81,
+      "sha256": "feb018c22cc4001bbeccc04db5569c5aeaec18f1ebbee51a52d56c251418e243"
+    },
+    {
+      "path": "liblz4-1.10.0_2,1/BSD2CLAUSE",
+      "bytes": 1311,
+      "sha256": "8b58c446121a109ccf32edc094bba3010a3d85e4ee3702950db55e4d3e87736c"
+    },
+    {
+      "path": "liblz4-1.10.0_2,1/GPLv2",
+      "bytes": 14901,
+      "sha256": "609b910ef05c9c855ecc1da155a36ed0f57514eac452cf93446530b5ea4b3bc3"
+    },
+    {
+      "path": "liblz4-1.10.0_2,1/LICENSE",
+      "bytes": 139,
+      "sha256": "6f57a58808ca5d1b3665554fd41576ec1e5b0104d5b93da0cae9c386ae112ef9"
+    },
+    {
+      "path": "libtextstyle-1.0/GPLv3+",
+      "bytes": 35151,
+      "sha256": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b"
+    },
+    {
+      "path": "libtextstyle-1.0/LICENSE",
+      "bytes": 93,
+      "sha256": "81a3d167e307d01c55fe575aba9c2ac76fcbf62dc6ecf855391eeac920912627"
+    },
+    {
+      "path": "libxml2-2.15.4/LICENSE",
+      "bytes": 68,
+      "sha256": "8a9617637463b68fc0584861100926c56e2af396c013024314c285549b9c9642"
+    },
+    {
+      "path": "libxml2-2.15.4/MIT",
+      "bytes": 84,
+      "sha256": "3507caa9b70264bdbe49eff56f570238ee9294ead5d32982e642c249e3053bd4"
+    },
+    {
+      "path": "libxslt-1.1.45/LICENSE",
+      "bytes": 68,
+      "sha256": "8a9617637463b68fc0584861100926c56e2af396c013024314c285549b9c9642"
+    },
+    {
+      "path": "libxslt-1.1.45/MIT",
+      "bytes": 2968,
+      "sha256": "7e48e290b6bfccc2ec1b297023a1d77f2fd87417f71fbb9f50aabef40a851819"
+    },
+    {
+      "path": "m4-1.4.21,1/GPLv3",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "m4-1.4.21,1/LICENSE",
+      "bytes": 81,
+      "sha256": "feb018c22cc4001bbeccc04db5569c5aeaec18f1ebbee51a52d56c251418e243"
+    },
+    {
+      "path": "mpdecimal-4.0.1/BSD2CLAUSE",
+      "bytes": 1285,
+      "sha256": "dba079e24a0286052f9f36a5e0b4f6cc95bc83ada657eb26bef8c0b6473f6512"
+    },
+    {
+      "path": "mpdecimal-4.0.1/LICENSE",
+      "bytes": 81,
+      "sha256": "5a0d3730c307e5043500dfa15cbf67dbd44c48215a7cacc445347d55b8c6bf77"
+    },
+    {
+      "path": "pcre2-10.48/BSD3CLAUSE",
+      "bytes": 4011,
+      "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+    },
+    {
+      "path": "pcre2-10.48/LICENSE",
+      "bytes": 85,
+      "sha256": "dba31a5da2c9507fa0fc58af4447cb05d27ecac7e99b9cd195cbca1605bf7bb0"
+    },
+    {
+      "path": "perl5-5.42.3/ART10",
+      "bytes": 6321,
+      "sha256": "dd90d4f42e4dcadf5a7c09eea0189d93c7b37ae560c91f0f6d5233ed3b9292a2"
+    },
+    {
+      "path": "perl5-5.42.3/GPLv1+",
+      "bytes": 12522,
+      "sha256": "8979e6dd61852041643c5c5c40ea63b2bd1b438a67d114e62cbaef808c514315"
+    },
+    {
+      "path": "perl5-5.42.3/LICENSE",
+      "bytes": 139,
+      "sha256": "b61d7854a3eea717fb0eec8b065f11f8b25144d97627a519788fbef526fc31cf"
+    },
+    {
+      "path": "pkg-2.8.4/BSD2CLAUSE",
+      "bytes": 97,
+      "sha256": "639c0a83b2ef7180cc36be29b650d9bca60ef4af58e1c867542941fc4743aaa6"
+    },
+    {
+      "path": "pkg-2.8.4/LICENSE",
+      "bytes": 81,
+      "sha256": "5a0d3730c307e5043500dfa15cbf67dbd44c48215a7cacc445347d55b8c6bf77"
+    },
+    {
+      "path": "pkgconf-3.0.7,1/ISCL",
+      "bytes": 95,
+      "sha256": "e0feefef73c312a6c13e016f615f2aa86df45697405c81302144db873a32266e"
+    },
+    {
+      "path": "pkgconf-3.0.7,1/LICENSE",
+      "bytes": 79,
+      "sha256": "5fe93c3e042a87337ef6e636ff3254d8d0cf41de9fb5481cb74c6a7801afabff"
+    },
+    {
+      "path": "postgresql18-client-18.6/LICENSE",
+      "bytes": 68,
+      "sha256": "f0622cae91fadf6ec89bbce69be3bcefd52a5ff5bf9c7db3d8fa5328300e887f"
+    },
+    {
+      "path": "postgresql18-client-18.6/PostgreSQL",
+      "bytes": 84,
+      "sha256": "f60362ff4cdba12be58cfda78e7b2129c25044b551afba7b803cd6cb4c52f6d8"
+    },
+    {
+      "path": "postgresql18-server-18.6/LICENSE",
+      "bytes": 68,
+      "sha256": "f0622cae91fadf6ec89bbce69be3bcefd52a5ff5bf9c7db3d8fa5328300e887f"
+    },
+    {
+      "path": "postgresql18-server-18.6/PostgreSQL",
+      "bytes": 84,
+      "sha256": "f60362ff4cdba12be58cfda78e7b2129c25044b551afba7b803cd6cb4c52f6d8"
+    },
+    {
+      "path": "python314-3.14.7/LICENSE",
+      "bytes": 78,
+      "sha256": "501d1f894ffd3d7f8943077ea179791a6678078573a291746bbb94c8fc23f06d"
+    },
+    {
+      "path": "python314-3.14.7/PSFL",
+      "bytes": 94,
+      "sha256": "1bd4425cebedd481bc0693c2883b30daa66fe61e513ca83c297335d58dbea982"
+    },
+    {
+      "path": "readline-8.3.6/GPLv3",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "readline-8.3.6/LICENSE",
+      "bytes": 81,
+      "sha256": "feb018c22cc4001bbeccc04db5569c5aeaec18f1ebbee51a52d56c251418e243"
+    },
+    {
+      "path": "rsync-3.5.0/GPLv3+",
+      "bytes": 35566,
+      "sha256": "85c19ea50a224c2d0067a69c083584e5717b40b76610ec1218f91385775067dd"
+    },
+    {
+      "path": "rsync-3.5.0/LICENSE",
+      "bytes": 93,
+      "sha256": "81a3d167e307d01c55fe575aba9c2ac76fcbf62dc6ecf855391eeac920912627"
+    },
+    {
+      "path": "sdocbook-xml-1.1_2,2/LICENSE",
+      "bytes": 58,
+      "sha256": "01869d7eae527d5e70dc2544eafcd5551123d079eb2e62648edad3b870537bc6"
+    },
+    {
+      "path": "sdocbook-xml-1.1_2,2/OASIS",
+      "bytes": 62,
+      "sha256": "a1d99457fbd5cb2e32e6d7cb7621581ecf3fc6e1218e6c4f9a0a868a1ca42521"
+    },
+    {
+      "path": "tree-2.3.2/GPLv2+",
+      "bytes": 18009,
+      "sha256": "204d8eff92f95aac4df6c8122bc1505f468f3a901e5a4cc08940e0ede1938994"
+    },
+    {
+      "path": "tree-2.3.2/LICENSE",
+      "bytes": 93,
+      "sha256": "e8aa8e3f472e7f98b1538a087e9a5c7c380a72a0b1867f0f640137dd6aab00d0"
+    },
+    {
+      "path": "xmlcatmgr-2.2_4/BSD3CLAUSE",
+      "bytes": 1765,
+      "sha256": "bfe7f295a373dda71d696188881050b7ffe3e48af58d4c0d3fbffb4442ca5f37"
+    },
+    {
+      "path": "xmlcatmgr-2.2_4/LICENSE",
+      "bytes": 85,
+      "sha256": "dba31a5da2c9507fa0fc58af4447cb05d27ecac7e99b9cd195cbca1605bf7bb0"
+    },
+    {
+      "path": "xmlcharent-0.3_2/LICENSE",
+      "bytes": 58,
+      "sha256": "01869d7eae527d5e70dc2544eafcd5551123d079eb2e62648edad3b870537bc6"
+    },
+    {
+      "path": "xmlcharent-0.3_2/OASIS",
+      "bytes": 67,
+      "sha256": "41f7a04834ea7c58d4892168a05af1a12c26f573647351e530cb98e8dff39153"
+    },
+    {
+      "path": "xxhash-0.8.3/BSD2CLAUSE",
+      "bytes": 1389,
+      "sha256": "6ffedbc0f7878612d2b23589f1ff2ab15633e1df7963a5d9fc750ec5500c7e7a"
+    },
+    {
+      "path": "xxhash-0.8.3/LICENSE",
+      "bytes": 81,
+      "sha256": "5a0d3730c307e5043500dfa15cbf67dbd44c48215a7cacc445347d55b8c6bf77"
+    },
+    {
+      "path": "zstd-1.5.7_2/BSD3CLAUSE",
+      "bytes": 1549,
+      "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+    },
+    {
+      "path": "zstd-1.5.7_2/GPLv2",
+      "bytes": 18091,
+      "sha256": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505"
+    },
+    {
+      "path": "zstd-1.5.7_2/LICENSE",
+      "bytes": 139,
+      "sha256": "aee8cb23ef0e47fa99e756c4ea6b9d7049033f3e335c81c5ccac3832dc02d795"
+    }
+  ],
+  "repository_inputs_before_collector_removal": [
+    {
+      "path": "/etc/pkg/FreeBSD.conf",
+      "bytes": 1031,
+      "sha256": "9fffc8e156f79346c5a3bde65ac4ba02e8f9eaaca4063744018ef56365d57ff3"
+    },
+    {
+      "path": "/usr/local/etc/pkg/repos/FreeBSD.conf",
+      "bytes": 31,
+      "sha256": "a7d341b77b71f96b11d0884dfc69f77bd601244b00eab2b8eec433fb71c2113b"
+    },
+    {
+      "path": "/usr/share/keys/pkg/trusted/pkg.freebsd.org.2013102301",
+      "bytes": 99,
+      "sha256": "036ae4f9c441a3febb41734bbb37227ec3374edd3c6c687e5cb70d580efbea30"
+    },
+    {
+      "path": "/var/db/pkg/local.sqlite",
+      "bytes": 23007232,
+      "sha256": "503130c54efea02fc857f207f9cd4500a4f0063a116fc51c5d751effdac0feca"
+    },
+    {
+      "path": "/var/db/pkg/repos/FreeBSD-base/db",
+      "bytes": 1060864,
+      "sha256": "130dca68c67c1960e4a419065585b48f1dba6420b60ad91130b2983a3dce160b"
+    },
+    {
+      "path": "/var/db/pkg/repos/FreeBSD-base/meta",
+      "bytes": 173,
+      "sha256": "948bf0245a235219974f101a1284320820d90a09b1c448e6dec912f5102bf2ae"
+    },
+    {
+      "path": "/var/db/pkg/repos/FreeBSD-ports/db",
+      "bytes": 79167488,
+      "sha256": "b70cd8896726453b67e19e545d39d99d1df733333b35a605b9f2cd22d839cf2f"
+    },
+    {
+      "path": "/var/db/pkg/repos/FreeBSD-ports/meta",
+      "bytes": 162,
+      "sha256": "260d8e349d4ecf6ad8f834611c983ee1299ce1524f5c5bd30fb6c361a0bb29e6"
+    },
+    {
+      "path": "/var/db/pkg/repos/FreeBSD-ports-kmods/db",
+      "bytes": 614400,
+      "sha256": "3b6b16c9beb96c69d8e0042ad320880f542c5838bb8b1c4d207c789584f47b41"
+    },
+    {
+      "path": "/var/db/pkg/repos/FreeBSD-ports-kmods/meta",
+      "bytes": 162,
+      "sha256": "260d8e349d4ecf6ad8f834611c983ee1299ce1524f5c5bd30fb6c361a0bb29e6"
+    },
+    {
+      "path": "/usr/share/keys/pkgbase-15/trusted/awskms-15",
+      "bytes": 99,
+      "sha256": "529c79e85a6ca152faa9d57ead85fe0111ffada8d0a0fa2f11fc510999fa50df"
+    },
+    {
+      "path": "/usr/share/keys/pkgbase-15/trusted/backup-signing-15",
+      "bytes": 99,
+      "sha256": "c368ec8d05654bdaad34742c1d75b9b150bfc3892838cef32f6e5b036b0c0605"
+    }
+  ],
+  "package_repository_config": "FreeBSD-ports: { \n    url             : \"pkg+https://pkg.FreeBSD.org/FreeBSD:15:amd64/latest\",\n    enabled         : yes,\n    priority        : 0,\n    mirror_type     : \"SRV\",\n    signature_type  : \"FINGERPRINTS\",\n    fingerprints    : \"/usr/share/keys/pkg\"\n  }\n  FreeBSD-ports-kmods: { \n    url             : \"pkg+https://pkg.FreeBSD.org/FreeBSD:15:amd64/kmods_quarterly_1\",\n    enabled         : yes,\n    priority        : 0,\n    mirror_type     : \"SRV\",\n    signature_type  : \"FINGERPRINTS\",\n    fingerprints    : \"/usr/share/keys/pkg\"\n  }\n  FreeBSD-base: { \n    url             : \"pkg+https://pkg.FreeBSD.org/FreeBSD:15:amd64/base_release_1\",\n    enabled         : yes,\n    priority        : 0,\n    mirror_type     : \"SRV\",\n    signature_type  : \"FINGERPRINTS\",\n    fingerprints    : \"/usr/share/keys/pkgbase-15\"\n  }",
+  "executable_hashes": [
+    {
+      "name": "postgres",
+      "bytes": 9724848,
+      "sha256": "5c016d628cdd1c3dcd35ce3ef5f462288e253afcce9d7c2667204c2f35fc0b3d",
+      "version": "postgres (PostgreSQL) 18.6"
+    },
+    {
+      "name": "psql",
+      "bytes": 683584,
+      "sha256": "727e8a4d47439c92e5e4a8324273a0c83d6e7b0768b8f670e968c704be11a617",
+      "version": "psql (PostgreSQL) 18.6"
+    },
+    {
+      "name": "pg_dump",
+      "bytes": 471224,
+      "sha256": "ac4707081feb796ab1b6bcad17ffaf3a4b6af64b4f4c0748b2a53ca431da9b00",
+      "version": "pg_dump (PostgreSQL) 18.6"
+    },
+    {
+      "name": "pg_restore",
+      "bytes": 232896,
+      "sha256": "56776ac84181ec966d8e2498d849987a63fe45562584eee1075508789aea0b08",
+      "version": "pg_restore (PostgreSQL) 18.6"
+    },
+    {
+      "name": "initdb",
+      "bytes": 169480,
+      "sha256": "a0774ed3923ed2febc20047de2d772fd3e9e38bfcf44b42b8147e3a3ee74eb6e",
+      "version": "initdb (PostgreSQL) 18.6"
+    },
+    {
+      "name": "pg_ctl",
+      "bytes": 72480,
+      "sha256": "ce070cebafc3a11c2331ffbae21fb8381cb990628ffb5a70d22338eb944bf175",
+      "version": "pg_ctl (PostgreSQL) 18.6"
+    }
+  ],
+  "linked_library_hashes": [
+    {
+      "path": "/lib/libc++.so.1",
+      "bytes": 1010608,
+      "sha256": "6a7313890db59d32abba032a37d42cc66b93c76d789081c7c2d6322eddbaa0d2",
+      "package_owner": "FreeBSD-clibs-15.1p4"
+    },
+    {
+      "path": "/lib/libc.so.7",
+      "bytes": 2075688,
+      "sha256": "f03522018fd59409ab73cfc79dee207a87aa64cf56f2b3ec2659ccddda99d108",
+      "package_owner": "FreeBSD-clibs-15.1p4"
+    },
+    {
+      "path": "/lib/libcrypto.so.35",
+      "bytes": 6288480,
+      "sha256": "3657f50b377e37b3c2f382e0491d7c6f2baf0e99d059406ab43c53d76bfa7266",
+      "package_owner": "FreeBSD-openssl-lib-15.1p4"
+    },
+    {
+      "path": "/lib/libcxxrt.so.1",
+      "bytes": 105944,
+      "sha256": "a0ff512599a163ba61cddf9a841992e189ef577904a7ae7900c4afdad67df5ed",
+      "package_owner": "FreeBSD-clibs-15.1p4"
+    },
+    {
+      "path": "/lib/libelf.so.2",
+      "bytes": 102328,
+      "sha256": "140dfd94736fe24aff93c342ccf1b04536f11d3e42e4d76fd711bb405dbb029e",
+      "package_owner": "FreeBSD-runtime-15.1p4"
+    },
+    {
+      "path": "/lib/libgcc_s.so.1",
+      "bytes": 132672,
+      "sha256": "85bc49d2239e51377b66109bbf8fa7485592f96744fb25a5aad7500a989d8526",
+      "package_owner": "FreeBSD-clibs-15.1p4"
+    },
+    {
+      "path": "/lib/libm.so.5",
+      "bytes": 237384,
+      "sha256": "e2e305ba93b76670df4373a7665a0a56daa9e1913715694cdf4d0b5e7becbcfb",
+      "package_owner": "FreeBSD-clibs-15.1p4"
+    },
+    {
+      "path": "/lib/libncursesw.so.9",
+      "bytes": 220896,
+      "sha256": "3e0a17c9aa4b80479ceb51a01cfdfb36676af3cd737929cbe4fd743ecacc38b6",
+      "package_owner": "FreeBSD-ncurses-lib-15.1"
+    },
+    {
+      "path": "/lib/libsys.so.7",
+      "bytes": 111392,
+      "sha256": "22c8b6035a5b7c3b91c258ab53b087b0c1b3c9baf800714d591172cd60f3a1e8",
+      "package_owner": "FreeBSD-clibs-15.1p4"
+    },
+    {
+      "path": "/lib/libthr.so.3",
+      "bytes": 127768,
+      "sha256": "0dec1f746d9415c86dff7d719e6b55208e5e007bc1543ddd17e1e8e810c05537",
+      "package_owner": "FreeBSD-clibs-15.1p4"
+    },
+    {
+      "path": "/lib/libtinfow.so.9",
+      "bytes": 263776,
+      "sha256": "bcb1cb1c4b80e33364070631c0929bcd21a235712b31e2ad22436ec71f2c7588",
+      "package_owner": "FreeBSD-ncurses-lib-15.1"
+    },
+    {
+      "path": "/lib/libz.so.6",
+      "bytes": 102728,
+      "sha256": "6cff47739a1ba1d179adf0eeb3756c28de135f6b3473d661b3bc1d94a8fa1c35",
+      "package_owner": "FreeBSD-zlib-15.1"
+    },
+    {
+      "path": "/usr/lib/libexecinfo.so.1",
+      "bytes": 11680,
+      "sha256": "0fecec3af8710eb1fa76c16ecc3e61665a041e2cee4194d27af9ee37fd0eec90",
+      "package_owner": "FreeBSD-libexecinfo-15.1"
+    },
+    {
+      "path": "/usr/lib/libssl.so.35",
+      "bytes": 1050472,
+      "sha256": "6fbf907ed94cc3d66f03bde6535e2b7862b91f9bf4c7f7c10806afb44a255d5c",
+      "package_owner": "FreeBSD-openssl-lib-15.1p4"
+    },
+    {
+      "path": "/usr/local/lib/libedit.so.0",
+      "bytes": 215592,
+      "sha256": "81048da108236920922ffa6d97d570b2928ef25ae5f0c6fedbe33e7237989a9b",
+      "package_owner": "libedit-3.1.20260512,1"
+    },
+    {
+      "path": "/usr/local/lib/libicudata.so.76",
+      "bytes": 1520,
+      "sha256": "56374545411eb3aabf5e118c5adad999c7f21ffc7e631889689019ebfcbff019",
+      "package_owner": "icu-76.1,1"
+    },
+    {
+      "path": "/usr/local/lib/libicui18n.so.76",
+      "bytes": 3689600,
+      "sha256": "5c8aed70d25809fb28dcf3b5667aa3bd6debeb7c2d8b439cfd7dda36fea0b000",
+      "package_owner": "icu-76.1,1"
+    },
+    {
+      "path": "/usr/local/lib/libicuuc.so.76",
+      "bytes": 2217576,
+      "sha256": "65451b0b045452788c5961a3d224a85e902a705f12c6a872907714ad35e681b9",
+      "package_owner": "icu-76.1,1"
+    },
+    {
+      "path": "/usr/local/lib/libpq.so.5",
+      "bytes": 373968,
+      "sha256": "98203d0d7a807ff4a12337e9f626770a70d417cafd55a7d4584cc979a224fdd0",
+      "package_owner": "postgresql18-client-18.6"
+    }
+  ],
+  "lab_observed_paths": "/var/db/aervium-m2-pg postgres postgres 700\n/var/run/aervium-m2-admission postgres aerviumdb 750\n/var/run/aervium-m2-admission/.s.PGSQL.55432 postgres aerviumdb 770\n/var/db/aervium-m2-state aervium aervium 700\n/usr/local/etc/aervium-m2-secrets aervium aervium 700\n/var/tmp/aervium-m2-profiles aervium aervium 700\n",
+  "postgres_service_account": "uid=770(postgres) gid=770(postgres) groups=770(postgres),1001(aerviumdb)\n",
+  "operational_case_results": {
+    "runtime": {
+      "ddl-denied": true,
+      "flush-settings": true,
+      "identity-and-privileges": true,
+      "peer-connect": true,
+      "pool-capacity": true,
+      "query-cancellation": true,
+      "rollback-state": true
+    },
+    "socket-write": {
+      "socket-directory-write-denied": true
+    },
+    "wrong-peer": {
+      "wrong-peer-rejected": true
+    },
+    "ambient": {
+      "ambient-rejected-before-parse": true
+    },
+    "network": {
+      "network-denied": true
+    },
+    "outage": {
+      "outage-rejected": true
+    },
+    "restart": {
+      "ddl-denied": true,
+      "flush-settings": true,
+      "identity-and-privileges": true,
+      "peer-connect": true,
+      "pool-capacity": true,
+      "query-cancellation": true,
+      "rollback-state": true
+    },
+    "dump-restore": {
+      "dump-restore-unprivileged-fixture": true
+    },
+    "removal": {
+      "removal-retained-data-and-private-paths": true,
+      "removal-no-process-socket-or-binaries": true
+    },
+    "reinstall": {
+      "ddl-denied": true,
+      "flush-settings": true,
+      "identity-and-privileges": true,
+      "peer-connect": true,
+      "pool-capacity": true,
+      "query-cancellation": true,
+      "rollback-state": true
+    }
+  },
+  "case_inventory": {
+    "distinct_named_checks": 15,
+    "true_observations": 29,
+    "phases": 10
+  },
+  "advisories": {
+    "final_pkg_audit": {
+      "command": "pkg audit -F",
+      "exit": 0,
+      "output": "vulnxml file up-to-date\n0 problem(s) in 0 package(s) found.\n",
+      "vuxml_sha256": "47c20166e70fc552fa01dbfeaca509b9eea7750ea7887b91891009ab07dff39a"
+    },
+    "earlier_audit_outputs": {
+      "post-update-audit.txt": "Fetching vuln.xml.xz: .......... done\npython312-3.12.14_1 is vulnerable:\n  Python -- imaplib module, when passed a user-controlled command, can have additional commands injected using newlines\n  CVE: CVE-2025-15366\n  WWW: https://vuxml.FreeBSD.org/freebsd/0be929a5-2e0f-11f1-88c7-00a098b42aeb.html\n\n  Python -- poplib module, when passed a user-controlled command, can have additional commands injected using newlines\n  CVE: CVE-2025-15367\n  WWW: https://vuxml.FreeBSD.org/freebsd/6d3488ae-2e0f-11f1-88c7-00a098b42aeb.html\n\n2 problem(s) in 1 package(s) found.\n",
+      "final-audit.txt": "vulnxml file up-to-date\npython312-3.12.14_1 is vulnerable:\n  Python -- imaplib module, when passed a user-controlled command, can have additional commands injected using newlines\n  CVE: CVE-2025-15366\n  WWW: https://vuxml.FreeBSD.org/freebsd/0be929a5-2e0f-11f1-88c7-00a098b42aeb.html\n\n  Python -- poplib module, when passed a user-controlled command, can have additional commands injected using newlines\n  CVE: CVE-2025-15367\n  WWW: https://vuxml.FreeBSD.org/freebsd/6d3488ae-2e0f-11f1-88c7-00a098b42aeb.html\n\n2 problem(s) in 1 package(s) found.\n",
+      "clean-builder-audit.txt": "vulnxml file up-to-date\npython314-3.14.7 is vulnerable:\n  Python -- poplib module, when passed a user-controlled command, can have additional commands injected using newlines\n  CVE: CVE-2025-15367\n  WWW: https://vuxml.FreeBSD.org/freebsd/6d3488ae-2e0f-11f1-88c7-00a098b42aeb.html\n\n1 problem(s) in 1 package(s) found.\n"
+    },
+    "python_development_followup": "https://github.com/gonz0w/aervium-core/issues/76",
+    "scope_note": "Python removed from disposable builder; no host/CI waiver or pin change. Expat updated to 2.8.5. Final installed graph zero findings is dated only."
+  },
+  "native_probe": {
+    "go_version": "go1.27.2",
+    "goos": "freebsd",
+    "goarch": "amd64",
+    "cgo_enabled": false,
+    "module_lock_matches_accepted_source_receipt": true,
+    "go_mod_sha256": "b68973d85980a8fe3ff22fc12e5e568ff20abddf8c6caab82545cc9335825efc",
+    "go_sum_sha256": "141fbf979cfd7d5f69b611721e6ff517c952f67ad3e6f5f909aedb9a2190252e",
+    "source": "// SPDX-License-Identifier: BSD-3-Clause\npackage main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"fmt\"\n\t\"net\"\n\t\"os\"\n\t\"strings\"\n\t\"time\"\n\n\t\"github.com/jackc/pgx/v5/pgxpool\"\n)\n\n// Disposable admission probe, not a product configuration or storage API.\nfunc config(role string) (*pgxpool.Config, error) {\n\tfor _, value := range os.Environ() {\n\t\tif strings.HasPrefix(strings.SplitN(value, \"=\", 2)[0], \"PG\") {\n\t\t\treturn nil, errors.New(\"ambient database configuration rejected\")\n\t\t}\n\t}\n\tc, err := pgxpool.ParseConfig(\"host=/var/run/aervium-m2-admission port=55432 dbname=aervium_lab user=\" + role + \" sslmode=disable passfile=/dev/null connect_timeout=5 pool_max_conns=4\")\n\tif err != nil {\n\t\treturn nil, errors.New(\"configuration parse failed\")\n\t}\n\tc.ConnConfig.Password = \"\"\n\tc.ConnConfig.Fallbacks = nil\n\tc.ConnConfig.RuntimeParams = map[string]string{\"application_name\": \"aervium-m2-admission\", \"search_path\": \"pg_catalog\"}\n\tc.ConnConfig.DialFunc = func(ctx context.Context, network, address string) (net.Conn, error) {\n\t\tif network != \"unix\" || address != \"/var/run/aervium-m2-admission/.s.PGSQL.55432\" {\n\t\t\treturn nil, errors.New(\"unexpected database dial rejected\")\n\t\t}\n\t\treturn (&net.Dialer{}).DialContext(ctx, network, address)\n\t}\n\treturn c, nil\n}\n\nfunc main() {\n\tresults := map[string]bool{}\n\tdefer func() { _ = json.NewEncoder(os.Stdout).Encode(results) }()\n\tfail := func(name string) { results[name] = false; panic(\"admission probe failed: \" + name) }\n\tmode := \"runtime\"\n\tif len(os.Args) == 2 {\n\t\tmode = os.Args[1]\n\t}\n\tc, err := config(\"aervium_runtime\")\n\tif mode == \"ambient\" {\n\t\tresults[\"ambient-rejected-before-parse\"] = err != nil\n\t\tif err == nil { fail(\"ambient-rejected-before-parse\") }\n\t\treturn\n\t}\n\tif err != nil { fail(\"config\") }\n\tctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)\n\tdefer cancel()\n\tp, err := pgxpool.NewWithConfig(ctx, c)\n\tif err != nil { fail(\"pool\") }\n\tdefer p.Close()\n\terr = p.Ping(ctx)\n\tif mode == \"wrong-peer\" || mode == \"outage\" {\n\t\tvar auth interface{ SQLState() string }\n\t\tok := err != nil\n\t\tif mode == \"wrong-peer\" {\n\t\t\tok = errors.As(err, &auth) && auth.SQLState() == \"28000\"\n\t\t}\n\t\tresults[mode+\"-rejected\"] = ok\n\t\tif !ok { fail(mode+\"-rejected\") }\n\t\treturn\n\t}\n\tif err != nil { fail(\"peer-connect\") }\n\tresults[\"peer-connect\"] = true\n\tvar user, db, sync, fsync, pages string\n\tvar super, createRole, createDB bool\n\terr = p.QueryRow(ctx, \"SELECT current_user, current_database(), rolsuper, rolcreaterole, rolcreatedb FROM pg_roles WHERE rolname=current_user\").Scan(&user, &db, &super, &createRole, &createDB)\n\tif err != nil || user != \"aervium_runtime\" || db != \"aervium_lab\" || super || createRole || createDB { fail(\"identity-and-privileges\") }\n\tresults[\"identity-and-privileges\"] = true\n\tfor query, dst := range map[string]*string{\"SHOW synchronous_commit\": &sync, \"SHOW fsync\": &fsync, \"SHOW full_page_writes\": &pages} {\n\t\tif p.QueryRow(ctx, query).Scan(dst) != nil { fail(\"flush-settings\") }\n\t}\n\tif sync != \"on\" || fsync != \"on\" || pages != \"on\" { fail(\"flush-settings\") }\n\tresults[\"flush-settings\"] = true\n\t_, err = p.Exec(ctx, \"CREATE TABLE public.forbidden(x int)\")\n\tvar pgErr interface{ SQLState() string }\n\tif !errors.As(err, &pgErr) || pgErr.SQLState() != \"42501\" { fail(\"ddl-denied\") }\n\tresults[\"ddl-denied\"] = true\n\ttx, err := p.Begin(ctx)\n\tif err != nil { fail(\"transaction\") }\n\tif _, err = tx.Exec(ctx, \"INSERT INTO admission.witness(id) VALUES(1)\"); err != nil { fail(\"transaction-insert\") }\n\tif err = tx.Rollback(ctx); err != nil { fail(\"transaction-rollback\") }\n\tvar n int\n\tif p.QueryRow(ctx, \"SELECT count(*) FROM admission.witness\").Scan(&n) != nil || n != 0 { fail(\"rollback-state\") }\n\tresults[\"rollback-state\"] = true\n\tlimited, cancelQuery := context.WithTimeout(ctx, 250*time.Millisecond)\n\t_, err = p.Exec(limited, \"SELECT pg_sleep(10)\")\n\tcancelQuery()\n\tif !errors.Is(err, context.DeadlineExceeded) { fail(\"query-cancellation\") }\n\tif p.Ping(ctx) != nil { fail(\"post-cancel-usable\") }\n\tresults[\"query-cancellation\"] = true\n\theld := []*pgxpool.Conn{}\n\tfor i := 0; i < 4; i++ {\n\t\tconn, err := p.Acquire(ctx)\n\t\tif err != nil { fail(\"pool-capacity\") }\n\t\theld = append(held, conn)\n\t}\n\tlimited, cancelAcquire := context.WithTimeout(ctx, 250*time.Millisecond)\n\t_, err = p.Acquire(limited)\n\tcancelAcquire()\n\tfor _, conn := range held { conn.Release() }\n\tif !errors.Is(err, context.DeadlineExceeded) || p.Stat().TotalConns() > 4 { fail(\"pool-capacity\") }\n\tresults[\"pool-capacity\"] = true\n\tif len(results) != 7 { fail(fmt.Sprintf(\"inventory-%d\", len(results))) }\n}\n",
+    "source_sha256": "38c9140f3d190b8ac84f7206e94263e1dc57aeafa9645344b6dbf21ec36e2b82",
+    "binary_bytes": 14417030,
+    "binary_sha256": "9aedf568ea0daffee4f4ca489d784207aa897e70d5125d7e4f26680567a230a9",
+    "executed_in_guest": true,
+    "scans": [
+      {
+        "artifact": "govulncheck-freebsd.json",
+        "sha256": "32ca494bd43fa675fd618b7e237b4c69a1d5f19472cf66aa9e5e5aa39046df9f",
+        "config": {
+          "protocol_version": "v1.0.0",
+          "scanner_name": "govulncheck",
+          "scanner_version": "v1.8.0",
+          "db": "https://vuln.go.dev",
+          "db_last_modified": "2026-10-08T22:31:09Z",
+          "go_version": "go1.27.2",
+          "scan_level": "symbol",
+          "scan_mode": "source"
+        },
+        "finding_count": 0
+      },
+      {
+        "artifact": "govulncheck-binary.json",
+        "sha256": "5d5416c4536fcf18534dee0e52863953c4e07be7345fbb7aae4e32f465a6a2f4",
+        "config": {
+          "protocol_version": "v1.0.0",
+          "scanner_name": "govulncheck",
+          "scanner_version": "v1.8.0",
+          "db": "https://vuln.go.dev",
+          "db_last_modified": "2026-10-08T22:31:09Z",
+          "scan_level": "symbol",
+          "scan_mode": "binary"
+        },
+        "finding_count": 0
+      }
+    ]
+  },
+  "executed_lab_scripts": {
+    "002-native-build-inputs.sh": "set -eu\numask 077\nexport PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin\nexport ASSUME_ALWAYS_YES=yes\npkg query '%n %v %o' > /var/tmp/aervium-m2-admission/baseline-packages.txt\npkg -o PKG_CACHEDIR=/var/tmp/aervium-m2-admission/packages upgrade -y -r FreeBSD-base\npkg -o PKG_CACHEDIR=/var/tmp/aervium-m2-admission/packages fetch -y -d icu gmake bison perl5 pkgconf libedit docbook-xml docbook-xsl libxml2 libxslt\npkg -o PKG_CACHEDIR=/var/tmp/aervium-m2-admission/packages install -y icu gmake bison perl5 pkgconf libedit docbook-xml docbook-xsl libxml2 libxslt\npkg audit -F > /var/tmp/aervium-m2-admission/audit.txt 2>&1 || test \"$?\" -eq 1\npkg query '%n %v %o %L' > /var/tmp/aervium-m2-admission/build-packages.txt\nfreebsd-version -kru\n",
+    "004-build.sh": "set -eu\numask 077\nexport PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin\nr=/var/tmp/aervium-m2-admission\nfreebsd-version -kru\ncat > \"$r/make.conf\" <<'CONF'\nPORTSDIR=/var/tmp/aervium-m2-admission/ports\nDISTDIR=/var/tmp/aervium-m2-admission/distfiles\nPACKAGES=/var/tmp/aervium-m2-admission/packages-built\nWRKDIRPREFIX=/var/tmp/aervium-m2-admission/work\nPORT_DBDIR=/var/tmp/aervium-m2-admission/options\nDEFAULT_VERSIONS+=ssl=base\nOPTIONS_SET=SSL LIBEDIT\nOPTIONS_UNSET=DEBUG DOCS DTRACE GSSAPI LDAP LLVM LZ4 NLS OPTIMIZED_CFLAGS PAM TZDATA XML ZSTD\nMAKE_JOBS_NUMBER=4\nBATCH=yes\nCONF\nfor component in client server; do\n    port=\"$r/ports/databases/postgresql18-$component\"\n    make -C \"$port\" __MAKE_CONF=\"$r/make.conf\" showconfig > \"$r/$component-options.txt\"\n    make -C \"$port\" __MAKE_CONF=\"$r/make.conf\" package install > \"$r/$component-build.log\" 2>&1\n    echo \"$component native package built and installed\"\ndone\npkg query '%n %v %o %L' postgresql18-client postgresql18-server\n/usr/local/bin/pg_config --version --configure\n",
+    "008-resume-server-build.sh": "set -eu\numask 077\nexport PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin\nr=/var/tmp/aervium-m2-admission\nmake -C \"$r/ports/databases/postgresql18-server\" __MAKE_CONF=\"$r/make.conf\" 'MAKE_CMD=/usr/local/bin/gmake -j4' -V MAKE_CMD > \"$r/server-make-command.txt\"\nmake -C \"$r/ports/databases/postgresql18-server\" __MAKE_CONF=\"$r/make.conf\" 'MAKE_CMD=/usr/local/bin/gmake -j4' package install > \"$r/server-build-resumed.log\" 2>&1\npkg query '%n %v %o %L' postgresql18-client postgresql18-server\n",
+    "011-operational.sh": "set -eu\numask 077\nexport PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin\nr=/var/tmp/aervium-m2-admission\npw groupadd aerviumdb\nfor user in aervium aervium_migrate aervium_wrong; do\n    pw useradd \"$user\" -m -d \"/var/db/$user-admission-home\" -s /bin/sh -G aerviumdb\ndone\npw groupmod aerviumdb -m postgres\ninstall -d -m 700 -o postgres -g postgres /var/db/aervium-m2-pg\ninstall -d -m 750 -o postgres -g aerviumdb /var/run/aervium-m2-admission\ninstall -d -m 700 -o aervium -g aervium /var/db/aervium-m2-state /usr/local/etc/aervium-m2-secrets /var/tmp/aervium-m2-profiles\nsysrc postgresql_profiles=aervium_m2_admission\nsysrc postgresql_aervium_m2_admission_enable=YES\nsysrc postgresql_aervium_m2_admission_data=/var/db/aervium-m2-pg\nservice postgresql initdb aervium_m2_admission > \"$r/initdb.log\" 2>&1\ncat >> /var/db/aervium-m2-pg/postgresql.conf <<'CONF'\nlisten_addresses = ''\nport = 55432\nunix_socket_directories = '/var/run/aervium-m2-admission'\nunix_socket_group = 'aerviumdb'\nunix_socket_permissions = 0770\nfsync = on\nfull_page_writes = on\nsynchronous_commit = on\nmax_connections = 12\njit = off\nCONF\ncat > /var/db/aervium-m2-pg/pg_hba.conf <<'HBA'\nlocal all postgres peer\nlocal aervium_lab aervium_runtime peer map=aervium_admission\nlocal aervium_lab aervium_migrator peer map=aervium_admission\nlocal aervium_restore_lab aervium_migrator peer map=aervium_admission\nlocal all all reject\nhost all all 127.0.0.1/32 reject\nhost all all ::1/128 reject\nHBA\ncat > /var/db/aervium-m2-pg/pg_ident.conf <<'IDENT'\naervium_admission aervium aervium_runtime\naervium_admission aervium_migrate aervium_migrator\nIDENT\nchown postgres:postgres /var/db/aervium-m2-pg/pg_hba.conf /var/db/aervium-m2-pg/pg_ident.conf\nchmod 600 /var/db/aervium-m2-pg/pg_hba.conf /var/db/aervium-m2-pg/pg_ident.conf\nservice postgresql start aervium_m2_admission > \"$r/start.log\" 2>&1\ncat > \"$r/fixture.sql\" <<'SQL'\nCREATE ROLE aervium_migrator LOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB;\nCREATE ROLE aervium_runtime LOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB;\nCREATE DATABASE aervium_lab OWNER aervium_migrator;\nREVOKE ALL ON DATABASE aervium_lab FROM PUBLIC;\nGRANT CONNECT ON DATABASE aervium_lab TO aervium_runtime;\n\\connect aervium_lab\nSET ROLE aervium_migrator;\nCREATE SCHEMA admission;\nCREATE TABLE admission.witness(id integer PRIMARY KEY);\nGRANT USAGE ON SCHEMA admission TO aervium_runtime;\nGRANT SELECT, INSERT, UPDATE, DELETE ON admission.witness TO aervium_runtime;\nSQL\nchmod 644 \"$r/fixture.sql\"\ncat \"$r/fixture.sql\" | su -m postgres -c 'psql -X -v ON_ERROR_STOP=1 -h /var/run/aervium-m2-admission -p 55432 postgres' > \"$r/fixture.log\" 2>&1\nsu -m aervium -c /usr/local/libexec/aervium-admission-probe > \"$r/runtime.json\"\nif su -m aervium -c 'touch /var/run/aervium-m2-admission/unexpected' > \"$r/socket-write.stdout\" 2> \"$r/socket-write.stderr\"; then exit 1; fi\necho '{\"socket-directory-write-denied\":true}' > \"$r/socket-write.json\"\nsu -m aervium_wrong -c '/usr/local/libexec/aervium-admission-probe wrong-peer' > \"$r/wrong-peer.json\"\nsu -m aervium -c 'env PGSERVICE=hostile PGSERVICEFILE=/no-such-file /usr/local/libexec/aervium-admission-probe ambient' > \"$r/ambient.json\"\nif su -m aervium -c 'psql -X -h 127.0.0.1 -p 55432 -U aervium_runtime aervium_lab -c \"SELECT 1\"' > \"$r/network.stdout\" 2> \"$r/network.stderr\"; then exit 1; fi\necho '{\"network-denied\":true}' > \"$r/network.json\"\nservice postgresql stop aervium_m2_admission > \"$r/stop.log\" 2>&1\nsu -m aervium -c '/usr/local/libexec/aervium-admission-probe outage' > \"$r/outage.json\"\nservice postgresql start aervium_m2_admission > \"$r/restart.log\" 2>&1\nsu -m aervium -c /usr/local/libexec/aervium-admission-probe > \"$r/restart.json\"\nprintf '%s\\n' 'CREATE DATABASE aervium_restore_lab OWNER aervium_migrator;' 'REVOKE ALL ON DATABASE aervium_restore_lab FROM PUBLIC;' | su -m postgres -c 'psql -X -v ON_ERROR_STOP=1 -h /var/run/aervium-m2-admission -p 55432 postgres' > \"$r/restore-create.log\" 2>&1\nsu -m aervium_migrate -c 'psql -X -v ON_ERROR_STOP=1 -h /var/run/aervium-m2-admission -p 55432 -U aervium_migrator aervium_lab -c \"INSERT INTO admission.witness VALUES(42)\"' > \"$r/fixture-insert.log\" 2>&1\nsu -m aervium_migrate -c 'pg_dump --format=custom --schema=admission --no-owner --no-acl --no-password --host=/var/run/aervium-m2-admission --port=55432 --username=aervium_migrator --file=/var/db/aervium_migrate-admission-home/fixture.dump aervium_lab' > \"$r/dump.log\" 2>&1\nsu -m aervium_migrate -c 'pg_restore --dbname=aervium_restore_lab --single-transaction --exit-on-error --no-owner --no-acl --no-password --host=/var/run/aervium-m2-admission --port=55432 --username=aervium_migrator /var/db/aervium_migrate-admission-home/fixture.dump' > \"$r/restore.log\" 2>&1\nsu -m aervium_migrate -c 'psql -X -A -t -v ON_ERROR_STOP=1 -h /var/run/aervium-m2-admission -p 55432 -U aervium_migrator aervium_restore_lab -c \"SELECT count(*), min(id) FROM admission.witness\"' > \"$r/restored-witness.txt\"\ntest \"$(cat \"$r/restored-witness.txt\")\" = '1|42'\nsu -m aervium_migrate -c 'psql -X -v ON_ERROR_STOP=1 -h /var/run/aervium-m2-admission -p 55432 -U aervium_migrator aervium_lab -c \"DELETE FROM admission.witness WHERE id=42\"' > \"$r/fixture-delete.log\" 2>&1\necho '{\"dump-restore-unprivileged-fixture\":true}' > \"$r/dump-restore.json\"\nfreebsd-version -kru > \"$r/os-version.txt\"\npg_config --version --configure > \"$r/pg-config.txt\"\nldd /usr/local/bin/postgres /usr/local/bin/psql /usr/local/bin/pg_dump /usr/local/bin/pg_restore /usr/local/lib/libpq.so > \"$r/linked-libraries.txt\"\npkg query '%n %v %o %L' > \"$r/final-package-inventory.txt\"\npkg query '%n %v %dn %dv' postgresql18-server postgresql18-client icu libedit > \"$r/runtime-dependencies.txt\"\npkg audit -F > \"$r/final-audit.txt\" 2>&1 || test \"$?\" -eq 1\nstat -f '%N %Su %Sg %OLp' /var/db/aervium-m2-pg /var/run/aervium-m2-admission /var/run/aervium-m2-admission/.s.PGSQL.55432 /var/db/aervium-m2-state /usr/local/etc/aervium-m2-secrets /var/tmp/aervium-m2-profiles > \"$r/path-permissions.txt\"\nid postgres > \"$r/postgres-account.txt\"\nfor result in runtime socket-write wrong-peer ambient network outage restart dump-restore; do cat \"$r/$result.json\"; done\n",
+    "013-removal.sh": "set -eu\numask 077\nexport PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin\nr=/var/tmp/aervium-m2-admission\nservice postgresql stop aervium_m2_admission > \"$r/removal-stop.log\" 2>&1\nsysrc postgresql_aervium_m2_admission_enable=NO\nsha256 -q /var/db/aervium-m2-pg/global/pg_control > \"$r/control-before-remove.sha256\"\npgrep -u postgres > \"$r/postgres-processes-after-stop.txt\" && exit 1 || test \"$?\" -eq 1\nsockstat -l -P tcp > \"$r/listeners-after-stop.txt\"\ntest ! -S /var/run/aervium-m2-admission/.s.PGSQL.55432\npkg delete -y postgresql18-server postgresql18-client > \"$r/removal-packages.log\" 2>&1\ntest ! -e /usr/local/bin/postgres\ntest ! -e /usr/local/bin/psql\nsha256 -q /var/db/aervium-m2-pg/global/pg_control > \"$r/control-after-remove.sha256\"\ncmp \"$r/control-before-remove.sha256\" \"$r/control-after-remove.sha256\"\ntest -d /usr/local/etc/aervium-m2-secrets\necho '{\"removal-retained-data-and-private-paths\":true,\"removal-no-process-socket-or-binaries\":true}' > \"$r/removal.json\"\npkg add \"$r/packages-built/All/postgresql18-client-18.6.pkg\" \"$r/packages-built/All/postgresql18-server-18.6.pkg\" > \"$r/reinstall-packages.log\" 2>&1\nsysrc postgresql_aervium_m2_admission_enable=YES\nservice postgresql start aervium_m2_admission > \"$r/reinstall-start.log\" 2>&1\nsu -m aervium -c /usr/local/libexec/aervium-admission-probe > \"$r/reinstall.json\"\nservice postgresql stop aervium_m2_admission > \"$r/final-stop.log\" 2>&1\nsysrc postgresql_aervium_m2_admission_enable=NO\ncat \"$r/removal.json\" \"$r/reinstall.json\"\n",
+    "014-final-audit.sh": "set -eu\numask 077\nexport PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin\nr=/var/tmp/aervium-m2-admission\npkg delete -y python314 > \"$r/remove-collector.log\" 2>&1\npkg audit -F > \"$r/final-post-cleanup-audit.txt\" 2>&1\npkg query '%n %v %o %L' > \"$r/final-post-cleanup-inventory.txt\"\npkg info -a --raw --raw-format=json > \"$r/final-post-cleanup-manifests.json\"\npkg check -s postgresql18-client postgresql18-server icu libedit > \"$r/runtime-integrity.txt\" 2>&1\npgrep -u postgres > \"$r/final-postgres-processes.txt\" && exit 1 || test \"$?\" -eq 1\ntest ! -S /var/run/aervium-m2-admission/.s.PGSQL.55432\ntest \"$(sysrc -n postgresql_aervium_m2_admission_enable)\" = NO\nsha256 -q /var/db/pkg/vuln.xml > \"$r/final-vuxml.sha256\"\ncat \"$r/final-post-cleanup-audit.txt\"\necho 'Final runtime file integrity passed; database stopped and profile disabled.'\n"
+  },
+  "job_records_including_failed_attempts": [
+    {
+      "job": "001-inspect",
+      "exit": 0,
+      "seconds": 50.02,
+      "script_sha256": "8c3fcc72a95e027a3b50f9db3c03d05700770de75419d341222de6bb5f2aedc2",
+      "stdout_sha256": "534f328b02f5646b432d8484467c2d29f4f7171e2ccd8b1e7975049a33e321c1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "002-native-build-inputs",
+      "exit": 0,
+      "seconds": 187.49,
+      "script_sha256": "b9d8691e504ed1fd50a540bca358571114afb84ce128f1e6ce6ae3020e89ca02",
+      "stdout_sha256": "e6ab23328f1f3dbf7829e3dd8e2df558322831c979d44598ecdff517522d8a38",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "003-reboot",
+      "exit": 0,
+      "seconds": 0.29,
+      "script_sha256": "67dc71ae7ae95589140881f6c1be4b69161983975ac669d1709f503d3de1c040",
+      "stdout_sha256": "c8a7c072911d31240b04f29287b5abfb8f6a3e697955db496827b6d08cdd76f1",
+      "stderr_sha256": "099c06cbb3cbc7217db693019465c0dfc663f46da5b76934d95104328b47bc29"
+    },
+    {
+      "job": "004-build",
+      "exit": 1,
+      "seconds": 919.32,
+      "script_sha256": "57dab869014b35003bcf455d031676428888dca5473740344bb46dbacb7b6c76",
+      "stdout_sha256": "fd620b4a16d3fad450dabf1d894e556f55a0516e9db071d05a256f50dd269d89",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "008-resume-server-build",
+      "exit": 0,
+      "seconds": 513.13,
+      "script_sha256": "78c13b8a8656778a4b42a7e8e2632120165a475130ac2589b353f3393ac0d62c",
+      "stdout_sha256": "82e87846e3770df546e212f3891f1addc61f7252f28a20e6e02bdea203680eff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "009-update-lab",
+      "exit": 1,
+      "seconds": 32.43,
+      "script_sha256": "c2a2714608a1092effbf133e1b9aeacc8815cef98e5103abda4a50860a9c233e",
+      "stdout_sha256": "ebe704ca24b51c2e8483821ea6564cd44cc4da8446e142c49f898e85c04a4e1d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "010-package-archives",
+      "exit": 0,
+      "seconds": 1.24,
+      "script_sha256": "a6d2ec92c4cda8e47fe6326e74e204b383a7121a692627a193209ebc45b61f99",
+      "stdout_sha256": "d005faef724257c55b50b279e6edcc5068107ec63e9d7cff716b1455e4f7f99b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "011-operational",
+      "exit": 0,
+      "seconds": 15.02,
+      "script_sha256": "630b12c3cff341cedea0084ebcdb6c0e76ffe1c5f0642f46ddc2a8df4182b6ce",
+      "stdout_sha256": "65c1f68fe9e084142299a70c2f599407b22ba3f7b992dede7d29b41ba770f00b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "012-clean-builder-audit",
+      "exit": 1,
+      "seconds": 69.88,
+      "script_sha256": "6d410314958a941fcf2ac91751a1be9688f5052c5583811fa3dd33703e106d35",
+      "stdout_sha256": "dba1099ad2b166fb24518ab03dab3ac19d7d8a971eadad845d96fe4f6c5ab386",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "013-removal",
+      "exit": 0,
+      "seconds": 7.23,
+      "script_sha256": "1ce4312ce105f68e21b692173694cb0c173219ef058a4cc128f4c4ea250e45f9",
+      "stdout_sha256": "ec3774aac6875c318b117893df810c119e85e6cdf33f73d712032d10d5eb0914",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "014-final-audit",
+      "exit": 0,
+      "seconds": 160.32,
+      "script_sha256": "f6cd20c4bcff1bca68ae3f48c3d6ec97880f1114dd112816bc561f10103ffc4b",
+      "stdout_sha256": "6cd07cc40080d1661512b47ce9ff5dcf9c5e31e36fd0f6ed4ec05b50661e9957",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "retained_private_evidence": [
+    {
+      "name": "native-evidence.private.tar.gz",
+      "bytes": 129443840,
+      "sha256": "3dd7fe7fc4960ade5bfb557cf4bca7e1ed6195b0859a540b2756dc9b987d912a",
+      "availability": "Ignored owner-restricted local evidence; not a distributed product artifact"
+    },
+    {
+      "name": "repository-packages.private.tar",
+      "bytes": 555704320,
+      "sha256": "b49259f1614c1211b9ab98e2f87a6e482ef8b7c5d747062e384086756fd3143d",
+      "availability": "Ignored owner-restricted local evidence; not a distributed product artifact"
+    },
+    {
+      "name": "notices-catalogs.private.tar.gz",
+      "bytes": 46817280,
+      "sha256": "552e0cf506207c1686052f589043353af0a298c3382cf453910467ad5afe0aa0",
+      "availability": "Ignored owner-restricted local evidence; not a distributed product artifact"
+    },
+    {
+      "name": "pkgbase-fingerprints.private.tar.gz",
+      "bytes": 10240,
+      "sha256": "8ba284230d24bebefb5abf07f2c941206bb8381af613f028a783f4c9e6dec7e4",
+      "availability": "Ignored owner-restricted local evidence; not a distributed product artifact"
+    },
+    {
+      "name": "final-audit.private.tar.gz",
+      "bytes": 2283520,
+      "sha256": "b8949de60c314495825d04e0b318af73607bb889382c4794fcf52ca8bceba02e",
+      "availability": "Ignored owner-restricted local evidence; not a distributed product artifact"
+    },
+    {
+      "name": "native-receipt.private.json",
+      "bytes": 123712,
+      "sha256": "9b366948800350eb2a14c199655eb193df6b3ff7a650adb5684ca9c481c5c540",
+      "availability": "Ignored owner-restricted local evidence; not a distributed product artifact"
+    },
+    {
+      "name": "all-installed-manifests.private.json",
+      "bytes": 18420005,
+      "sha256": "6c65e97b9c9f398ccce06a8c6cde5c4a888abb0c9392ec6063c45d71cab69fa2",
+      "availability": "Ignored owner-restricted local evidence; not a distributed product artifact"
+    },
+    {
+      "name": "final-post-cleanup-manifests.json",
+      "bytes": 15522831,
+      "sha256": "1c5db09c6e72694eedb3f5c5c084227d502b3324c36523c17d6492cb188fba79",
+      "availability": "Ignored owner-restricted local evidence; not a distributed product artifact"
+    }
+  ],
+  "limitations": [
+    "No persistent product implementation or exact-format acceptance",
+    "No wrapping/signing key created; private key directory was empty",
+    "No durability/crash-injection, commit/audit atomicity, restore authority-reset or migration qualification",
+    "No native AMD64 performance, OpenBSD durable deployment, AWS comparison or M1/M2 closure",
+    "No blanket Python development-tool waiver or builder redistribution license approval"
+  ]
+}
