@@ -88,30 +88,26 @@ Pin external actions to immutable SHAs when enabling workflows.
 
 ### M0.9 Project management taxonomy
 
-Create issue labels:
-
-- `kind/bug`, `kind/feature`, `kind/research`, `kind/spike`, `kind/docs`, `kind/security`, `kind/test`.
-- `area/api`, `area/iam`, `area/network`, `area/compute`, `area/storage`, `area/s3`, `area/edge`, `area/console`, `area/conformance`, `area/release`.
-- `priority/p0` through `priority/p3`.
-- `status/blocked`, `status/needs-design`, `status/needs-research`.
-
-Milestones in the Git host should correspond to real roadmap milestones, not arbitrary sprints.
+Use the [GitHub workflow](../engineering/github-workflow.md) taxonomy and
+[stable roadmap index](github-roadmap-index.md). Existing useful kind/area labels
+remain; each live issue has exactly one workflow status and a canonical priority.
+Repository milestones correspond to the existing M0–M16 capability phases.
 
 ## Exit criteria
 
-M0 is done only when:
+The observable foundation exit criteria are:
 
-- [x] all three repos exist;
-- [x] license decision is resolved and license present;
-- [x] rulesets protect `main`;
-- [x] CODEOWNERS and PR template are active;
-- [x] required initial CI checks pass on all repos;
-- [x] security/dependency settings are enabled as applicable;
-- [x] docs/template structure is committed;
-- [x] TDD/test-level/conformance-level policy is approved;
-- [x] release/version policy is approved;
-- [x] no production service code has been merged yet;
-- [x] M1 research issue is ready.
+- all three repos exist;
+- license decision is resolved and license present;
+- rulesets protect `main`;
+- CODEOWNERS and PR template are active;
+- required initial CI checks pass on all repos;
+- security/dependency settings are enabled as applicable;
+- docs/template structure is committed;
+- TDD/test-level/conformance-level policy is approved;
+- release/version policy is approved;
+- the historical foundation review precedes product implementation;
+- an M1 research/design handoff exists.
 
 The maintainer merged the three bootstrap review PRs on 2026-10-01. See
 [closure evidence](../engineering/bootstrap-status.md) for merge commits, passing
@@ -126,3 +122,5 @@ checks, and subscription-dependent security limitations.
 5. `docs: add PRD EDD TDD ADR and research templates`
 
 This creates a readable history rather than one giant “initial commit.”
+
+Live closure/status belongs to the [M0 gate and milestone links](github-roadmap-index.md).

@@ -1,30 +1,30 @@
-## Why
+## Problem and resulting behavior
 
-<!-- Problem / reason for the change -->
+<!-- Describe the concrete problem and the resulting scoped outcome. -->
 
-## What changed
+## Tracking and design
 
-## Test evidence
+<!-- Refs gonz0w/aervium-repo#number for broader gates. Closes only if every
+criterion of that specific issue is met. Link IDs, approved PRD/EDD/Test Design,
+contracts and ADRs; identify any design review still needed. -->
 
-- [ ] Tests added/updated where behavior changed
-- [ ] Active TDD requirements satisfied or N/A explained
+## Validation
 
-## Compatibility impact
+<!-- Actual checks, exact candidate revisions and receipt links. Distinguish
+portable/native/public/operator/browser/resource evidence; retain failures,
+skips, historical limits and any acceptance still open. -->
 
-<!-- AWS API/tool/client behavior, if any -->
+## Security, compatibility and recovery
 
-## Security / risk impact
+<!-- AWS/client/public API scope, secret boundaries, dependency/license impact,
+migrations/rollback and required recovery evidence; explain N/A when appropriate. -->
 
-## Migration / rollback
+## Documentation and remaining acceptance
 
-## Documentation
+<!-- Documentation/matrices changed; remaining gates and native blockers.
+Keep the issue status label and Project fields synchronized manually. -->
 
-- [ ] Documentation updated or N/A explained
+## Contributor and final-author sign-offs
 
-## Checklist
-
-- [ ] Change is within the active milestone or approved spike
-- [ ] No unapproved runtime dependency added
-- [ ] No secrets or sensitive test data committed
-- [ ] PR title follows `<type>(<scope>): <summary>`
-- [ ] DCO sign-off present on contributor commits
+<!-- git commit -S -s. Preserve contributor DCO trailers and the final maintainer
+Signed-off-by trailer in the canonical squash message. Leave open for review. -->

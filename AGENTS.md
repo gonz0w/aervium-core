@@ -21,3 +21,23 @@ Leave pull requests open for @gonz0w to review and merge. Do not merge a PR unle
 the user explicitly authorizes that PR's merge. The initial solo policy requires
 PRs, signed history, required CI, and resolved conversations; independent
 approving reviews become required when a distinct reviewer joins.
+
+## Issue-driven pickup and evidence
+
+Read [the GitHub workflow](docs/engineering/github-workflow.md) and
+[stable roadmap index](docs/milestones/github-roadmap-index.md). Inspect existing
+PRs and unblocked Ready issues before creating work. Reuse trackers, respect native
+parent/blocker edges, and read approved requirement/design contracts before product
+implementation. Research must remain bounded until adopted by reviewed design.
+
+Manually synchronize one workflow status label, priority, milestone and Project
+Status/Phase/Priority on pickup, PR opening, validation and closure. Use fully
+qualified Refs for broader gates; Closes only when every specific issue criterion
+is satisfied. Merged components do not close native/integration/browser/performance
+or release gates. Preserve failed/skipped/historical evidence and exact revisions.
+
+Use Conventional Commit summaries and `git commit -S -s`; preserve contributor and
+final-author DCO trailers in signed canonical history. Run required repository
+checks and relevant focused verification. Leave PRs open for @gonz0w review/merge.
+AWS comparison and dedicated AMD64 performance remain explicitly deferred; do not
+perform setup/execution on their behalf while deferred.

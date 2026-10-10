@@ -1,30 +1,49 @@
 name: Bug report
-description: Report a reproducible defect
-title: "fix(<scope>): "
-labels: ["kind/bug"]
+description: Report a reproducible behavior problem with sanitized evidence.
+title: "[Bug]: "
+labels: ["kind/bug", "status:backlog", "type:feature", "priority:P2"]
 body:
-  - type: textarea
-    id: behavior
+  - type: markdown
     attributes:
-      label: Observed behavior
-      description: What happened?
+      value: |
+        Report exploitable security issues privately to admin@fungalo.co. Never include credentials, private keys, customer payloads or raw private inventories. Use synthetic inputs and disposable fixtures.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: Expected and actual behavior, impact and desired fix.
     validations:
       required: true
   - type: textarea
-    id: expected
+    id: acceptance
     attributes:
-      label: Expected behavior
+      label: Acceptance
+      description: Minimal reproducible steps, observable corrected behavior and regression criteria.
     validations:
       required: true
   - type: textarea
-    id: reproduce
+    id: design
     attributes:
-      label: Reproduction
-      description: Minimal steps, versions, and environment.
+      label: Design and requirements
+      description: Public contract or requirement IDs and authoritative documents; identify missing design decisions.
     validations:
       required: true
+  - type: textarea
+    id: relationships
+    attributes:
+      label: Relationships
+      description: Existing issue/PR links, parent gate, blockers and proposed phase. Triage adds native relationships and Project fields.
   - type: textarea
     id: evidence
     attributes:
-      label: Logs / request IDs / evidence
-      description: Remove secrets and customer-sensitive data.
+      label: Existing evidence
+      description: Sanitized error/results and exact revisions, OS/architecture/tool/browser/profile. Distinguish native, portable and emulated checks; retain failures/skips.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Tracking scope
+      description: Affected boundaries, security/compatibility/recovery impact and remaining acceptance.
+    validations:
+      required: true

@@ -1,11 +1,15 @@
 # Aervium Core
 
+Live work: [shared private Project](https://github.com/users/gonz0w/projects/4),
+[stable roadmap index](docs/milestones/github-roadmap-index.md) and
+[GitHub workflow](docs/engineering/github-workflow.md).
+
 Formerly BSD Cloud. The [rename guide](docs/engineering/aervium-rename.md) covers
 repository/module names, developer commands and the CI transition.
 
 AWS API-compatible cloud control plane and BSD-native infrastructure orchestration.
 
-**Current phase:** M2 durable identity/bootstrap isolated component implementation under the
+The M2 durable identity/bootstrap isolated components follow the
 [approved first-slice design](docs/milestones/M2-bootstrap-control-plane/README.md).
 The [native dependency admission](docs/milestones/M2-bootstrap-control-plane/dependency-native-admission-2026-10-10.md)
 is accepted. The [key-file/envelope v1 formats](docs/milestones/M2-bootstrap-control-plane/key-envelope-format-v1.md)
