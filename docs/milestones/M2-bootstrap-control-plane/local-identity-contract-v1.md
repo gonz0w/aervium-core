@@ -14,7 +14,8 @@ adds detached process observations only.
 [Retained registry/helper source custody](../../testing/M2-registry-custody-components.md)
 adds isolated descriptor lifetimes. The
 [private bounded helper executor](../../testing/M2-helper-executor-components.md)
-adds synthetic process/cleanup evidence; full identity admission remains open. Admission permits
+adds synthetic process/cleanup evidence. [Installed helper qualification](../../testing/M2-installed-helper-qualification.md)
+adds separate dated libc comparison evidence; full identity admission remains open. Admission permits
 isolated native components too. Product integration still
 requires native qualification and retained custody/ownership guards.
 

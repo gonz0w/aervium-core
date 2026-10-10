@@ -188,7 +188,11 @@ adds isolated descriptors, metadata/ACL/FS/edge checks and invalidation/close
 coverage under a subset of M2-ID-004. The [private helper executor](../../testing/M2-helper-executor-components.md)
 adds synthetic process, cap/deadline, kill/reap/pipe and terminal-shutdown evidence
 under M2-ID-003/004 and M2-OPS-001/002 subsets. These components do not qualify
-full admission. Synthetic fixtures are not installed identity/libc evidence.
+full admission. Synthetic executor fixtures are not installed identity/libc evidence.
+The [installed helper checkpoint](../../testing/M2-installed-helper-qualification.md)
+separately exercises actual getent/libc agreement, stale/incomplete zero-exit
+enumeration rejection and root/NSS rejection in a disposable patched VM. These
+M2-ID-003 subsets still do not establish live source/identity authority.
 
 Design-only documentation changes run foundation/lint/secret checks. Product persistence,
 crypto, identity, modules and shared transport retain full risk-sensitive CI.

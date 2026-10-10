@@ -24,7 +24,8 @@ is admitted through [Core #91](https://github.com/gonz0w/aervium-core/pull/91).
 have isolated coverage. [Native kernel capture](docs/testing/M2-kernel-credential-components.md)
 adds detached process observations. [Retained registry/helper source custody](docs/testing/M2-registry-custody-components.md)
 adds isolated descriptor lifetimes. The [private bounded helper executor](docs/testing/M2-helper-executor-components.md)
-adds synthetic process/cleanup evidence; installed libc/helper and complete lifetime admission remain open.
+adds synthetic process/cleanup evidence. [Installed helper qualification](docs/testing/M2-installed-helper-qualification.md)
+adds dated non-root libc lookup evidence; complete lifetime admission remains open.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 
