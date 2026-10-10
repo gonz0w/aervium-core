@@ -160,13 +160,16 @@ Its privileged tests require an explicit disposable lab; ordinary platform skips
 are not acceptance. Target separation, locked startup and file creation/rotation
 flush barriers remain separate requirements before M2-KEY-002 can close.
 
-The [configuration/target v1 candidate](config-target-contract-v1.md) refines
+The [admitted configuration/target v1 contract](config-target-contract-v1.md) refines
 M2-OPS-001/002 and related custody/recovery gates with planned M2-CONFIG-001/002,
 M2-TARGET-001/002 and M2-OWN-001/002 cases. They cover bounded grammar/config
 custody, real OS identities, descriptor/ancestry separation, private PGDATA
 metadata checks, stable lock contention and session-guard connection accounting.
-All six IDs remain unimplemented; this design does not qualify skipped native
-checks or an actual cluster/storage binding.
+The [portable configuration component](../../testing/M2-config-components.md)
+implements byte grammar and supplied PG-environment rejection under M2-CONFIG-001,
+and lexical separation under M2-TARGET-001. Native portions of those IDs and
+M2-CONFIG-002, M2-TARGET-002 and M2-OWN-001/002 remain open. These component
+tests do not qualify skipped native checks or an actual cluster/storage binding.
 
 Design-only documentation changes run foundation/lint/secret checks. Product persistence,
 crypto, identity, modules and shared transport retain full risk-sensitive CI.

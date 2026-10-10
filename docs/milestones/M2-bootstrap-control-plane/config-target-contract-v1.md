@@ -1,6 +1,8 @@
 # M2 initial configuration and target ownership — version 1
 
-Status: Admission candidate, 2026-10-10; owner @gonz0w.
+Status: Admitted, 2026-10-10; owner @gonz0w.
+Accepted through [Core #85](https://github.com/gonz0w/aervium-core/pull/85), merge
+`ae1b3897ac85495a080d229c62f785640d1751bc`.
 Review issue: [Core #84](https://github.com/gonz0w/aervium-core/issues/84).
 Parents: [PRD](PRD.md), [EDD](EDD.md), [TDD](TDD.md),
 [admitted key/envelope v1](key-envelope-format-v1.md).
@@ -8,8 +10,8 @@ The isolated reader is maintainer-merged through
 [Core #83](https://github.com/gonz0w/aervium-core/pull/83), revision
 `6a6234b4ece5fea5cad99d1967bbb77bf9a4fd44`.
 
-This proposal makes the initial configuration grammar, filesystem target checks
-and ownership guards concrete for review. Acceptance permits their isolated
+This admitted contract makes the initial configuration grammar, filesystem target checks
+and ownership guards concrete. Admission permits their isolated
 implementation; it does not enable provisioning, a database schema, secret
 payloads, backup formats or durable listeners. Those retain their review and
 integration gates. The existing native reader/receipt remains read-only evidence.
@@ -249,7 +251,10 @@ review. No config/kernel/lock check on its own authorizes a durable write.
 
 ## Focused traceability and remaining admission
 
-The following IDs refine existing TDD gates; all are **planned, unimplemented**.
+The following IDs refine existing TDD gates. The
+[isolated portable component](../../testing/M2-config-components.md) implements
+the byte/environment portion of M2-CONFIG-001 and lexical portion of M2-TARGET-001.
+Their native portions and the other four IDs remain open.
 They do not replace full lifecycle, public compatibility or milestone acceptance.
 
 | Planned case | Required evidence / parent gates |
@@ -270,6 +275,8 @@ backup artifacts, restore authority reset, rotation/migration and final native/
 client/resource evidence remain open. AWS and measured AMD64 performance remain
 deferred. M1/C1/C2 and M2 first-slice acceptance are not claimed by this proposal.
 
-This documentation change runs foundation/link/lint/secret checks only. Product
-custody, configuration, persistence and connections retain risk-sensitive checks
+The admission PR ran foundation/link/lint/secret checks only. The
+[portable component](../../testing/M2-config-components.md) adds byte/lexical
+evidence; native config custody, target identities and ownership guards remain
+open. Product custody, configuration, persistence and connections retain risk-sensitive checks
 when implemented; expensive whole-slice qualification is still batched.
