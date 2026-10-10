@@ -174,12 +174,14 @@ adds inspected config read/change barriers under M2-CONFIG-002; installed
 identity/group and lifetime custody integration remain open. These component
 tests do not qualify skipped native checks or an actual cluster/storage binding.
 
-The [proposed local identity/group contract](local-identity-contract-v1.md) adds
+The [admitted local identity/group contract](local-identity-contract-v1.md) adds
 planned M2-ID-001/002/003/004 coverage for bounded complete public inventories,
 primary/supplementary membership, actual kernel/libc agreement and helper/source
-custody, cancellation and teardown. These are proposed refinements of existing
-identity/ownership gates; they are neither admitted implementation nor passing
-native evidence. Review precedes new inventory/helper behavior.
+custody, cancellation and teardown. The
+[isolated portable components](../../testing/M2-local-identity-components.md)
+cover inventory grammar/policy and supplied credentials/stdout comparisons.
+Actual kernel capture, libc/helper/FS custody, cancellation and retained lifetime
+authority remain open. Portable fixtures are not native identity evidence.
 
 Design-only documentation changes run foundation/lint/secret checks. Product persistence,
 crypto, identity, modules and shared transport retain full risk-sensitive CI.

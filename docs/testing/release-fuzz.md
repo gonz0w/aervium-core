@@ -7,7 +7,9 @@ and [component scope](M2-secret-format-components.md), tracked in
 [Core #80](https://github.com/gonz0w/aervium-core/issues/80).
 The [portable configuration/target component](M2-config-components.md), tracked
 in [Core #86](https://github.com/gonz0w/aervium-core/issues/86), adds M2 grammar
-and lexical separation coverage. These are component/harness tests with synthetic
+and lexical separation coverage. The [local identity components](M2-local-identity-components.md),
+tracked in [Core #92](https://github.com/gonz0w/aervium-core/issues/92), add two
+bounded inventory/observation comparison targets. These are component/harness tests with synthetic
 inputs. They make no AWS calls
 and do not start the developer TLS process.
 
@@ -26,6 +28,8 @@ and do not start the developer TLS process.
 | Core internal/secretformat | FuzzKeyRing | M2-KEY-002 byte subset: bounded arbitrary JSON; fixed errors/no partial rings; accepted input canonicalization, bounded stream reparse and stable encoding |
 | Core internal/secretformat | FuzzEnvelope | M2-KEY-001 byte subset: seven admitted vector seeds and arbitrary envelope/purpose; bounded authenticated plaintext or fixed rejection/no partial output; accepted nonce/ciphertext/tag mutations and wrong environment/account/record reject |
 | Core internal/durableconfig | FuzzConfig | M2-CONFIG-001 / M2-TARGET-001 portable subsets: bounded byte/stream admission, fixed rejection/no partial configuration, stable detached values, fixed filenames and independent whole-component separation oracle |
+| Core internal/localidentity | FuzzInventory | M2-ID-001/002 portable subsets: bounded public passwd/group/NSS parsing, fixed rejection/no partial inventory or plan, byte/stream parity, stable expectations and independent primary/explicit membership policy oracle |
+| Core internal/localidentity | FuzzObservations | M2-ID-003 byte-comparison subset: arbitrary supplied stdout in each of eighteen enumeration/keyed slots, fixed rejection and independent known-fixture complete-row/member oracle; no native helper/custody claim |
 | Conformance internal/probe | FuzzUniqueJSON | M1-QUERY-002 / M1-AUDIT-001: bounded protected-fixture duplicate-key/nesting admission |
 | Conformance internal/probe | FuzzQueryErrorEnvelope | M1-ERROR-001 / M1-QUERY-002: bounded synthetic error XML admission with service, code, status-class/type and request-ID binding; introduced by [Conformance PR #29](https://github.com/gonz0w/aervium-conformance/pull/29) |
 | Conformance internal/probe | FuzzQuerySuccessEnvelope | M1-QUERY-001: bounded independent synthetic success XML admission for all 23 scoped operations, required fields, UTC dates, pagination and listener/action/status/request-ID bindings; introduced by [Conformance PR #31](https://github.com/gonz0w/aervium-conformance/pull/31) |
@@ -63,16 +67,16 @@ and authorization tests supply their semantic assertions.
 
 ## PR and release runs
 
-`make go-quality` runs all eleven Core targets for 30 seconds each with pinned Go
+`make go-quality` runs all thirteen Core targets for 30 seconds each with pinned Go
 and at most four fuzz workers. Conformance separately runs FuzzUniqueJSON for
 10 seconds and FuzzQueryErrorEnvelope/FuzzQuerySuccessEnvelope for 30 seconds
 each with four workers.
 Passing these bounded runs does not close the ten-minute release gate.
 
-The three M2 entries are new component targets. No historical eleven-target M1
+The five M2 entries are new component targets. No historical eleven-target M1
 receipt qualifies them. Keep M1-only release evidence on its eleven entries;
-the completed M2 first-slice checkpoint adds all three new targets for fourteen in
-total (at least 140 mutation minutes). Native custody and durable reservation
+the completed M2 first-slice checkpoint adds all five new targets for sixteen in
+total (at least 160 mutation minutes). Native custody and durable reservation
 tests remain separate from byte-parser fuzzing.
 
 For release evidence, use reviewed clean exact Core and Conformance candidates
