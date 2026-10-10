@@ -182,8 +182,10 @@ custody, cancellation and teardown. The
 cover inventory grammar/policy and supplied credentials/stdout comparisons.
 [Isolated native kernel capture](../../testing/M2-kernel-credential-components.md)
 adds a subset of M2-ID-003 with actual numeric process credentials. Installed
-inventory/libc/helper/FS custody, cancellation and retained lifetime authority
-remain open. Portable fixtures are not installed identity evidence.
+inventory/libc agreement, helper execution/cancellation and full lifetime authority
+remain open. [Retained registry/helper source custody](../../testing/M2-registry-custody-components.md)
+adds isolated descriptors, metadata/ACL/FS/edge checks and invalidation/close
+coverage under a subset of M2-ID-004; it does not qualify full admission. Portable fixtures are not installed identity evidence.
 
 Design-only documentation changes run foundation/lint/secret checks. Product persistence,
 crypto, identity, modules and shared transport retain full risk-sensitive CI.
