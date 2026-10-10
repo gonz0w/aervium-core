@@ -14,3 +14,7 @@ Detailed future service designs are intentionally absent until their milestones 
 The [M2 planning proposal](program/M2-planning-brief.md) prepares the next scope
 review while M1 acceptance remains open. It is not an approved implementation
 design.
+
+The [durable identity research](program/M2-durable-identity-research.md) supports
+that scope review with pinned candidate source evidence and unresolved custody,
+commit/audit and restore decisions.

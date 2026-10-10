@@ -4,6 +4,11 @@ Status: Proposed planning scope, 2026-10-09. Owner: @gonz0w.
 This brief prepares the next design discussion. It does not activate M2,
 approve dependencies or replace its required PRD/EDD/TDD and ADR review.
 
+The [initial durable identity research](M2-durable-identity-research.md) records
+source-verified storage/driver candidates, key-custody alternatives and the
+transaction/recovery questions for the first design review. It remains planning
+evidence rather than dependency or implementation approval.
+
 ## Starting point
 
 The [M2 roadmap](../milestones/ROADMAP.md#m2--bootstrap-control-plane) calls for
