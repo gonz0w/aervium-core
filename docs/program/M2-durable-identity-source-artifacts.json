@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-10",
+  "status": "Research only; no dependency adoption or native qualification",
+  "product_base": "02486dc67cbed86a03a06ad51e5c39b4360da63e",
+  "pgx": {
+    "candidate": "v5.11.0",
+    "commit": "5e583fa7aabfa88b796292f849fc9d7d75ac159d",
+    "license": "MIT",
+    "verified_source_files": [
+      {
+        "path": "go.mod",
+        "git_blob": "9f9410408b6585bf06caa33896560dc7278ac5cd",
+        "sha256": "5bb85082d4aef07908c0ea914a1603ab40454968a95bf569cd89eb0c4df03d74",
+        "bytes": 538,
+        "url": "https://github.com/jackc/pgx/blob/5e583fa7aabfa88b796292f849fc9d7d75ac159d/go.mod"
+      },
+      {
+        "path": "LICENSE",
+        "git_blob": "5c486c39a2244d0637a7cd47626cbaee8ac92aa6",
+        "sha256": "467f95e074fe23079a5623ed652619682692041b8551da27e3c2ddb9659a1507",
+        "bytes": 1078,
+        "url": "https://github.com/jackc/pgx/blob/5e583fa7aabfa88b796292f849fc9d7d75ac159d/LICENSE"
+      },
+      {
+        "path": "README.md",
+        "git_blob": "4dd8dddabf959f4bafe01a7c6454f0b4b054e367",
+        "sha256": "d6e1b491c80299105070aa33555a53525ee791efb08053c7277bc5149b750355",
+        "bytes": 10273,
+        "url": "https://github.com/jackc/pgx/blob/5e583fa7aabfa88b796292f849fc9d7d75ac159d/README.md"
+      },
+      {
+        "path": "CHANGELOG.md",
+        "git_blob": "98d8ff7f6b39ca3a826ca933997f9261b0ed26a7",
+        "sha256": "efd067ea6f1e469d504c94afc37f2657205fb110de15e271beb43439f42bb971",
+        "bytes": 49048,
+        "url": "https://github.com/jackc/pgx/blob/5e583fa7aabfa88b796292f849fc9d7d75ac159d/CHANGELOG.md"
+      }
+    ],
+    "transitive_module_lock_license_advisory_review": "pending",
+    "native_BSD_execution": "not run"
+  },
+  "freebsd_ports": {
+    "commit": "60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e",
+    "verified_source_files": [
+      {
+        "path": "databases/postgresql18-server/Makefile",
+        "git_blob": "856afdc4af04e3fe5d54cb018bd7178d3edc0e22",
+        "sha256": "a9a8b501eb6338b23f825278308efd57bbccd0dd42f2507d5db569a597e8ed43",
+        "bytes": 848,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/Makefile"
+      },
+      {
+        "path": "databases/postgresql18-client/Makefile",
+        "git_blob": "a8997543b326dd5676be1b7b13fbe4ff053f29fd",
+        "sha256": "ffd5a6d5e17650a47821c4894becc691e18c9018d48ce3d692632e1a6b1d0384",
+        "bytes": 791,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-client/Makefile"
+      },
+      {
+        "path": "databases/postgresql19-server/Makefile",
+        "git_blob": "815a1315851d63ef4212b0ca79641ae542aad52d",
+        "sha256": "edadbeddfc0f8c86bf53370f90fd86c6b62cfcf63767697fd6f097d2403e92c8",
+        "bytes": 7436,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql19-server/Makefile"
+      },
+      {
+        "path": "databases/postgresql18-server/distinfo",
+        "git_blob": "1135279b3830f75c0faead9bfd0be27091be3810",
+        "sha256": "8dbfe4546960c15c620709968ba8a86ed5728a05b79c02349f5d785e169c2d6b",
+        "bytes": 187,
+        "url": "https://github.com/freebsd/freebsd-ports/blob/60c44ec8a907bb79b51fc6efb48ea2b7ed4c5d1e/databases/postgresql18-server/distinfo"
+      }
+    ],
+    "package_installation_dependency_graph_and_native_execution": "pending"
+  },
+  "postgresql": {
+    "candidate": "18.6",
+    "url": "https://ftp.postgresql.org/pub/source/v18.6/postgresql-18.6.tar.bz2",
+    "sha256": "555610c24d53e4316da5b7d3fc25c279d96856d5e0e23ee308c328c5fa881d9f",
+    "bytes": 22632314,
+    "publisher_checksum_url": "https://ftp.postgresql.org/pub/source/v18.6/postgresql-18.6.tar.bz2.sha256",
+    "publisher_checksum_matched": true,
+    "pinned_FreeBSD_distinfo_checksum_and_size_matched": true,
+    "license": "PostgreSQL",
+    "license_file": "postgresql-18.6/COPYRIGHT",
+    "license_sha256": "3d6af92ff8a4c2cdf69afb1cf44edea727922f5cd0cf8b5f72b11cdecac8fdfd",
+    "downloaded_and_hashed": true,
+    "built_installed_executed": false,
+    "cryptographic_publisher_signature_verification": "not performed",
+    "advisory_review": "18.6 release notes consulted; complete deployment dependency/advisory review pending"
+  }
+}
