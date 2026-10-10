@@ -22,7 +22,8 @@ The [local identity/group lookup contract](docs/milestones/M2-bootstrap-control-
 is admitted through [Core #91](https://github.com/gonz0w/aervium-core/pull/91).
 [Portable inventory/policy/observation components](docs/testing/M2-local-identity-components.md)
 have isolated coverage. [Native kernel capture](docs/testing/M2-kernel-credential-components.md)
-adds detached process observations; installed identity/helper and lifetime qualification remain open.
+adds detached process observations. [Retained registry/helper source custody](docs/testing/M2-registry-custody-components.md)
+adds isolated descriptor lifetimes; installed libc/helper and complete lifetime admission remain open.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

@@ -22,7 +22,8 @@ through [Core #91](https://github.com/gonz0w/aervium-core/pull/91), merge
 [portable components](../../testing/M2-local-identity-components.md) add isolated
 inventory/policy/supplied-observation comparisons.
 [Native kernel capture](../../testing/M2-kernel-credential-components.md) adds isolated
-process observations; installed identity and helper qualification remain open. The broader M2
+process observations. [Retained source custody](../../testing/M2-registry-custody-components.md)
+adds isolated descriptor lifetimes; installed identity/helper admission remains open. The broader M2
 roadmap and release claims retain their separate gates.
 
 - [PRD: operator outcomes and scope](PRD.md)
@@ -37,6 +38,7 @@ roadmap and release claims retain their separate gates.
 - [Admitted local identity and group v1 refinement](local-identity-contract-v1.md)
 - [Isolated portable local identity components](../../testing/M2-local-identity-components.md)
 - [Isolated native kernel credential capture](../../testing/M2-kernel-credential-components.md)
+- [Retained registry/helper source custody](../../testing/M2-registry-custody-components.md)
 - [Canonical synthetic config example](config-target-v1.example.json)
 - [Research and pinned source evidence](../../program/M2-durable-identity-research.md)
 - [Accepted entry decision](../../adr/0002-m2-limited-entry.md)
