@@ -9,8 +9,11 @@ accepted; key-file/envelope v1 byte formats are admitted through
 [Core #79](https://github.com/gonz0w/aervium-core/pull/79), merge
 `23d1aad9b3fb7a0db6514d356aac0156846022ac`. Other persistent formats and
 ownership/reservation integration still require admission. The
-[initial configuration/target contract](config-target-contract-v1.md) is a new
-admission candidate, not an implemented operator interface. The broader M2
+[initial configuration/target contract](config-target-contract-v1.md) is admitted through
+[Core #85](https://github.com/gonz0w/aervium-core/pull/85), merge
+`ae1b3897ac85495a080d229c62f785640d1751bc`. Its
+[portable parser/target component](../../testing/M2-config-components.md) remains
+isolated from an operator interface and native custody. The broader M2
 roadmap and release claims retain their separate gates.
 
 - [PRD: operator outcomes and scope](PRD.md)
@@ -20,7 +23,7 @@ roadmap and release claims retain their separate gates.
 - [Checked synthetic format vectors](key-envelope-vectors-v1.json)
 - [Isolated byte components and remaining acceptance](../../testing/M2-secret-format-components.md)
 - [Read-only native key-file component](../../testing/M2-key-custody-components.md)
-- [Configuration and target ownership v1 candidate](config-target-contract-v1.md)
+- [Admitted configuration and target ownership v1](config-target-contract-v1.md)
 - [Canonical synthetic config example](config-target-v1.example.json)
 - [Research and pinned source evidence](../../program/M2-durable-identity-research.md)
 - [Accepted entry decision](../../adr/0002-m2-limited-entry.md)
@@ -36,7 +39,7 @@ contract. The commit/audit, restore/revocation and bounded implementation sequen
 are approved together. Source/native dependencies are accepted through
 [Core #74](https://github.com/gonz0w/aervium-core/pull/74) and
 [Core #77](https://github.com/gonz0w/aervium-core/pull/77). Key-file/envelope v1
-encoding admission is recorded above; schema/config/payload/backup formats
+encoding and configuration admission are recorded above; schema/payload/backup formats
 need their remaining admission reviews before use.
 
 This package does not close M1. M1 personal testing has no specific result on
@@ -59,8 +62,9 @@ those acceptance items, without waiving them.
    regression coverage and open integration gates. The isolated native reader is
    accepted through [Core #83](https://github.com/gonz0w/aervium-core/pull/83), merge
    `6a6234b4ece5fea5cad99d1967bbb77bf9a4fd44`; its receipt does not admit custody
-   lifecycle/startup. Review the configuration/target candidate, then implement
-   parser/separation/ownership components. Review initial DDL, typed secret
+   lifecycle/startup. The admitted configuration has portable parser and lexical
+   separation coverage; implement/qualify native configuration custody, target
+   identities and ownership guards next. Review initial DDL, typed secret
    payloads and remaining operator/profile contracts before offline provisioning;
    authenticated backup formats precede backup/restore use. No durable listener starts implicitly.
 4. Add transactions and durable audit admission, then reuse the existing public

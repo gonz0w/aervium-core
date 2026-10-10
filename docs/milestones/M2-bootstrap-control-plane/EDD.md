@@ -15,10 +15,10 @@ into durable mode. Its operator actions are provision, start/status, backup,
 restore, rotate wrapping key and migrate. These are approved contracts, not
 currently runnable commands or new HTTP APIs. Review the exact CLI/config
 manifest before use. The
-[configuration/target v1 candidate](config-target-contract-v1.md) proposes the
+[admitted configuration/target v1 contract](config-target-contract-v1.md) defines the
 bounded grammar, root-owned shared control/lock namespace, metadata-only target
-inspection and session ownership guard. It requires maintainer admission before
-implementation and native proof before integration. It does not replace the
+inspection and session ownership guard. Core #85 admits isolated implementation;
+native proof remains required before integration. It does not replace the
 account-row transaction contract or admit DDL/operator state writes.
 
 One FreeBSD service owner runs one control-plane writer and a dedicated local
