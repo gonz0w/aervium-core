@@ -1,11 +1,16 @@
 # M2 typed secret payload — version 1
 
-Status: Admission candidate, 2026-10-10; owner @gonz0w.
+Status: Admitted for isolated codec implementation, 2026-10-10; owner @gonz0w.
 Review: [Core #151](https://github.com/gonz0w/aervium-core/issues/151),
 slice of [schema/payload gate #110](https://github.com/gonz0w/aervium-core/issues/110).
 Parents: [PRD](PRD.md), [EDD](EDD.md), [TDD](TDD.md),
 [ADR-0004](../../adr/0004-m2-local-key-custody.md),
 [admitted envelope v1](key-envelope-format-v1.md).
+
+Maintainer approval: [Core PR #152](https://github.com/gonz0w/aervium-core/pull/152),
+merge `4498e0097323146127dda657b8a7c551fa707114`.
+The original vector receipt preserves its exact historical candidate contract
+hash and standalone-probe provenance. Its bytes remain unchanged here.
 
 Maintainer merge admits the plaintext codecs below for isolated component
 implementation. This candidate adds no product implementation or sealing API.
@@ -152,3 +157,8 @@ conversion. The schema/version manifest must name payload v1 alongside the
 unchanged envelope v1 before use. Backup codec, DDL and reservation/time formats
 remain unadmitted. M1/M2 releases, AWS comparison and measured AMD64 performance
 retain their separate open/deferred gates.
+
+The [isolated read-only typed component](../../testing/M2-typed-payload-reader.md)
+implements authenticated decoding under a subset of M2-PAYLOAD-001. No
+encoder, production Seal path or complete M2-PAYLOAD-002 runtime admission
+follows from this component.

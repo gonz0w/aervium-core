@@ -68,3 +68,8 @@ provisioning, backup/restore and rotation need their corresponding admission
 and implementation reviews. Existing ephemeral behavior and its public API
 scope are unchanged. AWS work and native AMD64 measured performance remain
 deferred; no M1/M2 release or compatibility gate closes here.
+
+The later [typed read-only reader](M2-typed-payload-reader.md) adds admitted
+plaintext decoding on top of authenticated Open under Core #153. This does not
+retroactively add typed runtime/custody evidence to the original component
+receipt, and encoders/certificate/reservation integration remain separate.

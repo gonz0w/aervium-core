@@ -130,6 +130,8 @@ Uncommitted local dashboard drafts are not adopted by this migration.
 - [M2: Qualify native target separation and PGDATA binding](https://github.com/gonz0w/aervium-core/issues/108)
 - [M2: Implement environment and PostgreSQL ownership guards](https://github.com/gonz0w/aervium-core/issues/109)
 - [M2: Admit initial durable schema and typed payloads](https://github.com/gonz0w/aervium-core/issues/110)
+- [M2: Admit typed secret payload v1 codecs](https://github.com/gonz0w/aervium-core/issues/151)
+- [M2: Implement isolated authenticated typed payload reader](https://github.com/gonz0w/aervium-core/issues/153)
 - [M2: Admit offline provisioning and runtime operator contracts](https://github.com/gonz0w/aervium-core/issues/111)
 - [M2: Implement durable state and atomic audit admission](https://github.com/gonz0w/aervium-core/issues/112)
 - [M2: Deliver explicit offline provisioning](https://github.com/gonz0w/aervium-core/issues/113)
