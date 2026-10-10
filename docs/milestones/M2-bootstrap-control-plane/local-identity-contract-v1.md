@@ -8,7 +8,9 @@ Status: Admitted, 2026-10-10, through maintainer merge of
 M2-CONFIG-002 and M2-OWN-001. This document specifies the admitted local-only
 lookup boundary and contains no native acceptance claim. The
 [isolated portable components](../../testing/M2-local-identity-components.md)
-implement byte/policy/supplied-observation comparisons. Admission permits
+implement byte/policy/supplied-observation comparisons.
+[Isolated native kernel capture](../../testing/M2-kernel-credential-components.md)
+adds detached process observations only. Admission permits
 isolated native components too. Product integration still
 requires native qualification and retained custody/ownership guards.
 

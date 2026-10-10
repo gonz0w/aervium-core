@@ -45,7 +45,7 @@ exit status, stderr, deadlines, credential provenance or helper custody.
 | `TestPublicRowRejections` / `TestNSSRejections` | M2-ID-001: missing/extra fields, invalid passwords/names/integers, decoded text controls, duplicate/dangling/empty members, remote/compat/cache/custom NSS sources, missing/duplicate mappings and non-ASCII whitespace |
 | `TestInventoryBounds` / `TestReadBoundsAndErrors` | M2-ID-001 and supplied-reader subset of M2-ID-004: exact byte/line/count limits, LF/UTF-8/BOM/control rejection, capped reads and fixed errors even after partial input |
 | `TestMembershipAndAliasRejections` | M2-ID-002: hidden primary members, protected UID/GID aliases, absent IDs/groups, shared/zero/private mismatch, root/postgres/unrelated operator members, missing socket members and extra installed privileges |
-| `TestSuppliedCredentials` | Comparison subset of M2-ID-003: actual capture remains open; supplied writer/migrator distinction, every real/effective/saved UID/GID mismatch, taint, before/after changes and missing/extra/oversized groups |
+| `TestSuppliedCredentials` | Comparison subset of M2-ID-003: supplied writer/migrator distinction, every real/effective/saved UID/GID mismatch, taint, before/after changes and missing/extra/oversized groups |
 | `TestObservationPositive` / `TestObservationRejections` | Byte-comparison subset of M2-ID-003: reordered complete inventories/members, both empty-group forms, all eighteen missing/malformed outputs, each keyed row, unrelated and selected metadata mismatch, zero-exit truncation represented as supplied incomplete bytes |
 | `TestNoPartialOrManufacturedPlan` | Invalid/nil objects, no partial result, caller-byte/expectation immutability, whole inventory value replacement and ordinary diagnostic redaction |
 | `FuzzInventory` | Bounded arbitrary three-file inputs, fixed/no-partial errors, byte/stream parity, stable expectations and an independent raw-row primary/explicit membership oracle |
@@ -61,20 +61,23 @@ M1 receipts remain unchanged and do not qualify these new targets.
 
 ## Remaining native and integration gates
 
-No file is opened, kernel identity captured, helper invoked, environment read or
-changed, OS account/group installed, command/listener started or database role
-selected here. A parsed inventory and comparison plan are detached expectations;
+The portable APIs covered here open no file, capture no kernel identity, invoke
+no helper, and read no environment. They do not alter an OS identity or start a
+command/listener. No OS account/group is installed or database role selected.
+A parsed inventory and comparison plan are detached expectations;
 passing supplied observations does not create a native custody handle. They
 cannot authorize a durable read/write or satisfy complete M2-CONFIG-002/OWN-001.
 
-The next native implementation must establish root/ACL/FS/descriptor custody for
-registry/helper sources, capture actual kernel credentials, verify successful
-libc observations through the bounded non-root executor, and qualify selected
-installed packages, process termination and cleanup. It must retain/revalidate
-authority through target admission, locks, DB checks and operation/service
-lifetime. Actual peer-role/storage binding, ownership locks, schema/payloads and
-operator workflows remain separate open gates. No cross-build substitutes for
-FreeBSD execution. AWS and measured AMD64 performance remain deferred.
+[Isolated native kernel capture](M2-kernel-credential-components.md) now supplies
+a detached actual process observation. The remaining native implementation must
+establish root/ACL/FS/descriptor custody for registry/helper sources, verify
+successful libc observations through the bounded non-root executor, and qualify
+selected installed packages, process termination and cleanup. It must retain/
+revalidate authority through target admission, locks, DB checks and operation/
+service lifetime. Actual peer-role/storage binding, ownership locks, schema/
+payloads and operator workflows remain separate open gates. No cross-build
+substitutes for FreeBSD execution. AWS and measured AMD64 performance remain
+deferred.
 
 Review/merge is the only maintainer task for this component; native fixtures
-will use disposable VM accounts rather than changes to the personal host.
+use disposable VM numeric identities rather than changes to the personal host.

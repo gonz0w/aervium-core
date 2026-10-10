@@ -127,8 +127,9 @@ func sameMembers(a, b map[string]bool) bool {
 	return true
 }
 
-// Credentials is a supplied kernel observation for portable comparison only.
-// These functions do not capture live credentials or validate their provenance.
+// Credentials is detached kernel observation metadata. Portable comparisons
+// do not validate provenance; CaptureCredentials supplies an isolated native
+// snapshot, never retained installation or operation authority.
 type Credentials struct {
 	RealUID, EffectiveUID, SavedUID uint32
 	RealGID, EffectiveGID, SavedGID uint32

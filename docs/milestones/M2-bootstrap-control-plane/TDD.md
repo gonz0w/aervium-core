@@ -180,8 +180,10 @@ primary/supplementary membership, actual kernel/libc agreement and helper/source
 custody, cancellation and teardown. The
 [isolated portable components](../../testing/M2-local-identity-components.md)
 cover inventory grammar/policy and supplied credentials/stdout comparisons.
-Actual kernel capture, libc/helper/FS custody, cancellation and retained lifetime
-authority remain open. Portable fixtures are not native identity evidence.
+[Isolated native kernel capture](../../testing/M2-kernel-credential-components.md)
+adds a subset of M2-ID-003 with actual numeric process credentials. Installed
+inventory/libc/helper/FS custody, cancellation and retained lifetime authority
+remain open. Portable fixtures are not installed identity evidence.
 
 Design-only documentation changes run foundation/lint/secret checks. Product persistence,
 crypto, identity, modules and shared transport retain full risk-sensitive CI.

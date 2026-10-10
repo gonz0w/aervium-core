@@ -20,8 +20,9 @@ The [local identity/group refinement](local-identity-contract-v1.md) is admitted
 through [Core #91](https://github.com/gonz0w/aervium-core/pull/91), merge
 `6b4bfe23ca89a79a1377cf1c8d670a982a3fe8c0`. Its
 [portable components](../../testing/M2-local-identity-components.md) add isolated
-inventory/policy/supplied-observation comparisons; actual native identity and
-helper qualification remain open. The broader M2
+inventory/policy/supplied-observation comparisons.
+[Native kernel capture](../../testing/M2-kernel-credential-components.md) adds isolated
+process observations; installed identity and helper qualification remain open. The broader M2
 roadmap and release claims retain their separate gates.
 
 - [PRD: operator outcomes and scope](PRD.md)
@@ -35,6 +36,7 @@ roadmap and release claims retain their separate gates.
 - [Admitted configuration and target ownership v1](config-target-contract-v1.md)
 - [Admitted local identity and group v1 refinement](local-identity-contract-v1.md)
 - [Isolated portable local identity components](../../testing/M2-local-identity-components.md)
+- [Isolated native kernel credential capture](../../testing/M2-kernel-credential-components.md)
 - [Canonical synthetic config example](config-target-v1.example.json)
 - [Research and pinned source evidence](../../program/M2-durable-identity-research.md)
 - [Accepted entry decision](../../adr/0002-m2-limited-entry.md)
