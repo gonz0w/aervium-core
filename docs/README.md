@@ -18,3 +18,7 @@ design.
 The [durable identity research](program/M2-durable-identity-research.md) supports
 that scope review with pinned candidate source evidence and unresolved custody,
 commit/audit and restore decisions.
+
+The [M2 first-slice draft](program/M2-durable-identity-design/README.md) contains
+the proposed durable identity/bootstrap review package and explicit entry gate.
+It remains under `program/` until the maintainer approves milestone entry.

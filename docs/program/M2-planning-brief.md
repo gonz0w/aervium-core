@@ -9,6 +9,12 @@ source-verified storage/driver candidates, key-custody alternatives and the
 transaction/recovery questions for the first design review. It remains planning
 evidence rather than dependency or implementation approval.
 
+The [first-slice draft design package](M2-durable-identity-design/README.md)
+proposes a limited entry decision, PRD/EDD/TDD and transaction/key-custody ADRs.
+It is pending maintainer approval. The maintainer selected unattended restart
+with an owner-restricted local key file; approval of that preference does not
+approve the entire design or activate M2.
+
 ## Starting point
 
 The [M2 roadmap](../milestones/ROADMAP.md#m2--bootstrap-control-plane) calls for
