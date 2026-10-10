@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package localidentity
+
+import (
+	"context"
+	"errors"
+	"io"
+	"os/exec"
+	"strconv"
+	"sync"
+	"time"
+)
+
+var (
+	errHelper         = errors.New("local identity helper rejected")
+	errHelperShutdown = errors.New("local identity helper cleanup unconfirmed; process shutdown required")
+)
+
+const helperBudget = 5 * time.Second
+const helperCleanupReserve = 200 * time.Millisecond
+const helperStderrLimit = 4096
+
+// This private engine is not a startup or identity admission API. The future
+// native integration must supply live source AND kernel policy revalidation;
+// a supplied callback or detached Plan is not evidence of either. Keeping this
+// engine private prevents callers from substituting commands or custody checks.
+type helperExecutor struct {
+	mu       sync.Mutex
+	unusable bool
+	guard    func() error
+	command  func(context.Context, []string) *exec.Cmd
+	pending  <-chan helperResult
+}
+
+func newHelperExecutor(guard func() error) *helperExecutor {
+	return &helperExecutor{guard: guard, command: getentCommand}
+}
+
+func getentCommand(ctx context.Context, args []string) *exec.Cmd {
+	// Arguments are generated below from privately validated rows. No shell,
+	// path search, inherited environment, ExtraFiles or credential override.
+	cmd := exec.CommandContext(ctx, "/usr/bin/getent", args...) // #nosec G204 -- fixed executable and validated inventory arguments.
+	cmd.Dir = "/"
+	cmd.Env = []string{"LC_ALL=C"}
+	return cmd
+}
+
+func (p *Plan) helperQueries() ([18][]string, error) {
+	var q [18][]string
+	if !p.valid() {
+		return q, errHelper
+	}
+	q[0], q[1] = []string{"passwd"}, []string{"group"}
+	for j, a := range p.accounts {
+		q[2+j*2] = []string{"passwd", strconv.FormatUint(uint64(a.uid), 10)}
+		q[3+j*2] = []string{"passwd", a.name}
+	}
+	for j, g := range p.groups {
+		q[8+j*2] = []string{"group", strconv.FormatUint(uint64(g.gid), 10)}
+		q[9+j*2] = []string{"group", g.name}
+	}
+	return q, nil
+}
+
+// observe uses the fixed five-second budget. observeWithin permits shorter
+// deterministic component tests, never an operator-configurable deadline.
+func (e *helperExecutor) observe(ctx context.Context, p *Plan) (Observations, error) {
+	return e.observeWithin(ctx, p, helperBudget)
+}
+
+func (e *helperExecutor) observeWithin(ctx context.Context, p *Plan, budget time.Duration) (Observations, error) {
+	if e == nil || !e.mu.TryLock() {
+		return Observations{}, errHelper
+	}
+	defer e.mu.Unlock()
+	if e.unusable {
+		return Observations{}, errHelper
+	}
+	// Every failed sequence is terminal. In particular an unconfirmed wait must
+	// never release this engine for another attempt while a child may exist.
+	e.unusable = true
+	q, err := p.helperQueries()
+	if err != nil || ctx == nil || ctx.Err() != nil || e.guard == nil || e.command == nil || budget <= 0 || budget > helperBudget {
+		return Observations{}, errHelper
+	}
+	deadline := time.Now().Add(budget)
+	if d, ok := ctx.Deadline(); ok && d.Before(deadline) {
+		deadline = d
+	}
+	// Reserve part of the SAME budget for kill/reap/pipe cleanup. Cancellation
+	// stops execution immediately; cleanup still has only this original deadline.
+	remaining := time.Until(deadline)
+	reserve := min(helperCleanupReserve, remaining/4)
+	if reserve <= 0 {
+		return Observations{}, errHelper
+	}
+	work, cancel := context.WithDeadline(ctx, deadline.Add(-reserve))
+	defer cancel()
+	var o Observations
+	for j, args := range q {
+		if work.Err() != nil || e.guard() != nil || work.Err() != nil {
+			return Observations{}, errHelper
+		}
+		b, err := e.execute(work, args, deadline, reserve)
+		if err != nil {
+			return Observations{}, err
+		}
+		if work.Err() != nil || e.guard() != nil || p.checkObservation(j, b) != nil || work.Err() != nil {
+			return Observations{}, errHelper
+		}
+		switch {
+		case j == 0:
+			o.Passwd = b
+		case j == 1:
+			o.Group = b
+		case j < 8:
+			o.Accounts[j-2] = b
+		default:
+			o.Groups[j-8] = b
+		}
+	}
+	if work.Err() != nil || e.guard() != nil || work.Err() != nil {
+		return Observations{}, errHelper
+	}
+	e.unusable = false
+	return o, nil
+}
+
+type helperResult struct {
+	stdout   []byte
+	ok       bool
+	shutdown bool
+}
+
+func (e *helperExecutor) execute(ctx context.Context, args []string, deadline time.Time, reserve time.Duration) ([]byte, error) {
+	child, cancel := context.WithCancel(ctx)
+	defer cancel()
+	cmd := e.command(child, args)
+	if cmd == nil {
+		return nil, errHelper
+	}
+	out := &helperBuffer{limit: MaxBytes, cancel: cancel}
+	diagnostic := &helperBuffer{limit: helperStderrLimit, cancel: cancel}
+	cmd.Stdout, cmd.Stderr = out, diagnostic
+	// WaitDelay closes inherited pipes if the child exits but descendants keep
+	// them open. A wait-delay error rejects even after confirmed pipe cleanup.
+	cmd.WaitDelay = min(reserve, max(time.Duration(0), time.Until(deadline)))
+	if cmd.WaitDelay <= 0 {
+		return nil, errHelper
+	}
+	done := make(chan helperResult, 1)
+	e.pending = done
+	go func() {
+		if cmd.Start() != nil {
+			done <- helperResult{}
+			return
+		}
+		err := cmd.Wait()
+		// Wait is the synchronization boundary for both bounded pipe writers.
+		// Never expose captured bytes on failure, or inspect them while a writer
+		// could still be active. All native/spawn/wait diagnostics stay private.
+		ok := err == nil && child.Err() == nil && cmd.ProcessState != nil && cmd.ProcessState.Success() && !out.exceeded && !diagnostic.exceeded && len(diagnostic.bytes) == 0
+		if ok {
+			done <- helperResult{stdout: out.bytes, ok: true}
+		} else {
+			// A child that exits while inherited pipes remain open has an
+			// unqualified pipe owner. Closing readers is not evidence that
+			// every process is gone. Treat WaitDelay as terminal shutdown.
+			done <- helperResult{shutdown: errors.Is(err, exec.ErrWaitDelay)}
+		}
+	}()
+	cleanup := time.NewTimer(max(time.Duration(0), time.Until(deadline)))
+	defer cleanup.Stop()
+	select {
+	case r := <-done:
+		e.pending = nil
+		if r.shutdown {
+			return nil, errHelperShutdown
+		}
+		if !r.ok || ctx.Err() != nil || !time.Now().Before(deadline) {
+			return nil, errHelper
+		}
+		return r.stdout, nil
+	case <-cleanup.C:
+		// A delayed Start, Kill, Wait or pipe reader is not reported as reaped.
+		// The caller must stop the process; no reusable engine/partial result.
+		cancel()
+		return nil, errHelperShutdown
+	}
+}
+
+// One writer per stream, read only after Wait. Storage never exceeds the cap;
+// the first over-limit write cancels the child rather than draining indefinitely.
+type helperBuffer struct {
+	bytes    []byte
+	limit    int
+	exceeded bool
+	cancel   context.CancelFunc
+}
+
+func (b *helperBuffer) Write(p []byte) (int, error) {
+	if b.exceeded || len(p) > b.limit-len(b.bytes) {
+		b.exceeded = true
+		b.cancel()
+		return 0, io.ErrShortWrite
+	}
+	b.bytes = append(b.bytes, p...)
+	return len(p), nil
+}

@@ -23,7 +23,8 @@ through [Core #91](https://github.com/gonz0w/aervium-core/pull/91), merge
 inventory/policy/supplied-observation comparisons.
 [Native kernel capture](../../testing/M2-kernel-credential-components.md) adds isolated
 process observations. [Retained source custody](../../testing/M2-registry-custody-components.md)
-adds isolated descriptor lifetimes; installed identity/helper admission remains open. The broader M2
+adds isolated descriptor lifetimes. The [private bounded helper executor](../../testing/M2-helper-executor-components.md)
+adds synthetic process/cleanup evidence; installed identity/helper admission remains open. The broader M2
 roadmap and release claims retain their separate gates.
 
 - [PRD: operator outcomes and scope](PRD.md)
@@ -39,6 +40,7 @@ roadmap and release claims retain their separate gates.
 - [Isolated portable local identity components](../../testing/M2-local-identity-components.md)
 - [Isolated native kernel credential capture](../../testing/M2-kernel-credential-components.md)
 - [Retained registry/helper source custody](../../testing/M2-registry-custody-components.md)
+- [Isolated bounded helper executor](../../testing/M2-helper-executor-components.md)
 - [Canonical synthetic config example](config-target-v1.example.json)
 - [Research and pinned source evidence](../../program/M2-durable-identity-research.md)
 - [Accepted entry decision](../../adr/0002-m2-limited-entry.md)
@@ -81,7 +83,7 @@ those acceptance items, without waiving them.
    separation coverage; the isolated read-only config custody component adds
    file-profile checks. The local identity/group lookup profile is admitted;
    isolated portable comparisons have regression coverage. Implement/qualify
-   native installed process/group identity and the bounded helper executor,
+   native installed process/group identity and helper qualification/integration,
    target identities and lifetime ownership guards next. Review initial DDL, typed secret
    payloads and remaining operator/profile contracts before offline provisioning;
    authenticated backup formats precede backup/restore use. No durable listener starts implicitly.
