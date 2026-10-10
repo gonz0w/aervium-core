@@ -5,11 +5,13 @@ repository/module names, developer commands and the CI transition.
 
 AWS API-compatible cloud control plane and BSD-native infrastructure orchestration.
 
-**Current phase:** M2 durable identity/bootstrap persistent-format admission under the
+**Current phase:** M2 durable identity/bootstrap isolated component implementation under the
 [approved first-slice design](docs/milestones/M2-bootstrap-control-plane/README.md).
 The [native dependency admission](docs/milestones/M2-bootstrap-control-plane/dependency-native-admission-2026-10-10.md)
-is accepted. The [key-file/envelope v1 candidate](docs/milestones/M2-bootstrap-control-plane/key-envelope-format-v1.md)
-and checked synthetic vectors precede the first component implementation;
+is accepted. The [key-file/envelope v1 formats](docs/milestones/M2-bootstrap-control-plane/key-envelope-format-v1.md)
+are admitted through [Core #79](https://github.com/gonz0w/aervium-core/pull/79).
+The [isolated byte components](docs/testing/M2-secret-format-components.md) have
+regression/vector coverage, with native custody and durable integration still open;
 schema, config/CLI and backup formats retain their separate gates.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
@@ -65,7 +67,7 @@ The process prints endpoint metadata and an owner-only temporary bundle path.
 that path. The [support matrix](docs/compatibility/M1-identity-probe.md) records
 current evidence and limitations.
 
-The [release fuzz inventory](docs/testing/release-fuzz.md) maps eight Core targets
+The [release fuzz inventory](docs/testing/release-fuzz.md) maps ten Core targets
 and three Conformance targets to the approved test plan, including the merged
 Query success-envelope validator in Conformance PR #31. The nine then-declared
 targets passed [recorded ten-minute checkpoint runs](docs/testing/M1-release-fuzz-evidence-2026-10-03.md),

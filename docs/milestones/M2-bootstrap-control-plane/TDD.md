@@ -147,6 +147,13 @@ are removed and earlier candidate checkouts remain unchanged.
 
 ## Verification cost and final gate
 
+The [isolated v1 byte-component coverage](../../testing/M2-secret-format-components.md)
+maps the admitted formats to implemented regression tests and two new bounded
+fuzz targets. It covers only byte parsing/encoding and authenticated opening;
+M2-KEY-001/002 native/runtime exclusions and all M2-KEY-003 reservation gates
+remain open. Format admission is recorded in the [review gate](README.md),
+separately from the original vector receipt's historical candidate status.
+
 This documentation PR runs foundation/lint/secret checks only. Product persistence,
 crypto, identity, modules and shared transport retain full risk-sensitive CI.
 During development run relevant component/fault cases plus one public/operator
