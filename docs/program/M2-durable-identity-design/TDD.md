@@ -1,0 +1,157 @@
+# TDD — M2 durable identity and bootstrap
+
+Status: Draft, 2026-10-10. [PRD](PRD.md), [EDD](EDD.md),
+[review/admission gate](README.md), [research](../M2-durable-identity-research.md).
+These are proposed stable test IDs; no test below is claimed implemented/passed.
+
+## Objectives, references and test ownership
+
+Prove durable identity without weakening the existing signing, validation,
+authorization, isolation, one-time-disclosure and cleanup contracts. Core owns
+unit/component/operator tests; Conformance independently exercises the public
+API and lifecycle reports without importing Core internals.
+
+Reuse M1's exact pinned operation/field contract and current reviewed Go SDK
+locks. The selected historical qualification used Go 1.27.2, CLI 2.37.7,
+FreeBSD 15.1-RELEASE-p4 and OpenBSD 7.9 with 34 applied syspatches. These describe
+old evidence, not the future M2 deployment. Capture the current OS patch and
+dependency receipt for every new run. PostgreSQL 18.6/pgx v5.11.0 are research
+candidates until full module/package admission. No model/client update or AWS
+reference observation is part of this package.
+
+CLI use retains its reviewed isolated-VM dependency exception; do not install
+the CLI on the host or present its unresolved urllib3/vendor issues as fixed.
+Terraform and live AWS remain out of scope. The local QEMU profile is four
+vCPUs/4096 MiB; emulation cannot qualify dedicated AMD64 performance.
+
+## Requirement-to-test traceability
+
+T1/T2 are unit/component, T3 native, T4 public conformance, T5 operator workflows,
+T7 failure/recovery, T8 migration/rollback and T9 budget observations.
+
+| PRD requirement | Proposed tests | Level / acceptance gate |
+| --- | --- | --- |
+| PRD-M2-ID-001 | M2-BOOT-001, M2-BOOT-002 | T2/T3/T5; provision/no implicit import |
+| PRD-M2-ID-002 | M2-STATE-001, M2-STATE-002, M2-TIME-001 | T2/T3/T4; retained state/session/trust |
+| PRD-M2-ID-003 | M2-KEY-001, M2-KEY-002, M2-KEY-003 | T1/T2/T3/T7; envelope/custody failures |
+| PRD-M2-ID-004 | M2-AUTH-001, M2-AUTH-002, M2-AUTH-003 | T2/T3/T4; controlled concurrent authority |
+| PRD-M2-ID-005 | M2-AUDIT-001, M2-AUDIT-002 | T2/T3/T7; atomic admission/export capacity |
+| PRD-M2-ID-006 | M2-CRASH-001, M2-CRASH-002 | T2/T3/T4/T7; definite/unknown outcomes |
+| PRD-M2-ID-007 | M2-BACKUP-001, M2-RESTORE-001 | T3/T5/T7; backup isolation/rejection |
+| PRD-M2-ID-008 | M2-RESTORE-002 | T3/T4/T5; old authority and trust invalidated |
+| PRD-M2-ID-009 | M2-ROTATE-001, M2-ROTATE-002 | T2/T3/T5/T7; interrupted rotation/retained keys |
+| PRD-M2-ID-010 | M2-UPGRADE-001, M2-UPGRADE-002 | T2/T3/T8; compatibility/rollback rejection |
+| PRD-M2-ID-011 | M2-OPS-001, M2-OPS-002 | T2/T3/T5/T7; outage/deadline/redaction |
+| PRD-M2-ID-012 | M2-COMPAT-001, M2-BUDGET-001 | T2/T3/T4/T5/T9; mode separation/evidence |
+
+## Named scenarios
+
+- **M2-BOOT-001:** empty explicit targets provision once; bootstrap/profile,
+  key file and database identity agree. Refuse existing/mismatched state.
+- **M2-BOOT-002:** fail at file create/fsync/rename, DB commit and profile delivery.
+  No overwrite, implicit rebootstrap/import or false rollback assertion; recover
+  an undelivered credential by explicit revocation/replacement within key quota.
+- **M2-STATE-001:** exercise all retained object fields/policy text/key status,
+  stable IDs and immutable trust bindings before and after SIGTERM/SIGKILL.
+  Old authorized keys retain meaning; deleted/recreated identities stay distinct.
+- **M2-STATE-002:** restart with live and expired sessions; retain the original
+  expiry/token binding and role-policy behavior, endpoint CA and valid cursor
+  authentication. Role deletion/recreation cannot restore old session authority.
+- **M2-TIME-001:** injected clock regression before admission and during operation
+  fails closed against the watermark; expired sessions never gain fresh lifetime.
+- **M2-KEY-001:** round-trip envelopes for each secret type; reject tampering,
+  wrong key/account/environment/record/purpose/version and truncated data.
+  Database dump/WAL/log scans find no known fixture signing/TLS/wrapping secrets.
+- **M2-KEY-002:** reject wrong owner/mode, group access, symlink/special file,
+  unsafe parent, duplicate IDs/material, oversized/unsupported key files and
+  descriptor-substitution races. No listener or replacement state on failure.
+- **M2-KEY-003:** exhaust the encryption reservation counter; inject reservation
+  commit ambiguity, entropy/sealing failure, rollback and crash. Never encrypt
+  without confirmed capacity; count failed attempts and enforce key limits.
+- **M2-AUTH-001:** pause after ingress verification, revoke/delete/recreate its
+  key/user, then admit; stale generation/status/ID cannot authorize a mutation.
+- **M2-AUTH-002:** serialize simultaneous allow/deny policy/trust changes and
+  role deletion with user/session requests. Assert the documented transaction
+  order, not a wall-clock guess; all accepted outcomes match that order.
+- **M2-AUTH-003:** race capped key/session/entity allocations and duplicates;
+  quotas/conflicts remain exact, with no uncommitted credential disclosure or
+  hidden identity allocation. Read/GetCallerIdentity authority uses the same gate.
+- **M2-AUDIT-001:** fail before state/audit insert and during commit; either
+  both are committed or neither is. Inspect separate read/rejection/mutation
+  terminal records and preserved attempt/result phases. No secret fields.
+- **M2-AUDIT-002:** fail exporter write/fsync/checkpoint; stable IDs permit
+  duplicates, no admitted event disappears, exact count/byte backlog admission
+  stops at cap and recovers after export. One bounded queue, no hidden drops.
+- **M2-CRASH-001:** kill writer/database at controlled transaction barriers;
+  verify committed state recovery and rejected-state preservation with safe
+  effective flush settings. Label process-crash evidence accurately.
+- **M2-CRASH-002:** sever commit acknowledgement for key/session allocation;
+  report unknown outcome without retry or plaintext disclosure. Independent
+  public metadata/revocation cleanup resolves orphans, including lost responses.
+- **M2-BACKUP-001:** stopped-writer backup is consistent and checksummed, includes
+  exact environment/schema/key-ID provenance and excludes key file/profiles.
+  Wrong paths/ownership/cancellation preserve existing targets and cleanup.
+- **M2-RESTORE-001:** isolated restore rejects wrong keys, environment, format,
+  corrupt/unauthenticated dump manifest and missing provenance without changing
+  the live target. Substituting both dump and its checksum cannot pass the MAC.
+- **M2-RESTORE-002:** restore a backup predating revocation; old keys, sessions,
+  CA trust and cursors fail before listeners resume. New wrapping key and one
+  fresh bootstrap key work, preserved IDs/policies are exact, and a full two-key
+  bootstrap fixture still obeys quota after reset. No old authority resurrection.
+- **M2-ROTATE-001:** rotate with all secret types and both retained keys;
+  injected file/DB commit failures and SIGKILL leave a decryptable all-old or
+  all-new committed set. Old backups still decrypt with retained old keys.
+- **M2-ROTATE-002:** absent/wrong/exhausted key versions, retained-key limit and
+  uncertain commit reject safely. No automatic old-key deletion or blind replay.
+- **M2-UPGRADE-001:** compatible exact-revision migration preserves identity,
+  encrypted secret bindings and audit; failed migration retains a checked backup.
+- **M2-UPGRADE-002:** old binary/unknown schema or envelope reject before bind;
+  incompatible rollback uses explicit restore/reset, without down-migration guess.
+- **M2-OPS-001:** DB outage/recovery, second writer, pool exhaustion, audit cap,
+  malformed connection configuration and cancellation obey connection/deadline
+  bounds; readiness tracks actual admission and no empty store is synthesized.
+- **M2-OPS-002:** profile/key/audit/output scans cover successful and failing
+  paths, command arguments/environment boundaries and private artifact cleanup.
+- **M2-COMPAT-001:** existing 23-operation wire/field/negative cases pass through
+  the durable runtime; unchanged ephemeral developer suites still reset. Keep
+  durable lifecycle/audit inventories separate from historical 180/788 reports.
+- **M2-BUDGET-001:** capped fixture records Core/DB RSS, disk/backlog growth,
+  32-client workload, startup/backup/restore/rotation durations, errors and
+  provenance. Preserve/report budget misses; no native-performance acceptance.
+
+## Fixtures, fault injection and evidence
+
+Use disposable dedicated service/database users and distinct owned targets;
+never inspect a personal database or reuse a production key/profile. Fault
+barriers surround descriptor admission, capacity reservation, authorization,
+state/audit writes, commit and response/export delivery. Scripted DB mocks
+alone cannot establish PostgreSQL transaction/peer/flush behavior.
+
+Reports contain fixed test IDs/counts, exit categories, exact source/module/tool/
+OS/package/options/format hashes and non-secret fixture inventories. Raw SQL,
+requests, assertions containing secrets, keys, profiles, dumps and host paths
+remain private. Verify expected compiled/named inventory and every fixture's
+cleanup. Preserve failed attempts; a retry cannot overwrite their provenance.
+No report success before all child processes, listeners and private fixtures
+are removed and earlier candidate checkouts remain unchanged.
+
+## Verification cost and final gate
+
+This documentation PR runs foundation/lint/secret checks only. Product persistence,
+crypto, identity, modules and shared transport retain full risk-sensitive CI.
+During development run relevant component/fault cases plus one public/operator
+integration scenario; do not repeat a full local run already passing on that
+same PR head without a new failure/risk. Batch native/client/extended-fuzz work
+at the complete first-slice checkpoint, updating fuzz inventory through review
+when new persistent-format parsers become actual code.
+
+Accept C0 first-slice evidence only after all named applicable scenarios pass
+on exact reviewed Core/Conformance/dependency sources, complete native FreeBSD
+database/runtime tests, preserved OpenBSD developer compatibility checks,
+independent SDK workflows and private artifact/redaction/teardown review.
+OpenBSD durable DB deployment is not claimed by a cross-build. No M2 HA/job/
+agent or broad milestone-completion claim follows from this slice.
+
+No live AWS reference run, credential setup or AWS-specific harness work is
+authorized. Dedicated AMD64 performance remains deferred. M1 release/C1/C2
+gates and personal testing remain open unless separately evidenced and reviewed.
