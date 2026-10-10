@@ -36,7 +36,19 @@ Project contains the 131 issue items across the three private repositories.
 
 ## Read-back verification
 
-Final remote verification is recorded before the migration PR is opened.
+Remote read-back passed on 2026-10-10T21:52:05.500179+00:00.
+
+| Verified property | Result |
+| --- | --- |
+| Issues / Project items | 131 / 131, unique content and markers |
+| Issue states | 86 open / 45 closed scoped outcomes |
+| Matching milestones | 51; no due dates; only historical M0 closed |
+| Native parent links | 114, including cross-repository sub-issues |
+| Native blocked-by edges | 163; acyclic planned graph; Ready blockers closed |
+| Status / Phase / Priority | Exact options and values match labels/milestones |
+| Saved views | All five filters, layouts and groupings verified |
+| Privacy | Shared Project and all three repositories private |
+| History / useful labels | Original issue bodies and repository label catalog preserved |
 
 The audit checks exact counts/states; one status label and canonical priority per
 issue; preservation of useful labels and original histories; six active body
@@ -58,9 +70,10 @@ It contains before snapshots, reviewed desired plan, deterministic issue markers
 resolved IDs, mutation journal and final read-back receipts. It contains no tokens
 or private key material. Existing issue/milestone IDs are preserved. Creation
 recovery searches current remote markers/IDs after unknown outcomes; reconciliation
-reads fields and edges before writing. Native sub-issue auto-add caused one
-content-already-exists response during item population; the recovery pass reuses
-remote content IDs and assigns fields with serial GraphQL mutations, without
+reads fields and edges before writing. Native sub-issue auto-add caused
+content-already-exists responses during item population; recovery uses direct
+issue-to-Project associations as well as Project read-back to reuse content IDs,
+then assigns fields with serial GraphQL mutations, without
 recreating issues or duplicating Project items. Re-running discovery must not create another
 Project, milestone or issue. This audit is not a synchronization daemon.
 
