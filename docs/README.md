@@ -11,14 +11,11 @@ Canonical structure:
 
 Detailed future service designs are intentionally absent until their milestones start.
 
-The [M2 planning proposal](program/M2-planning-brief.md) prepares the next scope
-review while M1 acceptance remains open. It is not an approved implementation
-design.
+The [approved M2 first-slice package](milestones/M2-bootstrap-control-plane/README.md)
+activates durable identity/bootstrap only, under the accepted entry, transaction
+and key-custody ADRs. Its [dependency admission record](milestones/M2-bootstrap-control-plane/dependency-admission-2026-10-10.md)
+keeps source review separate from native deployment qualification.
 
-The [durable identity research](program/M2-durable-identity-research.md) supports
-that scope review with pinned candidate source evidence and unresolved custody,
-commit/audit and restore decisions.
-
-The [M2 first-slice draft](program/M2-durable-identity-design/README.md) contains
-the proposed durable identity/bootstrap review package and explicit entry gate.
-It remains under `program/` until the maintainer approves milestone entry.
+The [planning brief](program/M2-planning-brief.md) retains the broader sequence;
+[dated research](program/M2-durable-identity-research.md) retains its historical
+candidate evidence. M1 acceptance and the deferred AWS/performance gates remain open.

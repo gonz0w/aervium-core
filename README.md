@@ -5,7 +5,10 @@ repository/module names, developer commands and the CI transition.
 
 AWS API-compatible cloud control plane and BSD-native infrastructure orchestration.
 
-**Current phase:** M1 implementation. M0 exited and the M1 design was approved on 2026-10-01. The developer process supports users, roles, access keys, trust/inline policies and temporary STS sessions over loopback TLS.
+**Current phase:** M2 durable identity/bootstrap dependency admission under the
+[approved first-slice design](docs/milestones/M2-bootstrap-control-plane/README.md).
+M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
+remain open. M2 product persistence has not been implemented.
 
 ## Responsibilities
 

@@ -43,6 +43,10 @@ M6 S3              M7 Route53         M7 ELBv2
                                       +-------> managed services
 ```
 
+The [limited M2 entry ADR](../adr/0002-m2-limited-entry.md) permits only durable
+identity/bootstrap work while M1 acceptance remains open. This map does not
+assert M1 closure or authorize the remaining M2 services.
+
 ## Why identity comes first
 
 Every service needs principal identity, signing, authorization, resource naming, tags, request IDs, and consistent errors. Duplicating these per service creates irreversible compatibility drift.

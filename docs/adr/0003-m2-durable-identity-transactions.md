@@ -1,9 +1,11 @@
 # ADR-0003 — Serialized PostgreSQL identity and audit admission
 
-Status: Proposed, 2026-10-10. Owner: @gonz0w.
-Related: [EDD](../program/M2-durable-identity-design/EDD.md),
-[TDD](../program/M2-durable-identity-design/TDD.md),
+Status: Accepted, 2026-10-10. Owner: @gonz0w.
+Related: [EDD](../milestones/M2-bootstrap-control-plane/EDD.md),
+[TDD](../milestones/M2-bootstrap-control-plane/TDD.md),
 [research](../program/M2-durable-identity-research.md).
+
+Approved by maintainer merge of [Core PR #72](https://github.com/gonz0w/aervium-core/pull/72), 2026-10-10, revision `403b93d408699615ad6d2064ff3969324b7b2a6f`.
 
 ## Context and options
 
@@ -15,13 +17,13 @@ and its native dependency review. PostgreSQL has explicit transaction/recovery
 facilities and native BSD support evidence, but adds installation, privileges,
 configuration, resource and upgrade obligations.
 
-## Proposed decision
+## Decision
 
 Use PostgreSQL for the bounded single-account lab, with direct pgx rather than
 an ORM. PostgreSQL 18.6/pgx v5.11.0 are source-verified candidate pins; complete
 the full module/native package license/advisory/provenance admission before
-their product use. Keep dependency locks and package installation out of this
-documentation proposal.
+their product use. Track dependency locks and package installation in the
+[admission record](../milestones/M2-bootstrap-control-plane/dependency-admission-2026-10-10.md).
 
 Serialize one in-process state transaction and acquire the persisted account
 anchor row before reloading credentials, policies/trust, quotas and resources.

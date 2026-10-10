@@ -1,11 +1,13 @@
 # ADR-0004 — Local wrapping-key file for unattended lab restart
 
-Status: Proposed, 2026-10-10. Owner: @gonz0w.
+Status: Accepted, 2026-10-10. Owner: @gonz0w.
 Maintainer custody preference: **unattended restart using an owner-restricted
-local key file**, explicitly selected on 2026-10-10. This preference is not
-approval of the complete proposed implementation/design package.
-Related: [EDD](../program/M2-durable-identity-design/EDD.md),
-[TDD](../program/M2-durable-identity-design/TDD.md).
+local key file**, explicitly selected on 2026-10-10. The complete first-slice
+design was subsequently approved through PR #72.
+Related: [EDD](../milestones/M2-bootstrap-control-plane/EDD.md),
+[TDD](../milestones/M2-bootstrap-control-plane/TDD.md).
+
+Approved by maintainer merge of [Core PR #72](https://github.com/gonz0w/aervium-core/pull/72), 2026-10-10, revision `403b93d408699615ad6d2064ff3969324b7b2a6f`.
 
 ## Context and alternatives
 
@@ -15,7 +17,7 @@ and an independently operated OpenBao service. Operator unlock prevents
 unattended restart. OpenBao adds bootstrap/seal/service recovery obligations
 that are not yet admitted for this lab. The maintainer chose the local file.
 
-## Proposed decision
+## Decision
 
 Store random versioned 256-bit wrapping keys in a strictly bounded service-owner
 0600 regular file under a 0700 owned directory, separately from database data,
