@@ -1,0 +1,244 @@
+{
+  "date": "2026-10-10",
+  "status": "Read-only component evidence candidate; maintainer review required, not durable startup admission",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/82",
+  "base_revision": "9344f560ad0ab6acb68d502e466af6a68b5856ef",
+  "source_binding": "Candidate source hashes below; final native binary byte-identical to a fresh build from these files before commit. Documentation-only receipt additions do not change compiled sources.",
+  "source_sha256": {
+    "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
+    "internal/keycustody/path.go": "2e87b79b8705d7a3d236d539f936de366338bfa7f8a4c95a8934030ce7490234",
+    "internal/keycustody/path_test.go": "29c6212c71f3e4c329aece588df77e74d507202ecccedd12689828696c090153",
+    "internal/keycustody/read_freebsd_amd64.go": "914151735c1fb364501aa318634a445ebe01cb5b0e86f66433deedefbd84e08c",
+    "internal/keycustody/read_freebsd_amd64_test.go": "78c1913333d587f46162d1ada4980610f1d68fb323f96cc2b99b418e820fb46d",
+    "internal/keycustody/unsupported.go": "cd2d6f75d7818dc91155129234f3d5c1ec97d697f6d8b75a63abbbd8337c36fa",
+    "internal/keycustody/unsupported_test.go": "bacfd2ce8d2eb2649b3cbba49b66e041f2b2daee9009b09692307443fbf04f9a",
+    "internal/secretformat/envelope.go": "3d93ee917d7404a8c54a70bce66d9201ddb9f80f189bfff9f7d313d3e9708ae4",
+    "internal/secretformat/envelope_test.go": "96dd34b69eded7581299723e9afe4e6a1fd80086ca42489e119f566215ce2473",
+    "internal/secretformat/keyring.go": "8b7e4c46fbc34a5e3d75493547f3b3fb2e706c79c897f264778c75e9563d4af3",
+    "internal/secretformat/keyring_test.go": "9ad84d17ae7ce1464e05b5b541566b52f8b1f767d7c689ae4c797941dd28cee5",
+    "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
+    "tools/go.sh": "11b69bf04c645f555837403f6b0eb2c0c684f832ed7a962ecee9e9ed86860753"
+  },
+  "binary": {
+    "sha256": "08521eaa16e40f74b2c3615113534cd09c20928327a4105220191051937210df",
+    "go": "go1.27.2",
+    "goos": "freebsd",
+    "goarch": "amd64",
+    "goamd64": "v1",
+    "cgo_enabled": false,
+    "coverage_instrumented": true,
+    "build_command": "GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c -cover -o <private-lab>/custody.test ./internal/keycustody",
+    "host_guest_sha256_match": true,
+    "fresh_source_rebuild_byte_match": true
+  },
+  "platform": {
+    "os": "FreeBSD",
+    "arch": "amd64",
+    "kernel_running_userland": [
+      "15.1-RELEASE-p4",
+      "15.1-RELEASE-p4",
+      "15.1-RELEASE-p4"
+    ],
+    "execution": "QEMU TCG snapshot on macOS ARM; correctness only",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "no_host_mount": true,
+    "ssh": "Loopback only, bootstrap authority replaced by ephemeral key before testing",
+    "baseline": {
+      "release": "15.1",
+      "builder": "2.2.8",
+      "assets": {
+        "freebsd-15.1-host.id_rsa": {
+          "url": "https://github.com/anyvm-org/freebsd-builder/releases/download/v2.2.8/freebsd-15.1-host.id_rsa",
+          "sha256": "9924efd297012529c3a79f9ea6c4dac1fbf033397b6a8bfe3e41d2790bc23208"
+        },
+        "freebsd-15.1.qcow2.zst": {
+          "url": "https://github.com/anyvm-org/freebsd-builder/releases/download/v2.2.8/freebsd-15.1.qcow2.zst",
+          "sha256": "42b6377c065d8291f82e3c93c95e95fc7ef0cb1f321947946df4e240b8183bd3"
+        }
+      },
+      "qcow2_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788"
+    }
+  },
+  "abi": {
+    "installed_sys_acl_h_sha256": "7acec16935f64d7d9040470d1dbb456ab1924ef7c5b4987a7036312b59340602",
+    "independent_native_C_observation": "acl=4088 entry=16 entries=24 id=4 perm=8 type=12 flags=14 max=254",
+    "expected_observation_compared_exactly": true,
+    "go_size_offset_test": "TestNativeACLABI",
+    "C_source": "#define _ACL_PRIVATE\n#include <sys/types.h>\n#include <sys/acl.h>\n#include <stddef.h>\n#include <stdio.h>\nint main(void) { printf(\"acl=%zu entry=%zu entries=%zu id=%zu perm=%zu type=%zu flags=%zu max=%d\\n\",sizeof(struct acl),sizeof(struct acl_entry),offsetof(struct acl,acl_entry),offsetof(struct acl_entry,ae_id),offsetof(struct acl_entry,ae_perm),offsetof(struct acl_entry,ae_entry_type),offsetof(struct acl_entry,ae_flags),ACL_MAX_ENTRIES); return 0; }"
+  },
+  "qualified_profiles": [
+    {
+      "filesystem": "local ZFS, nfsv4acls, constrained ordered three-role ALLOW ACL",
+      "job": "005-patched-zfs-tests",
+      "passed_named_tests": [
+        "TestComponentCleanPaths",
+        "TestNativeACLABI",
+        "TestConstrainedACLProfile",
+        "TestNativeReadKeyFile",
+        "TestNativeRejections",
+        "TestNativeRejections/file-mode",
+        "TestNativeRejections/file-special-mode",
+        "TestNativeRejections/wrong-file-owner",
+        "TestNativeRejections/key-dir-mode",
+        "TestNativeRejections/key-dir-owner",
+        "TestNativeRejections/unsafe-parent",
+        "TestNativeRejections/special-parent",
+        "TestNativeRejections/symlink-file",
+        "TestNativeRejections/symlink-directory",
+        "TestNativeRejections/fifo",
+        "TestNativeRejections/directory-file",
+        "TestNativeRejections/hardlink",
+        "TestNativeRejections/empty",
+        "TestNativeRejections/oversized",
+        "TestNativeRejections/invalid-json",
+        "TestNativeRejections/missing",
+        "TestNativeRejections/wrong-expected-owner",
+        "TestNativeRejections/named-acl",
+        "TestNativeRejections/ancestor-acl",
+        "TestNativeRejections/private-dir-acl",
+        "TestNativeServiceOwner",
+        "TestNativeDescriptorCleanup",
+        "TestNativeSubstitutionBarriers",
+        "TestNativeSubstitutionBarriers/before-open-file",
+        "TestNativeSubstitutionBarriers/before-open-fifo",
+        "TestNativeSubstitutionBarriers/before-read-write",
+        "TestNativeSubstitutionBarriers/after-read-mode",
+        "TestNativeSubstitutionBarriers/after-read-entry",
+        "TestNativeSubstitutionBarriers/after-read-directory",
+        "TestNativeSubstitutionBarriers/after-read-ancestor",
+        "TestNativeSubstitutionBarriers/after-read-acl",
+        "TestNativeOpenFlags"
+      ],
+      "statement_coverage_percent": 84.1,
+      "conditional_top_level_skips": {
+        "TestNativeServiceChild": "Executed by TestNativeServiceOwner after actual UID/GID drop to 20001; parent requires exit 0.",
+        "TestNativeRejectedFilesystem": "Executed separately in two UFS ACL-enabled phases."
+      }
+    },
+    {
+      "filesystem": "local UFS, POSIX and NFS4 ACLs disabled, ZFS ancestors",
+      "job": "006-ufs-profiles",
+      "capabilities_asserted": {
+        "ACL_EXTENDED": 0,
+        "ACL_NFS4": 0
+      },
+      "passed_named_tests": [
+        "TestNativeReadKeyFile",
+        "TestNativeServiceOwner",
+        "TestNativeDescriptorCleanup",
+        "TestNativeOpenFlags"
+      ],
+      "statement_coverage_percent": 71.0
+    },
+    {
+      "filesystem": "local UFS with POSIX ACLs enabled",
+      "job": "006-ufs-profiles",
+      "capability_asserted": {
+        "ACL_EXTENDED": 1
+      },
+      "passed_named_tests": [
+        "TestNativeRejectedFilesystem"
+      ],
+      "result": "ErrAdmission, nil ring"
+    },
+    {
+      "filesystem": "local UFS with NFS4 ACLs enabled",
+      "job": "006-ufs-profiles",
+      "capability_asserted": {
+        "ACL_NFS4": 1
+      },
+      "passed_named_tests": [
+        "TestNativeRejectedFilesystem"
+      ],
+      "result": "ErrAdmission, nil ring"
+    }
+  ],
+  "job_records_including_failed_attempt": [
+    {
+      "job": "001-inspect",
+      "exit": 0,
+      "seconds": 0.88,
+      "sh_sha256": "e53debfa6d3cb9fc20338997ff9229e9bf3a0f42f878c838746be3ad242e4598",
+      "stdout_sha256": "db80c9992dc4c1da4666249db9db845536f0baef7d1e02f0c4e0db7d399ea70b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "use": "Lab preparation, final qualification or cleanup as named."
+    },
+    {
+      "job": "002-acl-profile",
+      "exit": 1,
+      "seconds": 1.32,
+      "sh_sha256": "c565ffd0dd55be326266faa433a8387c80ed7645e5124b18fb8b087709290643",
+      "stdout_sha256": "65bfa5982070f1ed36143507bca00e68555cbfc2592aa088d88e6c237c14526f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "use": "Failed tool selection: freebsd-update refuses pkgbase; retained, not acceptance."
+    },
+    {
+      "job": "003-native-probe",
+      "exit": 0,
+      "seconds": 2.66,
+      "sh_sha256": "9b51c10c17f80c2ee03d9bc6809d4f8646e8a3bf0bf2f9a3da589168f86c9b9b",
+      "stdout_sha256": "fceda7a72bad6cd1ba3b37848da31f9c4e3cff6f8b8505aa1bd78ec24ef19c16",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "use": "Earlier source on p3; historical only, not final component evidence."
+    },
+    {
+      "job": "004-pkgbase-update",
+      "exit": 0,
+      "seconds": 148.84,
+      "sh_sha256": "591f2501766e2b169c5f7e39b4665ceb3c4dcd215f308f6dd9d11b3cf42ce3df",
+      "stdout_sha256": "dc47ff382341c7ddda21c6eb116755282d8d414404664b9cbe6cde00bec8fee9",
+      "stderr_sha256": "1d4267b254a06a4a5108b68acb2d79b96d81b05d0b34d10495cb0acdb16ff0b9",
+      "use": "Lab preparation, final qualification or cleanup as named."
+    },
+    {
+      "job": "005-patched-zfs-tests",
+      "exit": 0,
+      "seconds": 6.06,
+      "sh_sha256": "ef9e34cb2ad5bf20d3f1fdc111a15140fb10c082029fff42eac60b586f491979",
+      "stdout_sha256": "aed9c0dfc0bb3d01d36cb2c7aa9a9f80b669b8a4a40008ff2e9de440888d4bee",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "use": "Lab preparation, final qualification or cleanup as named."
+    },
+    {
+      "job": "006-ufs-profiles",
+      "exit": 0,
+      "seconds": 1.59,
+      "sh_sha256": "200ca053ca8961c1e5120005661486a35a13f8d3bdef4f980bb72c459fcc2652",
+      "stdout_sha256": "fb4eb3553f0db6a4e1aa7d9cf014834798c65b80a533b35212f3e2dbd4761c11",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "use": "Lab preparation, final qualification or cleanup as named."
+    },
+    {
+      "job": "007-cleanup",
+      "exit": 0,
+      "seconds": 0.42,
+      "sh_sha256": "b3e5aa1417fee76de8d27fdc70a6d52a998735853aeed00ddda6db6e1cce56fc",
+      "stdout_sha256": "79ee9cefda8179afc4a5c6e033823d1c6ac630679a1d0ed7ab932b7f121731cf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "use": "Lab preparation, final qualification or cleanup as named."
+    }
+  ],
+  "reproduction_scripts": {
+    "005-patched-zfs-tests": "set -eu\numask 077\nfreebsd-version -kru\nsha256 -q /usr/include/sys/acl.h\ncc -o /root/acl-abi-p4 /root/acl-abi.c\n/root/acl-abi-p4\nsha256 -q /aervium-custody-bin/custody.test\nchmod 555 /aervium-custody-bin/custody.test\ntest ! -e /aervium-custody-tests\ninstall -d -m 755 /aervium-custody-tests\nAERVIUM_CUSTODY_NATIVE=1 /aervium-custody-bin/custody.test -test.v -test.coverprofile=/root/custody-zfs.cover -test.timeout=120s\nrmdir /aervium-custody-tests\n",
+    "006-ufs-profiles": "set -eu\numask 077\nimage=/root/aervium-custody-ufs.img\nmountpoint=/aervium-custody-tests\nmddev=\nmounted=0\ncleanup() {\n  if [ \"$mounted\" = 1 ]; then umount \"$mountpoint\"; fi\n  if [ -n \"$mddev\" ]; then mdconfig -d -u \"$mddev\"; fi\n  rm -f \"$image\"\n  if [ -d \"$mountpoint\" ]; then rmdir \"$mountpoint\"; fi\n}\ntrap cleanup EXIT HUP INT TERM\ntest ! -e \"$image\"\ntest ! -e \"$mountpoint\"\ntruncate -s 64m \"$image\"\nmddev=$(mdconfig -a -t vnode -f \"$image\")\nnewfs -U \"/dev/$mddev\"\ninstall -d -m 755 \"$mountpoint\"\nmount -t ufs \"/dev/$mddev\" \"$mountpoint\"\nmounted=1\nchmod 755 \"$mountpoint\"\nprintf 'PROFILE UFS ACL disabled\\n'\ntest \"$(getconf ACL_EXTENDED \"$mountpoint\")\" = 0\ntest \"$(getconf ACL_NFS4 \"$mountpoint\")\" = 0\nmount -p\nAERVIUM_CUSTODY_NATIVE=1 /aervium-custody-bin/custody.test -test.v -test.run='^(TestNativeReadKeyFile|TestNativeOpenFlags|TestNativeDescriptorCleanup|TestNativeServiceOwner)$' -test.timeout=120s\numount \"$mountpoint\"\nmounted=0\nmount -t ufs -o acls \"/dev/$mddev\" \"$mountpoint\"\nmounted=1\nprintf 'PROFILE UFS POSIX ACL enabled\\n'\ntest \"$(getconf ACL_EXTENDED \"$mountpoint\")\" = 1\nmount -p\nAERVIUM_CUSTODY_NATIVE=1 AERVIUM_CUSTODY_REJECT_FS=1 /aervium-custody-bin/custody.test -test.v -test.run='^TestNativeRejectedFilesystem$' -test.timeout=120s\numount \"$mountpoint\"\nmounted=0\nmount -t ufs -o nfsv4acls \"/dev/$mddev\" \"$mountpoint\"\nmounted=1\nprintf 'PROFILE UFS NFS4 ACL enabled\\n'\ntest \"$(getconf ACL_NFS4 \"$mountpoint\")\" = 1\nmount -p\nAERVIUM_CUSTODY_NATIVE=1 AERVIUM_CUSTODY_REJECT_FS=1 /aervium-custody-bin/custody.test -test.v -test.run='^TestNativeRejectedFilesystem$' -test.timeout=120s\ncleanup\ntrap - EXIT HUP INT TERM\nprintf 'UFS fixture unmounted; md detached; image and fixture directory removed\\n'\n",
+    "007-cleanup": "set -eu\ntest ! -e /aervium-custody-tests\ntest ! -e /root/aervium-custody-ufs.img\ntest -z \"$(mdconfig -l)\"\nrm -f /root/custody.test /root/custody-zfs.cover /root/acl-abi /root/acl-abi-p4 /root/acl-abi.c /aervium-custody-bin/custody.test\nrmdir /aervium-custody-bin\nrm -rf /var/tmp/aervium-custody-pkg-cache\nrm -f /root/.ssh/authorized_keys\nprintf 'Synthetic fixtures, binaries, probes, coverage, package cache and ephemeral guest SSH authority removed; no md device remains\\n'\n"
+  },
+  "cleanup": {
+    "guest_job": "007-cleanup",
+    "synthetic_files_removed": true,
+    "ufs_unmounted_md_detached_and_image_removed": true,
+    "guest_binary_C_probe_coverage_package_cache_removed": true,
+    "guest_ephemeral_ssh_authority_removed": true,
+    "qemu_stopped_reaped_and_pid_absent": true,
+    "host_ephemeral_ssh_keys_deleted": true,
+    "baseline_checksum_verified_after_teardown": true
+  },
+  "limitations": [
+    "Read-only synthetic component evidence; no cmd import or durable mode enabled.",
+    "No target-separation/ownership-lock protocol qualification, key creation/rotation/flush recovery, production sealing, database integration or durability/power-loss claim.",
+    "Only named UFS positives exercised; full rejection/substitution inventory qualified on ZFS. No actual remote/unknown filesystem fixture qualification.",
+    "Unsupported-platform host tests and FreeBSD arm64/OpenBSD amd64 cross-builds do not establish native custody support there.",
+    "No native AMD64 performance, AWS comparison, M1/M2 closure or release claim."
+  ]
+}

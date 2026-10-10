@@ -154,7 +154,13 @@ M2-KEY-001/002 native/runtime exclusions and all M2-KEY-003 reservation gates
 remain open. Format admission is recorded in the [review gate](README.md),
 separately from the original vector receipt's historical candidate status.
 
-This documentation PR runs foundation/lint/secret checks only. Product persistence,
+The [read-only native custody component](../../testing/M2-key-custody-components.md)
+adds descriptor, metadata, ACL, owner/mode, substitution and cleanup coverage.
+Its privileged tests require an explicit disposable lab; ordinary platform skips
+are not acceptance. Target separation, locked startup and file creation/rotation
+flush barriers remain separate requirements before M2-KEY-002 can close.
+
+Design-only documentation changes run foundation/lint/secret checks. Product persistence,
 crypto, identity, modules and shared transport retain full risk-sensitive CI.
 During development run relevant component/fault cases plus one public/operator
 integration scenario; do not repeat a full local run already passing on that

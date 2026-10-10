@@ -11,7 +11,8 @@ The [native dependency admission](docs/milestones/M2-bootstrap-control-plane/dep
 is accepted. The [key-file/envelope v1 formats](docs/milestones/M2-bootstrap-control-plane/key-envelope-format-v1.md)
 are admitted through [Core #79](https://github.com/gonz0w/aervium-core/pull/79).
 The [isolated byte components](docs/testing/M2-secret-format-components.md) have
-regression/vector coverage, with native custody and durable integration still open;
+regression/vector coverage. The [read-only native key-file component](docs/testing/M2-key-custody-components.md)
+has focused FreeBSD filesystem evidence; custody lifecycle and durable integration remain open;
 schema, config/CLI and backup formats retain their separate gates.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
