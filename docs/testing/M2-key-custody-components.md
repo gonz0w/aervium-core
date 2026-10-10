@@ -1,6 +1,9 @@
 # M2 read-only native key-file component
 
-Candidate component review: [Core #82](https://github.com/gonz0w/aervium-core/issues/82).
+Component review: [Core #82](https://github.com/gonz0w/aervium-core/issues/82).
+Accepted by maintainer merge of [Core #83](https://github.com/gonz0w/aervium-core/pull/83),
+revision `6a6234b4ece5fea5cad99d1967bbb77bf9a4fd44`. The receipt retains its original
+candidate status and exact source hashes; it is not whole-custody acceptance.
 Parent: [admitted v1 custody contract](../milestones/M2-bootstrap-control-plane/key-envelope-format-v1.md).
 The byte parser was maintainer-merged in [Core #81](https://github.com/gonz0w/aervium-core/pull/81),
 revision `9344f560ad0ab6acb68d502e466af6a68b5856ef`.
@@ -109,7 +112,8 @@ This component evidence does not repeat the complete M1/M2 qualification.
 The return value is **not durable startup admission**. Integration must still
 establish held ownership locks and key-path separation from database, backup,
 export and one-time profile targets using component ancestry and opened-object
-identity. Their configuration/target contract is not invented by this helper.
+identity. The [configuration/target contract candidate](../milestones/M2-bootstrap-control-plane/config-target-contract-v1.md)
+proposes that integration boundary separately; it is not implemented by this helper.
 Creation, exclusive/fsync/parent-flush handling, atomic rotation, orphan recovery,
 typed secret codecs, database identity and durable sealing capacity remain open.
 M2-KEY-002 is incomplete until all applicable lifecycle, target and startup

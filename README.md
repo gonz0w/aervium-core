@@ -13,7 +13,9 @@ are admitted through [Core #79](https://github.com/gonz0w/aervium-core/pull/79).
 The [isolated byte components](docs/testing/M2-secret-format-components.md) have
 regression/vector coverage. The [read-only native key-file component](docs/testing/M2-key-custody-components.md)
 has focused FreeBSD filesystem evidence; custody lifecycle and durable integration remain open;
-schema, config/CLI and backup formats retain their separate gates.
+schema, config/CLI and backup formats retain their separate gates. The
+[configuration/target v1 proposal](docs/milestones/M2-bootstrap-control-plane/config-target-contract-v1.md)
+is ready for admission review before its isolated components are implemented.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

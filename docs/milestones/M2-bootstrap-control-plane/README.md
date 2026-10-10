@@ -8,7 +8,9 @@ Only the durable identity/bootstrap slice is active. Dependency admission is
 accepted; key-file/envelope v1 byte formats are admitted through
 [Core #79](https://github.com/gonz0w/aervium-core/pull/79), merge
 `23d1aad9b3fb7a0db6514d356aac0156846022ac`. Other persistent formats and
-ownership/reservation integration still require admission. The broader M2
+ownership/reservation integration still require admission. The
+[initial configuration/target contract](config-target-contract-v1.md) is a new
+admission candidate, not an implemented operator interface. The broader M2
 roadmap and release claims retain their separate gates.
 
 - [PRD: operator outcomes and scope](PRD.md)
@@ -18,6 +20,8 @@ roadmap and release claims retain their separate gates.
 - [Checked synthetic format vectors](key-envelope-vectors-v1.json)
 - [Isolated byte components and remaining acceptance](../../testing/M2-secret-format-components.md)
 - [Read-only native key-file component](../../testing/M2-key-custody-components.md)
+- [Configuration and target ownership v1 candidate](config-target-contract-v1.md)
+- [Canonical synthetic config example](config-target-v1.example.json)
 - [Research and pinned source evidence](../../program/M2-durable-identity-research.md)
 - [Accepted entry decision](../../adr/0002-m2-limited-entry.md)
 - [Accepted storage/commit decision](../../adr/0003-m2-durable-identity-transactions.md)
@@ -52,9 +56,13 @@ those acceptance items, without waiving them.
 3. The [exact key-file/envelope format](key-envelope-format-v1.md) is admitted.
    Implement/test the isolated byte and native custody components; the
    [byte implementation](../../testing/M2-secret-format-components.md) has separate
-   regression coverage and open integration gates. Review initial DDL, typed secret
-   payloads and config/CLI before offline provisioning; authenticated backup
-   formats precede backup/restore use. No durable listener starts implicitly.
+   regression coverage and open integration gates. The isolated native reader is
+   accepted through [Core #83](https://github.com/gonz0w/aervium-core/pull/83), merge
+   `6a6234b4ece5fea5cad99d1967bbb77bf9a4fd44`; its receipt does not admit custody
+   lifecycle/startup. Review the configuration/target candidate, then implement
+   parser/separation/ownership components. Review initial DDL, typed secret
+   payloads and remaining operator/profile contracts before offline provisioning;
+   authenticated backup formats precede backup/restore use. No durable listener starts implicitly.
 4. Add transactions and durable audit admission, then reuse the existing public
    IAM/STS adapters with durable backend conformance and concurrency tests.
 5. Add restart, backup/restore, key rotation and migration operator workflows.
