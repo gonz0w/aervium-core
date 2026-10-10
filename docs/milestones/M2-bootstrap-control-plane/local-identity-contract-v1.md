@@ -12,7 +12,9 @@ implement byte/policy/supplied-observation comparisons.
 [Isolated native kernel capture](../../testing/M2-kernel-credential-components.md)
 adds detached process observations only.
 [Retained registry/helper source custody](../../testing/M2-registry-custody-components.md)
-adds isolated descriptor lifetimes; full identity admission remains open. Admission permits
+adds isolated descriptor lifetimes. The
+[private bounded helper executor](../../testing/M2-helper-executor-components.md)
+adds synthetic process/cleanup evidence; full identity admission remains open. Admission permits
 isolated native components too. Product integration still
 requires native qualification and retained custody/ownership guards.
 

@@ -61,8 +61,10 @@ M1 receipts remain unchanged and do not qualify these new targets.
 
 ## Remaining native and integration gates
 
-The portable APIs covered here open no file, capture no kernel identity, invoke
-no helper, and read no environment. They do not alter an OS identity or start a
+The public portable APIs covered here open no file, capture no kernel identity,
+invoke no helper, and read no environment. The later
+[private helper executor](M2-helper-executor-components.md) has separate synthetic
+process evidence and no exported invocation API. They do not alter an OS identity or start a
 command/listener. No OS account/group is installed or database role selected.
 A parsed inventory and comparison plan are detached expectations;
 passing supplied observations does not create a native custody handle. They
@@ -70,7 +72,7 @@ cannot authorize a durable read/write or satisfy complete M2-CONFIG-002/OWN-001.
 
 [Isolated native kernel capture](M2-kernel-credential-components.md) now supplies
 a detached actual process observation. The remaining native implementation must
-establish root/ACL/FS/descriptor custody for registry/helper sources, verify
+compose [retained registry/helper custody](M2-registry-custody-components.md), verify
 successful libc observations through the bounded non-root executor, and qualify
 selected installed packages, process termination and cleanup. It must retain/
 revalidate authority through target admission, locks, DB checks and operation/

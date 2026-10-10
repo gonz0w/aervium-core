@@ -59,9 +59,9 @@ CGO-disabled binary, without native Go race instrumentation.
 This source-only handle returns detached inventories and a digest. It does not
 prove installed identity/config/credentials/libc agreement or grant startup,
 peer-role or durable action authority. Actual fixed installed getent/libc/loader
-package/build/license/advisory qualification and the bounded 18-query non-root
-executor remain open, including stderr/stdout caps, one shared deadline, cancel/
-kill/reap/pipe cleanup and uncertain-cleanup shutdown. The eventual full identity
+package/build/license/advisory qualification and integration with the
+[private bounded executor](M2-helper-executor-components.md) remain open. Its
+synthetic process/cleanup evidence does not establish installed helper use. The eventual full identity
 handle must bind/recheck actual kernel credentials and source custody around
 admission, target checks, locks, DB connections and every later action, invalidating
 readiness and draining while retaining the environment lock on failure.

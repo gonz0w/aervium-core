@@ -22,42 +22,70 @@ func (p *Plan) CheckObservations(o Observations) error {
 	if !p.valid() {
 		return ErrIdentity
 	}
-	u, ok := parseAccounts(o.Passwd, true)
-	if !ok || len(u) != len(p.inventory.users) {
-		return ErrIdentity
-	}
-	for name, want := range p.inventory.users {
-		if got, exists := u[name]; !exists || got != want {
+	for j := range 18 {
+		var b []byte
+		switch {
+		case j == 0:
+			b = o.Passwd
+		case j == 1:
+			b = o.Group
+		case j < 8:
+			b = o.Accounts[j-2]
+		default:
+			b = o.Groups[j-8]
+		}
+		if p.checkObservation(j, b) != nil {
 			return ErrIdentity
 		}
 	}
-	g, ok := parseGroups(o.Group, true)
-	if !ok || len(g) != len(p.inventory.groups) {
+	return nil
+}
+
+// Check each confirmed stdout before launching a subsequent child. The full
+// supplied-observation comparison and private executor share the same rules.
+func (p *Plan) checkObservation(index int, b []byte) error {
+	if !p.valid() || index < 0 || index >= 18 {
 		return ErrIdentity
 	}
-	for name, want := range p.inventory.groups {
-		if got, exists := g[name]; !exists || !sameGroup(got, want) {
-			return ErrIdentity
-		}
-	}
-	for j, b := range o.Accounts {
+	if index == 0 || index >= 2 && index < 8 {
 		rows, ok := parseAccounts(b, true)
-		want := p.accounts[j/2]
-		if !ok || len(rows) != 1 {
+		if !ok {
 			return ErrIdentity
 		}
-		if got, exists := rows[want.name]; !exists || got != want {
-			return ErrIdentity
+		if index == 0 {
+			if len(rows) != len(p.inventory.users) {
+				return ErrIdentity
+			}
+			for name, want := range p.inventory.users {
+				if got, exists := rows[name]; !exists || got != want {
+					return ErrIdentity
+				}
+			}
+		} else {
+			want := p.accounts[(index-2)/2]
+			if got, exists := rows[want.name]; len(rows) != 1 || !exists || got != want {
+				return ErrIdentity
+			}
 		}
-	}
-	for j, b := range o.Groups {
+	} else {
 		rows, ok := parseGroups(b, true)
-		want := p.groups[j/2]
-		if !ok || len(rows) != 1 {
+		if !ok {
 			return ErrIdentity
 		}
-		if got, exists := rows[want.name]; !exists || !sameGroup(got, want) {
-			return ErrIdentity
+		if index == 1 {
+			if len(rows) != len(p.inventory.groups) {
+				return ErrIdentity
+			}
+			for name, want := range p.inventory.groups {
+				if got, exists := rows[name]; !exists || !sameGroup(got, want) {
+					return ErrIdentity
+				}
+			}
+		} else {
+			want := p.groups[(index-8)/2]
+			if got, exists := rows[want.name]; len(rows) != 1 || !exists || !sameGroup(got, want) {
+				return ErrIdentity
+			}
 		}
 	}
 	return nil
