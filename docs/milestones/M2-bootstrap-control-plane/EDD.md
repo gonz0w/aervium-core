@@ -123,6 +123,14 @@ The [key-file/envelope v1 candidate](key-envelope-format-v1.md) and
 admission proposal; their crypto checks do not qualify native custody, typed
 payloads, provisioning or the durable counter below.
 
+The [typed payload v1 candidate](secret-payload-format-v1.md) proposes the exact
+plaintext frame, raw signing-material conversion, canonical P-256 PKCS #8 and
+pagination HMAC bodies for those five purposes. Maintainer merge admits isolated
+codec implementation only. Expected envelope/row context must agree with the
+decoded purpose; certificate matching/time and durable reservation integration
+remain required before use. Initial DDL and the schema/version manifest retain
+their separate admission under [Core #110](https://github.com/gonz0w/aervium-core/issues/110).
+
 Set a conservative maximum of 2^24 encryption attempts per wrapping key,
 below the documented 2^32-message bound. A durable reservation counter counts
 attempts before encryption, including rollback/failed attempts. Reserve and

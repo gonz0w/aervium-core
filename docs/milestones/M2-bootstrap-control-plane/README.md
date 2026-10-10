@@ -33,6 +33,8 @@ roadmap and release claims retain their separate gates.
 - [TDD: requirement traceability and acceptance gates](TDD.md)
 - [Admitted key-file and envelope v1 specification](key-envelope-format-v1.md)
 - [Checked synthetic format vectors](key-envelope-vectors-v1.json)
+- [Typed secret payload v1 admission candidate](secret-payload-format-v1.md)
+- [Synthetic payload proposal vectors](secret-payload-vectors-v1.json)
 - [Isolated byte components and remaining acceptance](../../testing/M2-secret-format-components.md)
 - [Read-only native key-file component](../../testing/M2-key-custody-components.md)
 - [Read-only native configuration custody](../../testing/M2-control-custody-components.md)
@@ -109,6 +111,13 @@ logical contract and prevents unreviewed formats being written. Approved lab
 resource/recovery bounds still need measurement. M1 personal
 testing and the two deferred environments remain separate manual/acceptance
 items. No AWS setup or new performance machine is requested for this design PR.
+
+The [typed payload candidate](secret-payload-format-v1.md) refines the five
+already-approved secret purposes under [Core #151](https://github.com/gonz0w/aervium-core/issues/151),
+a bounded slice of [schema/payload gate #110](https://github.com/gonz0w/aervium-core/issues/110).
+It proposes plaintext codecs only; its standalone synthetic vectors do not
+admit DDL, reservation integration, certificate lifecycle or product writes.
+Maintainer merge is required before isolated codec implementation.
 
 The [source admission record](dependency-admission-2026-10-10.md) and
 [accepted native deployment](dependency-native-admission-2026-10-10.md) retain

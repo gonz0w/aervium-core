@@ -131,6 +131,18 @@ T7 failure/recovery, T8 migration/rollback and T9 budget observations.
 
 ## Fixtures, fault injection and evidence
 
+The [typed payload v1 candidate](secret-payload-format-v1.md) adds planned
+**M2-PAYLOAD-001** (isolated canonical frame/type/signing conversion and redacted
+failure tests) and **M2-PAYLOAD-002** (locked row/envelope/certificate/time
+binding, retained restart, rotation/restore, reservation faults and plaintext
+exclusion). They refine M2-KEY-001/003, M2-STATE-002, M2-RESTORE-002,
+M2-ROTATE-001, M2-UPGRADE-002 and M2-OPS-002. Its
+[synthetic proposal vectors](secret-payload-vectors-v1.json) check byte/type
+consistency only; neither planned ID nor its broader acceptance gates is
+implemented/passed. Maintainer merge admits the codec design, with native,
+certificate-lifecycle, database/reservation and independent public qualification
+remaining separate before product use.
+
 Use disposable dedicated service/database users and distinct owned targets;
 never inspect a personal database or reuse a production key/profile. Fault
 barriers surround descriptor admission, capacity reservation, authorization,
