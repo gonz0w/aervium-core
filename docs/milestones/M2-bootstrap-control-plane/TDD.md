@@ -168,7 +168,10 @@ metadata checks, stable lock contention and session-guard connection accounting.
 The [portable configuration component](../../testing/M2-config-components.md)
 implements byte grammar and supplied PG-environment rejection under M2-CONFIG-001,
 and lexical separation under M2-TARGET-001. Native portions of those IDs and
-M2-CONFIG-002, M2-TARGET-002 and M2-OWN-001/002 remain open. These component
+M2-TARGET-002 and M2-OWN-001/002 remain open. The
+[read-only configuration custody component](../../testing/M2-control-custody-components.md)
+adds inspected config read/change barriers under M2-CONFIG-002; installed
+identity/group and lifetime custody integration remain open. These component
 tests do not qualify skipped native checks or an actual cluster/storage binding.
 
 Design-only documentation changes run foundation/lint/secret checks. Product persistence,

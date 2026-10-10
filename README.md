@@ -15,7 +15,9 @@ regression/vector coverage. The [read-only native key-file component](docs/testi
 has focused FreeBSD filesystem evidence; custody lifecycle and durable integration remain open;
 the [admitted configuration contract](docs/milestones/M2-bootstrap-control-plane/config-target-contract-v1.md)
 has [isolated byte/lexical coverage](docs/testing/M2-config-components.md). Native
-configuration/ownership, schema, CLI delivery and backup gates remain open.
+[configuration custody](docs/testing/M2-control-custody-components.md) adds isolated
+read-only native checks. Process/group identity and lifetime ownership, schema,
+CLI delivery and backup gates remain open.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

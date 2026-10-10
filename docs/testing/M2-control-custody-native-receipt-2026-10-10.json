@@ -1,0 +1,376 @@
+{
+  "date": "2026-10-10",
+  "status": "Isolated read-only config evidence candidate; maintainer review required, not runtime admission",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/88",
+  "base_revision": "81e6a195047897ed0efa05d92d4ab5e71a0429ab",
+  "source_binding": "Final candidate hashes; transferred/native binary equals a fresh rebuild from these sources. Later documentation-only receipt additions do not change compiled sources.",
+  "source_sha256": {
+    "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
+    "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
+    "tools/go.sh": "11b69bf04c645f555837403f6b0eb2c0c684f832ed7a962ecee9e9ed86860753",
+    "internal/keycustody/config_freebsd_amd64.go": "ec09e2601252009d9f4539a8b1de0238a630ae72bbf434b95817e9585bd960a7",
+    "internal/keycustody/config_freebsd_amd64_test.go": "6538d565ea73efb5009d4a4ac6dbeae0c4d7d9646517dee1b635546c7efcf37e",
+    "internal/keycustody/config_unsupported_test.go": "f2c23fdab82614c4cfe57cfdfac61e1b1e4775f2ae7a749c0b4d4da11ddf575d",
+    "internal/keycustody/path.go": "9dc6955ff58dfbfd267f974cd306ee367973d3a75809b33c97c0a6129109167e",
+    "internal/keycustody/path_test.go": "29c6212c71f3e4c329aece588df77e74d507202ecccedd12689828696c090153",
+    "internal/keycustody/read_freebsd_amd64.go": "9339bc769332cc451907bd63c5ec41160ac8ef29d84fa931217b0a9cae208a71",
+    "internal/keycustody/read_freebsd_amd64_test.go": "78c1913333d587f46162d1ada4980610f1d68fb323f96cc2b99b418e820fb46d",
+    "internal/keycustody/unsupported.go": "5ce2d26af37b5c15eb160a487c7f1decab6886a2161598531988cbbe38682a5c",
+    "internal/keycustody/unsupported_test.go": "bacfd2ce8d2eb2649b3cbba49b66e041f2b2daee9009b09692307443fbf04f9a",
+    "internal/durableconfig/config.go": "e6cbfc174e8b57fbdb731d2bd0262ed517578a13f3c9f0cd22f39055142d163e",
+    "internal/durableconfig/config_test.go": "e7eec2d8bcab97e345584b06040d07987b84eb90f70fe6b12f07f478c906f94d",
+    "internal/durableconfig/targets.go": "49a361f22ab1c07e948db85dcff625a8cdc90ae2e2e361069657441561311d43",
+    "internal/secretformat/envelope.go": "3d93ee917d7404a8c54a70bce66d9201ddb9f80f189bfff9f7d313d3e9708ae4",
+    "internal/secretformat/envelope_test.go": "96dd34b69eded7581299723e9afe4e6a1fd80086ca42489e119f566215ce2473",
+    "internal/secretformat/keyring.go": "8b7e4c46fbc34a5e3d75493547f3b3fb2e706c79c897f264778c75e9563d4af3",
+    "internal/secretformat/keyring_test.go": "9ad84d17ae7ce1464e05b5b541566b52f8b1f767d7c689ae4c797941dd28cee5"
+  },
+  "binary": {
+    "sha256": "d276c1681afaeb72b32fbe8988d4a7021e0f56a3672c3290cac0cc1c288eaedc",
+    "go": "go1.27.2",
+    "goos": "freebsd",
+    "goarch": "amd64",
+    "goamd64": "v1",
+    "cgo_enabled": false,
+    "coverage_instrumented": true,
+    "build_command": "GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh test -c -cover -o <private-lab>/control.test ./internal/keycustody",
+    "host_guest_sha256_match": true,
+    "fresh_source_rebuild_byte_match": true
+  },
+  "platform": {
+    "os": "FreeBSD",
+    "arch": "amd64",
+    "kernel_running_userland": [
+      "15.1-RELEASE-p4",
+      "15.1-RELEASE-p4",
+      "15.1-RELEASE-p4"
+    ],
+    "execution": "QEMU TCG snapshot on macOS ARM; correctness only",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "no_host_mount": true,
+    "ssh": "Loopback only; bootstrap authority replaced by ephemeral key before transfer",
+    "baseline": {
+      "release": "15.1",
+      "builder": "2.2.8",
+      "assets": {
+        "freebsd-15.1-host.id_rsa": {
+          "url": "https://github.com/anyvm-org/freebsd-builder/releases/download/v2.2.8/freebsd-15.1-host.id_rsa",
+          "sha256": "9924efd297012529c3a79f9ea6c4dac1fbf033397b6a8bfe3e41d2790bc23208"
+        },
+        "freebsd-15.1.qcow2.zst": {
+          "url": "https://github.com/anyvm-org/freebsd-builder/releases/download/v2.2.8/freebsd-15.1.qcow2.zst",
+          "sha256": "42b6377c065d8291f82e3c93c95e95fc7ef0cb1f321947946df4e240b8183bd3"
+        }
+      },
+      "qcow2_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788"
+    }
+  },
+  "abi": {
+    "installed_sys_acl_h_sha256": "7acec16935f64d7d9040470d1dbb456ab1924ef7c5b4987a7036312b59340602",
+    "independent_native_C_observation": "acl=4088 entry=16 entries=24 id=4 perm=8 type=12 flags=14 max=254 read=8 execute=1 metadata=37440 full=65529",
+    "observation_compared_exactly_before_tests": true,
+    "go_size_offset_test": "TestNativeACLABI"
+  },
+  "compiled_named_inventory": [
+    "TestControlACLProfile",
+    "TestNativeReadConfig",
+    "TestNativeConfigRejections",
+    "TestNativeConfigSubstitution",
+    "TestNativeConfigGroupReaders",
+    "TestNativeConfigReaderChild",
+    "TestNativeConfigDescriptorCleanup",
+    "TestNativeConfigRejectedFilesystem",
+    "TestComponentCleanPaths",
+    "TestNativeACLABI",
+    "TestConstrainedACLProfile",
+    "TestNativeReadKeyFile",
+    "TestNativeRejections",
+    "TestNativeServiceOwner",
+    "TestNativeServiceChild",
+    "TestNativeDescriptorCleanup",
+    "TestNativeRejectedFilesystem",
+    "TestNativeSubstitutionBarriers",
+    "TestNativeOpenFlags"
+  ],
+  "qualified_profiles": [
+    {
+      "filesystem": "Local ZFS with constrained NFS4 three-role ACLs",
+      "job": "005-final-zfs",
+      "passed_named_tests": [
+        "TestControlACLProfile",
+        "TestNativeReadConfig",
+        "TestNativeConfigRejections",
+        "TestNativeConfigRejections/file-mode",
+        "TestNativeConfigRejections/file-special",
+        "TestNativeConfigRejections/file-owner",
+        "TestNativeConfigRejections/file-gid",
+        "TestNativeConfigRejections/dir-mode",
+        "TestNativeConfigRejections/dir-owner",
+        "TestNativeConfigRejections/dir-gid",
+        "TestNativeConfigRejections/ancestor-owner",
+        "TestNativeConfigRejections/ancestor-mode",
+        "TestNativeConfigRejections/ancestor-special",
+        "TestNativeConfigRejections/symlink-file",
+        "TestNativeConfigRejections/symlink-dir",
+        "TestNativeConfigRejections/fifo",
+        "TestNativeConfigRejections/directory-file",
+        "TestNativeConfigRejections/hardlink",
+        "TestNativeConfigRejections/empty",
+        "TestNativeConfigRejections/oversized",
+        "TestNativeConfigRejections/invalid-json",
+        "TestNativeConfigRejections/missing",
+        "TestNativeConfigRejections/filename",
+        "TestNativeConfigRejections/parsed-gid",
+        "TestNativeConfigRejections/parsed-path",
+        "TestNativeConfigRejections/named-acl",
+        "TestNativeConfigRejections/directory-acl",
+        "TestNativeConfigRejections/ancestor-acl",
+        "TestNativeConfigSubstitution",
+        "TestNativeConfigSubstitution/before-open-file",
+        "TestNativeConfigSubstitution/before-open-fifo",
+        "TestNativeConfigSubstitution/before-read-write",
+        "TestNativeConfigSubstitution/after-read-mode",
+        "TestNativeConfigSubstitution/after-read-gid",
+        "TestNativeConfigSubstitution/after-read-file",
+        "TestNativeConfigSubstitution/after-read-directory",
+        "TestNativeConfigSubstitution/after-read-ancestor",
+        "TestNativeConfigSubstitution/after-read-acl",
+        "TestNativeConfigGroupReaders",
+        "TestNativeConfigDescriptorCleanup",
+        "TestComponentCleanPaths",
+        "TestNativeACLABI",
+        "TestConstrainedACLProfile",
+        "TestNativeReadKeyFile",
+        "TestNativeRejections",
+        "TestNativeRejections/file-mode",
+        "TestNativeRejections/file-special-mode",
+        "TestNativeRejections/wrong-file-owner",
+        "TestNativeRejections/key-dir-mode",
+        "TestNativeRejections/key-dir-owner",
+        "TestNativeRejections/unsafe-parent",
+        "TestNativeRejections/special-parent",
+        "TestNativeRejections/symlink-file",
+        "TestNativeRejections/symlink-directory",
+        "TestNativeRejections/fifo",
+        "TestNativeRejections/directory-file",
+        "TestNativeRejections/hardlink",
+        "TestNativeRejections/empty",
+        "TestNativeRejections/oversized",
+        "TestNativeRejections/invalid-json",
+        "TestNativeRejections/missing",
+        "TestNativeRejections/wrong-expected-owner",
+        "TestNativeRejections/named-acl",
+        "TestNativeRejections/ancestor-acl",
+        "TestNativeRejections/private-dir-acl",
+        "TestNativeServiceOwner",
+        "TestNativeDescriptorCleanup",
+        "TestNativeSubstitutionBarriers",
+        "TestNativeSubstitutionBarriers/before-open-file",
+        "TestNativeSubstitutionBarriers/before-open-fifo",
+        "TestNativeSubstitutionBarriers/before-read-write",
+        "TestNativeSubstitutionBarriers/after-read-mode",
+        "TestNativeSubstitutionBarriers/after-read-entry",
+        "TestNativeSubstitutionBarriers/after-read-directory",
+        "TestNativeSubstitutionBarriers/after-read-ancestor",
+        "TestNativeSubstitutionBarriers/after-read-acl",
+        "TestNativeOpenFlags"
+      ],
+      "top_level_pass_count": 15,
+      "named_pass_count": 77,
+      "statement_coverage_percent": 87.1,
+      "conditional_top_level_skips": {
+        "TestNativeConfigReaderChild": "Parent executes real UID/GID-dropped writer, migrator and separate-group children; all exit 0.",
+        "TestNativeServiceChild": "Parent executes actual non-root wrapping-key child; exit 0.",
+        "TestNativeConfigRejectedFilesystem": "Executed in four final unsupported filesystem phases.",
+        "TestNativeRejectedFilesystem": "Not refreshed in this profile; prior key-file receipt retains its separate exact-source negatives."
+      }
+    },
+    {
+      "filesystem": "Local UFS ACL-disabled, with ZFS ancestors",
+      "job": "006-final-ufs",
+      "capabilities_asserted": {
+        "ACL_EXTENDED": 0,
+        "ACL_NFS4": 0
+      },
+      "control_positive_tests": [
+        "TestNativeReadConfig",
+        "TestNativeConfigGroupReaders",
+        "TestNativeConfigDescriptorCleanup"
+      ],
+      "control_negative_count": 22,
+      "control_substitution_count": 8,
+      "shared_key_positive_tests": [
+        "TestNativeReadKeyFile",
+        "TestNativeServiceOwner",
+        "TestNativeDescriptorCleanup",
+        "TestNativeOpenFlags"
+      ],
+      "passed_named_tests": [
+        "TestNativeReadConfig",
+        "TestNativeConfigGroupReaders",
+        "TestNativeConfigDescriptorCleanup",
+        "TestNativeConfigRejections",
+        "TestNativeConfigRejections/file-mode",
+        "TestNativeConfigRejections/file-special",
+        "TestNativeConfigRejections/file-owner",
+        "TestNativeConfigRejections/file-gid",
+        "TestNativeConfigRejections/dir-mode",
+        "TestNativeConfigRejections/dir-owner",
+        "TestNativeConfigRejections/dir-gid",
+        "TestNativeConfigRejections/ancestor-owner",
+        "TestNativeConfigRejections/ancestor-mode",
+        "TestNativeConfigRejections/ancestor-special",
+        "TestNativeConfigRejections/symlink-file",
+        "TestNativeConfigRejections/symlink-dir",
+        "TestNativeConfigRejections/fifo",
+        "TestNativeConfigRejections/directory-file",
+        "TestNativeConfigRejections/hardlink",
+        "TestNativeConfigRejections/empty",
+        "TestNativeConfigRejections/oversized",
+        "TestNativeConfigRejections/invalid-json",
+        "TestNativeConfigRejections/missing",
+        "TestNativeConfigRejections/filename",
+        "TestNativeConfigRejections/parsed-gid",
+        "TestNativeConfigRejections/parsed-path",
+        "TestNativeConfigSubstitution",
+        "TestNativeConfigSubstitution/before-open-file",
+        "TestNativeConfigSubstitution/before-open-fifo",
+        "TestNativeConfigSubstitution/before-read-write",
+        "TestNativeConfigSubstitution/after-read-mode",
+        "TestNativeConfigSubstitution/after-read-gid",
+        "TestNativeConfigSubstitution/after-read-file",
+        "TestNativeConfigSubstitution/after-read-directory",
+        "TestNativeConfigSubstitution/after-read-ancestor",
+        "TestNativeConfigRejectedFilesystem",
+        "TestNativeConfigRejectedFilesystem",
+        "TestNativeReadKeyFile",
+        "TestNativeServiceOwner",
+        "TestNativeDescriptorCleanup",
+        "TestNativeOpenFlags"
+      ]
+    },
+    {
+      "filesystem": "Local UFS POSIX ACL enabled",
+      "job": "006-final-ufs",
+      "capability_asserted": {
+        "ACL_EXTENDED": 1
+      },
+      "test": "TestNativeConfigRejectedFilesystem",
+      "result": "nil config, ErrConfigAdmission"
+    },
+    {
+      "filesystem": "Local UFS NFS4 ACL enabled",
+      "job": "006-final-ufs",
+      "capability_asserted": {
+        "ACL_NFS4": 1
+      },
+      "test": "TestNativeConfigRejectedFilesystem",
+      "result": "nil config, ErrConfigAdmission"
+    },
+    {
+      "filesystem": "tmpfs",
+      "job": "007-final-other-fs",
+      "test": "TestNativeConfigRejectedFilesystem",
+      "result": "nil config, ErrConfigAdmission"
+    },
+    {
+      "filesystem": "nullfs over ZFS",
+      "job": "007-final-other-fs",
+      "test": "TestNativeConfigRejectedFilesystem",
+      "result": "nil config, ErrConfigAdmission"
+    }
+  ],
+  "job_records_including_failed_attempts": [
+    {
+      "job": "001-pkgbase-update",
+      "exit": 0,
+      "seconds": 160.13,
+      "sh_sha256": "591f2501766e2b169c5f7e39b4665ceb3c4dcd215f308f6dd9d11b3cf42ce3df",
+      "stdout_sha256": "dc47ff382341c7ddda21c6eb116755282d8d414404664b9cbe6cde00bec8fee9",
+      "stderr_sha256": "79864ccf1eb65b9fc037de4f5a948235b1c7c3f6dea52278cdcebc6d3e0c61d6",
+      "use": "Final qualification or preparation/cleanup as named."
+    },
+    {
+      "job": "002-zfs-probe",
+      "exit": 1,
+      "seconds": 7.25,
+      "sh_sha256": "813394415aee090799cd808abb549123ea06eb0c16b50418b8b16160910f5a6f",
+      "stdout_sha256": "46e60633582eb1e52922ac0c798557d555648dc8d7fe0f5dc2fbf9e9a45543cf",
+      "stderr_sha256": "48488981c6b3259a5ba749a41bfc988d79d185f0214626fbcd1a5f2e480d99d6",
+      "use": "Failed: fixture modes masked by lab umask; retained, not acceptance."
+    },
+    {
+      "job": "003-ufs-probe",
+      "exit": 1,
+      "seconds": 0.41,
+      "sh_sha256": "5fe85f0c6c1db272dbc90c03a5f61987ba2bd89cdca41c230b23a483f96e2ff8",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "use": "Failed preparation: empty fixture roots remained after preceding failed job; cleanup trap removed them, no UFS qualification."
+    },
+    {
+      "job": "004-other-fs-probe",
+      "exit": 0,
+      "seconds": 0.61,
+      "sh_sha256": "a41ab94e0593e87bd2d04bcfe0117cbb112f64a544b91c5cb328a228ca536c74",
+      "stdout_sha256": "7ecdbf13c6b4cefa3948a3d1c0bcde08936e11c94bcd82cf16e4d52e2df9a677",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "use": "Earlier fixture binary; historical only, superseded by final-source repetition."
+    },
+    {
+      "job": "005-final-zfs",
+      "exit": 0,
+      "seconds": 3.4,
+      "sh_sha256": "63e46ec6da100788a430020e5038c6d8467a363751e9c7ce0cc13af04b0ae988",
+      "stdout_sha256": "b04f5509cec2835f3d6659242bbca2a53236776d49a76cfc6318ea0a35a3c53a",
+      "stderr_sha256": "48488981c6b3259a5ba749a41bfc988d79d185f0214626fbcd1a5f2e480d99d6",
+      "use": "Final qualification or preparation/cleanup as named."
+    },
+    {
+      "job": "006-final-ufs",
+      "exit": 0,
+      "seconds": 2.11,
+      "sh_sha256": "7ed1569a2f0fc5dfae76739fce1acb41e014858299670c0e45ee5d812dde9d41",
+      "stdout_sha256": "103c1122e2794f2b8a648486bb8b1275c1c132218c8d4f36914af773c1bdf739",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "use": "Final qualification or preparation/cleanup as named."
+    },
+    {
+      "job": "007-final-other-fs",
+      "exit": 0,
+      "seconds": 0.53,
+      "sh_sha256": "b57857b6fe745b91032aeb932b7bb9aa88afb357a8b77f40deef30fae14aae58",
+      "stdout_sha256": "89247ef4ef541e2fc699cd80a569cb4d6c9b2c5bead84e4cdb630c99d5b92bba",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "use": "Final qualification or preparation/cleanup as named."
+    },
+    {
+      "job": "008-cleanup",
+      "exit": 0,
+      "seconds": 0.58,
+      "sh_sha256": "8ec73a5aedac41d8c0c91fa191f99059c85d45c01c5ef25235d1f2bf5374446d",
+      "stdout_sha256": "547bb8e31c0a678e8cf51466bc9d62758436c0ead3c3ad858425273bd5967ef0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "use": "Final qualification or preparation/cleanup as named."
+    }
+  ],
+  "failed_fixture_binary_sha256": "f87cdfacf923b09174e3486f4d0606f2f517e51eec0ae052038f4ca567de8f00",
+  "cleanup": {
+    "guest_job": "008-cleanup",
+    "synthetic_files_binaries_C_probe_coverage_package_cache_removed": true,
+    "ufs_tmpfs_nullfs_unmounted_md_detached_images_removed": true,
+    "guest_ephemeral_ssh_authority_removed": true,
+    "qemu_stopped_reaped_and_pid_absent": true,
+    "host_ephemeral_ssh_keys_deleted": true,
+    "baseline_checksum_verified_after_teardown": true
+  },
+  "limitations": [
+    "Partial M2-CONFIG-002 read/change-barrier evidence, not installed OS identity/group inventory or root runtime permission.",
+    "Snapshots close descriptors; custody lifetime, target inode/mount separation, ownership locks and full startup integration remain open.",
+    "No installer/file writes, database/schema/peer/session guard, durable listener or creation/flush/rotation qualification.",
+    "ZFS covers 25 config negatives and 9 substitutions; UFS covers 22 metadata negatives and 8 non-ACL substitutions. Actual remote/union filesystem fixtures are not qualified.",
+    "Shared key-reader ZFS regressions and selected UFS positives refreshed; key ACL-enabled-UFS rejection tests were not repeated.",
+    "Host skips and BSD cross-builds do not qualify custody on FreeBSD arm64/OpenBSD; no AWS, measured AMD64 performance or release/milestone closure claim."
+  ]
+}

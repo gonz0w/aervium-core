@@ -221,6 +221,11 @@ func inspect(o *opened, uid uint32, regular, private bool) bool {
 			return false
 		}
 	}
+	return inspectFS(o, func(a nativeACL) bool { return aclSafe(a, private) })
+}
+
+// The filesystem/ABI reader is shared; each object retains its own ACL policy.
+func inspectFS(o *opened, admitACL func(nativeACL) bool) bool {
 	if syscall.Fstatfs(o.fd, &o.fs) != nil || o.fs.Version != 0x20140518 || o.fs.Flags&mountLocal == 0 || o.fs.Flags&mountUnion != 0 {
 		return false
 	}
@@ -235,7 +240,7 @@ func inspect(o *opened, uid uint32, regular, private bool) bool {
 		o.acl.MaxCount = 254
 		// #nosec G103 -- Audited FreeBSD 15.1 kernel ACL ABI; initialized fixed 4088-byte buffer, native C size/offset and descriptor tests. See M2-key-custody-components.md.
 		_, _, errno := syscall.Syscall(syscall.SYS___ACL_GET_FD, uintptr(o.fd), 4, uintptr(unsafe.Pointer(&o.acl)))
-		return errno == 0 && aclSafe(o.acl, private)
+		return errno == 0 && admitACL(o.acl)
 	default:
 		return false
 	}

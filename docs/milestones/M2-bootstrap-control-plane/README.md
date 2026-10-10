@@ -13,7 +13,9 @@ ownership/reservation integration still require admission. The
 [Core #85](https://github.com/gonz0w/aervium-core/pull/85), merge
 `ae1b3897ac85495a080d229c62f785640d1751bc`. Its
 [portable parser/target component](../../testing/M2-config-components.md) remains
-isolated from an operator interface and native custody. The broader M2
+isolated from an operator interface. The
+[read-only config custody component](../../testing/M2-control-custody-components.md)
+adds native file-profile checks; process identity/group and lifetime guards remain open. The broader M2
 roadmap and release claims retain their separate gates.
 
 - [PRD: operator outcomes and scope](PRD.md)
@@ -23,6 +25,7 @@ roadmap and release claims retain their separate gates.
 - [Checked synthetic format vectors](key-envelope-vectors-v1.json)
 - [Isolated byte components and remaining acceptance](../../testing/M2-secret-format-components.md)
 - [Read-only native key-file component](../../testing/M2-key-custody-components.md)
+- [Read-only native configuration custody](../../testing/M2-control-custody-components.md)
 - [Admitted configuration and target ownership v1](config-target-contract-v1.md)
 - [Canonical synthetic config example](config-target-v1.example.json)
 - [Research and pinned source evidence](../../program/M2-durable-identity-research.md)
@@ -63,8 +66,9 @@ those acceptance items, without waiving them.
    accepted through [Core #83](https://github.com/gonz0w/aervium-core/pull/83), merge
    `6a6234b4ece5fea5cad99d1967bbb77bf9a4fd44`; its receipt does not admit custody
    lifecycle/startup. The admitted configuration has portable parser and lexical
-   separation coverage; implement/qualify native configuration custody, target
-   identities and ownership guards next. Review initial DDL, typed secret
+   separation coverage; the isolated read-only config custody component adds
+   file-profile checks. Implement/qualify installed process/group identity,
+   target identities and lifetime ownership guards next. Review initial DDL, typed secret
    payloads and remaining operator/profile contracts before offline provisioning;
    authenticated backup formats precede backup/restore use. No durable listener starts implicitly.
 4. Add transactions and durable audit admission, then reuse the existing public
