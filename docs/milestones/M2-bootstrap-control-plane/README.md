@@ -24,7 +24,8 @@ inventory/policy/supplied-observation comparisons.
 [Native kernel capture](../../testing/M2-kernel-credential-components.md) adds isolated
 process observations. [Retained source custody](../../testing/M2-registry-custody-components.md)
 adds isolated descriptor lifetimes. The [private bounded helper executor](../../testing/M2-helper-executor-components.md)
-adds synthetic process/cleanup evidence; installed identity/helper admission remains open. The broader M2
+adds synthetic process/cleanup evidence. [Installed helper qualification](../../testing/M2-installed-helper-qualification.md)
+adds actual non-root libc comparison evidence; full live identity admission remains open. The broader M2
 roadmap and release claims retain their separate gates.
 
 - [PRD: operator outcomes and scope](PRD.md)
@@ -41,6 +42,7 @@ roadmap and release claims retain their separate gates.
 - [Isolated native kernel credential capture](../../testing/M2-kernel-credential-components.md)
 - [Retained registry/helper source custody](../../testing/M2-registry-custody-components.md)
 - [Isolated bounded helper executor](../../testing/M2-helper-executor-components.md)
+- [Installed FreeBSD helper qualification](../../testing/M2-installed-helper-qualification.md)
 - [Canonical synthetic config example](config-target-v1.example.json)
 - [Research and pinned source evidence](../../program/M2-durable-identity-research.md)
 - [Accepted entry decision](../../adr/0002-m2-limited-entry.md)

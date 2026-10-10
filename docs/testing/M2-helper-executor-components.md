@@ -75,9 +75,10 @@ the original image checksum verified after teardown.
 
 This is process-mechanics evidence for subsets of M2-ID-003/004 and M2-OPS-001/002.
 It does not qualify installed libc observations or a live identity handle.
-Installed getent/libc/loader hashes, package/build/license/advisory review and
-actual installed registry/libc agreement remain open. Live kernel/source custody
-must be composed around execution and retained through target checks, ownership
+The [installed helper checkpoint](M2-installed-helper-qualification.md) separately
+records executable/libc/libsys/loader hashes, vendor package/build/license/advisory
+evidence and actual installed registry/libc comparisons in the disposable VM.
+Live kernel/source custody must be composed around execution and retained through target checks, ownership
 locks, DB connections and subsequent operations. Multiple independent engines
 are not an admitted product concurrency model; the eventual custody owner must
 own the sole executor and honor every terminal failure/shutdown outcome.
