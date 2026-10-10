@@ -28,6 +28,10 @@ This file is intentionally high level. A milestone receives detailed PRD/EDD/TDD
 
 **Goal:** Durable desired state and reconciled infrastructure operations.
 
+The [M2 planning proposal](../program/M2-planning-brief.md) recommends the design
+sequence and records the still-open M1 gates. M2 has not entered implementation;
+its detailed design and dependency choices require maintainer approval.
+
 **Candidate scope:**
 
 - PostgreSQL state schema conventions.
