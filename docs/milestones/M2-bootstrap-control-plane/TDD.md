@@ -70,6 +70,11 @@ T7 failure/recovery, T8 migration/rollback and T9 budget observations.
 - **M2-KEY-003:** exhaust the encryption reservation counter; inject reservation
   commit ambiguity, entropy/sealing failure, rollback and crash. Never encrypt
   without confirmed capacity; count failed attempts and enforce key limits.
+  The [v1 format candidate](key-envelope-format-v1.md) maps exact grammar,
+  descriptor, context and reservation boundaries. Its
+  [synthetic vectors](key-envelope-vectors-v1.json) establish byte/AEAD evidence
+  only; M2-KEY-001/002/003 remain open. Use isolated failure processes for fatal
+  entropy paths without replacing the production random-nonce generator.
 - **M2-AUTH-001:** pause after ingress verification, revoke/delete/recreate its
   key/user, then admit; stale generation/status/ID cannot authorize a mutation.
 - **M2-AUTH-002:** serialize simultaneous allow/deny policy/trust changes and

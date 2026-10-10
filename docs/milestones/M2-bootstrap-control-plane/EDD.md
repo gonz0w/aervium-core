@@ -113,6 +113,10 @@ versioned associated data: environment/account ID, secret purpose, immutable
 record ID and wrapping-key ID. Copying ciphertext between records/environments
 must reject; malformed/unknown envelopes never trigger a fallback plaintext
 parser. The exact byte encoding and vectors require review before writes.
+The [key-file/envelope v1 candidate](key-envelope-format-v1.md) and
+[checked synthetic vectors](key-envelope-vectors-v1.json) supply this bounded
+admission proposal; their crypto checks do not qualify native custody, typed
+payloads, provisioning or the durable counter below.
 
 Set a conservative maximum of 2^24 encryption attempts per wrapping key,
 below the documented 2^32-message bound. A durable reservation counter counts
