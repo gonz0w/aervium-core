@@ -17,6 +17,7 @@ roadmap and release claims retain their separate gates.
 - [Admitted key-file and envelope v1 specification](key-envelope-format-v1.md)
 - [Checked synthetic format vectors](key-envelope-vectors-v1.json)
 - [Isolated byte components and remaining acceptance](../../testing/M2-secret-format-components.md)
+- [Read-only native key-file component](../../testing/M2-key-custody-components.md)
 - [Research and pinned source evidence](../../program/M2-durable-identity-research.md)
 - [Accepted entry decision](../../adr/0002-m2-limited-entry.md)
 - [Accepted storage/commit decision](../../adr/0003-m2-durable-identity-transactions.md)
