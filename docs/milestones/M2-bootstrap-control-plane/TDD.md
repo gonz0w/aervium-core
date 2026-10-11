@@ -238,6 +238,10 @@ follows from design approval or host scheduling evidence. The
 adds both-role admission/retained barrier, idle and expired-input cases, with
 exact preceding child counts, source-FD release and hook completion checks.
 Active-child/deadline/concurrent completion and other native faults remain open.
+The [native source-edge matrix](../../testing/M2-native-owner-source-edges.md)
+adds actual byte-identical path/inode replacements for all five retained sources
+at construction and every admission/retained guard, with cleanup before restoration
+and no terminal repair afterward. Other source/credential/concurrency faults stay open.
 The
 [observation-plan follow-up](../../testing/M2-local-identity-components.md#observation-plan-boundary-follow-up)
 implements only detached fixed query arguments and single-slot comparison with

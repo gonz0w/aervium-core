@@ -79,6 +79,9 @@ this composition. #106 remains open, with #107 blocked until it is accepted.
 The [cancellation-barrier follow-up](M2-native-owner-cancellation.md) separately
 qualifies cancellation at every admission and retained guard; other fault and
 concurrency acceptance stays open and the original receipt remains historical.
+The [source-edge follow-up](M2-native-owner-source-edges.md) separately covers
+byte-identical replacements of all five fixed paths at construction and each
+admission/retained guard, without claiming independent coverage of every predicate.
 Held config/key, environment/target/session/database guards and first-slice #105
 remain open. Parsed config is detached in this stage; a successful private owner
 cannot authorize peer lookup or a durable command.
