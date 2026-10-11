@@ -39,6 +39,9 @@ helper, descriptor and hook cleanup; other native fault/concurrency gates stay o
 The [source-edge matrix](docs/testing/M2-native-owner-source-edges.md) adds actual
 path/inode replacement rejection at every admission/retained guard for all five
 held sources, with cleanup and terminal rejection after original-path restoration.
+The [source metadata matrix](docs/testing/M2-native-owner-source-metadata.md) adds
+in-place UID/GID/mode rejection at all source/admission/retained barriers, with
+unchanged source inodes/bytes and terminal rejection after metadata restoration.
 The [typed secret reader](docs/testing/M2-typed-payload-reader.md) adds isolated
 authenticated signing/TLS/pagination decoding under the admitted payload v1
 design. The [isolated encoders](docs/testing/M2-typed-payload-encoder.md) add

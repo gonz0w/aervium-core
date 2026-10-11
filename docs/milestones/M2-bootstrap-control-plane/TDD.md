@@ -265,3 +265,8 @@ agent or broad milestone-completion claim follows from this slice.
 No live AWS reference run, credential setup or AWS-specific harness work is
 authorized. Dedicated AMD64 performance remains deferred. M1 release/C1/C2
 gates and personal testing remain open unless separately evidenced and reviewed.
+
+The [native source metadata matrix](../../testing/M2-native-owner-source-metadata.md)
+adds actual in-place UID/GID/mode faults for all five sources at source acquisition
+and every admission/retained guard, with unchanged inode/bytes, cleanup before
+restoration and no terminal repair. Other native fault/concurrency gates stay open.
