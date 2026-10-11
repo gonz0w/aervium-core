@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-package localidentity
+package keycustody
 
 import (
 	"context"
@@ -8,6 +8,8 @@ import (
 	"os/exec"
 	"sync"
 	"time"
+
+	"github.com/gonz0w/aervium-core/internal/localidentity"
 )
 
 var (
@@ -21,7 +23,7 @@ const helperStderrLimit = 4096
 
 // This private engine is not a startup or identity admission API. The future
 // native integration must supply live source AND kernel policy revalidation;
-// a supplied callback or detached Plan is not evidence of either. Keeping this
+// a supplied callback or detached plan is not evidence of either. Keeping this
 // engine private prevents callers from substituting commands or custody checks.
 type helperExecutor struct {
 	mu       sync.Mutex
@@ -36,7 +38,7 @@ func newHelperExecutor(guard func() error) *helperExecutor {
 }
 
 func getentCommand(ctx context.Context, args []string) *exec.Cmd {
-	// Arguments are generated below from privately validated rows. No shell,
+	// Arguments come from the immutable observation plan. No shell,
 	// path search, inherited environment, ExtraFiles or credential override.
 	cmd := exec.CommandContext(ctx, "/usr/bin/getent", args...) // #nosec G204 -- fixed executable and validated inventory arguments.
 	cmd.Dir = "/"
@@ -46,24 +48,24 @@ func getentCommand(ctx context.Context, args []string) *exec.Cmd {
 
 // observe uses the fixed five-second budget. observeWithin permits shorter
 // deterministic component tests, never an operator-configurable deadline.
-func (e *helperExecutor) observe(ctx context.Context, p *Plan) (Observations, error) {
+func (e *helperExecutor) observe(ctx context.Context, p *localidentity.Plan) (localidentity.Observations, error) {
 	return e.observeWithin(ctx, p, helperBudget)
 }
 
-func (e *helperExecutor) observeWithin(ctx context.Context, p *Plan, budget time.Duration) (Observations, error) {
+func (e *helperExecutor) observeWithin(ctx context.Context, p *localidentity.Plan, budget time.Duration) (localidentity.Observations, error) {
 	if e == nil || !e.mu.TryLock() {
-		return Observations{}, errHelper
+		return localidentity.Observations{}, errHelper
 	}
 	defer e.mu.Unlock()
 	if e.unusable {
-		return Observations{}, errHelper
+		return localidentity.Observations{}, errHelper
 	}
 	// Every failed sequence is terminal. In particular an unconfirmed wait must
 	// never release this engine for another attempt while a child may exist.
 	e.unusable = true
 	q, err := p.ObservationQueries()
 	if err != nil || ctx == nil || ctx.Err() != nil || e.guard == nil || e.command == nil || budget <= 0 || budget > helperBudget {
-		return Observations{}, errHelper
+		return localidentity.Observations{}, errHelper
 	}
 	deadline := time.Now().Add(budget)
 	if d, ok := ctx.Deadline(); ok && d.Before(deadline) {
@@ -74,21 +76,21 @@ func (e *helperExecutor) observeWithin(ctx context.Context, p *Plan, budget time
 	remaining := time.Until(deadline)
 	reserve := min(helperCleanupReserve, remaining/4)
 	if reserve <= 0 {
-		return Observations{}, errHelper
+		return localidentity.Observations{}, errHelper
 	}
 	work, cancel := context.WithDeadline(ctx, deadline.Add(-reserve))
 	defer cancel()
-	var o Observations
+	var o localidentity.Observations
 	for j, args := range q {
 		if work.Err() != nil || e.guard() != nil || work.Err() != nil {
-			return Observations{}, errHelper
+			return localidentity.Observations{}, errHelper
 		}
 		b, err := e.execute(work, args, deadline, reserve)
 		if err != nil {
-			return Observations{}, err
+			return localidentity.Observations{}, err
 		}
 		if work.Err() != nil || e.guard() != nil || p.CheckObservation(j, b) != nil || work.Err() != nil {
-			return Observations{}, errHelper
+			return localidentity.Observations{}, errHelper
 		}
 		switch {
 		case j == 0:
@@ -102,7 +104,7 @@ func (e *helperExecutor) observeWithin(ctx context.Context, p *Plan, budget time
 		}
 	}
 	if work.Err() != nil || e.guard() != nil || work.Err() != nil {
-		return Observations{}, errHelper
+		return localidentity.Observations{}, errHelper
 	}
 	e.unusable = false
 	return o, nil
@@ -121,7 +123,7 @@ func (e *helperExecutor) execute(ctx context.Context, args []string, deadline ti
 	if cmd == nil {
 		return nil, errHelper
 	}
-	out := &helperBuffer{limit: MaxBytes, cancel: cancel}
+	out := &helperBuffer{limit: localidentity.MaxBytes, cancel: cancel}
 	diagnostic := &helperBuffer{limit: helperStderrLimit, cancel: cancel}
 	cmd.Stdout, cmd.Stderr = out, diagnostic
 	// WaitDelay closes inherited pipes if the child exits but descendants keep

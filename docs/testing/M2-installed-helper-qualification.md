@@ -66,6 +66,14 @@ package license label does not assign one license to every libc/loader constitue
 needs its own complete notice/manifest review; this checkpoint installs no new
 Go/ports runtime dependency and does not redistribute FreeBSD binaries.
 
+## Relocated candidate
+
+The executor and these opt-in tests now live privately in `internal/keycustody`.
+[Relocation evidence](M2-custody-helper-relocation.md) records the fresh candidate
+under [Core #161](https://github.com/gonz0w/aervium-core/issues/161). Counts and
+package coverage below describe the original October 10 candidate, not the new
+package or a live owner. Historical receipt bytes and failed attempts are retained.
+
 ## Remaining admission
 
 The [dated native receipt](M2-installed-helper-native-receipt-2026-10-10.json)

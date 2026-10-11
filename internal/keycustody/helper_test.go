@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-package localidentity
+package keycustody
 
 import (
 	"bytes"
@@ -15,6 +15,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/gonz0w/aervium-core/internal/localidentity"
 )
 
 // The test binary substitutes for getent only through this private fixture.
@@ -48,7 +50,7 @@ func assertHelperReaped(t *testing.T, commands []*exec.Cmd) {
 	}
 }
 
-func assertEmptyHelperResult(t *testing.T, o Observations) {
+func assertEmptyHelperResult(t *testing.T, o localidentity.Observations) {
 	t.Helper()
 	if o.Passwd != nil || o.Group != nil {
 		t.Fatal("partial enumeration escaped")
@@ -66,7 +68,7 @@ func TestHelperCommandProfile(t *testing.T) {
 		cmd.Dir != "/" || !reflect.DeepEqual(cmd.Env, []string{"LC_ALL=C"}) || cmd.Stdin != nil || cmd.ExtraFiles != nil || cmd.SysProcAttr != nil {
 		t.Fatal("child profile differs from admitted contract")
 	}
-	if helperBudget != 5*time.Second || helperStderrLimit != 4096 || MaxBytes != 1048576 {
+	if helperBudget != 5*time.Second || helperStderrLimit != 4096 || localidentity.MaxBytes != 1048576 {
 		t.Fatal("admission bounds changed")
 	}
 }
@@ -145,7 +147,7 @@ func TestHelperGuardBarriers(t *testing.T) {
 }
 
 func TestHelperBounds(t *testing.T) {
-	for _, limit := range []int{MaxBytes, helperStderrLimit} {
+	for _, limit := range []int{localidentity.MaxBytes, helperStderrLimit} {
 		canceled := false
 		b := &helperBuffer{limit: limit, cancel: func() { canceled = true }}
 		if n, err := b.Write(bytes.Repeat([]byte{'x'}, limit)); n != limit || err != nil || canceled {
@@ -162,7 +164,7 @@ func TestHelperBounds(t *testing.T) {
 	// grammar validation remains a separate mandatory step in observe.
 	e, commands, _ := helperFixture(t, "stdout-exact")
 	b, err := e.execute(context.Background(), []string{"passwd"}, time.Now().Add(helperBudget), helperCleanupReserve)
-	if err != nil || len(b) != MaxBytes || e.pending != nil {
+	if err != nil || len(b) != localidentity.MaxBytes || e.pending != nil {
 		t.Fatal("exact stdout capture failed")
 	}
 	assertHelperReaped(t, *commands)
@@ -215,7 +217,7 @@ func TestHelperInvalidAndSpawnFailure(t *testing.T) {
 			case "nil-plan":
 				p = nil
 			case "zero-plan":
-				p = &Plan{}
+				p = &localidentity.Plan{}
 			case "nil-guard":
 				e.guard = nil
 			case "nil-command":
@@ -294,7 +296,7 @@ func TestHelperConcurrentSequence(t *testing.T) {
 func TestHelperInheritedPipeShutdown(t *testing.T) {
 	for _, mode := range []string{"held-pipe", "held-pipe-nonzero"} {
 		t.Run(mode, func(t *testing.T) {
-			e, commands, _ := helperFixture(t, "held-pipe")
+			e, commands, _ := helperFixture(t, mode)
 			makeCommand := e.command
 			pidPath := t.TempDir() + "/synthetic-pipe-owner.pid"
 			e.command = func(ctx context.Context, args []string) *exec.Cmd {
@@ -332,6 +334,10 @@ func TestHelperInheritedPipeShutdown(t *testing.T) {
 			}
 			assertEmptyHelperResult(t, o)
 			assertHelperReaped(t, *commands)
+			if (mode == "held-pipe" && !(*commands)[0].ProcessState.Success()) ||
+				(mode == "held-pipe-nonzero" && (*commands)[0].ProcessState.ExitCode() != 17) {
+				t.Fatal("inherited-pipe fixture used the wrong child exit")
+			}
 			if _, err := e.observe(context.Background(), fixturePlan(t)); err != errHelper || len(*commands) != 1 {
 				t.Fatal("pipe failure engine reused")
 			}
@@ -423,10 +429,10 @@ func TestHelperChild(t *testing.T) {
 		_, _ = os.Stderr.Write(bytes.Repeat([]byte{'x'}, helperStderrLimit+1))
 		time.Sleep(time.Second)
 	case "stdout-over":
-		_, _ = os.Stdout.Write(bytes.Repeat([]byte{'x'}, MaxBytes+1))
+		_, _ = os.Stdout.Write(bytes.Repeat([]byte{'x'}, localidentity.MaxBytes+1))
 		time.Sleep(time.Second)
 	case "stdout-exact":
-		out = bytes.Repeat([]byte{'x'}, MaxBytes)
+		out = bytes.Repeat([]byte{'x'}, localidentity.MaxBytes)
 	case "nonzero":
 		os.Exit(17)
 	case "signal":

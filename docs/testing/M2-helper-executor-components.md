@@ -2,8 +2,8 @@
 
 Tracks [Core #98](https://github.com/gonz0w/aervium-core/issues/98) under the
 [admitted local identity v1 contract](../milestones/M2-bootstrap-control-plane/local-identity-contract-v1.md).
-The private `internal/localidentity` engine constructs the two enumerations,
-six UID/name queries and ten GID/name queries directly from a validated plan.
+The private `internal/keycustody` engine obtains the two enumerations,
+six UID/name queries and ten GID/name queries from the immutable validated `localidentity` plan.
 No command, role, account name, path or timeout option is exposed. Its fixed
 command constructor selects `/usr/bin/getent`, working directory `/`, nil stdin,
 exactly `LC_ALL=C`, no extra descriptors and no credential override.
@@ -61,7 +61,8 @@ bounded stream writers. The serial synthetic child bypasses the race runtime's
 one-second atexit delay so it can exercise the actual fixed dependency budget;
 no synthetic-child or native race-instrumentation claim is made. Focused work
 precedes one complete security-sensitive Go checkpoint plus foundation checks.
-The thirteen existing Core fuzz targets remain unchanged.
+The original checkpoint had thirteen Core fuzz targets; the current inventory
+has fourteen. This relocation changes none.
 
 The first native suite attempt, concurrent with host fuzzing, failed intermittent
 execution/deadline/cleanup assertions. The unchanged binary passed the complete
@@ -70,6 +71,17 @@ exits). Both attempts are retained; scheduling contention is suspected but not
 established, and no deployment availability under load is qualified. The VM,
 children, fixtures, package cache and ephemeral SSH authority were removed and
 the original image checksum verified after teardown.
+
+## Custody-side relocation
+
+[Core #161](https://github.com/gonz0w/aervium-core/issues/161) relocates the private
+engine and native/installed tests under the approved lifetime-owner refinement.
+[New candidate evidence](M2-custody-helper-relocation.md) is separate from the
+original receipt. The historical inherited-pipe test named zero and nonzero exits
+but selected the zero-exit fixture for both; those historical passes do not prove
+the nonzero masking assertion. The relocated test selects each intended fixture
+and explicitly verifies zero success versus exit 17 before checking no reuse.
+The executor's production cleanup classification is unchanged.
 
 ## Remaining admission
 
