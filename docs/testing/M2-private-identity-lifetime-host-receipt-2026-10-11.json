@@ -1,0 +1,179 @@
+{
+  "date": "2026-10-11",
+  "status": "Scoped host scheduling evidence; maintainer review required; no native owner/runtime admission",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/165",
+  "base_revision": "d2de2ed9eaeb302d8cf761bcf13738e560533f68",
+  "source_binding": "Exact source hashes for final host test inputs. Documentation and receipt edits do not change compiled inputs; required PR CI is verified separately at its signed head.",
+  "source_sha256": {
+    ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+    "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
+    "internal/durableconfig/config.go": "e6cbfc174e8b57fbdb731d2bd0262ed517578a13f3c9f0cd22f39055142d163e",
+    "internal/durableconfig/config_test.go": "e7eec2d8bcab97e345584b06040d07987b84eb90f70fe6b12f07f478c906f94d",
+    "internal/durableconfig/targets.go": "49a361f22ab1c07e948db85dcff625a8cdc90ae2e2e361069657441561311d43",
+    "internal/keycustody/config_freebsd_amd64.go": "ec09e2601252009d9f4539a8b1de0238a630ae72bbf434b95817e9585bd960a7",
+    "internal/keycustody/config_freebsd_amd64_test.go": "6538d565ea73efb5009d4a4ac6dbeae0c4d7d9646517dee1b635546c7efcf37e",
+    "internal/keycustody/config_unsupported_test.go": "f2c23fdab82614c4cfe57cfdfac61e1b1e4775f2ae7a749c0b4d4da11ddf575d",
+    "internal/keycustody/helper.go": "7f56ad5824a2ae1970b94b119f94c4f703ecbba0a30ce08cf8846f2593e44031",
+    "internal/keycustody/helper_fixture_test.go": "42f25bfc64f3dff242b7903e89092a3c9555ad24b96a2b5b5dd0c3f33f1f3d96",
+    "internal/keycustody/helper_freebsd_amd64_test.go": "41f1864054edfffa911c656d3b6ac228006a5f4b95666f69045b76a618fe4857",
+    "internal/keycustody/helper_test.go": "de5e17286adf36fe055d3c292b7d0dc295458d10c3a6334b832659c92cfcdf9d",
+    "internal/keycustody/identity_lifetime.go": "d73cc0ac32d34caefaf77a3a4a41e75f2dc24fb2c30d565f6b26824b1e38d039",
+    "internal/keycustody/identity_lifetime_test.go": "a18a94fe2f3a707fcc3e6dbdd7defa27e335f8b588f67586882e1ffaa14f52a6",
+    "internal/keycustody/installed_freebsd_amd64_test.go": "67958e92cdac9bb1e57a8e2bdbf00ef2dc48099593eaf4e88cb66eafec459966",
+    "internal/keycustody/path.go": "9dc6955ff58dfbfd267f974cd306ee367973d3a75809b33c97c0a6129109167e",
+    "internal/keycustody/path_test.go": "29c6212c71f3e4c329aece588df77e74d507202ecccedd12689828696c090153",
+    "internal/keycustody/read_freebsd_amd64.go": "9339bc769332cc451907bd63c5ec41160ac8ef29d84fa931217b0a9cae208a71",
+    "internal/keycustody/read_freebsd_amd64_test.go": "78c1913333d587f46162d1ada4980610f1d68fb323f96cc2b99b418e820fb46d",
+    "internal/keycustody/registry.go": "64a10d2fb3cfef6873cc6be43bff3759fcbf0103f4ee35ae3bf0135e9f9d9f4e",
+    "internal/keycustody/registry_cleanup_freebsd_amd64_test.go": "ef3d8131332af6c5c6580258040699ed98455ddfda3dfbe497d2734f22666d7d",
+    "internal/keycustody/registry_freebsd_amd64.go": "9f2c3afb21b133df6a2af174049dfcf215db80188505e67b8b4b76e9b2a9a747",
+    "internal/keycustody/registry_freebsd_amd64_test.go": "bf0728be84f5dbd2717fd456a5d723ee7885d3b705707e29e604ccb791a644aa",
+    "internal/keycustody/registry_unsupported.go": "ee0ee541de6328dccbe29b2843a3f7335e574ee6861b786e11e6cecd45b7296e",
+    "internal/keycustody/registry_unsupported_test.go": "a1c16a4031ef273abf291464a918cb0cd6698c1b61e58ce00d367274c778acd2",
+    "internal/keycustody/unsupported.go": "5ce2d26af37b5c15eb160a487c7f1decab6886a2161598531988cbbe38682a5c",
+    "internal/keycustody/unsupported_test.go": "bacfd2ce8d2eb2649b3cbba49b66e041f2b2daee9009b09692307443fbf04f9a",
+    "internal/localidentity/capture.go": "9b17d6d95341a704642b281be08b0ad8f9215cc587947da2d8d6a6701593a00d",
+    "internal/localidentity/capture_freebsd_amd64.go": "b43bad0bcca9b90e0384760302b657a3316ab521eaa784f0220b53d2dbf82f82",
+    "internal/localidentity/capture_freebsd_amd64_test.go": "906f4b988021dcfd61d4c6200dcf14ca293fc1c4c124fca46ff7732d0adf43f5",
+    "internal/localidentity/capture_test.go": "a56f5a87025570399cf18009f36267cd4fab4a04a0830184175d4596863b4de6",
+    "internal/localidentity/capture_unsupported.go": "2a400a09ff7ee141efc186c141e9dee02f5c826e57c851ef1b5fe648ff52c71b",
+    "internal/localidentity/capture_unsupported_test.go": "0f072e54f2ea5bd1adef2cecebadfb4df6a8b00006b83e73a5ecdd06b41c619c",
+    "internal/localidentity/fuzz_test.go": "5707135577e8d3f973a99166b464ba222c62b1566843ace15ac157fd8bdb7957",
+    "internal/localidentity/inventory.go": "a759b728630b5ec2b8f0698af4e28695a5a7d1a690e061b0c5fab454c4fc23b3",
+    "internal/localidentity/inventory_test.go": "36f3e3ad7ed51adb8e0b12b7fbb6b7d03502bfae1d35d1a6c169b1cd4bf44ca0",
+    "internal/localidentity/observation_plan_test.go": "550d3740031e63fb1e8ebe0c601de9e73a22b3cfc96f216479d0347be843b7a3",
+    "internal/localidentity/observations.go": "9bdf142e459d75d35a5267dd576081880e6ddf1e299b7b7199e101516792625c",
+    "internal/localidentity/observations_test.go": "b00cdceb1c28e94e495261b60b9127b409a690583cf4a11321a2d9e8bdae0185",
+    "internal/localidentity/policy.go": "35a6e781bdcb7f939503c87c94d0cbac15610de891e88b1337c12b05e036be44",
+    "internal/localidentity/policy_test.go": "b94e49524443265e6b40427edfa0d402b5636d1fef5055a15abeaf010cd89186",
+    "internal/secretformat/envelope.go": "225c111ce0196770536f3adff3dff3cb380b268e7a85c8f868c8e743a75f09f4",
+    "internal/secretformat/envelope_test.go": "96dd34b69eded7581299723e9afe4e6a1fd80086ca42489e119f566215ce2473",
+    "internal/secretformat/keyring.go": "8b7e4c46fbc34a5e3d75493547f3b3fb2e706c79c897f264778c75e9563d4af3",
+    "internal/secretformat/keyring_test.go": "9ad84d17ae7ce1464e05b5b541566b52f8b1f767d7c689ae4c797941dd28cee5",
+    "internal/secretformat/payload.go": "767bf52e6f7bf59ab0266a9004055a6a9d263fae80652daaebf98cb827ef1530",
+    "internal/secretformat/payload_encode_test.go": "bed72d9c7b2a313a577673aeb9ec75d92190234847c2b32e74c73f40448b26a1",
+    "internal/secretformat/payload_test.go": "9d4592c8dae8a89d017e339708a2e3c4016ec8e305cf57c1e70634d414493e64",
+    "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
+    "tools/go-checks.sh": "701e94cd94da37d10f421f39d078c521c1edbddf0392bbf296d36f99350022df",
+    "tools/go.sh": "11b69bf04c645f555837403f6b0eb2c0c684f832ed7a962ecee9e9ed86860753"
+  },
+  "platform": {
+    "os": "Darwin",
+    "release": "27.0.0",
+    "arch": "arm64",
+    "go": "go1.27.2",
+    "goos": "darwin",
+    "goarch": "arm64",
+    "native_freebsd_execution": false
+  },
+  "focused": {
+    "command": "sh tools/go.sh test ./internal/keycustody -run ^TestIdentityLifetime -count=1 -timeout=45s -coverprofile=<private-audit>/lifetime.cover -json",
+    "top_level_tests": 10,
+    "named_passes": [
+      "TestIdentityLifetimeInvalid",
+      "TestIdentityLifetimeCopiesAndOverlap",
+      "TestIdentityLifetimeCloseBeforeCompletion/live-false",
+      "TestIdentityLifetimeCloseBeforeCompletion/live-true",
+      "TestIdentityLifetimeCloseBeforeCompletion",
+      "TestIdentityLifetimeCallerCancellation/live-false/busy-false",
+      "TestIdentityLifetimeCallerCancellation/live-false/busy-true",
+      "TestIdentityLifetimeCallerCancellation/live-true/busy-false",
+      "TestIdentityLifetimeCallerCancellation/live-true/busy-true",
+      "TestIdentityLifetimeCallerCancellation",
+      "TestIdentityLifetimeSynchronizesRunningHook",
+      "TestIdentityLifetimeFailureAndStickyShutdown/construction",
+      "TestIdentityLifetimeFailureAndStickyShutdown/release",
+      "TestIdentityLifetimeFailureAndStickyShutdown/helper-uncertain",
+      "TestIdentityLifetimeFailureAndStickyShutdown/wrapped-helper-uncertain",
+      "TestIdentityLifetimeFailureAndStickyShutdown/source-uncertain",
+      "TestIdentityLifetimeFailureAndStickyShutdown",
+      "TestIdentityLifetimeConcurrentTermination",
+      "TestIdentityLifetimeHelperBudgetSeparation",
+      "TestIdentityLifetimeCancelsRealChildBeforeRelease",
+      "TestIdentityLifetimeRetainsUnconfirmedHelper"
+    ],
+    "failures": [],
+    "skips": [],
+    "coverage": {
+      "file": "internal/keycustody/identity_lifetime.go",
+      "covered_statements": 76,
+      "selected_statements": 76,
+      "scope": "Selected host scheduler statements only; no branch/native/integration coverage claim"
+    },
+    "fixture_children": {
+      "successful_observation_sequence": 18,
+      "confirmed_close_cancellation": 1,
+      "initially_unconfirmed_then_separately_drained": 1,
+      "all_final_exits_reaped": true,
+      "installed_getent": false,
+      "scope": "One focused run of new lifecycle tests only; exclude repeats and older helper tests"
+    }
+  },
+  "race": {
+    "command": "sh tools/go.sh test -race ./internal/keycustody ./internal/localidentity -count=1 -timeout=60s -json",
+    "named_pass_count": 377,
+    "packages": [
+      {
+        "name": "github.com/gonz0w/aervium-core/internal/localidentity",
+        "elapsed_seconds": 1.184
+      },
+      {
+        "name": "github.com/gonz0w/aervium-core/internal/keycustody",
+        "elapsed_seconds": 8.858
+      }
+    ],
+    "skips": [
+      {
+        "package": "github.com/gonz0w/aervium-core/internal/keycustody",
+        "test": "TestHelperChild"
+      }
+    ],
+    "failures": [],
+    "scope": "Host-selected parent scheduling/engine and pure identity files; synthetic child exits bypass race shutdown delay. No native code or fixture-child race claim."
+  },
+  "required_analysis": {
+    "command": "sh tools/go-checks.sh",
+    "result": "pass",
+    "scope": "Format, module verification, host vet/build/staticcheck/govulncheck/gosec and FreeBSD/amd64 keycustody/localidentity analysis; cross-analysis is not native execution",
+    "vulnerability_scans": "No vulnerabilities found for both selections"
+  },
+  "foundation": {
+    "command": "make check lint test secrets",
+    "result": "pass",
+    "regression_tests": 68,
+    "scope": "Repository links/pins/license checks, ShellCheck, Actionlint, foundation regressions and redacted secret scan"
+  },
+  "preserved_attempts": [
+    {
+      "result": "fail",
+      "reason": "Initial vet found test context cancel not used on all exit paths; explicit deferred cancellation added."
+    },
+    {
+      "result": "incomplete",
+      "reason": "Public vulnerability database DNS unavailable in restricted execution; final full analysis rerun with network access passed."
+    },
+    {
+      "result": "fail",
+      "reason": "Initial foundation link check ran before host receipt generation completed (generator incorrectly expected root go.sum). Receipt generation corrected; final foundation checks recorded separately."
+    }
+  ],
+  "audit_sha256": {
+    "focused.jsonl": "8527a37ecbd7fc3697d0be9ea404e71fdd586de3193793c2316a35a391369204",
+    "race.jsonl": "b3fcd6d3604b863c362d8101ccd30990f8a11f46170a7c94dc921fad9eb60fa5",
+    "lifetime.cover": "8c825aab3391fe5ff4ceadee2ecc84d37d496198e43c6d4b8ca1da8a3de1e07a",
+    "go-checks.log": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549",
+    "foundation.log": "12f95245c5cee997bd62e1ce85804b486649521009aec923e992162ea13d5d06"
+  },
+  "remaining_gates": {
+    "native_owner": "https://github.com/gonz0w/aervium-core/issues/106",
+    "held_config_key": "https://github.com/gonz0w/aervium-core/issues/107",
+    "first_slice": "https://github.com/gonz0w/aervium-core/issues/105",
+    "limitations": [
+      "No native writer/migrator constructor or identity proof",
+      "No process-wide retention root for failed unpublished or terminal resources",
+      "No product call site, config/key/target/lock/database/runtime integration",
+      "Historical native receipts not refreshed",
+      "AWS reference and measured AMD64 performance deferred"
+    ]
+  }
+}
