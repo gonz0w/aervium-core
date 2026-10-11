@@ -54,6 +54,9 @@ with actual capture, positive installed queries and confirmed source cleanup.
 The [zero-exit observation matrix](docs/testing/M2-native-owner-observations.md)
 adds both-role stale/truncated synthetic output rejection at all eighteen slots,
 with confirmed installed baseline lookups and native owner cleanup.
+The [helper execution-failure matrix](docs/testing/M2-native-owner-execution.md)
+adds both-role failed-start, exit, signal, stderr and output-cap rejection at all
+eighteen slots, with actual installed prefixes and confirmed terminal cleanup.
 The [typed secret reader](docs/testing/M2-typed-payload-reader.md) adds isolated
 authenticated signing/TLS/pagination decoding under the admitted payload v1
 design. The [isolated encoders](docs/testing/M2-typed-payload-encoder.md) add

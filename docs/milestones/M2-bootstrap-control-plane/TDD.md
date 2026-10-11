@@ -295,3 +295,10 @@ M2-ID-003 stale/truncated rejection at every slot through successful synthetic
 wrappers, with actual native capture/sources/installed baseline lookups and
 M2-ID-004 / M2-OPS-001/002 cleanup. No installed getent misbehavior claim or
 closure of full #106/#107/#105 acceptance.
+
+The [native helper execution matrix](../../testing/M2-native-owner-execution.md), tracked in
+[Core #183](https://github.com/gonz0w/aervium-core/issues/183), adds failed start,
+nonzero exit, SIGKILL, stderr and both output-cap failures at every slot for both
+roles. Actual native owner custody, installed prefixes and confirmed terminal
+cleanup qualify this bounded outcome; uncertain process/reader/pipe cleanup and
+active-child/deadline/concurrency completion acceptance remain open.

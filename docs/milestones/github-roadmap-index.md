@@ -387,3 +387,8 @@ The bounded [zero-exit observation slice (Core #181)](https://github.com/gonz0w/
 adds successful stale/truncated synthetic output rejection through the native owner;
 [exact candidate evidence](../testing/M2-native-owner-observations.md) remains in Git.
 Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
+
+The bounded [helper execution slice (Core #183)](https://github.com/gonz0w/aervium-core/issues/183)
+adds six synthetic execution failures at all eighteen slots through the native owner;
+[exact candidate evidence](../testing/M2-native-owner-execution.md) remains in Git.
+Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
