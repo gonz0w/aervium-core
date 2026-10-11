@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //go:build freebsd && amd64
 
-package localidentity
+package keycustody
 
 import (
 	"context"
@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/gonz0w/aervium-core/internal/durableconfig"
+	"github.com/gonz0w/aervium-core/internal/localidentity"
 )
 
 // These opt-in tests inspect installed public registries only in the disposable
@@ -71,9 +72,9 @@ func TestInstalledHelperChild(t *testing.T) {
 		files[j] = f
 		defer f.Close()
 	}
-	i, err := Read(files[0], files[1], files[2])
+	i, err := localidentity.Read(files[0], files[1], files[2])
 	if mode == "nss" {
-		if i != nil || err != ErrIdentity {
+		if i != nil || err != localidentity.ErrIdentity {
 			t.Fatal("installed unsafe NSS admitted")
 		}
 		syscall.Exit(0) // No executor/child is created for rejected registry syntax.
@@ -95,7 +96,7 @@ func TestInstalledHelperChild(t *testing.T) {
 	if err != nil {
 		t.Fatal("installed fixture policy rejected")
 	}
-	before, err := CaptureCredentials()
+	before, err := localidentity.CaptureCredentials()
 	if err != nil {
 		t.Fatal("installed fixture credentials unavailable")
 	}
@@ -108,7 +109,7 @@ func TestInstalledHelperChild(t *testing.T) {
 	barriers := 0
 	e := newHelperExecutor(func() error {
 		barriers++
-		current, err := CaptureCredentials()
+		current, err := localidentity.CaptureCredentials()
 		if err != nil {
 			return err
 		}

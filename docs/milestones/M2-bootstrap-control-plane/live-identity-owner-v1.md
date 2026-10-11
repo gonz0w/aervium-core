@@ -17,8 +17,8 @@ receipts remain authoritative.
 ## Ownership and package boundary
 
 `internal/keycustody` already imports `internal/localidentity` for immutable
-inventory/policy comparisons. The private helper engine is currently in
-`localidentity`, where it cannot import the retained source owner without a
+inventory/policy comparisons. The original private helper engine lived in
+`localidentity`, where it could not import the retained source owner without a
 cycle. Exposing a general runner with a caller-supplied guard would leave native
 custody unproven. Move the fixed executor into `keycustody`, next to the private
 native owner and its descriptor state. Do not add a general process package,
@@ -35,12 +35,13 @@ returned query slices cannot affect the plan or later queries.
 
 The [observation-plan component](../../testing/M2-local-identity-components.md#observation-plan-boundary-follow-up),
 tracked in [Core #159](https://github.com/gonz0w/aervium-core/issues/159), implements
-these two pure methods. The executor remains private in its original package;
-relocation, the native owner and lifetime/config/key integration remain open.
+these two pure methods. The executor relocation is tracked in [Core #161](https://github.com/gonz0w/aervium-core/issues/161)
+and [its scoped evidence](../../testing/M2-custody-helper-relocation.md). It stays
+private in `keycustody`; the native owner and lifetime/config/key integration remain open.
 
 The relocated executor retains its private command factory, cap/deadline/cleanup
-semantics and slot-by-slot rejection. Its guard is constructed inside the native
-owner from actual held sources and actual kernel capture; it is never an
+semantics and slot-by-slot rejection. The future native owner constructs its
+guard from actual held sources and actual kernel capture; it is never an
 exported callback or caller-supplied proof. Fixture command/barrier substitutions
 stay unexported in tests. Refresh relevant executor/native evidence after the
 move; old successful receipts cannot qualify the changed package/candidate.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //go:build freebsd && amd64
 
-package localidentity
+package keycustody
 
 import (
 	"context"
@@ -10,6 +10,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/gonz0w/aervium-core/internal/localidentity"
 )
 
 func TestNativeHelperRoles(t *testing.T) {
@@ -44,7 +46,7 @@ func TestNativeHelperRoles(t *testing.T) {
 	e, commands, _ := helperFixture(t, "positive")
 	p := fixturePlan(t)
 	e.guard = func() error {
-		c, err := CaptureCredentials()
+		c, err := localidentity.CaptureCredentials()
 		if err != nil {
 			return err
 		}
@@ -61,7 +63,7 @@ func TestNativeHelperRoleChild(t *testing.T) {
 	}
 	role := os.Args[len(os.Args)-1]
 	p := fixturePlan(t)
-	before, err := CaptureCredentials()
+	before, err := localidentity.CaptureCredentials()
 	if err != nil {
 		syscall.Exit(101)
 	}
@@ -76,7 +78,7 @@ func TestNativeHelperRoleChild(t *testing.T) {
 	}
 	e, commands, _ := helperFixture(t, "positive")
 	e.guard = func() error {
-		current, err := CaptureCredentials()
+		current, err := localidentity.CaptureCredentials()
 		if err != nil {
 			return err
 		}

@@ -113,8 +113,9 @@ The [private identity owner refinement](live-identity-owner-v1.md), reviewed und
 `4b704fd4280a39613b04d01288544e796f195a6e`. It locates the future private executor
 beside native source custody and retains pure lookup comparisons in
 `localidentity`. The [observation-plan boundary](../../testing/M2-local-identity-components.md#observation-plan-boundary-follow-up)
-implements those pure methods under #159; executor relocation/native lifetime
-admission remain open. The first isolated owner supplies no live config/key/action
+implements those pure methods under #159. The [private executor relocation](../../testing/M2-custody-helper-relocation.md),
+tracked under #161, supplies separate component evidence in `keycustody`; native
+lifetime admission remains open. The first isolated owner supplies no live config/key/action
 authority; #107 and target/lock/database integration remain separate.
 
 The implementation's exact schema/envelope/config version manifest must be
