@@ -382,3 +382,8 @@ The bounded [native credential admission slice (Core #179)](https://github.com/g
 adds initial bad-credential rejection through the private owner;
 [exact candidate evidence](../testing/M2-native-owner-credentials.md) remains in Git.
 Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
+
+The bounded [zero-exit observation slice (Core #181)](https://github.com/gonz0w/aervium-core/issues/181)
+adds successful stale/truncated synthetic output rejection through the native owner;
+[exact candidate evidence](../testing/M2-native-owner-observations.md) remains in Git.
+Live status and dependencies remain in GitHub; broad #106 acceptance stays open.

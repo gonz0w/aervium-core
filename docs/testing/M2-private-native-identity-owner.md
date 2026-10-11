@@ -112,3 +112,9 @@ The [native credential matrix](M2-native-owner-credentials.md), tracked in
 UID/GID/group/root/taint rejection and both-role positives through the composed
 owner. Later credential changes, helper failures and complete #106 acceptance
 remain open; runtime triplet mismatches also carry actual taint.
+
+The [zero-exit observation matrix](M2-native-owner-observations.md), tracked in
+[Core #181](https://github.com/gonz0w/aervium-core/issues/181), adds stale/truncated
+synthetic output rejection at all eighteen slots, with actual installed baseline
+and prefix lookups, successful wrappers and native source/lifetime cleanup.
+Full helper/concurrency and #106 acceptance remain open.

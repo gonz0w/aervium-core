@@ -51,6 +51,9 @@ with unchanged leaf inodes/bytes and terminal rejection after restoration.
 The [native credential matrix](docs/testing/M2-native-owner-credentials.md) adds
 both-role initial UID/GID/group/root/taint rejection before the first helper,
 with actual capture, positive installed queries and confirmed source cleanup.
+The [zero-exit observation matrix](docs/testing/M2-native-owner-observations.md)
+adds both-role stale/truncated synthetic output rejection at all eighteen slots,
+with confirmed installed baseline lookups and native owner cleanup.
 The [typed secret reader](docs/testing/M2-typed-payload-reader.md) adds isolated
 authenticated signing/TLS/pagination decoding under the admitted payload v1
 design. The [isolated encoders](docs/testing/M2-typed-payload-encoder.md) add

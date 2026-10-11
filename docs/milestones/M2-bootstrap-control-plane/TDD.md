@@ -288,3 +288,10 @@ tracked in [Core #179](https://github.com/gonz0w/aervium-core/issues/179), adds
 actual both-role initial UID/GID/group/root/taint rejection before helpers and
 confirmed source/lifetime cleanup. Runtime triplet faults also set taint; no
 independent predicate claim or closure of full #106/#107/#105 acceptance.
+
+The [zero-exit observation matrix](../../testing/M2-native-owner-observations.md),
+tracked in [Core #181](https://github.com/gonz0w/aervium-core/issues/181), adds
+M2-ID-003 stale/truncated rejection at every slot through successful synthetic
+wrappers, with actual native capture/sources/installed baseline lookups and
+M2-ID-004 / M2-OPS-001/002 cleanup. No installed getent misbehavior claim or
+closure of full #106/#107/#105 acceptance.
