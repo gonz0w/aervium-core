@@ -216,11 +216,13 @@ compromise or an atomic snapshot of an actively edited registry.
 
 ## Qualification before product use
 
-The [private lifetime-owner refinement](live-identity-owner-v1.md) is proposed
-under [Core #157](https://github.com/gonz0w/aervium-core/issues/157), a bounded
-review outcome under implementation gate #106. It resolves package ownership,
-terminal cleanup and the #107 retained-config/key composition boundary. This
-proposal changes no admission or evidence claim until reviewed and implemented.
+The [private lifetime-owner refinement](live-identity-owner-v1.md) was admitted
+through [Core #158](https://github.com/gonz0w/aervium-core/pull/158), merge
+`4b704fd4280a39613b04d01288544e796f195a6e`, under implementation gate #106.
+It resolves package ownership, terminal cleanup and the #107 retained-config/key
+composition boundary. Its pure observation-plan methods have
+[isolated component coverage](../../testing/M2-local-identity-components.md#observation-plan-boundary-follow-up);
+native owner implementation and qualification remain open.
 
 | Planned case | Required evidence |
 | --- | --- |
