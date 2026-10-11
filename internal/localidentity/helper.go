@@ -6,7 +6,6 @@ import (
 	"errors"
 	"io"
 	"os/exec"
-	"strconv"
 	"sync"
 	"time"
 )
@@ -45,23 +44,6 @@ func getentCommand(ctx context.Context, args []string) *exec.Cmd {
 	return cmd
 }
 
-func (p *Plan) helperQueries() ([18][]string, error) {
-	var q [18][]string
-	if !p.valid() {
-		return q, errHelper
-	}
-	q[0], q[1] = []string{"passwd"}, []string{"group"}
-	for j, a := range p.accounts {
-		q[2+j*2] = []string{"passwd", strconv.FormatUint(uint64(a.uid), 10)}
-		q[3+j*2] = []string{"passwd", a.name}
-	}
-	for j, g := range p.groups {
-		q[8+j*2] = []string{"group", strconv.FormatUint(uint64(g.gid), 10)}
-		q[9+j*2] = []string{"group", g.name}
-	}
-	return q, nil
-}
-
 // observe uses the fixed five-second budget. observeWithin permits shorter
 // deterministic component tests, never an operator-configurable deadline.
 func (e *helperExecutor) observe(ctx context.Context, p *Plan) (Observations, error) {
@@ -79,7 +61,7 @@ func (e *helperExecutor) observeWithin(ctx context.Context, p *Plan, budget time
 	// Every failed sequence is terminal. In particular an unconfirmed wait must
 	// never release this engine for another attempt while a child may exist.
 	e.unusable = true
-	q, err := p.helperQueries()
+	q, err := p.ObservationQueries()
 	if err != nil || ctx == nil || ctx.Err() != nil || e.guard == nil || e.command == nil || budget <= 0 || budget > helperBudget {
 		return Observations{}, errHelper
 	}
@@ -105,7 +87,7 @@ func (e *helperExecutor) observeWithin(ctx context.Context, p *Plan, budget time
 		if err != nil {
 			return Observations{}, err
 		}
-		if work.Err() != nil || e.guard() != nil || p.checkObservation(j, b) != nil || work.Err() != nil {
+		if work.Err() != nil || e.guard() != nil || p.CheckObservation(j, b) != nil || work.Err() != nil {
 			return Observations{}, errHelper
 		}
 		switch {

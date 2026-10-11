@@ -40,7 +40,7 @@ roadmap and release claims retain their separate gates.
 - [Read-only native configuration custody](../../testing/M2-control-custody-components.md)
 - [Admitted configuration and target ownership v1](config-target-contract-v1.md)
 - [Admitted local identity and group v1 refinement](local-identity-contract-v1.md)
-- [Proposed private live identity lifetime owner](live-identity-owner-v1.md)
+- [Admitted private live identity lifetime owner refinement](live-identity-owner-v1.md)
 - [Isolated portable local identity components](../../testing/M2-local-identity-components.md)
 - [Isolated native kernel credential capture](../../testing/M2-kernel-credential-components.md)
 - [Retained registry/helper source custody](../../testing/M2-registry-custody-components.md)
@@ -107,13 +107,15 @@ Admin HTTP API, public exposure or additional AWS service is approved here.
 
 ## Review blockers and boundaries
 
-The [private identity owner proposal](live-identity-owner-v1.md), tracked in
-[Core #157](https://github.com/gonz0w/aervium-core/issues/157), refines #106's
-composition and fault-test boundary. It proposes locating the private executor
-beside native source custody and retaining pure lookup comparisons in
-`localidentity`. The first isolated owner supplies no live config/key/action
-authority; #107 and target/lock/database integration remain separate. This
-refinement needs maintainer review before its implementation.
+The [private identity owner refinement](live-identity-owner-v1.md), reviewed under
+[Core #157](https://github.com/gonz0w/aervium-core/issues/157), was admitted through
+[Core PR #158](https://github.com/gonz0w/aervium-core/pull/158), merge
+`4b704fd4280a39613b04d01288544e796f195a6e`. It locates the future private executor
+beside native source custody and retains pure lookup comparisons in
+`localidentity`. The [observation-plan boundary](../../testing/M2-local-identity-components.md#observation-plan-boundary-follow-up)
+implements those pure methods under #159; executor relocation/native lifetime
+admission remain open. The first isolated owner supplies no live config/key/action
+authority; #107 and target/lock/database integration remain separate.
 
 The implementation's exact schema/envelope/config version manifest must be
 reviewed before first use; the EDD defines the

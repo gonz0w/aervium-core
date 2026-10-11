@@ -1,16 +1,18 @@
 # M2 private live identity lifetime owner — v1 refinement
 
-Status: Proposed for maintainer review, 2026-10-10; owner @gonz0w.
+Status: Admitted for bounded component implementation, 2026-10-10; owner @gonz0w.
 Review outcome: [Core #157](https://github.com/gonz0w/aervium-core/issues/157).
 Implementation gate: [Core #106](https://github.com/gonz0w/aervium-core/issues/106).
 Parents: admitted [local identity contract](local-identity-contract-v1.md),
 [configuration/target contract](config-target-contract-v1.md), [PRD](PRD.md), [EDD](EDD.md),
 [TDD](TDD.md) and [ADR-0004](../../adr/0004-m2-local-key-custody.md).
 
-This proposal resolves composition of the already admitted native components.
-It does not implement or qualify an owner, approve a new persistent format or
-admit a durable command. Implementation follows maintainer review of this
-refinement; existing contracts and exact candidate receipts remain authoritative.
+Maintainer approval: [Core PR #158](https://github.com/gonz0w/aervium-core/pull/158),
+merge `4b704fd4280a39613b04d01288544e796f195a6e`. This refinement resolves
+composition of the already admitted native components. Approval permits its
+bounded implementation; it does not qualify an owner, approve a new persistent
+format or admit a durable command. Existing contracts and exact candidate
+receipts remain authoritative.
 
 ## Ownership and package boundary
 
@@ -30,6 +32,11 @@ validating one indexed successful stdout with the existing comparator. Neither
 method reads files, executes commands, establishes provenance or grants action
 authority. Invalid/nil plans and slots outside 0–17 reject. Caller mutation of
 returned query slices cannot affect the plan or later queries.
+
+The [observation-plan component](../../testing/M2-local-identity-components.md#observation-plan-boundary-follow-up),
+tracked in [Core #159](https://github.com/gonz0w/aervium-core/issues/159), implements
+these two pure methods. The executor remains private in its original package;
+relocation, the native owner and lifetime/config/key integration remain open.
 
 The relocated executor retains its private command factory, cap/deadline/cleanup
 semantics and slot-by-slot rejection. Its guard is constructed inside the native
@@ -188,7 +195,7 @@ owner fault tests, focused host race verification and required full risk-sensiti
 CI. Keep full native/client/extended-fuzz runtime qualification batched for the
 first-slice checkpoint; portable tests/cross-builds do not close that gate.
 
-This design PR runs foundation/link/lint/tests/secret checks only. It changes no
+The original design PR ran foundation/link/lint/tests/secret checks only. It changed no
 product parser, fuzz inventory, workflow, runtime dependency or live system.
 Core #106/#107/#105 and target/lock/database/runtime acceptance remain open;
 AWS reference, dedicated AMD64 measured performance and M1/M2 release gates

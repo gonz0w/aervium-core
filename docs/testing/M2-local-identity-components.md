@@ -83,3 +83,54 @@ deferred.
 
 Review/merge is the only maintainer task for this component; native fixtures
 use disposable VM numeric identities rather than changes to the personal host.
+
+## Observation-plan boundary follow-up
+
+Tracked in [Core #159](https://github.com/gonz0w/aervium-core/issues/159), under
+live identity gate #106. The
+[owner refinement](../milestones/M2-bootstrap-control-plane/live-identity-owner-v1.md)
+was admitted in [Core PR #158](https://github.com/gonz0w/aervium-core/pull/158),
+merge `4b704fd4280a39613b04d01288544e796f195a6e`.
+
+`Plan.ObservationQueries` returns fresh slices for the exact eighteen query
+argument lists, derived from privately validated rows with canonical decimal
+IDs. It performs no lookup, reads no file and grants no execution authority.
+`Plan.CheckObservation` exposes the existing single-slot comparator with the
+same fixed `ErrIdentity`, nil/zero-plan rejection and 0–17 slot bound. The
+complete comparison and private helper now use that same method; no duplicate
+parser or policy is introduced. The helper remains private in `localidentity`;
+its command, guard, deadline, cap and terminal cleanup behavior is unchanged.
+
+| Test | Observable assertion |
+| --- | --- |
+| TestObservationQueriesDetached | Exact eighteen query sequence; each result slice is independent; mutation/appending/removal cannot change other slices, subsequent results or retained comparisons |
+| TestSingleObservationBindings | All 324 slot/output pairs preserve exact expected row binding, including intentional UID/name equality; malformed inputs reject with fixed errors; caller input stays unchanged |
+| TestObservationPlanInvalidInputs | Nil/zero plans yield no partial query arguments; invalid plans and negative/unknown slots cannot admit an observation |
+| TestObservationPlanConcurrentCopies | Eight concurrent callers repeatedly mutate detached query results while all held comparisons stay stable; race checks pass |
+| FuzzObservations | Existing independent full-row/member oracle plus single-slot/complete comparison parity and unknown-slot rejection; no new target |
+
+Local observation, 2026-10-10, pinned Go 1.27.2 on Darwin/arm64: package race
+tests pass, including the existing synthetic helper failure/cap/cancellation/
+cleanup cases. Statement coverage is 99.2% for this platform selection and
+100% for the three observation comparison/query methods. This is not native
+coverage or proof of all runtime failure interleavings. The focused ten-second
+fuzz run passes 540,728 executions with four workers, a warmed 83-entry baseline
+and two new interesting inputs. Required Go analysis passes, including native
+build selections. Foundation checks and full final-head CI are reported in the PR.
+
+No installed-helper or native VM execution was performed for this follow-up.
+Earlier receipts, failed attempts and platform/fixture-only skips retain their
+own exact candidates and scopes. The [fuzz inventory](release-fuzz.md) remains
+fourteen Core plus three Conformance targets; expanded assertions do not enlarge
+historical receipt coverage. Required full risk-sensitive CI runs at the final
+PR head, with native/client/extended-fuzz qualification batched at a meaningful
+runtime checkpoint.
+
+This implements only the approved pure boundary needed before executor
+relocation. It adds no exported process runner, custody callback, runtime
+entrypoint, OS-account read/change, new dependency or persistent format.
+Successful comparisons and returned arguments remain detached metadata.
+Executor relocation, actual native lifetime-owner construction/revalidation,
+copy/cancellation/close authority, retained config/key, target/lock/database
+integration and complete M2-ID-003/004 admission remain open under #106/#107/#105.
+AWS reference and measured AMD64 performance stay deferred.

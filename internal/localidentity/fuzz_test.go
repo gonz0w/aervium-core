@@ -142,12 +142,19 @@ func FuzzObservations(f *testing.F) {
 	f.Add(uint8(0), []byte("root:*:0:0:Root:/root:/bin/sh\n"))
 	f.Add(uint8(1), []byte("other:*:901\n"))
 	f.Add(uint8(2), []byte("writer_test:*:101:201:Stale:/var/empty:/usr/sbin/nologin\n"))
+	f.Add(uint8(255), bytes.Clone(o.Accounts[0]))
 	p := fixturePlan(f)
 	f.Fuzz(func(t *testing.T, slot uint8, b []byte) {
 		index := int(slot) % 18
 		o := fixtureObservations()
 		replaceObservation(&o, index, b)
 		err := p.CheckObservations(o)
+		if p.CheckObservation(index, b) != err {
+			t.Fatal("single/complete observation comparison mismatch")
+		}
+		if slot >= 18 && p.CheckObservation(int(slot), b) != ErrIdentity {
+			t.Fatal("unknown observation slot admitted")
+		}
 		group := index == 1 || index >= 8
 		got, ok := observationOracle(b, group)
 		want, valid := observationOracle(observation(fixtureObservations(), index), group)
