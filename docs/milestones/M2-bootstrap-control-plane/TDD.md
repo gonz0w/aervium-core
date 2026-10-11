@@ -282,3 +282,9 @@ adds UID/GID/mode faults on all four distinct held directories at those barriers
 with unchanged ancestor inodes and leaf inodes/bytes/size/ownership/mode, confirmed
 cleanup before restoration and no terminal repair. Other ancestor edge, ACL/FS,
 construction, credential/helper and native concurrency gates remain open.
+
+The [native credential matrix](../../testing/M2-native-owner-credentials.md),
+tracked in [Core #179](https://github.com/gonz0w/aervium-core/issues/179), adds
+actual both-role initial UID/GID/group/root/taint rejection before helpers and
+confirmed source/lifetime cleanup. Runtime triplet faults also set taint; no
+independent predicate claim or closure of full #106/#107/#105 acceptance.

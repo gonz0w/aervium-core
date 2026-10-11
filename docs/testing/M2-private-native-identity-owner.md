@@ -106,3 +106,9 @@ The [ancestor metadata matrix](M2-native-owner-ancestor-metadata.md), Core #177,
 adds UID/GID/mode faults on all four held directories, with unchanged leaf
 inodes/bytes and confirmed cleanup/terminal rejection after restoration.
 Ancestor inode/edge, ACL/FS, construction and concurrency faults remain open.
+
+The [native credential matrix](M2-native-owner-credentials.md), tracked in
+[Core #179](https://github.com/gonz0w/aervium-core/issues/179), qualifies initial
+UID/GID/group/root/taint rejection and both-role positives through the composed
+owner. Later credential changes, helper failures and complete #106 acceptance
+remain open; runtime triplet mismatches also carry actual taint.
