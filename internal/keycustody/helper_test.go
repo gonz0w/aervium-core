@@ -447,6 +447,8 @@ func TestHelperChild(t *testing.T) {
 		out = nil
 	case "sleep":
 		time.Sleep(3 * time.Second)
+	case "sleep-long":
+		time.Sleep(10 * time.Second)
 	case "sleep-ready":
 		if len(os.Args) != index+4 || os.WriteFile(os.Args[index+3], []byte("ready\n"), 0600) != nil { // #nosec G306 G703 -- private synthetic readiness barrier only.
 			os.Exit(101)
