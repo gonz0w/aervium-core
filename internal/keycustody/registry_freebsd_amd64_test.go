@@ -41,6 +41,9 @@ func registryFixture(t *testing.T) (string, [5]string) {
 		if os.RemoveAll(base) != nil {
 			t.Error("registry fixture cleanup failed")
 		}
+		// Finish the preceding installer's removal before another fixture
+		// retains this shared ancestor (notably with UFS soft updates).
+		registrySync(t, root)
 	})
 	for _, path := range []string{base, filepath.Join(base, "etc"), filepath.Join(base, "usr"), filepath.Join(base, "usr/bin")} {
 		if path != base && os.Mkdir(path, 0755) != nil {
@@ -183,7 +186,7 @@ func TestNativeIdentitySources(t *testing.T) {
 	if e != nil || failedClose.state.chains[0].file.Close() != nil {
 		t.Fatal("close failure fixture failed")
 	}
-	if failedClose.Close() != ErrIdentitySources || failedClose.Revalidate() != ErrIdentitySources || failedClose.Close() != nil {
+	if failedClose.Close() != ErrIdentitySources || failedClose.Revalidate() != ErrIdentitySources || failedClose.Close() != ErrIdentitySources {
 		t.Fatal("failed close permitted reuse")
 	}
 	for _, chain := range failedClose.state.chains {
@@ -342,7 +345,7 @@ func TestNativeIdentitySourceSubstitution(t *testing.T) {
 						t.Fatal("substitution fixture failed")
 					}
 				}
-				h, e := openIdentitySources(paths, func(which int, point string) {
+				h, e := openIdentitySources(paths, func(_ *identitySourceState, which int, point string) {
 					if !changed && point == barrier && (which == index || which == -1) {
 						replace()
 					}

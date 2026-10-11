@@ -25,8 +25,14 @@ text sources and helper digest, then revalidates all descriptors, metadata,
 ACLs, filesystem identities and walked edges. `Inventory`, `HelperSHA256` and
 `Revalidate` check the entire retained set again. A failure invalidates the
 shared lifetime and attempts every close exactly once, returns fixed redacted
-errors and admits no reuse/repair/retry. `Close` ends the lifetime; repeat close
-is harmless, while close errors suppress all further results. Value copies
+errors and admits no reuse/repair/retry. `Close` ends the lifetime; successful
+repeat close returns nil. A failed close is cached: repeated/copied/concurrent
+closes return the same fixed `ErrIdentitySources` without touching descriptors.
+Automatic invalidation caches its release failure too; its result is rejected,
+and a later `Close` reports whether release was confirmed. Failed unpublished
+construction returns the distinct fixed private cleanup error
+`identity source custody release unconfirmed`, never a handle. The future
+private owner must classify that outcome as shutdown required. Value copies
 share one mutex-protected private state, so a copy cannot keep descriptors usable after close
 or double-close/reuse them. Detached inventory value replacement cannot
 change the privately retained parsed snapshot. Pointer and value formatting
@@ -40,13 +46,20 @@ snapshot or protection against a compromised root installer.
 | `TestNativeIdentitySourceRejections` | Every source's missing/owner/GID/mode/special/type/FIFO/symlink/hardlink/size/ACL failures; malformed public/NSS bytes and unsafe ancestor/path walks |
 | `TestNativeIdentitySourceSubstitution` | Five sources at before-open/read/after-read/retained barriers, ancestor edge, changed bytes/mode/ACL and externally closed descriptor; failure invalidates all subsequent results |
 | `TestNativeIdentitySourceLifetimeCleanup` | 100 successful/concurrent copied lifetimes and 100 partial failures under FD limit 64; no descriptor exhaustion, reuse or duplicate close |
+| `TestNativeIdentitySourceTerminalCleanup` | Real close errors at every leaf/ancestor position through explicit close, revalidation and unpublished construction; all other closes attempted, cached copied/concurrent failure and unrelated FD reuse protection |
+| `TestNativeIdentitySourcePartialCleanup` | Failed cleanup before each source, including the first source's ancestor-only lifetime; no published handle and every acquired descriptor released |
+| `TestNativeIdentitySourceAccessorCleanup` | Inventory/digest invalidation preserves close failure and suppresses results |
+| `TestNativeIdentitySourceFailedCleanupCycles` | 100 failed constructor cleanup cycles under FD limit 64; no exhaustion or false release success |
 | `TestNativeIdentitySourceReaders` / `TestNativeIdentitySourceReaderChild` | Actual numeric non-root writer/migrator capture and exact policy with synthetic inventories; sources readable, all source writes denied and all child exits confirmed |
 | `TestNativeIdentitySourceSizeBoundaries` | Exact 1 MiB public text and 8 MiB pwd.db/helper limits; sparse binary fixture remains metadata-only for pwd.db |
 | `TestNativeIdentitySourceRejectedFilesystem` | Explicit native UFS ACL-enabled, tmpfs and nullfs rejection phases |
 | `TestUnsupportedIdentitySources` | No other-platform opening, inventory, digest or lifetime result |
 
-The [native receipt](M2-registry-custody-native-receipt-2026-10-10.json) binds final
-sources/binary, named scenarios, installed ABI/build and complete VM teardown.
+The [original native receipt](M2-registry-custody-native-receipt-2026-10-10.json)
+retains its historical sources and limitations. Its test explicitly expected
+repeat close to succeed after an earlier failure; it does not prove the corrected
+sticky failure behavior. [The cleanup correction](M2-source-terminal-cleanup.md)
+tracks #163 with its own exact source/binary and native receipt.
 Native fixtures use disposable root-owned public files and synthetic numeric
 process credentials; they do not alter/enumerate the installed or personal
 account/NSS registries. Focused development precedes one full security-sensitive

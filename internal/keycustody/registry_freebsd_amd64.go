@@ -3,6 +3,7 @@ package keycustody
 
 import (
 	"crypto/sha256"
+	"errors"
 	"io"
 	"os"
 	"strings"
@@ -14,17 +15,22 @@ import (
 
 const maxIdentityBinaryBytes = 8388608
 
+// Failed construction cannot return a handle whose Close could report the
+// release outcome. Keep unconfirmed cleanup distinct for the private owner.
+var errIdentitySourceRelease = errors.New("identity source custody release unconfirmed")
+
 // IdentitySources owns isolated read-only registry/helper descriptors. It has
 // no kernel/libc agreement or operation authority. Value copies share one
 // private lifetime; closing/invalidation of any copy affects every copy.
 type IdentitySources struct{ state *identitySourceState }
 type identitySourceState struct {
-	mu        sync.Mutex
-	chains    [5]identityChain
-	inventory localidentity.Inventory
-	helper    [32]byte
-	active    bool
-	closed    bool
+	mu         sync.Mutex
+	chains     [5]identityChain
+	inventory  localidentity.Inventory
+	helper     [32]byte
+	active     bool
+	closed     bool
+	releaseErr error
 }
 type identityChain struct {
 	nodes []opened
@@ -42,8 +48,9 @@ func OpenIdentitySources() (*IdentitySources, error) {
 	return openIdentitySources([5]string{"/etc/passwd", "/etc/group", "/etc/nsswitch.conf", "/etc/pwd.db", "/usr/bin/getent"}, nil)
 }
 
-// Paths/barriers are private disposable-fixture seams, never operator options.
-func openIdentitySources(paths [5]string, hook func(int, string)) (result *IdentitySources, err error) {
+// Paths/barriers/state access are private disposable-fixture seams, never
+// operator options. Production always passes a nil hook.
+func openIdentitySources(paths [5]string, hook func(*identitySourceState, int, string)) (result *IdentitySources, err error) {
 	release, e := syscall.Sysctl("kern.osrelease")
 	if e != nil || !(release == "15.1-RELEASE" || strings.HasPrefix(release, "15.1-RELEASE-p")) {
 		return nil, ErrIdentitySourcesUnsupported
@@ -52,7 +59,7 @@ func openIdentitySources(paths [5]string, hook func(int, string)) (result *Ident
 	defer func() {
 		if result == nil {
 			if s.release() != nil {
-				err = ErrIdentitySources
+				err = errIdentitySourceRelease
 			}
 		}
 	}()
@@ -62,7 +69,7 @@ func openIdentitySources(paths [5]string, hook func(int, string)) (result *Ident
 		}
 	}
 	if hook != nil {
-		hook(-1, "before-read")
+		hook(s, -1, "before-read")
 	}
 	inventory, e := localidentity.Read(s.chains[0].file, s.chains[1].file, s.chains[2].file)
 	if e != nil {
@@ -77,7 +84,7 @@ func openIdentitySources(paths [5]string, hook func(int, string)) (result *Ident
 	}
 	copy(s.helper[:], h.Sum(nil))
 	if hook != nil {
-		hook(-1, "after-read")
+		hook(s, -1, "after-read")
 	}
 	if !s.unchanged() {
 		return nil, ErrIdentitySources
@@ -86,7 +93,7 @@ func openIdentitySources(paths [5]string, hook func(int, string)) (result *Ident
 	return &IdentitySources{state: s}, nil
 }
 
-func (s *identitySourceState) openChain(index int, path string, hook func(int, string)) bool {
+func (s *identitySourceState) openChain(index int, path string, hook func(*identitySourceState, int, string)) bool {
 	parts, ok := components(path)
 	if !ok {
 		return false
@@ -117,7 +124,7 @@ func (s *identitySourceState) openChain(index int, path string, hook func(int, s
 		return false
 	}
 	if hook != nil {
-		hook(index, "before-open")
+		hook(s, index, "before-open")
 	}
 	fd, e = openAt(parent.fd, name, false)
 	if e != nil {
@@ -201,28 +208,27 @@ func (s *identitySourceState) unchanged() bool {
 func (s *identitySourceState) release() error {
 	s.active = false
 	if s.closed {
-		return nil
+		return s.releaseErr
 	}
 	s.closed = true
-	var err error
 	for index := len(s.chains) - 1; index >= 0; index-- {
 		chain := &s.chains[index]
 		last := len(chain.nodes) - 1
 		if chain.file != nil {
 			if chain.file.Close() != nil {
-				err = ErrIdentitySources
+				s.releaseErr = ErrIdentitySources
 			}
 			last--
 		}
 		for i := last; i >= 0; i-- {
 			if syscall.Close(chain.nodes[i].fd) != nil {
-				err = ErrIdentitySources
+				s.releaseErr = ErrIdentitySources
 			}
 		}
 	}
 	s.inventory = localidentity.Inventory{}
 	s.helper = [32]byte{}
-	return err
+	return s.releaseErr
 }
 
 func (s *identitySourceState) validate() bool {
@@ -281,7 +287,8 @@ func (h *IdentitySources) HelperSHA256() ([32]byte, error) {
 }
 
 // Close ends this shared descriptor lifetime; repeated Close is harmless.
-// A close failure suppresses further results and returns only the fixed error.
+// A close failure suppresses further results and is cached across every copy;
+// subsequent calls return the same fixed error without touching descriptors.
 func (h *IdentitySources) Close() error {
 	if h == nil || h.state == nil {
 		return ErrIdentitySources

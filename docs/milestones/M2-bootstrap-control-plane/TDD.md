@@ -206,7 +206,10 @@ cover inventory grammar/policy and supplied credentials/stdout comparisons.
 adds a subset of M2-ID-003 with actual numeric process credentials. Installed evidence is distinct from
 helper/source integration and full lifetime authority, which remain open. [Retained registry/helper source custody](../../testing/M2-registry-custody-components.md)
 adds isolated descriptors, metadata/ACL/FS/edge checks and invalidation/close
-coverage under a subset of M2-ID-004. The [private helper executor](../../testing/M2-helper-executor-components.md)
+coverage under a subset of M2-ID-004. The [source cleanup correction](../../testing/M2-source-terminal-cleanup.md)
+adds sticky close-failure, unpublished-construction classification, copied/concurrent
+close and FD-reuse regressions at its own candidate; this remains a prerequisite
+to the full private owner. The [private helper executor](../../testing/M2-helper-executor-components.md)
 adds synthetic process, cap/deadline, kill/reap/pipe and terminal-shutdown evidence
 under M2-ID-003/004 and M2-OPS-001/002 subsets. The [custody-side relocation](../../testing/M2-custody-helper-relocation.md) retains
 these component tests and refreshes numeric-role/installed-helper evidence at its

@@ -151,8 +151,11 @@ Each descriptor has exactly one releaser. Partial construction and ordinary
 invalidations attempt all applicable closes after confirmed child cleanup.
 Cache any release failure in the shared owner; a repeated close cannot turn an
 earlier failure into reported success, double-close an FD or affect a reused FD.
-Existing source handles' idempotent close behavior alone is not proof that a
-first failed close was successful.
+[The source cleanup prerequisite](../../testing/M2-source-terminal-cleanup.md)
+caches failed release in shared source state, including automatic invalidation.
+Failed unpublished source construction has a distinct fixed private cleanup
+error; the future owner must preserve it as shutdown required. That component
+does not establish the owner's cancellation, child cleanup or authority lifetime.
 
 Preserve the executor's distinction between confirmed failed execution and
 unconfirmed Start/Wait/kill/pipe ownership. If its deadline expires with pending
