@@ -20,6 +20,65 @@ const (
 
 var ErrPayload = errors.New("typed secret payload rejected")
 
+// EncodeSigning converts an admitted canonical 40-character SigV4 secret to an
+// IAM or STS plaintext payload. It does not encrypt or admit durable writes.
+func EncodeSigning(p Purpose, secret string) ([]byte, error) {
+	if (p != IAMSigning && p != STSSigning) || len(secret) != 40 {
+		return nil, ErrPayload
+	}
+	for i := range secret {
+		c := secret[i]
+		if !((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '/') {
+			return nil, ErrPayload
+		}
+	}
+	body, err := base64.StdEncoding.Strict().DecodeString(secret)
+	if err != nil {
+		return nil, ErrPayload
+	}
+	canonical, err := signingBody(body)
+	if err != nil || canonical != secret {
+		return nil, ErrPayload
+	}
+	return encodePayload(p, body)
+}
+
+// EncodeTLS copies an already canonical P-256 PKCS #8 DER key into a CA or leaf
+// plaintext payload. It rejects aliases rather than normalizing them. Key
+// encoding alone admits no certificate, lifetime, listener or durable write.
+func EncodeTLS(p Purpose, privateDER []byte) ([]byte, error) {
+	if p != TLSCA && p != TLSLeaf {
+		return nil, ErrPayload
+	}
+	if _, err := tlsBody(privateDER); err != nil {
+		return nil, ErrPayload
+	}
+	return encodePayload(p, privateDER)
+}
+
+// EncodePagination copies a nonzero HMAC key into a plaintext payload. This
+// supplies no cursor authority, randomness, encryption or reservation admission.
+func EncodePagination(key [32]byte) ([]byte, error) {
+	if key == ([32]byte{}) {
+		return nil, ErrPayload
+	}
+	return encodePayload(PaginationHMAC, key[:])
+}
+
+func encodePayload(p Purpose, body []byte) ([]byte, error) {
+	bodyBytes := len(body)
+	if bodyBytes < 1 || bodyBytes > 4096 {
+		return nil, ErrPayload
+	}
+	frame := make([]byte, payloadHeaderBytes+bodyBytes)
+	copy(frame, "AERVPAY\x00")
+	binary.BigEndian.PutUint16(frame[8:10], 1)
+	frame[10] = byte(p)
+	binary.BigEndian.PutUint32(frame[12:16], uint32(bodyBytes))
+	copy(frame[payloadHeaderBytes:], body)
+	return frame, nil
+}
+
 // OpenSigning authenticates the envelope before decoding an IAM or STS signing
 // payload. The result is the canonical 40-character SigV4 secret, not raw key
 // bytes. Expected context must come from admitted authoritative state.

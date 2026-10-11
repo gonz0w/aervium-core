@@ -60,8 +60,9 @@ contract. The commit/audit, restore/revocation and bounded implementation sequen
 are approved together. Source/native dependencies are accepted through
 [Core #74](https://github.com/gonz0w/aervium-core/pull/74) and
 [Core #77](https://github.com/gonz0w/aervium-core/pull/77). Key-file/envelope v1
-encoding and configuration admission are recorded above; schema/payload/backup formats
-need their remaining admission reviews before use.
+encoding, configuration and typed payload admission are recorded above; schema,
+backup and certificate/time/reservation formats need their remaining admission
+reviews before use.
 
 This package does not close M1. M1 personal testing has no specific result on
 record; AWS work remains fully deferred and native AMD64 measured performance
@@ -120,8 +121,10 @@ a bounded slice of [schema/payload gate #110](https://github.com/gonz0w/aervium-
 It admits isolated plaintext codecs only; its standalone synthetic vectors do not
 admit DDL, reservation integration, certificate lifecycle or product writes.
 The [read-only typed reader](../../testing/M2-typed-payload-reader.md) adds
-authenticated decoding and purpose-specific output under Core #153; encoders,
-certificate/row/time admission and full runtime qualification remain open.
+authenticated decoding and purpose-specific output under Core #153. The
+[isolated encoders](../../testing/M2-typed-payload-encoder.md) add canonical input
+conversion and detached frames under Core #155. Certificate/row/time admission,
+durable reservations and full runtime qualification remain open.
 
 The [source admission record](dependency-admission-2026-10-10.md) and
 [accepted native deployment](dependency-native-admission-2026-10-10.md) retain

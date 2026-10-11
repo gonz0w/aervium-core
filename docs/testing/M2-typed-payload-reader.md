@@ -85,10 +85,11 @@ analysis passes with network access. No scanner suppression or dependency
 upgrade was used. These local observations do not create native receipts or
 qualify the extended release-fuzz checkpoint.
 
-No payload encoder, signing-string-to-material admission, production sealing,
-reservation counter, file creation, database DDL/writes, CLI or listener is
-implemented. No runtime imports/callers use this isolated component yet.
-M2-PAYLOAD-001 remains partial until the writing/input-conversion side exists.
+This reader PR implemented no payload encoder or signing-string-to-material
+conversion. The subsequent [isolated encoder component](M2-typed-payload-encoder.md)
+adds that writing/input-conversion side of M2-PAYLOAD-001 with separate evidence.
+No production sealing, reservation counter, file creation, database DDL/writes,
+CLI or listener is implemented. No runtime callers use these components yet.
 M2-PAYLOAD-002 and M2-KEY-003 remain open: certificate/row/time bindings,
 native custody/lifetime ownership, confirmed durable reservations and faults,
 restart, restore/rotation, dump/WAL/log exclusion and independent public/client

@@ -16,6 +16,11 @@ and do not start the developer TLS process.
 The [typed payload reader](M2-typed-payload-reader.md), tracked in
 [Core #153](https://github.com/gonz0w/aervium-core/issues/153), adds a read-only
 authenticated plaintext/type target under the admitted payload v1 design.
+The [isolated encoders](M2-typed-payload-encoder.md), tracked in
+[Core #155](https://github.com/gonz0w/aervium-core/issues/155), expand that same
+target with canonical input/frame and authenticated round-trip assertions.
+The inventory remains fourteen Core targets; earlier receipts retain their
+historical target/assertion scopes.
 
 ## Target inventory and assertions
 
@@ -31,7 +36,7 @@ authenticated plaintext/type target under the admitted payload v1 design.
 | Core internal/identity | FuzzMarker | IAM-PAGE-001: arbitrary decoding plus valid cursor round trips, altered payload/tag rejection, wrong operation/filter bindings and independent process-key rejection |
 | Core internal/secretformat | FuzzKeyRing | M2-KEY-002 byte subset: bounded arbitrary JSON; fixed errors/no partial rings; accepted input canonicalization, bounded stream reparse and stable encoding |
 | Core internal/secretformat | FuzzEnvelope | M2-KEY-001 byte subset: seven admitted vector seeds and arbitrary envelope/purpose; bounded authenticated plaintext or fixed rejection/no partial output; accepted nonce/ciphertext/tag mutations and wrong environment/account/record reject |
-| Core internal/secretformat | FuzzTypedPayload | M2-PAYLOAD-001 read-only subset: authenticated arbitrary plaintext, canonical typed-result reconstruction, fixed rejection/no partial output, wrong authenticated outer purpose, changed tag/record rejection and valid P-256 output; no encoder, certificate or durable reservation claim |
+| Core internal/secretformat | FuzzTypedPayload | M2-PAYLOAD-001 isolated codec subset: authenticated arbitrary plaintext, canonical typed-result reconstruction, encoder input/frame and authenticated round trips, fixed rejection/no partial output, wrong authenticated outer purpose, changed tag/record rejection and valid P-256 output; no certificate or durable reservation claim |
 | Core internal/durableconfig | FuzzConfig | M2-CONFIG-001 / M2-TARGET-001 portable subsets: bounded byte/stream admission, fixed rejection/no partial configuration, stable detached values, fixed filenames and independent whole-component separation oracle |
 | Core internal/localidentity | FuzzInventory | M2-ID-001/002 portable subsets: bounded public passwd/group/NSS parsing, fixed rejection/no partial inventory or plan, byte/stream parity, stable expectations and independent primary/explicit membership policy oracle |
 | Core internal/localidentity | FuzzObservations | M2-ID-003 byte-comparison subset: arbitrary supplied stdout in each of eighteen enumeration/keyed slots, fixed rejection and independent known-fixture complete-row/member oracle; no native helper/custody claim |
