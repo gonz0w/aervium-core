@@ -98,3 +98,7 @@ AWS comparison and measured AMD64 performance remain deferred.
 The [source metadata matrix](M2-native-owner-source-metadata.md), Core #173,
 adds in-place UID/GID/mode rejection with unchanged inodes/bytes and confirmed
 cleanup/terminal rejection after restoration; remaining #106 faults stay open.
+The [source content matrix](M2-native-owner-source-content.md), Core #175,
+adds same-inode/same-size final-byte faults with unchanged UID/GID/mode,
+confirmed cleanup and terminal rejection after byte restoration. Writes also
+change timestamps; independent predicate and other native fault gates stay open.

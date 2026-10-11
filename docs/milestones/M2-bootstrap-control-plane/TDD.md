@@ -270,3 +270,9 @@ The [native source metadata matrix](../../testing/M2-native-owner-source-metadat
 adds actual in-place UID/GID/mode faults for all five sources at source acquisition
 and every admission/retained guard, with unchanged inode/bytes, cleanup before
 restoration and no terminal repair. Other native fault/concurrency gates stay open.
+
+The [native source content matrix](../../testing/M2-native-owner-source-content.md)
+adds same-inode/same-size final-byte faults for all five sources at those barriers,
+with unchanged UID/GID/mode, confirmed cleanup before byte restoration and no
+terminal repair. Writes change mtime/ctime; independent predicate and exhaustive
+content coverage, other native faults and concurrency gates remain open.

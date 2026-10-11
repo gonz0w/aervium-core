@@ -135,6 +135,7 @@ Uncommitted local dashboard drafts are not adopted by this migration.
 - [M2: Qualify native identity-owner cancellation barriers](https://github.com/gonz0w/aervium-core/issues/169)
 - [M2: Qualify native identity-owner source-edge substitutions](https://github.com/gonz0w/aervium-core/issues/171)
 - [M2: Qualify native identity-owner source metadata changes](https://github.com/gonz0w/aervium-core/issues/173)
+- [M2: Qualify native identity-owner source content changes](https://github.com/gonz0w/aervium-core/issues/175)
 - [M2: Retain configuration and wrapping-key custody](https://github.com/gonz0w/aervium-core/issues/107)
 - [M2: Qualify native target separation and PGDATA binding](https://github.com/gonz0w/aervium-core/issues/108)
 - [M2: Implement environment and PostgreSQL ownership guards](https://github.com/gonz0w/aervium-core/issues/109)
