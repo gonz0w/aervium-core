@@ -377,3 +377,8 @@ relationships in addition to the body links.
 
 See [migration verification](github-roadmap-migration-2026-10-10.md) for the one-time
 audit. Later issue changes are not synchronized back into progress lists in Git.
+
+The bounded [native credential admission slice (Core #179)](https://github.com/gonz0w/aervium-core/issues/179)
+adds initial bad-credential rejection through the private owner;
+[exact candidate evidence](../testing/M2-native-owner-credentials.md) remains in Git.
+Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
