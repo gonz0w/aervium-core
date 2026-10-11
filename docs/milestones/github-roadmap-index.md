@@ -130,6 +130,7 @@ Uncommitted local dashboard drafts are not adopted by this migration.
 - [M2: Implement detached identity observation-plan boundary](https://github.com/gonz0w/aervium-core/issues/159)
 - [M2: Relocate and qualify the private custody-side helper executor](https://github.com/gonz0w/aervium-core/issues/161)
 - [M2: Preserve terminal source cleanup failures](https://github.com/gonz0w/aervium-core/issues/163)
+- [M2: Implement private identity lifetime scheduling](https://github.com/gonz0w/aervium-core/issues/165)
 - [M2: Retain configuration and wrapping-key custody](https://github.com/gonz0w/aervium-core/issues/107)
 - [M2: Qualify native target separation and PGDATA binding](https://github.com/gonz0w/aervium-core/issues/108)
 - [M2: Implement environment and PostgreSQL ownership guards](https://github.com/gonz0w/aervium-core/issues/109)

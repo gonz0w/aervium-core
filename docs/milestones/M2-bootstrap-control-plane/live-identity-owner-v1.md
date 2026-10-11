@@ -53,6 +53,14 @@ zero/nil, closed, invalidated or shutdown-required copies admit no result.
 No source handle, executor, mutable plan or reusable validity token is exposed.
 All owner/error formatting is fixed and redacted.
 
+The [private lifetime scheduling component](../../testing/M2-private-identity-lifetime.md),
+tracked in [Core #165](https://github.com/gonz0w/aervium-core/issues/165), establishes
+operation serialization, cancellation-hook synchronization and sticky cleanup
+ordering with host fixtures. It establishes no native admission. The eventual
+native constructor/runtime must additionally retain terminal and failed
+unpublished resources until controlled process shutdown; callback retention alone
+is insufficient. Actual native composition and qualification remain under #106.
+
 ## Two bounded implementation stages
 
 First implement and qualify the **isolated private identity owner** under #106.
