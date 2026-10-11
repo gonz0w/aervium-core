@@ -30,6 +30,9 @@ adds detached process observations. [Retained registry/helper source custody](do
 adds isolated descriptor lifetimes. The [private bounded helper executor](docs/testing/M2-helper-executor-components.md)
 adds synthetic process/cleanup evidence. [Installed helper qualification](docs/testing/M2-installed-helper-qualification.md)
 adds dated non-root libc lookup evidence; complete lifetime admission remains open.
+The [isolated private native owner](docs/testing/M2-private-native-identity-owner.md)
+composes kernel/source/installed-helper custody and shutdown-resource retention;
+complete native fault qualification and held config/key/runtime integration remain open.
 The [typed secret reader](docs/testing/M2-typed-payload-reader.md) adds isolated
 authenticated signing/TLS/pagination decoding under the admitted payload v1
 design. The [isolated encoders](docs/testing/M2-typed-payload-encoder.md) add

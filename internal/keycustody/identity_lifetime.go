@@ -140,6 +140,9 @@ func (s *identityLifetimeState) cleanUp() {
 			// circuit prevents any release, even if that child exits later.
 			outcome = errIdentityLifetimeShutdown
 		}
+		if outcome != nil {
+			retainIdentityShutdown(s)
+		}
 		s.mu.Lock()
 		s.closeErr = outcome
 		if outcome != nil {

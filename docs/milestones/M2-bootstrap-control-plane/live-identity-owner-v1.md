@@ -56,10 +56,12 @@ All owner/error formatting is fixed and redacted.
 The [private lifetime scheduling component](../../testing/M2-private-identity-lifetime.md),
 tracked in [Core #165](https://github.com/gonz0w/aervium-core/issues/165), establishes
 operation serialization, cancellation-hook synchronization and sticky cleanup
-ordering with host fixtures. It establishes no native admission. The eventual
-native constructor/runtime must additionally retain terminal and failed
-unpublished resources until controlled process shutdown; callback retention alone
-is insufficient. Actual native composition and qualification remain under #106.
+ordering with host fixtures. It establishes no native admission. Its original candidate does not root terminal or failed unpublished resources.
+The [isolated native composition](../../testing/M2-private-native-identity-owner.md),
+tracked in [Core #167](https://github.com/gonz0w/aervium-core/issues/167), binds
+actual capture/held sources/installed helper and adds strong process-lifetime
+roots. Selected native admission/terminal cases do not finish #106's complete
+substitution/concurrency matrix or later runtime shutdown integration.
 
 ## Two bounded implementation stages
 

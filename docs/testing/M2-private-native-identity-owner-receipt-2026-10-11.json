@@ -1,0 +1,864 @@
+{
+  "date": "2026-10-11",
+  "status": "Scoped isolated native owner candidate; maintainer review required; full #106/config/key/runtime acceptance remains open",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/167",
+  "base_revision": "77de723bdf2bfd091c25cfec0273d43e749f1f01",
+  "source_binding": "Exact source/pin hashes; independent byte-identical native rebuild and transfer match. Docs/receipt do not change compiled inputs. Required CI is a separate signed-head check.",
+  "source_sha256": {
+    ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+    "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
+    "internal/durableconfig/config.go": "e6cbfc174e8b57fbdb731d2bd0262ed517578a13f3c9f0cd22f39055142d163e",
+    "internal/durableconfig/config_test.go": "e7eec2d8bcab97e345584b06040d07987b84eb90f70fe6b12f07f478c906f94d",
+    "internal/durableconfig/targets.go": "49a361f22ab1c07e948db85dcff625a8cdc90ae2e2e361069657441561311d43",
+    "internal/keycustody/config_freebsd_amd64.go": "ec09e2601252009d9f4539a8b1de0238a630ae72bbf434b95817e9585bd960a7",
+    "internal/keycustody/config_freebsd_amd64_test.go": "6538d565ea73efb5009d4a4ac6dbeae0c4d7d9646517dee1b635546c7efcf37e",
+    "internal/keycustody/config_unsupported_test.go": "f2c23fdab82614c4cfe57cfdfac61e1b1e4775f2ae7a749c0b4d4da11ddf575d",
+    "internal/keycustody/helper.go": "7f56ad5824a2ae1970b94b119f94c4f703ecbba0a30ce08cf8846f2593e44031",
+    "internal/keycustody/helper_fixture_test.go": "42f25bfc64f3dff242b7903e89092a3c9555ad24b96a2b5b5dd0c3f33f1f3d96",
+    "internal/keycustody/helper_freebsd_amd64_test.go": "41f1864054edfffa911c656d3b6ac228006a5f4b95666f69045b76a618fe4857",
+    "internal/keycustody/helper_test.go": "87aff0c3f3041015ec964f87f9a87896c3f54e136845d3e02be6e8f9bd4d54c3",
+    "internal/keycustody/identity_lifetime.go": "a5b9847ceeaabf30917deaf8efc4bb44e7f33efa8b83367cb86629fbe5c66318",
+    "internal/keycustody/identity_lifetime_test.go": "06dee9733a3c606517b0dd42106fcc1441e4adc7d25bad32a3b5daf457eedecf",
+    "internal/keycustody/identity_owner.go": "00dbcdfa985b4febe2cb149bf925fc75a709091fe8e5c537135b7b0088173e38",
+    "internal/keycustody/identity_owner_freebsd_amd64_test.go": "02c3c38a23423f19ee47543df2cb2b98abd8bd64f41b2f83c5f0392cb3332a2d",
+    "internal/keycustody/identity_owner_test.go": "1b77e7484ab422fe3efefea8fb81fd364fa8f1a487a7fcfbfdbc53ef126150bf",
+    "internal/keycustody/identity_owner_unsupported_test.go": "b3590db2ba1cd833ea7c3aceedf11717e776335c1fdd459db25a8bd096dd12fa",
+    "internal/keycustody/identity_shutdown.go": "7e238d680434bb7e7f45e1c37626a9cb26221ed52473533eb406903f606ad377",
+    "internal/keycustody/identity_shutdown_test.go": "ef544400f7ea277afc78b54fb7f600b94adea1e22e2b011fe3d1682ce3331007",
+    "internal/keycustody/installed_freebsd_amd64_test.go": "67958e92cdac9bb1e57a8e2bdbf00ef2dc48099593eaf4e88cb66eafec459966",
+    "internal/keycustody/path.go": "9dc6955ff58dfbfd267f974cd306ee367973d3a75809b33c97c0a6129109167e",
+    "internal/keycustody/path_test.go": "29c6212c71f3e4c329aece588df77e74d507202ecccedd12689828696c090153",
+    "internal/keycustody/read_freebsd_amd64.go": "9339bc769332cc451907bd63c5ec41160ac8ef29d84fa931217b0a9cae208a71",
+    "internal/keycustody/read_freebsd_amd64_test.go": "78c1913333d587f46162d1ada4980610f1d68fb323f96cc2b99b418e820fb46d",
+    "internal/keycustody/registry.go": "4f36781c64d3140dd8e5610784cbdbe41385b9b4f8ac452b50d34ba21b2658d3",
+    "internal/keycustody/registry_cleanup_freebsd_amd64_test.go": "f33336997e1794f2140d8a668938421ef4a40dca6a3efa277aa40b4705a29d56",
+    "internal/keycustody/registry_freebsd_amd64.go": "cb8d5d93375fa37eb4dd98ef96fc9fccc00602ad1b8e48671f101eac6a6eea8c",
+    "internal/keycustody/registry_freebsd_amd64_test.go": "bf0728be84f5dbd2717fd456a5d723ee7885d3b705707e29e604ccb791a644aa",
+    "internal/keycustody/registry_unsupported.go": "ee0ee541de6328dccbe29b2843a3f7335e574ee6861b786e11e6cecd45b7296e",
+    "internal/keycustody/registry_unsupported_test.go": "a1c16a4031ef273abf291464a918cb0cd6698c1b61e58ce00d367274c778acd2",
+    "internal/keycustody/unsupported.go": "5ce2d26af37b5c15eb160a487c7f1decab6886a2161598531988cbbe38682a5c",
+    "internal/keycustody/unsupported_test.go": "bacfd2ce8d2eb2649b3cbba49b66e041f2b2daee9009b09692307443fbf04f9a",
+    "internal/localidentity/capture.go": "9b17d6d95341a704642b281be08b0ad8f9215cc587947da2d8d6a6701593a00d",
+    "internal/localidentity/capture_freebsd_amd64.go": "b43bad0bcca9b90e0384760302b657a3316ab521eaa784f0220b53d2dbf82f82",
+    "internal/localidentity/capture_freebsd_amd64_test.go": "906f4b988021dcfd61d4c6200dcf14ca293fc1c4c124fca46ff7732d0adf43f5",
+    "internal/localidentity/capture_test.go": "a56f5a87025570399cf18009f36267cd4fab4a04a0830184175d4596863b4de6",
+    "internal/localidentity/capture_unsupported.go": "2a400a09ff7ee141efc186c141e9dee02f5c826e57c851ef1b5fe648ff52c71b",
+    "internal/localidentity/capture_unsupported_test.go": "0f072e54f2ea5bd1adef2cecebadfb4df6a8b00006b83e73a5ecdd06b41c619c",
+    "internal/localidentity/fuzz_test.go": "5707135577e8d3f973a99166b464ba222c62b1566843ace15ac157fd8bdb7957",
+    "internal/localidentity/inventory.go": "a759b728630b5ec2b8f0698af4e28695a5a7d1a690e061b0c5fab454c4fc23b3",
+    "internal/localidentity/inventory_test.go": "36f3e3ad7ed51adb8e0b12b7fbb6b7d03502bfae1d35d1a6c169b1cd4bf44ca0",
+    "internal/localidentity/observation_plan_test.go": "550d3740031e63fb1e8ebe0c601de9e73a22b3cfc96f216479d0347be843b7a3",
+    "internal/localidentity/observations.go": "9bdf142e459d75d35a5267dd576081880e6ddf1e299b7b7199e101516792625c",
+    "internal/localidentity/observations_test.go": "b00cdceb1c28e94e495261b60b9127b409a690583cf4a11321a2d9e8bdae0185",
+    "internal/localidentity/policy.go": "35a6e781bdcb7f939503c87c94d0cbac15610de891e88b1337c12b05e036be44",
+    "internal/localidentity/policy_test.go": "b94e49524443265e6b40427edfa0d402b5636d1fef5055a15abeaf010cd89186",
+    "internal/secretformat/envelope.go": "225c111ce0196770536f3adff3dff3cb380b268e7a85c8f868c8e743a75f09f4",
+    "internal/secretformat/envelope_test.go": "96dd34b69eded7581299723e9afe4e6a1fd80086ca42489e119f566215ce2473",
+    "internal/secretformat/keyring.go": "8b7e4c46fbc34a5e3d75493547f3b3fb2e706c79c897f264778c75e9563d4af3",
+    "internal/secretformat/keyring_test.go": "9ad84d17ae7ce1464e05b5b541566b52f8b1f767d7c689ae4c797941dd28cee5",
+    "internal/secretformat/payload.go": "767bf52e6f7bf59ab0266a9004055a6a9d263fae80652daaebf98cb827ef1530",
+    "internal/secretformat/payload_encode_test.go": "bed72d9c7b2a313a577673aeb9ec75d92190234847c2b32e74c73f40448b26a1",
+    "internal/secretformat/payload_test.go": "9d4592c8dae8a89d017e339708a2e3c4016ec8e305cf57c1e70634d414493e64",
+    "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
+    "tools/go-checks.sh": "701e94cd94da37d10f421f39d078c521c1edbddf0392bbf296d36f99350022df",
+    "tools/go.sh": "11b69bf04c645f555837403f6b0eb2c0c684f832ed7a962ecee9e9ed86860753"
+  },
+  "binary": {
+    "sha256": "c91da2238303a2c29f73c324e4031f9cdb0d0af6842b832957210c0dd894106f",
+    "go": "go1.27.2",
+    "os": "freebsd",
+    "arch": "amd64",
+    "cgo_enabled": false,
+    "coverage_instrumented": true,
+    "build_metadata_sha256": "79f5402c81bce246363689917fe81acc6234b91a5dfc85779bc90737b3c7bc07",
+    "independent_rebuild_byte_identical": true,
+    "transfer_matches": true
+  },
+  "platform": {
+    "installed_kernel": "15.1-RELEASE-p4",
+    "running_kernel": "15.1-RELEASE-p4",
+    "userland": "15.1-RELEASE-p4",
+    "kernel_declared_build": "releng/15.1-n283627-db6066678b33 GENERIC amd64",
+    "kernel_sha256": "1cd1325929627e2ecc82642333d82e794f3621aa26011449011fc91fd1d0dde2",
+    "freebsd_version_sha256": "c89f9ecfbaab14536a5e498b3989e2e34ad85ff85d9b2d42ac1eaa89fc3b1b0d",
+    "package_inventory_sha256": "be17d0b848642b7c59891046982979122f3c9dfaaf94eca055749f48ecac7151",
+    "timecounter": "ACPI-fast",
+    "eventtimer": "LAPIC",
+    "qemu": {
+      "cpu": 4,
+      "memory_mib": 4096,
+      "acceleration": "TCG emulation; no measured-performance claim"
+    },
+    "execution": "Fresh QEMU TCG snapshot; correctness only, no performance/race qualification",
+    "current_provenance_stdout_sha256": "a582b61823e4fa094e7afed35aafb43d6addd8dab89173b3191d9c66bdfa0679",
+    "current_after_stdout_sha256": "d2b03addc80e2a0f585cd949715f6cce296f4840a3600b7d518b2d4ae5a327c9"
+  },
+  "installed_runtime": {
+    "files": [
+      {
+        "path": "/usr/bin/getent",
+        "uid": 0,
+        "gid": 0,
+        "mode": "555",
+        "nlink": 1,
+        "bytes": 21104,
+        "sha256": "90334c62aa9ba4f2972c99f4691502cfd38ad2114736994e198ec2c1c241a9e9",
+        "package": "FreeBSD-utilities-15.1p4"
+      },
+      {
+        "path": "/lib/libc.so.7",
+        "uid": 0,
+        "gid": 0,
+        "mode": "444",
+        "nlink": 1,
+        "bytes": 2075688,
+        "sha256": "f03522018fd59409ab73cfc79dee207a87aa64cf56f2b3ec2659ccddda99d108",
+        "package": "FreeBSD-clibs-15.1p4"
+      },
+      {
+        "path": "/libexec/ld-elf.so.1",
+        "uid": 0,
+        "gid": 0,
+        "mode": "555",
+        "nlink": 1,
+        "bytes": 120400,
+        "sha256": "305a0b7947a890c653e32a1ed9fc50c100416658dc422f2ca8de9ebcda9ddb6f",
+        "package": "FreeBSD-clibs-15.1p4"
+      },
+      {
+        "path": "/COPYRIGHT",
+        "uid": 0,
+        "gid": 0,
+        "mode": "444",
+        "nlink": 1,
+        "bytes": 6070,
+        "sha256": "4bb0fdcd07d8a7774ba71faecf86d7db64d7a8574ee395f51a86d629c39f77cc",
+        "package": "FreeBSD-runtime-15.1p4"
+      },
+      {
+        "path": "/lib/libsys.so.7",
+        "uid": 0,
+        "gid": 0,
+        "mode": "444",
+        "nlink": 1,
+        "bytes": 111392,
+        "sha256": "22c8b6035a5b7c3b91c258ab53b087b0c1b3c9baf800714d591172cd60f3a1e8",
+        "package": "FreeBSD-clibs-15.1p4"
+      }
+    ],
+    "resolved_dependencies": [
+      "/lib/libc.so.7",
+      "/lib/libsys.so.7",
+      "kernel-provided vdso"
+    ],
+    "elf_abi": 1501000,
+    "fresh_manifests": [
+      {
+        "name": "FreeBSD-utilities",
+        "version": "15.1p4",
+        "abi": "FreeBSD:15:amd64",
+        "selected_files": {
+          "/usr/bin/getent": {
+            "sum": "1$90334c62aa9ba4f2972c99f4691502cfd38ad2114736994e198ec2c1c241a9e9",
+            "uname": "root",
+            "gname": "wheel",
+            "perm": "0555",
+            "mtime": 1790643513
+          }
+        },
+        "parsed_sorted_json_sha256": "898bcd34d92864e8743fc93aa3d8e8506b1c5cd2aebc0df061de9631c2b56f84"
+      },
+      {
+        "name": "FreeBSD-clibs",
+        "version": "15.1p4",
+        "abi": "FreeBSD:15:amd64",
+        "selected_files": {
+          "/lib/libc.so.7": {
+            "sum": "1$f03522018fd59409ab73cfc79dee207a87aa64cf56f2b3ec2659ccddda99d108",
+            "uname": "root",
+            "gname": "wheel",
+            "perm": "0444",
+            "fflags": "schg",
+            "mtime": 1790643513
+          },
+          "/libexec/ld-elf.so.1": {
+            "sum": "1$305a0b7947a890c653e32a1ed9fc50c100416658dc422f2ca8de9ebcda9ddb6f",
+            "uname": "root",
+            "gname": "wheel",
+            "perm": "0555",
+            "fflags": "schg",
+            "mtime": 1790643513
+          },
+          "/lib/libsys.so.7": {
+            "sum": "1$22c8b6035a5b7c3b91c258ab53b087b0c1b3c9baf800714d591172cd60f3a1e8",
+            "uname": "root",
+            "gname": "wheel",
+            "perm": "0444",
+            "fflags": "schg",
+            "mtime": 1790643515
+          }
+        },
+        "parsed_sorted_json_sha256": "a61e14646211e9403290bc8185703ebd6acc713e48fbfbe149ac3c1222dc514b"
+      },
+      {
+        "name": "FreeBSD-runtime",
+        "version": "15.1p4",
+        "abi": "FreeBSD:15:amd64",
+        "selected_files": {
+          "/COPYRIGHT": {
+            "sum": "1$4bb0fdcd07d8a7774ba71faecf86d7db64d7a8574ee395f51a86d629c39f77cc",
+            "uname": "root",
+            "gname": "wheel",
+            "perm": "0444",
+            "mtime": 1790643508
+          }
+        },
+        "parsed_sorted_json_sha256": "484faff4c25306f84b7af4942882908356724c25829e01c833d1260dd8f3a2d6"
+      }
+    ],
+    "selected_package_file_sums_match_installed_bytes": true,
+    "pkg_check": "pkg check -s -a exit 0 before fixture installation",
+    "kernel_header_runtime_package_identity_unchanged_after": true,
+    "source_correspondence_limit": "Package manifests identify official FreeBSD-base binary packages, ABI and exact file sums, but contain no userland source Git revision. Kernel reports db6066678b33; that prefix did not resolve in the public source mirror during review. Reviewed public releng revision is separately pinned; exact source-to-installed-binary correspondence/reproduction is not asserted."
+  },
+  "source_review": {
+    "revision": "e38a7085f3a8ecd317c947591fe42b5ca9ab317b",
+    "files": [
+      {
+        "path": "usr.bin/getent/getent.c",
+        "sha256": "35136693b4c1cad7e9dc14a925907ceb0a6305ac4f52bd1685d5a66b47c991c4"
+      },
+      {
+        "path": "usr.bin/getent/Makefile",
+        "sha256": "8c7db9aaba1a06b0a5d076735fdd1a3fb2242079ea08b380a8c651faeab3502c"
+      },
+      {
+        "path": "lib/libc/gen/getpwent.c",
+        "sha256": "0da7ebc890d76644bcf82fe791693db59623b65a9d759a39df4d60a99d74127f"
+      },
+      {
+        "path": "lib/libc/gen/getgrent.c",
+        "sha256": "54845e9f7c7b54e35696c803452f299faa2d1ad74790059238c44a49e03f0dd9"
+      },
+      {
+        "path": "lib/libc/net/nsdispatch.c",
+        "sha256": "cdf0c9840abb0987073ba46a8b76e26b3c634108e7c46b6a5ee577e5cbd2f87a"
+      },
+      {
+        "path": "libexec/rtld-elf/rtld.c",
+        "sha256": "ea89b5192c0165117b45f8b6e8ae15c4ad65bfc15cfa45b5475f6b3678233e27"
+      },
+      {
+        "path": "libexec/rtld-elf/libmap.c",
+        "sha256": "cecf481c215f9e024685a5070c3efa1d0b85d808790a9903edbe203a00404a2b"
+      },
+      {
+        "path": "COPYRIGHT",
+        "sha256": "4bb0fdcd07d8a7774ba71faecf86d7db64d7a8574ee395f51a86d629c39f77cc"
+      },
+      {
+        "path": "sys/conf/newvers.sh",
+        "sha256": "9448c2c1abac6c914098cbe70164c08358f68b908ad9a6e16a4542de6dbbc30b"
+      },
+      {
+        "path": "lib/libsys/Makefile",
+        "sha256": "7b31a2477db482c05ed70d35d352429798c281fc4783c1b08a0f1313c35f12d8"
+      },
+      {
+        "path": "lib/libsys/amd64/SYS.h",
+        "sha256": "2de285b1fcaa295af6799e4194e6b9e6a6def29d984aaab98a18b1e68f71933d"
+      }
+    ],
+    "scope": "Retained previously reviewed public source pin; fresh installed runtime file/package sums match the earlier reviewed profile."
+  },
+  "license_review": {
+    "selected_sources": [
+      "BSD-2-Clause (getent/libc lookup/NSS/rtld source)",
+      "BSD-3-Clause (libsys amd64 syscall macros)"
+    ],
+    "installed_copyright_sha256": "4bb0fdcd07d8a7774ba71faecf86d7db64d7a8574ee395f51a86d629c39f77cc",
+    "notice_scope": "Retain the complete installed compilation notice, including the Berkeley 1999 advertising-clause deletion. Package BSD2CLAUSE labels are not per-constituent license assertions. Distribution needs its own complete notice/manifest review."
+  },
+  "security_review": {
+    "date": "2026-10-11",
+    "official_errata": "https://www.freebsd.org/releases/15.1R/errata/",
+    "current_web_extracted_observation_sha256": "b8f741c416fffb5c46295b00680d30a895c7acce33678a431c41def4d5b62f76",
+    "current_advisory_ids": [
+      "FreeBSD-SA-26:37.vm",
+      "FreeBSD-SA-26:38.jail",
+      "FreeBSD-SA-26:39.execve",
+      "FreeBSD-SA-26:40.zfs",
+      "FreeBSD-SA-26:41.libalias",
+      "FreeBSD-SA-26:42.unlinkat",
+      "FreeBSD-SA-26:43.tcp",
+      "FreeBSD-SA-26:44.posixshm",
+      "FreeBSD-SA-26:45.audit",
+      "FreeBSD-SA-26:46.ktls",
+      "FreeBSD-SA-26:49.iconv",
+      "FreeBSD-SA-26:50.kqueue",
+      "FreeBSD-SA-26:51.ktimer",
+      "FreeBSD-SA-26:52.if_wg",
+      "FreeBSD-SA-26:53.ktrace",
+      "FreeBSD-SA-26:54.sysvsem",
+      "FreeBSD-SA-26:55.elf",
+      "FreeBSD-SA-26:56.hwpmc",
+      "FreeBSD-SA-26:57.unix",
+      "FreeBSD-SA-26:58.sound",
+      "FreeBSD-SA-26:59.mac_do",
+      "FreeBSD-SA-26:60.ppp",
+      "FreeBSD-SA-26:61.openssl",
+      "FreeBSD-SA-26:62.tty",
+      "FreeBSD-SA-26:63.posixshm",
+      "FreeBSD-SA-26:64.sysvsem",
+      "FreeBSD-SA-26:65.kqueue",
+      "FreeBSD-SA-26:66.jail",
+      "FreeBSD-SA-26:67.ktls",
+      "FreeBSD-SA-26:68.openssl",
+      "FreeBSD-SA-26:69.udp"
+    ],
+    "ids_match_prior_review": true,
+    "prior_review": {
+      "official_advisory_index": "https://www.freebsd.org/security/advisories/",
+      "official_15_1_errata": "https://www.freebsd.org/releases/15.1R/errata/",
+      "errata_sha256": "cdac2ecff7a9e32b12c7c1b074ae39679f09229aebcc6c296863aeec00eb5ca3",
+      "reviewed_date": "2026-10-11",
+      "advisories": [
+        {
+          "name": "FreeBSD-SA-26:37.vm",
+          "sha256": "6125791ef1d733fd79508bdf1b416d1d100974d86e4e2c7994919f487e6af22b",
+          "corrections_15_1": [
+            "15.1-RELEASE-p1"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:38.jail",
+          "sha256": "09a18e73c253e3296f406bf94f28037dc2e586cdf3e717222cbcb22721bf3cbd",
+          "corrections_15_1": [
+            "15.1-RELEASE-p1"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:39.execve",
+          "sha256": "0e1b4dd8938dc0de0c541534abbf6c9bea42114bee5b2237582c0e4d0a5fce1b",
+          "corrections_15_1": [
+            "15.1-RELEASE-p1"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:40.zfs",
+          "sha256": "e592de52966cf9cb70c68e3e2a4613606eb311aef2e47c5ecbe4873449d5e642",
+          "corrections_15_1": [
+            "15.1-RELEASE-p1"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:41.libalias",
+          "sha256": "4ebf2c5f3b58d9a6e47bdb3997bea153d541386faafd4709ae0b9fb76a0c917f",
+          "corrections_15_1": [
+            "15.1-RELEASE-p1"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:42.unlinkat",
+          "sha256": "5d25b646ef218028ba8b0b073c1c00e2d918157a5dfff77a27db6cd69a268648",
+          "corrections_15_1": [
+            "15.1-RELEASE-p1"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:43.tcp",
+          "sha256": "7ce274ee198d2b2c4d243d0ee7bfb1fa3fb91967692cb0581d4ebfb66d22f7de",
+          "corrections_15_1": [
+            "15.1-RELEASE-p1"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:44.posixshm",
+          "sha256": "be8ae0917accb57462219e3f00f20fe7df4458d09211ca583930770122b37384",
+          "corrections_15_1": [
+            "15.1-RELEASE-p1"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:45.audit",
+          "sha256": "61510addc75cde2127b209338caf2458d541ebf2f332ba739523eea605166bd4",
+          "corrections_15_1": [
+            "15.1-RELEASE-p1"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:46.ktls",
+          "sha256": "cefe8229547eb4d03de2836052928ca72ec56e3f0d7a46c947182b064776482d",
+          "corrections_15_1": [
+            "15.1-RELEASE-p1"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:49.iconv",
+          "sha256": "7a5caf9979b741633026d6c68141ab6d82437fa3844e3ceeef8812b28c020bb3",
+          "corrections_15_1": [
+            "15.1-RELEASE-p1"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:50.kqueue",
+          "sha256": "ec6177af3083ce28d6fd2d914cd4ffcff3551415523f3a3b08b5098bb19f619e",
+          "corrections_15_1": [
+            "15.1-RELEASE-p2"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:51.ktimer",
+          "sha256": "8c97a552774e7463edd4952c623e110bfd195e30eaf49923043e5535e15c8c05",
+          "corrections_15_1": [
+            "15.1-RELEASE-p2"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:52.if_wg",
+          "sha256": "7fe8d9a607d710327d2722ed5ab95ec57ad3764ffb22d372faf0bbfc6ce3d1be",
+          "corrections_15_1": [
+            "15.1-RELEASE-p2"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:53.ktrace",
+          "sha256": "3ca883458d13e8cfbb8fe6ae9c4e4f07b9702f3cc4eec99f954cececdc10a358",
+          "corrections_15_1": [
+            "15.1-RELEASE-p2"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:54.sysvsem",
+          "sha256": "db4f04cda4ab522412104b7650d622ebcd18d69cb2c081ec308261bd499b9f21",
+          "corrections_15_1": [
+            "15.1-RELEASE-p2"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:55.elf",
+          "sha256": "ad18a17e3d17f42dce74b5dd64247289b014eb383ea30956ffeb2d86a185d6d2",
+          "corrections_15_1": [
+            "15.1-RELEASE-p2"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:56.hwpmc",
+          "sha256": "93dc6af9217fa200861188d940e1beb7273896275903b39307b378015f28743c",
+          "corrections_15_1": [
+            "15.1-RELEASE-p3"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:57.unix",
+          "sha256": "b05e07533d754742b232fe758fe4210209baa82c3da745be02d91108cbcbc74d",
+          "corrections_15_1": [
+            "15.1-RELEASE-p3"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:58.sound",
+          "sha256": "05e4842acb2977faa97afd69a42bd33f3ec495d9cf6452b63d1ea77805bb8c1b",
+          "corrections_15_1": [
+            "15.1-RELEASE-p3"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:59.mac_do",
+          "sha256": "644f21417827889fa31dfaca2d406763167b70484b8cfcf175b04bcdaa85e9ac",
+          "corrections_15_1": [
+            "15.1-RELEASE-p3"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:60.ppp",
+          "sha256": "9a027f66962b8fa8288ed7b16a9c9745bfe78c20c556db15719ef85fe0fa9c4c",
+          "corrections_15_1": [
+            "15.1-RELEASE-p3"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:61.openssl",
+          "sha256": "1ab6d3556c0f69bb2487be69372b7d81f5189cac2ceb7e16c8f639fc0ac49b23",
+          "corrections_15_1": [
+            "15.1-RELEASE-p3"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:62.tty",
+          "sha256": "3b014b79ec4b49411df87f1cb040fb443bca7f231dcff89d6a53b5e46781d4ec",
+          "corrections_15_1": [
+            "15.1-RELEASE-p3"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:63.posixshm",
+          "sha256": "96ed6cac01739d9d9ac77f7bfe751524c9c032ad26e14f5f4b70788e4d91de9b",
+          "corrections_15_1": [
+            "15.1-RELEASE-p3"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:64.sysvsem",
+          "sha256": "c60139088786da90fbc59396c090158f3d6ed031c2787ab15dcd92757f4df5b3",
+          "corrections_15_1": [
+            "15.1-RELEASE-p4"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:65.kqueue",
+          "sha256": "44afeb864569b0cdefc48210025cba11488a02e8256104192867096bbdeabdc8",
+          "corrections_15_1": [
+            "15.1-RELEASE-p4"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:66.jail",
+          "sha256": "c936ad9d7f9f4e40cae3bb64345a86cb26cfbd3d0cc76a9daa6943d499c212a1",
+          "corrections_15_1": [
+            "15.1-RELEASE-p4"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:67.ktls",
+          "sha256": "65f2336ee51a44368f470a272b68f5216cdaf82f884ef2d014f884b254a40ec2",
+          "corrections_15_1": [
+            "15.1-RELEASE-p4"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:68.openssl",
+          "sha256": "ed89442e39994d91e450ba4c340c08e4797bf193ad4211d529462f0a98f50bd5",
+          "corrections_15_1": [
+            "15.1-RELEASE-p4"
+          ]
+        },
+        {
+          "name": "FreeBSD-SA-26:69.udp",
+          "sha256": "6d7085f1aa0d8bf876f401eb9495386c3334d2d3e3249dc6307ed650d4adaf81",
+          "corrections_15_1": [
+            "15.1-RELEASE-p4"
+          ]
+        }
+      ],
+      "disposition": "All 31 advisories listed for 15.1 have releng/15.1 corrections at p4 or earlier. Selected installed/running kernel and userland are p4. This is dated base advisory disposition, not a ports audit or future guarantee.",
+      "refresh": "Official errata bytes unchanged from the reviewed October 10 correction dispositions; native runtime digests must separately match."
+    },
+    "limitation": "Current primary errata index was read through web; host Python DNS failed and curl DNS timed out, so no fresh raw HTML/advisory-byte hash claim. Prior byte hashes/dispositions retained as historical; installed reviewed package/runtime correspondence verified separately."
+  },
+  "native": {
+    "compiled_owner_scheduler_inventory": [
+      "TestIdentityLifetimeInvalid",
+      "TestIdentityLifetimeCopiesAndOverlap",
+      "TestIdentityLifetimeCloseBeforeCompletion",
+      "TestIdentityLifetimeCallerCancellation",
+      "TestIdentityLifetimeSynchronizesRunningHook",
+      "TestIdentityLifetimeFailureAndStickyShutdown",
+      "TestIdentityLifetimeConcurrentTermination",
+      "TestIdentityLifetimeHelperBudgetSeparation",
+      "TestIdentityLifetimeCancelsRealChildBeforeRelease",
+      "TestIdentityLifetimeRetainsUnconfirmedHelper",
+      "TestNativeIdentityOwner",
+      "TestNativeIdentityOwnerChild",
+      "TestIdentityOwnerInvalid",
+      "TestIdentityShutdownRoots",
+      "TestIdentitySourceACLProfile"
+    ],
+    "selected_source_retention_tests": [
+      "TestNativeIdentitySourceTerminalCleanup",
+      "TestNativeIdentitySourcePartialCleanup",
+      "TestNativeIdentitySourceFailedCleanupCycles"
+    ],
+    "scheduler_source_named_passes": [
+      "TestIdentityLifetimeInvalid",
+      "TestIdentityLifetimeCopiesAndOverlap",
+      "TestIdentityLifetimeCloseBeforeCompletion",
+      "TestIdentityLifetimeCloseBeforeCompletion/live-false",
+      "TestIdentityLifetimeCloseBeforeCompletion/live-true",
+      "TestIdentityLifetimeCallerCancellation",
+      "TestIdentityLifetimeCallerCancellation/live-false/busy-false",
+      "TestIdentityLifetimeCallerCancellation/live-false/busy-true",
+      "TestIdentityLifetimeCallerCancellation/live-true/busy-false",
+      "TestIdentityLifetimeCallerCancellation/live-true/busy-true",
+      "TestIdentityLifetimeSynchronizesRunningHook",
+      "TestIdentityLifetimeFailureAndStickyShutdown",
+      "TestIdentityLifetimeFailureAndStickyShutdown/construction",
+      "TestIdentityLifetimeFailureAndStickyShutdown/release",
+      "TestIdentityLifetimeFailureAndStickyShutdown/helper-uncertain",
+      "TestIdentityLifetimeFailureAndStickyShutdown/wrapped-helper-uncertain",
+      "TestIdentityLifetimeFailureAndStickyShutdown/source-uncertain",
+      "TestIdentityLifetimeConcurrentTermination",
+      "TestIdentityLifetimeHelperBudgetSeparation",
+      "TestIdentityLifetimeCancelsRealChildBeforeRelease",
+      "TestIdentityLifetimeRetainsUnconfirmedHelper",
+      "TestIdentityOwnerInvalid",
+      "TestIdentityShutdownRoots",
+      "TestNativeIdentitySourceTerminalCleanup",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-0/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-0/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-0/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-1/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-1/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-1/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-2/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-2/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-2/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-3/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-3/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-3/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-4/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-4/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-0/node-4/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-0/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-0/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-0/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-1/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-1/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-1/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-2/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-2/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-2/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-3/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-3/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-3/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-4/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-4/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-1/node-4/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-0/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-0/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-0/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-1/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-1/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-1/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-2/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-2/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-2/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-3/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-3/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-3/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-4/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-4/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-2/node-4/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-0/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-0/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-0/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-1/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-1/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-1/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-2/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-2/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-2/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-3/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-3/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-3/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-4/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-4/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-3/node-4/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-0/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-0/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-0/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-1/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-1/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-1/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-2/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-2/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-2/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-3/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-3/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-3/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-4/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-4/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-4/construction",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-5/close",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-5/revalidate",
+      "TestNativeIdentitySourceTerminalCleanup/chain-4/node-5/construction",
+      "TestNativeIdentitySourcePartialCleanup",
+      "TestNativeIdentitySourcePartialCleanup/before-source-0",
+      "TestNativeIdentitySourcePartialCleanup/before-source-1",
+      "TestNativeIdentitySourcePartialCleanup/before-source-2",
+      "TestNativeIdentitySourcePartialCleanup/before-source-3",
+      "TestNativeIdentitySourcePartialCleanup/before-source-4",
+      "TestNativeIdentitySourceFailedCleanupCycles"
+    ],
+    "owner_named_passes": [
+      "TestNativeIdentityOwner",
+      "TestNativeIdentityOwner/writer/positive",
+      "TestNativeIdentityOwner/writer/cancel",
+      "TestNativeIdentityOwner/writer/source",
+      "TestNativeIdentityOwner/writer/groups",
+      "TestNativeIdentityOwner/writer/root",
+      "TestNativeIdentityOwner/writer/close-failure",
+      "TestNativeIdentityOwner/writer/late-cancel",
+      "TestNativeIdentityOwner/writer/uncertain-child",
+      "TestNativeIdentityOwner/migrator/positive",
+      "TestNativeIdentityOwner/migrator/cancel",
+      "TestNativeIdentityOwner/migrator/source",
+      "TestNativeIdentityOwner/migrator/groups",
+      "TestNativeIdentityOwner/migrator/root",
+      "TestNativeIdentityOwner/migrator/close-failure",
+      "TestNativeIdentityOwner/migrator/late-cancel",
+      "TestNativeIdentityOwner/migrator/uncertain-child"
+    ],
+    "failures": [],
+    "skips": [],
+    "standalone_child_scope": "TestNativeIdentityOwnerChild compiled and invoked in credential-isolated workers, not run as a standalone parent test; direct child exits do not aggregate coverage.",
+    "fd_limit": 64,
+    "owner_fixture_workers_confirmed_reaped": 16,
+    "actual_non_root_owner_workers": 14,
+    "root_rejection_workers": 2,
+    "installed_getent_children_confirmed_reaped": 144,
+    "synthetic_initially_unconfirmed_then_drained_children": 2,
+    "installed_full_sequences": 8,
+    "owner_admission_source_kernel_barriers_per_success": 38,
+    "retained_revalidation_barriers_per_success": 1,
+    "case_scope": "Four full actual getent sequences per role: positive, source-close fault, close-failure, cancellation after observe. Root/group/before-source cancellation reject with no getent. Unconfirmed cleanup uses one synthetic sleeping child per role with actual held sources/kernel guard.",
+    "native_race": false,
+    "coverage_limit": "Parent coverage excludes directly exiting child owner code; no native owner statement/branch coverage claim."
+  },
+  "host": {
+    "race_packages": [
+      "internal/keycustody",
+      "internal/localidentity"
+    ],
+    "race_named_passes": 380,
+    "race_skips": [
+      {
+        "package": "github.com/gonz0w/aervium-core/internal/keycustody",
+        "test": "TestHelperChild"
+      }
+    ],
+    "race_log_sha256": "09fa8ba9785ae165f64cdba9e7381f20423a065421429f28f8b37b0c4e588774",
+    "required_go_analysis": "pass; host and FreeBSD selections",
+    "go_analysis_log_sha256": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549",
+    "foundation": {
+      "result": "pass",
+      "command": "make check lint test secrets",
+      "regression_tests": 68,
+      "log_sha256": "b750a9bcbc2b5fb2b74b49820bee729433aab23f83ad6b9c85c2d85eda151bc4"
+    }
+  },
+  "attempts": [
+    {
+      "job": "001-pkgbase-update",
+      "exit": 0,
+      "seconds": 164.76,
+      "command_sha256": "591f2501766e2b169c5f7e39b4665ceb3c4dcd215f308f6dd9d11b3cf42ce3df",
+      "stdout_sha256": "dc47ff382341c7ddda21c6eb116755282d8d414404664b9cbe6cde00bec8fee9",
+      "stderr_sha256": "79864ccf1eb65b9fc037de4f5a948235b1c7c3f6dea52278cdcebc6d3e0c61d6"
+    },
+    {
+      "job": "002-current-provenance",
+      "exit": 0,
+      "seconds": 236.86,
+      "command_sha256": "a0a874fb256e2389e5e6b885aca9e7586bc94b3ac39522ebe69ce229df696841",
+      "stdout_sha256": "a582b61823e4fa094e7afed35aafb43d6addd8dab89173b3191d9c66bdfa0679",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "003-transfer",
+      "exit": 0,
+      "seconds": 1.67,
+      "command_sha256": "de7fc4a2dcf13f2a45e1af6fb82634977d5118cddc0c26c1a8971b8711f6c682",
+      "stdout_sha256": "47c5e9c42efc8339baabd76475aa43987e700398f38d7d6cedbe880dd0a22ee5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "004-fixture",
+      "exit": 0,
+      "seconds": 1.23,
+      "command_sha256": "843d0ee9e2146b85370afd87c582f490cf97b879d84318c8da222f878c22a6a9",
+      "stdout_sha256": "be3b0ddbc573884957bb9033611fd908a97175c3f153145a4c9ab28c1529833a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "005-scheduler-source-retention",
+      "exit": 0,
+      "seconds": 3.12,
+      "command_sha256": "3bb5083cfbcad86e110323e06fc3db3f311747903f8ccae9864f34c960095226",
+      "stdout_sha256": "83e27c3cd4e80e3777e3a41d00a434c02e8a3d394ff4b4a86207908f24547257",
+      "stderr_sha256": "48488981c6b3259a5ba749a41bfc988d79d185f0214626fbcd1a5f2e480d99d6"
+    },
+    {
+      "job": "006-native-owner",
+      "exit": 0,
+      "seconds": 13.3,
+      "command_sha256": "291c6576d5163191f41585463a647d9911db525646ee414e77ae030fcee87b87",
+      "stdout_sha256": "76d2f9179daf3da90025f85f4bf2d61655b3cf9b629a233de14ff853aff4a59e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "009-after-runtime",
+      "exit": 0,
+      "seconds": 1.6,
+      "command_sha256": "f72aa1867bfb2f6177b62f7f82853feed7fa6961734cdfa5fd5e9fb2441f4166",
+      "stdout_sha256": "d2b03addc80e2a0f585cd949715f6cce296f4840a3600b7d518b2d4ae5a327c9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "010-coverage",
+      "exit": 0,
+      "seconds": 0.32,
+      "command_sha256": "a17aa856ed9357e2e3a9586abec671fc645493a68f23c093649fba4d74cc2ff6",
+      "stdout_sha256": "50753a86f357a7b24e7201d5cd60f39ffbcca2bf78822d4dd20a50576cb70628",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "011-teardown",
+      "exit": 0,
+      "seconds": 0.82,
+      "command_sha256": "e62c4076806bc0582669abddc0275e4c048f55a13f38b2314c6dbcfda58243a4",
+      "stdout_sha256": "91ae0bdc8ac6448f0768b5819459c68d2b06542fcfc3e8cdb74f50b709906ff2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "reboot_observations": [
+    {
+      "exit": 255,
+      "versions": []
+    },
+    {
+      "exit": 255,
+      "versions": []
+    },
+    {
+      "exit": 255,
+      "versions": []
+    },
+    {
+      "exit": 255,
+      "versions": []
+    },
+    {
+      "exit": 0,
+      "versions": [
+        "15.1-RELEASE-p4",
+        "15.1-RELEASE-p4",
+        "15.1-RELEASE-p4"
+      ]
+    }
+  ],
+  "preserved_limitations": [
+    "Host Python errata fetch failed DNS; bounded curl retry timed out resolving. Current primary web index matches all 31 prior advisory IDs; no fresh raw HTML/advisory byte hash claim.",
+    "Historical component failures/skips/installed package source-correspondence gaps remain in original exact-candidate receipts."
+  ],
+  "teardown": {
+    "original_registries_restored_byte_for_byte": true,
+    "fixture_workers_getent_postgres_absent": true,
+    "fixture_binary_coverage_private_directories_package_cache_removed": true,
+    "qemu_stopped_reaped": true,
+    "loopback_ssh_listener_closed": true,
+    "ephemeral_keys_removed": true,
+    "baseline_checksum_verified_after": true
+  },
+  "remaining_gates": {
+    "full_native_identity_acceptance": 106,
+    "held_configuration_key": 107,
+    "first_slice": 105,
+    "scope": [
+      "Complete composed substitution/credential/concurrency matrix remains open.",
+      "No config/key/target/lock/session/database/runtime action authority.",
+      "No native race/performance/availability-under-load or source-to-installed-binary reproducibility claim.",
+      "AWS comparison and measured AMD64 performance remain deferred."
+    ]
+  }
+}

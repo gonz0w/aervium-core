@@ -28,8 +28,9 @@ required. That state suppresses the release callback even after a late child
 exit; a release error is also sticky. Callback retention is not process-wide
 resource retention: the future native constructor/runtime must retain the
 terminal owner and any failed unpublished resources until controlled process
-shutdown. This component provides neither that retention root nor a native
-constructor. Its private releaser must not reenter the lifetime; it may close
+shutdown. The original scheduling-only candidate provides neither that retention root nor
+a native constructor. The [later isolated composition](M2-private-native-identity-owner.md)
+adds both, with separately scoped evidence and still-open broader acceptance. Its private releaser must not reenter the lifetime; it may close
 only resources acquired under the serialized operation. There is no external
 callback or caller-provided identity proof.
 

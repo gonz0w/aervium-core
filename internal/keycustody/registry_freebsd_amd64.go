@@ -3,7 +3,6 @@ package keycustody
 
 import (
 	"crypto/sha256"
-	"errors"
 	"io"
 	"os"
 	"strings"
@@ -14,10 +13,6 @@ import (
 )
 
 const maxIdentityBinaryBytes = 8388608
-
-// Failed construction cannot return a handle whose Close could report the
-// release outcome. Keep unconfirmed cleanup distinct for the private owner.
-var errIdentitySourceRelease = errors.New("identity source custody release unconfirmed")
 
 // IdentitySources owns isolated read-only registry/helper descriptors. It has
 // no kernel/libc agreement or operation authority. Value copies share one
@@ -59,6 +54,7 @@ func openIdentitySources(paths [5]string, hook func(*identitySourceState, int, s
 	defer func() {
 		if result == nil {
 			if s.release() != nil {
+				retainIdentityShutdown(s)
 				err = errIdentitySourceRelease
 			}
 		}

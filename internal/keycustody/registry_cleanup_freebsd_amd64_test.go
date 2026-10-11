@@ -138,6 +138,7 @@ func TestNativeIdentitySourceTerminalCleanup(t *testing.T) {
 							t.Fatal("invalid source accepted")
 						}
 					}
+					t.Cleanup(func() { forgetIdentityShutdownFixture(state) })
 					requireIdentitySourcesReleased(t, state)
 					requireStickyIdentitySourceClose(t, &IdentitySources{state: state}, reused)
 				})
@@ -170,6 +171,7 @@ func TestNativeIdentitySourcePartialCleanup(t *testing.T) {
 			if h != nil || err != errIdentitySourceRelease {
 				t.Fatal("partial construction cleanup failure lost")
 			}
+			t.Cleanup(func() { forgetIdentityShutdownFixture(state) })
 			requireIdentitySourcesReleased(t, state)
 			requireStickyIdentitySourceClose(t, &IdentitySources{state: state}, reused)
 		})
@@ -225,6 +227,13 @@ func TestNativeIdentitySourceFailedCleanupCycles(t *testing.T) {
 		if h != nil || err != errIdentitySourceRelease {
 			t.Fatal("bounded failed cleanup admitted")
 		}
+		identityShutdownRoots.Lock()
+		_, held := identityShutdownRoots.held[state]
+		identityShutdownRoots.Unlock()
+		if !held {
+			t.Fatal("failed unpublished sources lost process root")
+		}
+		forgetIdentityShutdownFixture(state)
 		requireIdentitySourcesReleased(t, state)
 		if (&IdentitySources{state: state}).Close() != ErrIdentitySources {
 			t.Fatal("bounded failed cleanup forgot failure")

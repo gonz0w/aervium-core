@@ -19,6 +19,7 @@ func fixtureLifetime(t *testing.T, ctx context.Context, release func() error) *i
 	if l == nil || err != nil {
 		t.Fatal("lifetime fixture rejected")
 	}
+	t.Cleanup(func() { forgetIdentityShutdownFixture(l.state) })
 	return l
 }
 

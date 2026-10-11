@@ -227,9 +227,12 @@ and later target/lock/database/runtime acceptance. Remaining owner lifecycle
 and native cases are planned tests. The
 [private scheduling component](../../testing/M2-private-identity-lifetime.md)
 adds host copy/overlap/cancel/close/hook synchronization and real synthetic child
-cleanup-order tests under scoped M2-ID-004 / M2-OPS-001/002. These fixtures do not
-qualify a native constructor, actual identity barriers or process-wide retention
-of failed unpublished resources; those remain under #106. No native qualification
+cleanup-order tests under scoped M2-ID-004 / M2-OPS-001/002. Those host fixtures do not qualify native identity. The
+[isolated native composition](../../testing/M2-private-native-identity-owner.md)
+adds actual writer/migrator source/kernel/installed-helper admission, retained
+revalidation, selected terminal cases and strong root retention. Complete native
+substitution/credential/concurrency acceptance remains under #106; held config/key
+and runtime shutdown integration remain separate. No native qualification
 follows from design approval or host scheduling evidence. The
 [observation-plan follow-up](../../testing/M2-local-identity-components.md#observation-plan-boundary-follow-up)
 implements only detached fixed query arguments and single-slot comparison with
