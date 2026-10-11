@@ -94,3 +94,7 @@ checks are not an atomic filesystem snapshot or protection against root compromi
 There is no new hard syscall deadline or performance/availability claim. Rollback
 has no data migration but removes the new composition and retention safety.
 AWS comparison and measured AMD64 performance remain deferred.
+
+The [source metadata matrix](M2-native-owner-source-metadata.md), Core #173,
+adds in-place UID/GID/mode rejection with unchanged inodes/bytes and confirmed
+cleanup/terminal rejection after restoration; remaining #106 faults stay open.

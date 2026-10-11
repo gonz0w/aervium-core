@@ -49,62 +49,67 @@ func TestNativeIdentityOwnerEdges(t *testing.T) {
 				for _, point := range points {
 					t.Run(source.name+"/"+point, func(t *testing.T) {
 						fixture := nativeOwnerEdgeFixture(t, source.path)
-						ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-						defer cancel()
-						cmd := exec.CommandContext(ctx, binary, "-test.run=^TestNativeIdentityOwnerEdgesChild$", "--", "--aervium-owner-edge", role.name, point) // #nosec G204 -- current disposable test binary only.
-						cmd.Dir, cmd.Env, cmd.WaitDelay = "/", []string{"LC_ALL=C"}, time.Second
-						cmd.SysProcAttr = &syscall.SysProcAttr{Credential: &syscall.Credential{Uid: role.uid, Gid: role.gid, Groups: []uint32{role.gid, 41301, 41302}}}
-						input, err := cmd.StdinPipe()
-						if err != nil {
-							t.Fatal("edge fixture input unavailable")
-						}
-						defer input.Close()
-						output, err := cmd.StdoutPipe()
-						if err != nil {
-							t.Fatal("edge fixture output unavailable")
-						}
-						defer output.Close()
-						diagnostic := &helperBuffer{limit: 4096, cancel: cancel}
-						cmd.Stderr = diagnostic
-						started, waited := false, false
-						defer func() {
-							cancel()
-							if started && !waited {
-								_ = cmd.Wait()
-							}
-						}() // Reap/kill before fixture's registered restoration cleanup.
-						if cmd.Start() != nil {
-							t.Fatal("edge fixture worker unavailable")
-						}
-						started = true
-						var frame [1]byte
-						if _, err := io.ReadFull(output, frame[:]); err != nil || frame[0] != '!' || fixture.replace() != nil {
-							t.Fatal("edge substitution barrier failed")
-						}
-						if _, err := input.Write([]byte{'+'}); err != nil {
-							t.Fatal("edge substitution acknowledgement failed")
-						}
-						// The worker proves source/child/hook cleanup before requesting
-						// restoration. It then checks that restoration cannot repair it.
-						if _, err := io.ReadFull(output, frame[:]); err != nil || frame[0] != '?' || fixture.restore() != nil {
-							t.Fatal("edge restoration barrier failed")
-						}
-						if _, err := input.Write([]byte{'+'}); err != nil {
-							t.Fatal("edge restoration acknowledgement failed")
-						}
-						out := &helperBuffer{limit: 4096, cancel: cancel}
-						_, readErr := io.Copy(out, output)
-						waitErr := cmd.Wait()
-						waited = true
-						if readErr != nil || waitErr != nil || len(out.bytes) != 0 || len(diagnostic.bytes) != 0 || out.exceeded || diagnostic.exceeded || ctx.Err() != nil {
-							t.Fatal("native source-edge fixture failed")
-						}
-						assertHelperReaped(t, []*exec.Cmd{cmd})
+						nativeOwnerSourceWorker(t, binary, role.name, point, role.uid, role.gid, fixture.replace, fixture.restore)
 					})
 				}
 			}
 		})
 	}
+}
+
+func nativeOwnerSourceWorker(t *testing.T, binary, role, point string, uid, gid uint32, mutate, restore func() error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, binary, "-test.run=^TestNativeIdentityOwnerEdgesChild$", "--", "--aervium-owner-edge", role, point) // #nosec G204 -- current disposable test binary only.
+	cmd.Dir, cmd.Env, cmd.WaitDelay = "/", []string{"LC_ALL=C"}, time.Second
+	cmd.SysProcAttr = &syscall.SysProcAttr{Credential: &syscall.Credential{Uid: uid, Gid: gid, Groups: []uint32{gid, 41301, 41302}}}
+	input, err := cmd.StdinPipe()
+	if err != nil {
+		t.Fatal("edge fixture input unavailable")
+	}
+	defer input.Close()
+	output, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal("edge fixture output unavailable")
+	}
+	defer output.Close()
+	diagnostic := &helperBuffer{limit: 4096, cancel: cancel}
+	cmd.Stderr = diagnostic
+	started, waited := false, false
+	defer func() {
+		cancel()
+		if started && !waited {
+			_ = cmd.Wait()
+		}
+	}() // Reap/kill before fixture's registered restoration cleanup.
+	if cmd.Start() != nil {
+		t.Fatal("edge fixture worker unavailable")
+	}
+	started = true
+	var frame [1]byte
+	if _, err := io.ReadFull(output, frame[:]); err != nil || frame[0] != '!' || mutate() != nil {
+		t.Fatal("edge substitution barrier failed")
+	}
+	if _, err := input.Write([]byte{'+'}); err != nil {
+		t.Fatal("edge substitution acknowledgement failed")
+	}
+	// The worker proves source/child/hook cleanup before requesting
+	// restoration. It then checks that restoration cannot repair it.
+	if _, err := io.ReadFull(output, frame[:]); err != nil || frame[0] != '?' || restore() != nil {
+		t.Fatal("edge restoration barrier failed")
+	}
+	if _, err := input.Write([]byte{'+'}); err != nil {
+		t.Fatal("edge restoration acknowledgement failed")
+	}
+	out := &helperBuffer{limit: 4096, cancel: cancel}
+	_, readErr := io.Copy(out, output)
+	waitErr := cmd.Wait()
+	waited = true
+	if readErr != nil || waitErr != nil || len(out.bytes) != 0 || len(diagnostic.bytes) != 0 || out.exceeded || diagnostic.exceeded || ctx.Err() != nil {
+		t.Fatal("native source-edge fixture failed")
+	}
+	assertHelperReaped(t, []*exec.Cmd{cmd})
 }
 
 type nativeEdgeFixture struct {
