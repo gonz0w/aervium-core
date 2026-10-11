@@ -57,6 +57,9 @@ with confirmed installed baseline lookups and native owner cleanup.
 The [helper execution-failure matrix](docs/testing/M2-native-owner-execution.md)
 adds both-role failed-start, exit, signal, stderr and output-cap rejection at all
 eighteen slots, with actual installed prefixes and confirmed terminal cleanup.
+The [Wait/pipe uncertainty matrix](docs/testing/M2-native-owner-wait-pipes.md)
+adds both-role missing Wait state and inherited-pipe shutdown at all eighteen
+slots, with source retention through discarded-owner GC until worker exit.
 The [typed secret reader](docs/testing/M2-typed-payload-reader.md) adds isolated
 authenticated signing/TLS/pagination decoding under the admitted payload v1
 design. The [isolated encoders](docs/testing/M2-typed-payload-encoder.md) add

@@ -302,3 +302,11 @@ nonzero exit, SIGKILL, stderr and both output-cap failures at every slot for bot
 roles. Actual native owner custody, installed prefixes and confirmed terminal
 cleanup qualify this bounded outcome; uncertain process/reader/pipe cleanup and
 active-child/deadline/concurrency completion acceptance remain open.
+
+The [native Wait/pipe uncertainty matrix](../../testing/M2-native-owner-wait-pipes.md), tracked in
+[Core #185](https://github.com/gonz0w/aervium-core/issues/185), adds missing Wait
+state and zero/nonzero-exit inherited pipes at every slot for both roles.
+Shutdown errors, terminal copies, zero source-release calls and held FD identities
+persist after fixture process absence and discarded-owner GC until worker exit.
+Other process/reader faults and active-child/deadline/concurrency/runtime acceptance
+remain open; this does not close full #106/#107/#105.
