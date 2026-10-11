@@ -9,6 +9,11 @@ M1/C1/C2 acceptance remain open.
 
 Core service TDDs and test environment details live here. Black-box AWS compatibility implementation belongs in `aervium-conformance`.
 
+The M2 [typed reader](M2-typed-payload-reader.md) and
+[canonical encoders](M2-typed-payload-encoder.md) have isolated byte/crypto evidence.
+They do not qualify durable reservations, certificate/row/time admission or
+native runtime acceptance.
+
 The [policy pagination native refresh](M1-policy-pagination-native-evidence-2026-10-05.md) and
 [aggregate verification summary](M1-policy-pagination-native-evidence-2026-10-05.json) record the latest
 verified full native pair, including complete user/role-policy paging. All 788

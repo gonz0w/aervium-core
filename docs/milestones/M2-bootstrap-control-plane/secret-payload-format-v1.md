@@ -159,6 +159,7 @@ remain unadmitted. M1/M2 releases, AWS comparison and measured AMD64 performance
 retain their separate open/deferred gates.
 
 The [isolated read-only typed component](../../testing/M2-typed-payload-reader.md)
-implements authenticated decoding under a subset of M2-PAYLOAD-001. No
-encoder, production Seal path or complete M2-PAYLOAD-002 runtime admission
-follows from this component.
+implements authenticated decoding under a subset of M2-PAYLOAD-001. The
+[isolated encoders](../../testing/M2-typed-payload-encoder.md) implement the
+canonical input-conversion/frame side. No production Seal path or complete
+M2-PAYLOAD-002 runtime admission follows from these components.

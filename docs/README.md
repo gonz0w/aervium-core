@@ -20,7 +20,9 @@ The [admitted typed secret payload v1](milestones/M2-bootstrap-control-plane/sec
 and [synthetic vectors](milestones/M2-bootstrap-control-plane/secret-payload-vectors-v1.json)
 refine plaintext codecs under schema gate Core #110, admitted through PR #152.
 The [isolated typed reader](testing/M2-typed-payload-reader.md) adds authenticated
-read-only decoding; it supplies no durable-runtime acceptance.
+read-only decoding. The [isolated encoders](testing/M2-typed-payload-encoder.md)
+add canonical input conversion and detached frames. These components supply no
+durable-runtime acceptance.
 
 The [planning brief](program/M2-planning-brief.md) retains the broader sequence;
 [dated research](program/M2-durable-identity-research.md) retains its historical

@@ -20,7 +20,8 @@ import (
 	"testing"
 )
 
-// Public arithmetic fixtures only. No encoder or Seal is exposed by the product.
+// Independent framing oracle with public arithmetic fixtures only. Product
+// encoders exist; sealing remains test-only until durable reservation admission.
 func payloadFrame(p Purpose, body []byte) []byte {
 	h := make([]byte, 16)
 	copy(h, "AERVPAY\x00")
@@ -157,6 +158,10 @@ func TestPayloadAdmittedVectors(t *testing.T) {
 			if len(body) != v.BodyBytes || len(frame) != v.FrameBytes || hex.EncodeToString(frame[:16]) != v.Header || hex.EncodeToString(bodyHash[:]) != v.BodySHA || hex.EncodeToString(frameHash[:]) != v.FrameSHA {
 				t.Fatal("admitted golden reconstruction mismatch")
 			}
+			encoded, err := encodeFixtureInput(v.Purpose, body)
+			if err != nil || !bytes.Equal(encoded, frame) {
+				t.Fatal("encoder differs from admitted golden")
+			}
 			c := fixtureContext()
 			c.Purpose = v.Purpose
 			e := sealedPayload(t, frame, c)
@@ -247,7 +252,8 @@ func TestPayloadSigningAndHMACBodies(t *testing.T) {
 	}
 }
 
-func TestPayloadCanonicalTLS(t *testing.T) {
+func invalidPayloadTLS(t testing.TB) map[string][]byte {
+	t.Helper()
 	canonical := payloadFixtureBody(t, TLSCA)
 	scalar := make([]byte, 32)
 	scalar[31] = 1
@@ -312,7 +318,8 @@ func TestPayloadCanonicalTLS(t *testing.T) {
 		}
 		return b
 	}
-	cases := map[string][]byte{
+	return map[string][]byte{
+		"nil": nil, "empty": {},
 		"zero-scalar": zero, "scalar-order": order, "changed-point": point,
 		"missing-point":       variant(inner.PrivateKey, asn1.BitString{}),
 		"scalar-short-alias":  variant([]byte{1}, inner.PublicKey),
@@ -324,8 +331,11 @@ func TestPayloadCanonicalTLS(t *testing.T) {
 		"PEM":     pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: canonical}),
 		"garbage": pattern(0, 138), "DER-limit": pattern(0, 4096), "DER-over-limit": pattern(0, 4097),
 	}
+}
+
+func TestPayloadCanonicalTLS(t *testing.T) {
 	ring := mustRing(t)
-	for name, body := range cases {
+	for name, body := range invalidPayloadTLS(t) {
 		t.Run(name, func(t *testing.T) {
 			for _, p := range []Purpose{TLSCA, TLSLeaf} {
 				c := fixtureContext()
@@ -433,6 +443,10 @@ func TestPayloadOpaqueEnvelopeVectors(t *testing.T) {
 func FuzzTypedPayload(f *testing.F) {
 	for p := IAMSigning; p <= PaginationHMAC; p++ {
 		f.Add(payloadFrame(p, payloadFixtureBody(f, p)), byte(p-1))
+		f.Add(payloadFixtureBody(f, p), byte(p-1))
+		if p == IAMSigning || p == STSSigning {
+			f.Add([]byte(base64.StdEncoding.EncodeToString(payloadFixtureBody(f, p))), byte(p-1))
+		}
 	}
 	f.Add([]byte{}, byte(0))
 	f.Add([]byte("synthetic payload canary"), byte(TLSCA))
@@ -445,6 +459,39 @@ func FuzzTypedPayload(f *testing.F) {
 		p := Purpose(1 + int(value)%5)
 		c := fixtureContext()
 		c.Purpose = p
+		// The same bounded bytes also exercise each encoder's input boundary.
+		// Compare success to the independent framing oracle, and open the
+		// resulting authenticated fixture to prove input meaning is retained.
+		var encoded, body []byte
+		var encodeErr error
+		switch p {
+		case IAMSigning, STSSigning:
+			encoded, encodeErr = EncodeSigning(p, string(plain))
+			body, _ = base64.StdEncoding.Strict().DecodeString(string(plain))
+		case TLSCA, TLSLeaf:
+			encoded, encodeErr = EncodeTLS(p, plain)
+			body = plain
+		case PaginationHMAC:
+			if len(plain) == 32 {
+				encoded, encodeErr = EncodePagination([32]byte(plain))
+				body = plain
+			} else {
+				encodeErr = ErrPayload
+			}
+		}
+		if encodeErr != nil {
+			if encoded != nil || encodeErr != ErrPayload {
+				t.Fatal("encoder rejection leaks output/error")
+			}
+		} else {
+			if !bytes.Equal(encoded, payloadFrame(p, body)) {
+				t.Fatal("encoder changes canonical bytes or purpose")
+			}
+			opened, err := typedResult(t, ring, sealedPayload(t, encoded, c), c)
+			if err != nil || !bytes.Equal(opened, body) {
+				t.Fatal("encoder/reader changes input meaning")
+			}
+		}
 		e := sealedPayload(t, plain, c)
 		result, err := typedResult(t, ring, e, c)
 		if err != nil {
@@ -456,6 +503,10 @@ func FuzzTypedPayload(f *testing.F) {
 			// accepted frame must preserve canonical bytes and expected purpose.
 			if !bytes.Equal(payloadFrame(p, result), plain) {
 				t.Fatal("accepted noncanonical payload")
+			}
+			reencoded, err := encodeFixtureInput(p, result)
+			if err != nil || !bytes.Equal(reencoded, plain) {
+				t.Fatal("accepted payload cannot round trip through encoder")
 			}
 			// The same accepted plaintext under every other authenticated outer
 			// purpose must reject; a valid AEAD tag cannot override its type.

@@ -32,7 +32,9 @@ adds synthetic process/cleanup evidence. [Installed helper qualification](docs/t
 adds dated non-root libc lookup evidence; complete lifetime admission remains open.
 The [typed secret reader](docs/testing/M2-typed-payload-reader.md) adds isolated
 authenticated signing/TLS/pagination decoding under the admitted payload v1
-design; encoders, schema/certificate/reservation integration remain open.
+design. The [isolated encoders](docs/testing/M2-typed-payload-encoder.md) add
+canonical input conversion and detached frames; schema/certificate/reservation
+integration remains open.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

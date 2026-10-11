@@ -147,8 +147,11 @@ The design was admitted by maintainer merge of
 `4498e0097323146127dda657b8a7c551fa707114`. The
 [isolated typed reader](../../testing/M2-typed-payload-reader.md) implements the
 read-only portion of M2-PAYLOAD-001 with authenticated malformed-payload and
-purpose/type/key regressions. Canonical encoders/input conversion and the
-complete M2-PAYLOAD-002 integration requirements remain open.
+purpose/type/key regressions. The
+[isolated encoders](../../testing/M2-typed-payload-encoder.md) add canonical
+input conversion, independent golden-frame checks and authenticated round trips
+for the writing side of M2-PAYLOAD-001. These portable byte components do not
+complete the M2-PAYLOAD-002 integration requirements or native/release gates.
 
 Use disposable dedicated service/database users and distinct owned targets;
 never inspect a personal database or reuse a production key/profile. Fault
