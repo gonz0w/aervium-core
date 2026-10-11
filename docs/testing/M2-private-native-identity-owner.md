@@ -76,6 +76,9 @@ all construction/before/after/final/retained barriers, complete native credentia
 faults or composed native concurrency matrix. Earlier component receipts retain
 their exact candidates, failures and skips; they do not automatically qualify
 this composition. #106 remains open, with #107 blocked until it is accepted.
+The [cancellation-barrier follow-up](M2-native-owner-cancellation.md) separately
+qualifies cancellation at every admission and retained guard; other fault and
+concurrency acceptance stays open and the original receipt remains historical.
 Held config/key, environment/target/session/database guards and first-slice #105
 remain open. Parsed config is detached in this stage; a successful private owner
 cannot authorize peer lookup or a durable command.

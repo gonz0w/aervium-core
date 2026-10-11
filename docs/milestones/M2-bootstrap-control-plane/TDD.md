@@ -234,6 +234,11 @@ revalidation, selected terminal cases and strong root retention. Complete native
 substitution/credential/concurrency acceptance remains under #106; held config/key
 and runtime shutdown integration remain separate. No native qualification
 follows from design approval or host scheduling evidence. The
+[native cancellation matrix](../../testing/M2-native-owner-cancellation.md)
+adds both-role admission/retained barrier, idle and expired-input cases, with
+exact preceding child counts, source-FD release and hook completion checks.
+Active-child/deadline/concurrent completion and other native faults remain open.
+The
 [observation-plan follow-up](../../testing/M2-local-identity-components.md#observation-plan-boundary-follow-up)
 implements only detached fixed query arguments and single-slot comparison with
 mutation/concurrency/binding regressions and existing-oracle fuzz parity.

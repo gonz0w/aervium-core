@@ -33,6 +33,9 @@ adds dated non-root libc lookup evidence; complete lifetime admission remains op
 The [isolated private native owner](docs/testing/M2-private-native-identity-owner.md)
 composes kernel/source/installed-helper custody and shutdown-resource retention;
 complete native fault qualification and held config/key/runtime integration remain open.
+The [native cancellation matrix](docs/testing/M2-native-owner-cancellation.md)
+adds both-role cancellation at every admission/retained guard with confirmed
+helper, descriptor and hook cleanup; other native fault/concurrency gates stay open.
 The [typed secret reader](docs/testing/M2-typed-payload-reader.md) adds isolated
 authenticated signing/TLS/pagination decoding under the admitted payload v1
 design. The [isolated encoders](docs/testing/M2-typed-payload-encoder.md) add
