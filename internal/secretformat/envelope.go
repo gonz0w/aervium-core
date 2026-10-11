@@ -29,7 +29,8 @@ const (
 )
 
 // Context must come from the admitted environment and authoritative locked row,
-// never from the envelope. Opaque plaintext still requires a later typed codec.
+// never from the envelope. Open preserves the opaque-byte boundary; OpenSigning,
+// OpenTLS and OpenPagination additionally enforce the admitted payload codec.
 type Context struct {
 	Environment ID
 	Account     string

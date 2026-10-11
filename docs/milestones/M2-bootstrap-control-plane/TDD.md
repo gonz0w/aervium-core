@@ -139,9 +139,16 @@ exclusion). They refine M2-KEY-001/003, M2-STATE-002, M2-RESTORE-002,
 M2-ROTATE-001, M2-UPGRADE-002 and M2-OPS-002. Its
 [synthetic proposal vectors](secret-payload-vectors-v1.json) check byte/type
 consistency only; neither planned ID nor its broader acceptance gates is
-implemented/passed. Maintainer merge admits the codec design, with native,
+completed by that proposal probe. Maintainer merge admits the codec design, with native,
 certificate-lifecycle, database/reservation and independent public qualification
 remaining separate before product use.
+The design was admitted by maintainer merge of
+[Core #152](https://github.com/gonz0w/aervium-core/pull/152), revision
+`4498e0097323146127dda657b8a7c551fa707114`. The
+[isolated typed reader](../../testing/M2-typed-payload-reader.md) implements the
+read-only portion of M2-PAYLOAD-001 with authenticated malformed-payload and
+purpose/type/key regressions. Canonical encoders/input conversion and the
+complete M2-PAYLOAD-002 integration requirements remain open.
 
 Use disposable dedicated service/database users and distinct owned targets;
 never inspect a personal database or reuse a production key/profile. Fault

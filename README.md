@@ -30,6 +30,9 @@ adds detached process observations. [Retained registry/helper source custody](do
 adds isolated descriptor lifetimes. The [private bounded helper executor](docs/testing/M2-helper-executor-components.md)
 adds synthetic process/cleanup evidence. [Installed helper qualification](docs/testing/M2-installed-helper-qualification.md)
 adds dated non-root libc lookup evidence; complete lifetime admission remains open.
+The [typed secret reader](docs/testing/M2-typed-payload-reader.md) adds isolated
+authenticated signing/TLS/pagination decoding under the admitted payload v1
+design; encoders, schema/certificate/reservation integration remain open.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 
@@ -84,7 +87,7 @@ The process prints endpoint metadata and an owner-only temporary bundle path.
 that path. The [support matrix](docs/compatibility/M1-identity-probe.md) records
 current evidence and limitations.
 
-The [release fuzz inventory](docs/testing/release-fuzz.md) maps thirteen Core targets
+The [release fuzz inventory](docs/testing/release-fuzz.md) maps fourteen Core targets
 and three Conformance targets to the approved test plan, including the merged
 Query success-envelope validator in Conformance PR #31. The nine then-declared
 targets passed [recorded ten-minute checkpoint runs](docs/testing/M1-release-fuzz-evidence-2026-10-03.md),

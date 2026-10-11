@@ -16,10 +16,11 @@ activates durable identity/bootstrap only, under the accepted entry, transaction
 and key-custody ADRs. Its [dependency admission record](milestones/M2-bootstrap-control-plane/dependency-admission-2026-10-10.md)
 keeps source review separate from native deployment qualification.
 
-The [typed secret payload v1 candidate](milestones/M2-bootstrap-control-plane/secret-payload-format-v1.md)
+The [admitted typed secret payload v1](milestones/M2-bootstrap-control-plane/secret-payload-format-v1.md)
 and [synthetic vectors](milestones/M2-bootstrap-control-plane/secret-payload-vectors-v1.json)
-refine plaintext codecs under schema gate Core #110; they require maintainer
-review before isolated implementation and supply no durable-runtime acceptance.
+refine plaintext codecs under schema gate Core #110, admitted through PR #152.
+The [isolated typed reader](testing/M2-typed-payload-reader.md) adds authenticated
+read-only decoding; it supplies no durable-runtime acceptance.
 
 The [planning brief](program/M2-planning-brief.md) retains the broader sequence;
 [dated research](program/M2-durable-identity-research.md) retains its historical
