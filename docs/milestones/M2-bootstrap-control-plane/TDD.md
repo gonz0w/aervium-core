@@ -276,3 +276,9 @@ adds same-inode/same-size final-byte faults for all five sources at those barrie
 with unchanged UID/GID/mode, confirmed cleanup before byte restoration and no
 terminal repair. Writes change mtime/ctime; independent predicate and exhaustive
 content coverage, other native faults and concurrency gates remain open.
+
+The [native ancestor metadata matrix](../../testing/M2-native-owner-ancestor-metadata.md)
+adds UID/GID/mode faults on all four distinct held directories at those barriers,
+with unchanged ancestor inodes and leaf inodes/bytes/size/ownership/mode, confirmed
+cleanup before restoration and no terminal repair. Other ancestor edge, ACL/FS,
+construction, credential/helper and native concurrency gates remain open.

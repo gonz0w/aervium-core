@@ -102,3 +102,7 @@ The [source content matrix](M2-native-owner-source-content.md), Core #175,
 adds same-inode/same-size final-byte faults with unchanged UID/GID/mode,
 confirmed cleanup and terminal rejection after byte restoration. Writes also
 change timestamps; independent predicate and other native fault gates stay open.
+The [ancestor metadata matrix](M2-native-owner-ancestor-metadata.md), Core #177,
+adds UID/GID/mode faults on all four held directories, with unchanged leaf
+inodes/bytes and confirmed cleanup/terminal rejection after restoration.
+Ancestor inode/edge, ACL/FS, construction and concurrency faults remain open.
