@@ -397,3 +397,9 @@ The bounded [Wait/pipe uncertainty slice (Core #185)](https://github.com/gonz0w/
 adds sticky native shutdown and retained sources after synthetic Wait/pipe faults;
 [exact candidate evidence](../testing/M2-native-owner-wait-pipes.md) remains in Git.
 Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
+
+The bounded [active-child cancellation/deadline slice (Core #187)](https://github.com/gonz0w/aervium-core/issues/187)
+adds running-child rejection and confirmed source-release ordering at every query
+slot for both roles; [exact candidate evidence](../testing/M2-native-owner-active-child.md)
+remains in Git. Live status and dependencies remain in GitHub;
+broad #106 acceptance stays open.

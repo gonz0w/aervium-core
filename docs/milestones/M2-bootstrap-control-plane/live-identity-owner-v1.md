@@ -214,3 +214,9 @@ product parser, fuzz inventory, workflow, runtime dependency or live system.
 Core #106/#107/#105 and target/lock/database/runtime acceptance remain open;
 AWS reference, dedicated AMD64 measured performance and M1/M2 release gates
 retain their existing deferred/open status.
+
+The [active-child cancellation/deadline slice](../../testing/M2-native-owner-active-child.md),
+tracked in [Core #187](https://github.com/gonz0w/aervium-core/issues/187), qualifies selected
+running synthetic helpers with actual native custody and installed prefixes. All eighteen slots/both
+roles prove confirmed kill/reap before source release; complete concurrency and unconfirmed
+termination remain open.
