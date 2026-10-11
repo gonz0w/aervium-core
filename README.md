@@ -45,6 +45,9 @@ unchanged source inodes/bytes and terminal rejection after metadata restoration.
 The [source content matrix](docs/testing/M2-native-owner-source-content.md) adds
 same-inode/same-size final-byte faults at those barriers, preserving UID/GID/mode
 and proving cleanup and terminal rejection after original-byte restoration.
+The [ancestor metadata matrix](docs/testing/M2-native-owner-ancestor-metadata.md)
+adds UID/GID/mode rejection on all four held directories at those barriers,
+with unchanged leaf inodes/bytes and terminal rejection after restoration.
 The [typed secret reader](docs/testing/M2-typed-payload-reader.md) adds isolated
 authenticated signing/TLS/pagination decoding under the admitted payload v1
 design. The [isolated encoders](docs/testing/M2-typed-payload-encoder.md) add
