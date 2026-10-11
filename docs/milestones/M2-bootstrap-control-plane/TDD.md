@@ -215,6 +215,12 @@ The [installed helper checkpoint](../../testing/M2-installed-helper-qualificatio
 separately exercises actual getent/libc agreement, stale/incomplete zero-exit
 enumeration rejection and root/NSS rejection in a disposable patched VM. These
 M2-ID-003 subsets still do not establish live source/identity authority.
+The [proposed private lifetime-owner refinement](live-identity-owner-v1.md)
+maps owner admission, copy/concurrency, substitution, cancellation, sticky
+cleanup and close-failure cases to M2-ID-001/002/003/004 and M2-OPS-001/002.
+It keeps isolated native identity evidence distinct from #107 live config/key
+and later target/lock/database/runtime acceptance. These are planned tests;
+no implementation or native qualification follows from the design proposal.
 
 Design-only documentation changes run foundation/lint/secret checks. Product persistence,
 crypto, identity, modules and shared transport retain full risk-sensitive CI.

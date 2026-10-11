@@ -216,6 +216,12 @@ compromise or an atomic snapshot of an actively edited registry.
 
 ## Qualification before product use
 
+The [private lifetime-owner refinement](live-identity-owner-v1.md) is proposed
+under [Core #157](https://github.com/gonz0w/aervium-core/issues/157), a bounded
+review outcome under implementation gate #106. It resolves package ownership,
+terminal cleanup and the #107 retained-config/key composition boundary. This
+proposal changes no admission or evidence claim until reviewed and implemented.
+
 | Planned case | Required evidence |
 | --- | --- |
 | M2-ID-001 | Byte/record/line caps, exact public/NSS grammar and helper-only empty-group form, unknown/control/compat syntax, malformed and duplicate rows, protected aliases, root/toor positive control; isolated portable policy only |

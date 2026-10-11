@@ -25,5 +25,7 @@ add canonical input conversion and detached frames. These components supply no
 durable-runtime acceptance.
 
 The [planning brief](program/M2-planning-brief.md) retains the broader sequence;
+the [private identity owner proposal](milestones/M2-bootstrap-control-plane/live-identity-owner-v1.md)
+refines the next lifetime integration and its required fault evidence for review.
 [dated research](program/M2-durable-identity-research.md) retains its historical
 candidate evidence. M1 acceptance and the deferred AWS/performance gates remain open.
