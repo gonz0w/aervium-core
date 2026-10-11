@@ -36,6 +36,9 @@ complete native fault qualification and held config/key/runtime integration rema
 The [native cancellation matrix](docs/testing/M2-native-owner-cancellation.md)
 adds both-role cancellation at every admission/retained guard with confirmed
 helper, descriptor and hook cleanup; other native fault/concurrency gates stay open.
+The [source-edge matrix](docs/testing/M2-native-owner-source-edges.md) adds actual
+path/inode replacement rejection at every admission/retained guard for all five
+held sources, with cleanup and terminal rejection after original-path restoration.
 The [typed secret reader](docs/testing/M2-typed-payload-reader.md) adds isolated
 authenticated signing/TLS/pagination decoding under the admitted payload v1
 design. The [isolated encoders](docs/testing/M2-typed-payload-encoder.md) add
