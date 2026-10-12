@@ -250,3 +250,9 @@ without publishing authority. Filler descriptor identity/CLOEXEC and fresh
 admission after fixture headroom restoration are checked. This does not observe
 individual acquisition/partial-close syscalls; failed partial release, internal
 acquisition races and complete native/runtime acceptance remain open.
+
+The [real set-ID executable qualification](../../testing/M2-native-owner-setid.md),
+tracked in [Core #197](https://github.com/gonz0w/aervium-core/issues/197), checks actual
+exec-established taint and UID/GID triplets before any fixed-owner resource admission,
+with both-role ordinary executable controls. Later credential changes and complete
+owner/runtime acceptance remain open.

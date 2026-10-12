@@ -345,3 +345,12 @@ admission then completes eighteen installed helpers, copied revalidation and
 ordinary source cleanup. Final GC/masks precede worker exit. No individual
 source-acquisition barrier or partial-close counter is observed. Failed partial
 release, internal races, arbitrary schedules and full owner/runtime gates stay open.
+
+The [real set-ID executable matrix](../../testing/M2-native-owner-setid.md) qualifies
+M2-ID-003/004 early rejection with byte-identical actual setuid/setgid test executables
+and ordinary controls for both roles. Exact kernel triplets/groups/taint are observed
+after exec; negatives call fixed and instrumented admission with zero resource
+barriers/helpers, unchanged bounded FD masks and no shutdown root. Positive controls
+confirm eighteen installed queries, one source release and lifetime/hook/FD cleanup.
+Set-ID taint and triplet changes coincide, so no independent predicate or
+later-credential/runtime qualification is asserted.

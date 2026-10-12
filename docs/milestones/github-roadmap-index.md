@@ -423,3 +423,9 @@ The bounded [partial-source cleanup slice (Core #195)](https://github.com/gonz0w
 qualifies ordinary fixed-owner construction rejection under descriptor exhaustion;
 [exact candidate evidence](../testing/M2-native-owner-partial.md) remains in Git.
 Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
+
+The bounded [real set-ID executable slice (Core
+#197)](https://github.com/gonz0w/aervium-core/issues/197) covers actual exec-established
+early taint/triplet rejection and ordinary both-role controls; [exact candidate
+evidence](../testing/M2-native-owner-setid.md) remains in Git. Full #106/#107/#105 gates
+stay open.
