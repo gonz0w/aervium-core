@@ -87,6 +87,11 @@ defines canonical redacted records, exact backlog accounting and bounded file-co
 checkpoint ordering. Synthetic byte vectors support proposal review; its native/public
 matrix remains planned and no durable exporter is implemented.
 
+The [endpoint trust/cursor candidate](docs/milestones/M2-bootstrap-control-plane/endpoint-trust-schema-v1.md)
+proposes durable CA/leaf/HMAC storage, loopback certificate lifetime and restart/
+restore bindings. Its native/public matrix and full manifest/operator/runtime
+acceptance remain open.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

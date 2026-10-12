@@ -464,3 +464,10 @@ The [audit/export schema candidate](M2-bootstrap-control-plane/audit-export-sche
 are tracked by [Core #209](https://github.com/gonz0w/aervium-core/issues/209) under #110.
 Identity-state admission is recorded by merged Core PR #208; complete CA/cursor/
 manifest/operator and runtime acceptance remain open. GitHub owns live status/dependencies.
+
+The [endpoint trust/cursor schema candidate](M2-bootstrap-control-plane/endpoint-trust-schema-v1.md)
+and [planned E01–E18 matrix](M2-bootstrap-control-plane/endpoint-trust-schema-test-design-v1.md)
+are tracked by [Core #211](https://github.com/gonz0w/aervium-core/issues/211) under #110.
+Audit/export design admission is recorded by merged Core PR #210. Complete
+creator/catalog/role/version manifest, operator and runtime acceptance remain open;
+GitHub retains live status/dependencies.

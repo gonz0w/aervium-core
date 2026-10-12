@@ -188,3 +188,11 @@ The [audit/export candidate](audit-export-schema-v1.md),
 Full CA/leaf/cursor, role/creator/version manifest, operator and native/public
 runtime admission remain open. The canonical login role is `aervium_runtime`,
 matching the admitted configuration; earlier bookkeeping spelling is corrected.
+
+The audit/export subset was admitted through [Core PR #210](https://github.com/gonz0w/aervium-core/pull/210),
+merge `5cc8dffc4c1157a04f591bda6c764b022b67dda0`; A01–A16 remain planned.
+The [endpoint trust/cursor schema candidate](endpoint-trust-schema-v1.md) and
+[planned E01–E18 matrix](endpoint-trust-schema-test-design-v1.md), under Core #211,
+propose immutable CA/leaf/HMAC bindings, bounded endpoint history and certificate
+lifetimes. Complete creator/catalog/role/version manifest, operator/renewal and
+native/private/public/resource acceptance remain open.
