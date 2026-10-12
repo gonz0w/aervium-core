@@ -451,3 +451,9 @@ and [planned B01–B14 matrix](M2-bootstrap-control-plane/bookkeeping-schema-tes
 are tracked by [Core #205](https://github.com/gonz0w/aervium-core/issues/205) under #110.
 They supply a bounded physical review slice, with complete schema and runtime
 acceptance still open; live status/dependencies remain in GitHub.
+
+The [identity-state schema candidate](M2-bootstrap-control-plane/identity-state-schema-v1.md)
+and [planned I01–I16 matrix](M2-bootstrap-control-plane/identity-state-schema-test-design-v1.md)
+are tracked by [Core #207](https://github.com/gonz0w/aervium-core/issues/207) under #110.
+The bookkeeping slice was admitted in Core PR #206; complete audit/certificate/
+manifest and runtime acceptance stay open. GitHub retains live status/dependencies.

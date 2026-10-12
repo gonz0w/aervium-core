@@ -76,6 +76,11 @@ The [bookkeeping physical schema candidate](docs/milestones/M2-bootstrap-control
 proposes exact context/history/counter/watermark DDL and narrow permissions;
 its native matrix is planned and complete schema/runtime acceptance remains open.
 
+
+The [durable IAM/STS state candidate](docs/milestones/M2-bootstrap-control-plane/identity-state-schema-v1.md)
+proposes immutable lifetime history and principal/policy/trust/credential/session
+relations. Its native/public matrix is planned; full schema/runtime gates remain open.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

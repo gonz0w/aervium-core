@@ -281,3 +281,15 @@ maintainer review and resource measurement; they do not change the 16-key ring
 or 2^24 per-key attempt cap. Its [B01–B14 matrix](bookkeeping-schema-test-design-v1.md)
 remains planned. Complete schema/version manifest, identity/audit and operator
 privileges remain separate admission gates; no product SQL is authorized here.
+
+## IAM/STS physical admission candidate
+
+The [identity-state schema v1 candidate](identity-state-schema-v1.md) proposes seven
+relations preserving immutable lifetime/generation, policy/trust, credential and
+session/signing-secret semantics under Core #207. The proposed 65,536 committed
+lifetime history bound requires review and resource measurement; live M1 quotas
+remain unchanged. Generations use exact eight-byte unsigned BE storage with an
+explicit committed-floor restart boundary, without a new independent allocation
+transaction. The [I01–I16 matrix](identity-state-schema-test-design-v1.md) remains
+planned. Bookkeeping subset admission is recorded in PR #206; full audit/export,
+CA/leaf/cursor, manifest/role/operator and native/runtime gates remain open.
