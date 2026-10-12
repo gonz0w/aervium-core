@@ -410,3 +410,13 @@ for the [endpoint trust/cursor candidate](endpoint-trust-schema-v1.md). None is
 executed evidence. Full catalog/creator/role/version manifest, offline renewal
 CLI/audit refinement and private/native/public qualification remain required.
 Historical M1 and isolated payload receipts keep their exact original scope.
+
+## Initial manifest admission refinement
+
+The [manifest candidate](schema-manifest-v1.md),
+[source descriptor](schema-source-inventory-v1.json) and
+[planned M01–M16 matrix](schema-manifest-test-design-v1.md), under Core #213/#110,
+refine M2-STATE/PAYLOAD/KEY/TIME/BOOT/UPGRADE/OPS/AUDIT/BUDGET admission.
+Inventory reproduction checks proposal bytes only. Native creator/ACL/peer/version/
+catalog faults, compiled SQL, coherent bounded startup and integration acceptance
+remain unexecuted; existing B/I/A/E/R/T and historical receipts retain their scope.

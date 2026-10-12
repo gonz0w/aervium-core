@@ -144,3 +144,12 @@ and [planned E01–E18 matrix](../milestones/M2-bootstrap-control-plane/endpoint
 separate profile/SQL design from native key/certificate/time/ownership and
 independent client evidence. No native/private/public test is claimed from this
 documentation; historical M1 and isolated codec receipts retain their scope.
+
+## M2 initial manifest candidate verification
+
+The [manifest candidate](../milestones/M2-bootstrap-control-plane/schema-manifest-v1.md),
+[source inventory](../milestones/M2-bootstrap-control-plane/schema-source-inventory-v1.json)
+and [planned M01–M16 matrix](../milestones/M2-bootstrap-control-plane/schema-manifest-test-design-v1.md)
+separate lexical source reproduction from native catalog/creator/ACL/peer/version
+and runtime evidence. No compiled installation, SQL execution or native/public
+acceptance follows from inventory hashes or repository documentation checks.

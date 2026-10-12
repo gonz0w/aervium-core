@@ -1,0 +1,455 @@
+{
+  "source_inventory_contract": 1,
+  "schema_contract": 1,
+  "catalog_contract": 1,
+  "native_catalog_baseline": null,
+  "schemas": [
+    "aervium_bookkeeping",
+    "aervium_identity",
+    "aervium_audit",
+    "aervium_endpoint",
+    "aervium_manifest"
+  ],
+  "objects": [
+    {
+      "kind": "table",
+      "name": "aervium_bookkeeping.account_anchor",
+      "source": "bookkeeping-schema-v1.md",
+      "declaration_sha256": "8496230fd41fa34eb715207905819aca9836b0bb0c8df242526a5fdc33ab4ca1",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true,
+          "update": [
+            "singleton"
+          ]
+        },
+        "aervium_migrator": {
+          "select": true,
+          "update": [
+            "singleton"
+          ],
+          "insert": true
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_bookkeeping.wrapping_key_lifetime",
+      "source": "bookkeeping-schema-v1.md",
+      "declaration_sha256": "98696460bfd05b04e77bf0efcd4cfd76e7ed3c05887ba9af558cf2f882d60d12",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_bookkeeping.encryption_attempt",
+      "source": "bookkeeping-schema-v1.md",
+      "declaration_sha256": "552c35aab543cc990f400ba38061ab7c961a2a28385875c148bddcf632396aee",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_bookkeeping.decision_watermark",
+      "source": "bookkeeping-schema-v1.md",
+      "declaration_sha256": "fb263f030aadc98c0b06710e4aa8a80e7275c8f5b48ed6b9d96798e47d32dbd7",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true
+        }
+      }
+    },
+    {
+      "kind": "function",
+      "name": "aervium_bookkeeping.reserve_attempt",
+      "source": "bookkeeping-schema-v1.md",
+      "declaration_sha256": "2226d821cd627b62f631b62862a57106737e88c852df3a5fefb44d2d6d0f9525",
+      "creator": "aervium_bookkeeping_executor",
+      "owner": "aervium_bookkeeping_executor",
+      "signature": "aervium_bookkeeping.reserve_attempt(bytea,bytea,bytea)",
+      "login_privileges": {
+        "aervium_runtime": {
+          "execute": true
+        },
+        "aervium_migrator": {
+          "execute": true
+        }
+      }
+    },
+    {
+      "kind": "function",
+      "name": "aervium_bookkeeping.advance_time",
+      "source": "bookkeeping-schema-v1.md",
+      "declaration_sha256": "44fc13c04cc480abab2f79db408489e0acf2fe9444942a209861ae9ae0a61d03",
+      "creator": "aervium_bookkeeping_executor",
+      "owner": "aervium_bookkeeping_executor",
+      "signature": "aervium_bookkeeping.advance_time(bytea,bytea,bigint,integer)",
+      "login_privileges": {
+        "aervium_runtime": {
+          "execute": true
+        },
+        "aervium_migrator": {
+          "execute": true
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_identity.object_lifetime",
+      "source": "identity-state-schema-v1.md",
+      "declaration_sha256": "5aa9d97c2e2cc6c878c3cf8b927424b829b4f5389161546aa473a5937674bb69",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true,
+          "insert": true
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_identity.account_state",
+      "source": "identity-state-schema-v1.md",
+      "declaration_sha256": "38f72d6fbd43615246add4f445349aadfeb6b93c5d082322255d3ef8e545ed29",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true,
+          "update": [
+            "allocation_floor"
+          ]
+        },
+        "aervium_migrator": {
+          "select": true,
+          "update": [
+            "allocation_floor",
+            "active_wrapping_key_id"
+          ],
+          "insert": true
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_identity.live_principal",
+      "source": "identity-state-schema-v1.md",
+      "declaration_sha256": "b8b4e99cf09304a34b4202dd73b35fb8acd52b603fe79bdc28b2f4cbee464706",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true,
+          "insert": true,
+          "delete": true,
+          "update": [
+            "trust_document",
+            "trust_size",
+            "policy_contract",
+            "binding_contract"
+          ]
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true,
+          "delete": true,
+          "update": [
+            "trust_document",
+            "trust_size",
+            "policy_contract",
+            "binding_contract"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "unique_index",
+      "name": "aervium_identity.live_principal_name",
+      "source": "identity-state-schema-v1.md",
+      "declaration_sha256": "0a39c6e57c328fc114c93cd913c912b6344a818c1b700ca3a3052e6843b8ebaa",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner"
+    },
+    {
+      "kind": "table",
+      "name": "aervium_identity.inline_policy",
+      "source": "identity-state-schema-v1.md",
+      "declaration_sha256": "6e946561ebe881906552c6a896941a23f08bb0c9d05fb779d37750df4cdb68d3",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true,
+          "insert": true,
+          "delete": true,
+          "update": [
+            "document",
+            "semantic_size",
+            "policy_contract"
+          ]
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true,
+          "delete": true,
+          "update": [
+            "document",
+            "semantic_size",
+            "policy_contract"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_identity.trust_binding",
+      "source": "identity-state-schema-v1.md",
+      "declaration_sha256": "bca03873bab4abe2a47f916a3c8e0ad395a32bf9ad7452b13355373f16f9583b",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true,
+          "insert": true,
+          "delete": true
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true,
+          "delete": true
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_identity.live_credential",
+      "source": "identity-state-schema-v1.md",
+      "declaration_sha256": "9902d902156c46b2aef8b8e797cc346da2337f5507ff17b27beec1bf9d14e64d",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true,
+          "insert": true,
+          "delete": true,
+          "update": [
+            "status"
+          ]
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true,
+          "delete": true,
+          "update": [
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "unique_index",
+      "name": "aervium_identity.live_session_slot",
+      "source": "identity-state-schema-v1.md",
+      "declaration_sha256": "2e2670e7be271e38ec2a0443db5ad082b3324e401c4a84a3e44000f06396e3ba",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner"
+    },
+    {
+      "kind": "table",
+      "name": "aervium_identity.credential_secret",
+      "source": "identity-state-schema-v1.md",
+      "declaration_sha256": "62ad7acf7ca864da8a1a3d2bd87dee998947294cd6e50d71f0c4fe31a47596e2",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true,
+          "insert": true,
+          "delete": true
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true,
+          "delete": true,
+          "update": [
+            "wrapping_key_id",
+            "envelope"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_audit.audit_event",
+      "source": "audit-export-schema-v1.md",
+      "declaration_sha256": "8ddb786fa0b3fa55ef4f7c4f865d72b77c60fa371beb0b0d2374d7afefde4c58",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true,
+          "insert": true
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_audit.export_state",
+      "source": "audit-export-schema-v1.md",
+      "declaration_sha256": "424d87822ff938fc587c9052726f1dc13cdc1c33bd02edbf4e24929901eef667",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true,
+          "update": [
+            "last_sequence",
+            "exported_through",
+            "pending_records",
+            "pending_bytes"
+          ]
+        },
+        "aervium_migrator": {
+          "select": true,
+          "update": [
+            "last_sequence",
+            "exported_through",
+            "pending_records",
+            "pending_bytes"
+          ],
+          "insert": true
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_endpoint.record_lifetime",
+      "source": "endpoint-trust-schema-v1.md",
+      "declaration_sha256": "479e89d72e5d1b622c8d55eb0e1e002edd830a2c23be3fb722c7a69f2a599729",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_endpoint.certificate",
+      "source": "endpoint-trust-schema-v1.md",
+      "declaration_sha256": "37763702fc6f68e6d61a03b8579483513dc834cd9af8dbd5bc18088f7838e605",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_endpoint.live_secret",
+      "source": "endpoint-trust-schema-v1.md",
+      "declaration_sha256": "6546b6361d1e2b798ab33bdbcaf8d4599cec341d977860d283ca51ec1b5fee8b",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true,
+          "delete": true,
+          "update": [
+            "wrapping_key_id",
+            "envelope"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_endpoint.active_state",
+      "source": "endpoint-trust-schema-v1.md",
+      "declaration_sha256": "fb22c3be025d1aaae584bd50c71dd179e69b1365180012bed8df02e5733ba001",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true
+        },
+        "aervium_migrator": {
+          "select": true,
+          "insert": true,
+          "update": [
+            "ca_record_id",
+            "leaf_record_id",
+            "cursor_record_id"
+          ]
+        }
+      }
+    },
+    {
+      "kind": "table",
+      "name": "aervium_manifest.installation",
+      "source": "schema-manifest-v1.md",
+      "declaration_sha256": "af91f236eda3f5efbc3b0a11dfab8c1f3bdbc1f2837523c2d5d4c6f18def7da0",
+      "creator": "aervium_storage_owner",
+      "owner": "aervium_storage_owner",
+      "login_privileges": {
+        "aervium_runtime": {
+          "select": true
+        },
+        "aervium_migrator": {
+          "select": true
+        }
+      }
+    }
+  ],
+  "scope": "Reviewed-source proposal only; native baseline and compiled installer remain unqualified."
+}

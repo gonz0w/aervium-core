@@ -196,3 +196,11 @@ The [endpoint trust/cursor schema candidate](endpoint-trust-schema-v1.md) and
 propose immutable CA/leaf/HMAC bindings, bounded endpoint history and certificate
 lifetimes. Complete creator/catalog/role/version manifest, operator/renewal and
 native/private/public/resource acceptance remain open.
+
+The endpoint subset was admitted through [Core PR #212](https://github.com/gonz0w/aervium-core/pull/212),
+merge `19263df19bf41104d2145fd8ada4e58496457be0`; E01–E18 remain planned.
+The [initial schema/creator/role/version manifest candidate](schema-manifest-v1.md),
+[source inventory](schema-source-inventory-v1.json) and
+[planned M01–M16 matrix](schema-manifest-test-design-v1.md), under Core #213,
+consolidate exact privileges and fail-closed admission. Compiled installation SQL,
+reviewed native catalog baseline and complete operator/runtime gates remain open.
