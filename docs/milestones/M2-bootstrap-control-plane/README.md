@@ -144,3 +144,9 @@ their separate locks and observations. The native receipt records 15 distinct
 focused checks, 29 observations, removal/reinstall and verified VM teardown.
 The [Python development-tool advisory follow-up](https://github.com/gonz0w/aervium-core/issues/76)
 tracks the separate host/CI interpreter disposition.
+
+The [durable reservation v1 candidate](reservation-contract-v1.md) is pending
+maintainer review under [Core #199](https://github.com/gonz0w/aervium-core/issues/199),
+a bounded slice of schema gate #110. Its [fault matrix](reservation-test-design-v1.md)
+is planned. It proposes only counter/context/transaction/one-use semantics; full
+DDL/role grants, time formats and native product writes remain unadmitted.

@@ -354,3 +354,10 @@ barriers/helpers, unchanged bounded FD masks and no shutdown root. Positive cont
 confirm eighteen installed queries, one source release and lifetime/hook/FD cleanup.
 Set-ID taint and triplet changes coincide, so no independent predicate or
 later-credential/runtime qualification is asserted.
+
+The [reservation v1 candidate](reservation-contract-v1.md) and
+[planned native fault matrix](reservation-test-design-v1.md) refine M2-KEY-003
+through R01–R20: exact shared cap, committed key-row staging, separate counter
+transaction without anchor re-lock, once-only sealing, definite/ambiguous/crash
+recovery, role restrictions, rotation/restore and redaction. These cases are
+planned under Core #199; no database/Seal/runtime requirement is qualified.
