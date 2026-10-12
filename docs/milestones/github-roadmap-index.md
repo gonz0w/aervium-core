@@ -408,3 +408,8 @@ The bounded [completion/concurrency slice (Core #189)](https://github.com/gonz0w
 qualifies deterministic cancellation/close/overlap/completion orders for both roles;
 [exact candidate evidence](../testing/M2-native-owner-completion.md) remains in Git.
 Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
+
+The bounded [descriptor release/FD-reuse slice (Core #191)](https://github.com/gonz0w/aervium-core/issues/191)
+qualifies real close failures at every owned descriptor for both roles;
+[exact candidate evidence](../testing/M2-native-owner-release.md) remains in Git.
+Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
