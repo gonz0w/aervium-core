@@ -127,3 +127,12 @@ The Console adds:
 - performance budgets for response size, static assets, server latency, and memory.
 
 The browser test never becomes the authorization test; API denial cases are tested directly.
+
+## M2 audit/export candidate verification
+
+The [audit/export candidate](../milestones/M2-bootstrap-control-plane/audit-export-schema-v1.md)
+and [planned A01–A16 matrix](../milestones/M2-bootstrap-control-plane/audit-export-schema-test-design-v1.md)
+separate standalone synthetic byte checks from future native SQL/commit/file/
+custody/cap/public evidence. [Golden proposal vectors](../milestones/M2-bootstrap-control-plane/audit-record-vectors-v1.json)
+include reproducible grammar/length/hash checks; they do not qualify durable
+audit/export. Historical M1/component receipts keep their exact scope.

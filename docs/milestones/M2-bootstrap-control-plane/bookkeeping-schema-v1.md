@@ -191,13 +191,17 @@ They are source proposals, not proof that our installed catalog/driver obeys the
 protocol. The future runtime must verify effective flush settings independently;
 SECURITY DEFINER supplies no synchronous commit acknowledgement.
 
+The fixed runtime login spelling below follows the admitted configuration: `aervium_runtime`.
+The earlier candidate used `aervium_service`; Core #209 corrects that documentation
+mismatch without installing SQL or changing role custody/privilege boundaries.
+
 ## Ownership and grants
 
 Propose two non-login, non-superuser implementation owners:
 `aervium_storage_owner` owns the schema/relations;
 `aervium_bookkeeping_executor` owns the two functions and has only SELECT plus
 column UPDATE on the two bookkeeping relations. Neither is granted as a member
-to `aervium_service`, the peer-mapped runtime login role. No service membership,
+to `aervium_runtime`, the peer-mapped runtime login role. No service membership,
 SET ROLE, inherited grant or function ownership may bypass these restrictions.
 The executor has no schema CREATE, account/catalog write, INSERT/DELETE/TRUNCATE,
 DDL or role-administration privilege. No role has BYPASSRLS/CREATEDB/CREATEROLE/
@@ -214,17 +218,17 @@ these roles and objects exist; it is not a cluster-bootstrap script.
 REVOKE ALL ON SCHEMA aervium_bookkeeping FROM PUBLIC;
 REVOKE ALL ON ALL TABLES IN SCHEMA aervium_bookkeeping FROM PUBLIC;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA aervium_bookkeeping FROM PUBLIC;
-REVOKE ALL ON ALL TABLES IN SCHEMA aervium_bookkeeping FROM aervium_service;
+REVOKE ALL ON ALL TABLES IN SCHEMA aervium_bookkeeping FROM aervium_runtime;
 REVOKE ALL ON ALL TABLES IN SCHEMA aervium_bookkeeping
     FROM aervium_bookkeeping_executor;
 GRANT USAGE ON SCHEMA aervium_bookkeeping
-    TO aervium_service, aervium_bookkeeping_executor, aervium_migrator;
+    TO aervium_runtime, aervium_bookkeeping_executor, aervium_migrator;
 GRANT SELECT ON aervium_bookkeeping.account_anchor,
     aervium_bookkeeping.wrapping_key_lifetime,
     aervium_bookkeeping.encryption_attempt,
-    aervium_bookkeeping.decision_watermark TO aervium_service;
+    aervium_bookkeeping.decision_watermark TO aervium_runtime;
 GRANT UPDATE (singleton) ON aervium_bookkeeping.account_anchor
-    TO aervium_service;
+    TO aervium_runtime;
 GRANT SELECT ON aervium_bookkeeping.encryption_attempt,
     aervium_bookkeeping.decision_watermark TO aervium_bookkeeping_executor;
 GRANT UPDATE (attempts) ON aervium_bookkeeping.encryption_attempt
@@ -239,7 +243,7 @@ REVOKE ALL ON FUNCTION aervium_bookkeeping.reserve_attempt(bytea, bytea, bytea),
     aervium_bookkeeping.advance_time(bytea, bytea, bigint, integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION aervium_bookkeeping.reserve_attempt(bytea, bytea, bytea),
     aervium_bookkeeping.advance_time(bytea, bytea, bigint, integer)
-    TO aervium_service, aervium_migrator;
+    TO aervium_runtime, aervium_migrator;
 ```
 
 PostgreSQL requires UPDATE privilege on at least one table column for

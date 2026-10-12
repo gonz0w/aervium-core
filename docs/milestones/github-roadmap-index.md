@@ -457,3 +457,10 @@ and [planned I01–I16 matrix](M2-bootstrap-control-plane/identity-state-schema-
 are tracked by [Core #207](https://github.com/gonz0w/aervium-core/issues/207) under #110.
 The bookkeeping slice was admitted in Core PR #206; complete audit/certificate/
 manifest and runtime acceptance stay open. GitHub retains live status/dependencies.
+
+The [audit/export schema candidate](M2-bootstrap-control-plane/audit-export-schema-v1.md),
+[synthetic proposal bytes](M2-bootstrap-control-plane/audit-record-vectors-v1.json) and
+[planned A01–A16 matrix](M2-bootstrap-control-plane/audit-export-schema-test-design-v1.md)
+are tracked by [Core #209](https://github.com/gonz0w/aervium-core/issues/209) under #110.
+Identity-state admission is recorded by merged Core PR #208; complete CA/cursor/
+manifest/operator and runtime acceptance remain open. GitHub owns live status/dependencies.

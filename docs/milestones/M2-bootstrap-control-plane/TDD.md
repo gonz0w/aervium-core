@@ -390,3 +390,13 @@ refines native relational and independent public lifecycle evidence for durable
 identity history, generations, trust/policy, sessions and signing-secret binding.
 It supplements the admitted bookkeeping design and existing broad requirement
 gates; no I/B/R/T native/public case is qualified by this design PR.
+
+## Audit/export schema refinement
+
+The [planned A01–A16 matrix](audit-export-schema-test-design-v1.md), under Core #209,
+refines M2-AUDIT-001/002, CRASH-001/002, STATE-001, AUTH-001/002/003, OPS-001/002,
+UPGRADE-001/002, RESTORE-002 and BUDGET-001 for the
+[audit/export candidate](audit-export-schema-v1.md). Synthetic proposal bytes
+are separately scoped in [the vector artifact](audit-record-vectors-v1.json); no
+native/public scenario is recorded as passing. Existing component/M1 evidence
+keeps its original schema and scope; broader #110/#112/#115/#105 gates remain open.

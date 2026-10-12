@@ -1,0 +1,130 @@
+{
+  "format": "aervium-audit-proposal-vectors",
+  "version": 1,
+  "scope": "Synthetic grammar/byte/size/hash/order/cap arithmetic proposal only. No runtime codec, SQL, native, public, commit, Sync or provenance qualification.",
+  "vectors": [
+    {
+      "name": "authorized-read",
+      "record_ascii": "{\"format\":\"aervium-audit\",\"version\":1,\"environment_id\":\"11111111111111111111111111111111\",\"event_id\":\"22222222222222222222222222222222\",\"sequence\":\"1\",\"time_seconds\":\"1791820800\",\"time_nanoseconds\":\"000000001\",\"request_id\":\"33333333333333333333333333333333\",\"service\":\"iam\",\"action\":\"GetUser\",\"account\":\"000000000001\",\"principal_id\":\"AIDAAAAAAAAAAAAAAAAAA\",\"result\":\"success\",\"code\":\"\",\"resource_id\":\"AIDABBBBBBBBBBBBBBBBB\",\"phase\":\"result\",\"latency_us\":\"42\"}\n",
+      "bytes_including_lf": 460,
+      "sha256": "2faeb4858dfca3096d11a601b5054ba699d3e8b026eb4cf570a658abc803fcd5"
+    },
+    {
+      "name": "mutation-attempt",
+      "record_ascii": "{\"format\":\"aervium-audit\",\"version\":1,\"environment_id\":\"11111111111111111111111111111111\",\"event_id\":\"44444444444444444444444444444444\",\"sequence\":\"2\",\"time_seconds\":\"1791820800\",\"time_nanoseconds\":\"000000001\",\"request_id\":\"33333333333333333333333333333333\",\"service\":\"iam\",\"action\":\"CreateUser\",\"account\":\"000000000001\",\"principal_id\":\"AIDAAAAAAAAAAAAAAAAAA\",\"result\":\"attempt\",\"code\":\"\",\"resource_id\":\"\",\"phase\":\"attempt\",\"latency_us\":\"42\"}\n",
+      "bytes_including_lf": 443,
+      "sha256": "479ccff2216eeaaac01982c91698a426f997ecd1bacfc1a391c22d656f471a84"
+    },
+    {
+      "name": "mutation-result",
+      "record_ascii": "{\"format\":\"aervium-audit\",\"version\":1,\"environment_id\":\"11111111111111111111111111111111\",\"event_id\":\"55555555555555555555555555555555\",\"sequence\":\"3\",\"time_seconds\":\"1791820800\",\"time_nanoseconds\":\"000000001\",\"request_id\":\"33333333333333333333333333333333\",\"service\":\"iam\",\"action\":\"CreateUser\",\"account\":\"000000000001\",\"principal_id\":\"AIDAAAAAAAAAAAAAAAAAA\",\"result\":\"success\",\"code\":\"\",\"resource_id\":\"AIDABBBBBBBBBBBBBBBBB\",\"phase\":\"result\",\"latency_us\":\"43\"}\n",
+      "bytes_including_lf": 463,
+      "sha256": "cfdfda9aea19ea5ec48b3ea13cd5ddcdc3d6ee9592e57b05f530f1f7f8a3370e"
+    },
+    {
+      "name": "denied-result",
+      "record_ascii": "{\"format\":\"aervium-audit\",\"version\":1,\"environment_id\":\"11111111111111111111111111111111\",\"event_id\":\"66666666666666666666666666666666\",\"sequence\":\"4\",\"time_seconds\":\"1791820800\",\"time_nanoseconds\":\"000000001\",\"request_id\":\"33333333333333333333333333333333\",\"service\":\"sts\",\"action\":\"AssumeRole\",\"account\":\"000000000001\",\"principal_id\":\"AIDAAAAAAAAAAAAAAAAAA\",\"result\":\"error\",\"code\":\"AccessDenied\",\"resource_id\":\"AROACCCCCCCCCCCCCCCCC\",\"phase\":\"result\",\"latency_us\":\"42\"}\n",
+      "bytes_including_lf": 473,
+      "sha256": "f2e3cc82f9ab0aab63710f44d41b4819eb0587dd2a6ad26570397bb0bfb60ff0"
+    },
+    {
+      "name": "maximum-scalar-metadata",
+      "record_ascii": "{\"format\":\"aervium-audit\",\"version\":1,\"environment_id\":\"11111111111111111111111111111111\",\"event_id\":\"22222222222222222222222222222222\",\"sequence\":\"18446744073709551615\",\"time_seconds\":\"253402300799\",\"time_nanoseconds\":\"999999999\",\"request_id\":\"33333333333333333333333333333333\",\"service\":\"iam\",\"action\":\"UpdateAssumeRolePolicy\",\"account\":\"000000000001\",\"principal_id\":\"AIDAAAAAAAAAAAAAAAAAA\",\"result\":\"error\",\"code\":\"UnrecognizedClientException\",\"resource_id\":\"AIDABBBBBBBBBBBBBBBBB\",\"phase\":\"result\",\"latency_us\":\"9223372036854775807\"}\n",
+      "bytes_including_lf": 538,
+      "sha256": "a5c50cf0a0c9a20349c6b91d9b12c27aba124322821765ba85d546fe9301c6f4"
+    },
+    {
+      "name": "offline-operator-result",
+      "record_ascii": "{\"format\":\"aervium-audit\",\"version\":1,\"environment_id\":\"11111111111111111111111111111111\",\"event_id\":\"77777777777777777777777777777777\",\"sequence\":\"5\",\"time_seconds\":\"1791820800\",\"time_nanoseconds\":\"000000001\",\"request_id\":\"33333333333333333333333333333333\",\"service\":\"operator\",\"action\":\"Provision\",\"account\":\"000000000001\",\"principal_id\":\"\",\"result\":\"success\",\"code\":\"\",\"resource_id\":\"\",\"phase\":\"result\",\"latency_us\":\"42\"}\n",
+      "bytes_including_lf": 425,
+      "sha256": "a7c7b40d93b0de2c2e2176891d58585c2245b8c383db416b62a55c5f1965f590"
+    }
+  ],
+  "verification": {
+    "vector_count": 6,
+    "negative_cases": {
+      "zero-sequence": "rejected",
+      "sequence-overflow": "rejected",
+      "leading-zero-sequence": "rejected",
+      "exponent-sequence": "rejected",
+      "signed-sequence": "rejected",
+      "wrong-numeric-type": "rejected",
+      "time-overflow": "rejected",
+      "negative-time": "rejected",
+      "short-nanoseconds": "rejected",
+      "nanosecond-overflow": "rejected",
+      "latency-overflow": "rejected",
+      "zero-environment": "rejected",
+      "uppercase-id": "rejected",
+      "zero-request-id": "rejected",
+      "short-account": "rejected",
+      "key-principal": "rejected",
+      "caller-session-resource": "rejected",
+      "wrong-service-action": "rejected",
+      "unknown-service": "rejected",
+      "raw-action": "rejected",
+      "read-attempt": "rejected",
+      "success-with-code": "rejected",
+      "error-without-code": "rejected",
+      "raw-error-code": "rejected",
+      "bad-phase": "rejected",
+      "unknown-sentinel-success": "rejected",
+      "unsupported-sentinel-wrong-code": "rejected",
+      "operator-principal": "rejected",
+      "boolean-version": "rejected",
+      "float-version": "rejected",
+      "new-version": "rejected",
+      "duplicate-field": "rejected",
+      "unknown-field": "rejected",
+      "omitted-field": "rejected",
+      "field-order": "rejected",
+      "alternate-escape": "rejected",
+      "outer-whitespace": "rejected",
+      "crlf": "rejected",
+      "missing-lf": "rejected",
+      "extra-lf": "rejected",
+      "trailing-object": "rejected",
+      "bom": "rejected",
+      "oversize": "rejected"
+    },
+    "field_canary_rejections": [
+      "format",
+      "version",
+      "environment_id",
+      "event_id",
+      "sequence",
+      "time_seconds",
+      "time_nanoseconds",
+      "request_id",
+      "service",
+      "action",
+      "account",
+      "principal_id",
+      "result",
+      "code",
+      "resource_id",
+      "phase",
+      "latency_us"
+    ],
+    "pair_metadata_check": "pass",
+    "unsigned_boundary_hex": [
+      "0000000000000000",
+      "0000000000000001",
+      "7fffffffffffffff",
+      "8000000000000000",
+      "ffffffffffffffff"
+    ],
+    "synthetic_cap_arithmetic": "pass",
+    "pair_actual_bytes": 906,
+    "pair_reserved_bytes": 4096,
+    "largest_legal_v1_record_bytes": 538,
+    "largest_v1_bytes_at_10000_records": 5380000,
+    "byte_cap_reachable_before_count_cap_for_v1": false
+  },
+  "recipe": {
+    "language": "Python 3 standard library",
+    "command": "Save source verbatim as recipe.py; python3 recipe.py > audit-record-vectors-v1.json",
+    "sha256": "b9e67a59677fe7717eb329058693ba7e318aa6a2030b6543c92afbd468dce5bd",
+    "source": "\"\"\"Synthetic audit v1 proposal check; no runtime, SQL, native or live inputs.\nRun this extracted recipe with Python 3; stdout is the reproducible vector JSON.\n\"\"\"\nimport hashlib\nimport json\nimport re\nfrom pathlib import Path\n\nFIELDS = ('format version environment_id event_id sequence time_seconds '\n          'time_nanoseconds request_id service action account principal_id '\n          'result code resource_id phase latency_us').split()\nACTIONS = {\n    'iam': ('CreateUser GetUser ListUsers DeleteUser CreateAccessKey ListAccessKeys '\n            'UpdateAccessKey DeleteAccessKey PutUserPolicy GetUserPolicy '\n            'ListUserPolicies DeleteUserPolicy CreateRole GetRole ListRoles '\n            'DeleteRole UpdateAssumeRolePolicy PutRolePolicy GetRolePolicy '\n            'ListRolePolicies DeleteRolePolicy unknown unsupported').split(),\n    'sts': 'GetCallerIdentity AssumeRole unknown unsupported'.split(),\n    'operator': 'Provision Restore RotateWrappingKey Migrate'.split(),\n}\nCODES = ('AccessDenied DeleteConflict EntityAlreadyExists ExpiredTokenException '\n         'IncompleteSignature InternalFailure InvalidAction InvalidParameterValue '\n         'InvalidQueryParameter LimitExceeded MalformedPolicyDocument MissingAction '\n         'MissingAuthenticationToken MissingParameter NoSuchEntity RequestExpired '\n         'ServiceUnavailable SignatureDoesNotMatch UnrecognizedClientException '\n         'ValidationError').split()\nREADS = set(('GetUser ListUsers ListAccessKeys GetUserPolicy ListUserPolicies '\n             'GetRole ListRoles GetRolePolicy ListRolePolicies GetCallerIdentity '\n             'unknown unsupported').split())\nLIMIT = (1 << 64) - 1\n\ndef decimal(value, high, low=0):\n    assert isinstance(value, str) and re.fullmatch(r'0|[1-9][0-9]*', value)\n    assert low <= int(value) <= high\n\ndef valid(obj):\n    assert list(obj) == FIELDS\n    assert obj['format'] == 'aervium-audit'\n    assert type(obj['version']) is int and obj['version'] == 1\n    assert all(isinstance(obj[k], str) for k in FIELDS if k != 'version')\n    for k in ('environment_id', 'event_id', 'request_id'):\n        assert re.fullmatch(r'[0-9a-f]{32}', obj[k]) and int(obj[k], 16) != 0\n    decimal(obj['sequence'], LIMIT, 1)\n    decimal(obj['time_seconds'], 253402300799)\n    assert re.fullmatch(r'[0-9]{9}', obj['time_nanoseconds'])\n    decimal(obj['latency_us'], (1 << 63) - 1)\n    assert re.fullmatch(r'[0-9]{12}', obj['account'])\n    for k in ('principal_id', 'resource_id'):\n        assert obj[k] == '' or re.fullmatch(r'(AIDA|AROA)[A-Z2-7]{17}', obj[k])\n    assert obj['service'] in ACTIONS and obj['action'] in ACTIONS[obj['service']]\n    if obj['service'] == 'operator':\n        assert obj['principal_id'] == obj['resource_id'] == ''\n    if obj['phase'] == 'attempt':\n        assert obj['result'] == 'attempt' and obj['code'] == ''\n        assert obj['action'] not in READS\n    else:\n        assert obj['phase'] == 'result'\n        assert ((obj['result'] == 'success' and obj['code'] == '') or\n                (obj['result'] == 'error' and obj['code'] in CODES))\n    if obj['action'] in ('unknown', 'unsupported'):\n        assert obj['phase'] == 'result' and obj['result'] == 'error'\n        assert obj['code'] == {'unknown': 'MissingAction', 'unsupported': 'InvalidAction'}[obj['action']]\n\ndef encode(obj):\n    valid(obj)\n    data = (json.dumps(obj, separators=(',', ':'), ensure_ascii=True) + '\\n').encode('ascii')\n    assert len(data) <= 2048\n    return data\n\ndef decode(data):\n    assert len(data) <= 2048 and data.endswith(b'\\n')\n    pairs = json.loads(data.decode('ascii'), object_pairs_hook=lambda p: p)\n    obj = dict(pairs)\n    assert len(pairs) == len(obj) and [k for k, _ in pairs] == FIELDS\n    assert encode(obj) == data\n    return obj\n\ndef change(obj, **kwargs):\n    result = dict(obj)\n    result.update(kwargs)\n    return result\n\nBASE = dict(zip(FIELDS, [\n    'aervium-audit', 1, '11' * 16, '22' * 16, '1', '1791820800', '000000001',\n    '33' * 16, 'iam', 'GetUser', '000000000001', 'AIDA' + 'A' * 17,\n    'success', '', 'AIDA' + 'B' * 17, 'result', '42',\n]))\nMAX = change(BASE, sequence=str(LIMIT), time_seconds='253402300799',\n             time_nanoseconds='999999999', latency_us=str((1 << 63) - 1),\n             action=max(ACTIONS['iam'], key=len), result='error', code=max(CODES, key=len))\nrows = [\n    ('authorized-read', BASE),\n    ('mutation-attempt', change(BASE, event_id='44' * 16, sequence='2',\n                                action='CreateUser', phase='attempt', result='attempt', resource_id='')),\n    ('mutation-result', change(BASE, event_id='55' * 16, sequence='3',\n                               action='CreateUser', latency_us='43')),\n    ('denied-result', change(BASE, event_id='66' * 16, sequence='4',\n                            service='sts', action='AssumeRole', result='error', code='AccessDenied',\n                            resource_id='AROA' + 'C' * 17)),\n    ('maximum-scalar-metadata', MAX),\n    ('offline-operator-result', change(BASE, event_id='77' * 16, sequence='5',\n                                       service='operator', action='Provision',\n                                       principal_id='', resource_id='')),\n]\nvectors = []\nfor name, obj in rows:\n    data = encode(obj)\n    assert decode(data) == obj\n    vectors.append({'name': name, 'record_ascii': data.decode('ascii'),\n                    'bytes_including_lf': len(data), 'sha256': hashlib.sha256(data).hexdigest()})\n# Cross-record successful pair checks (individual codec cannot establish a DB pair).\nattempt, result = rows[1][1], rows[2][1]\nfor field in ('environment_id', 'account', 'request_id', 'service', 'action', 'principal_id',\n              'time_seconds', 'time_nanoseconds'):\n    assert attempt[field] == result[field]\nassert int(result['sequence']) == int(attempt['sequence']) + 1\nassert result['event_id'] != attempt['event_id'] and result['result'] == 'success'\n\nnegatives = {}\nfor name, obj in {\n    'zero-sequence': change(BASE, sequence='0'),\n    'sequence-overflow': change(BASE, sequence=str(LIMIT + 1)),\n    'leading-zero-sequence': change(BASE, sequence='01'),\n    'exponent-sequence': change(BASE, sequence='1e2'),\n    'signed-sequence': change(BASE, sequence='+1'),\n    'wrong-numeric-type': change(BASE, sequence=1),\n    'time-overflow': change(BASE, time_seconds='253402300800'),\n    'negative-time': change(BASE, time_seconds='-1'),\n    'short-nanoseconds': change(BASE, time_nanoseconds='1'),\n    'nanosecond-overflow': change(BASE, time_nanoseconds='1000000000'),\n    'latency-overflow': change(BASE, latency_us=str(1 << 63)),\n    'zero-environment': change(BASE, environment_id='0' * 32),\n    'uppercase-id': change(BASE, event_id='A' * 32),\n    'zero-request-id': change(BASE, request_id='0' * 32),\n    'short-account': change(BASE, account='1'),\n    'key-principal': change(BASE, principal_id='AKIA' + 'A' * 16),\n    'caller-session-resource': change(BASE, resource_id='session-name'),\n    'wrong-service-action': change(BASE, service='sts'),\n    'unknown-service': change(BASE, service='other'),\n    'raw-action': change(BASE, action='CallerAction'),\n    'read-attempt': change(BASE, phase='attempt', result='attempt'),\n    'success-with-code': change(BASE, code='AccessDenied'),\n    'error-without-code': change(BASE, result='error'),\n    'raw-error-code': change(BASE, result='error', code='driver message'),\n    'bad-phase': change(BASE, phase='finished'),\n    'unknown-sentinel-success': change(BASE, action='unknown'),\n    'unsupported-sentinel-wrong-code': change(BASE, action='unsupported', result='error', code='AccessDenied'),\n    'operator-principal': change(BASE, service='operator', action='Provision'),\n    'boolean-version': change(BASE, version=True),\n    'float-version': change(BASE, version=1.0),\n    'new-version': change(BASE, version=2),\n}.items():\n    try:\n        encode(obj)\n    except (AssertionError, TypeError, ValueError, UnicodeError):\n        negatives[name] = 'rejected'\n    else:\n        raise AssertionError(name)\ndata = encode(BASE)\nfor name, damaged in {\n    'duplicate-field': data.replace(b'\"version\":1', b'\"version\":1,\"version\":1'),\n    'unknown-field': data.replace(b'\"version\":1', b'\"extra\":\"x\",\"version\":1'),\n    'omitted-field': data.replace(b'\"version\":1,', b''),\n    'field-order': data.replace(b'\"format\":\"aervium-audit\",\"version\":1', b'\"version\":1,\"format\":\"aervium-audit\"'),\n    'alternate-escape': data.replace(b'aervium-audit', b'\\\\u0061ervium-audit'),\n    'outer-whitespace': b' ' + data,\n    'crlf': data[:-1] + b'\\r\\n',\n    'missing-lf': data[:-1],\n    'extra-lf': data + b'\\n',\n    'trailing-object': data + b'{}',\n    'bom': b'\\xef\\xbb\\xbf' + data,\n    'oversize': b' ' * 2048 + data,\n}.items():\n    try:\n        decode(damaged)\n    except (AssertionError, TypeError, ValueError, UnicodeError):\n        negatives[name] = 'rejected'\n    else:\n        raise AssertionError(name)\nfor field in FIELDS:\n    try:\n        encode(change(BASE, **{field: 'NONSECRET_CANARY'}))\n    except (AssertionError, TypeError, ValueError, UnicodeError):\n        pass\n    else:\n        raise AssertionError('canary accepted in ' + field)\n\nboundary_values = [0, 1, (1 << 63) - 1, 1 << 63, LIMIT]\nencoded = [n.to_bytes(8, 'big') for n in boundary_values]\nassert encoded == sorted(encoded) and [int.from_bytes(b, 'big') for b in encoded] == boundary_values\n\ndef fits(count, size, reserved):\n    return count + reserved <= 10000 and size + reserved * 2048 <= 16777216\nassert fits(9998, 0, 2) and not fits(9999, 0, 2) and fits(9999, 0, 1)\nassert not fits(10000, 0, 1)\nassert fits(0, 16777216 - 4096, 2) and not fits(0, 16777216 - 4095, 2)\nactual_bytes = sum(len(encode(obj)) for _, obj in rows[1:3])\nassert actual_bytes < 4096 and 4096 - actual_bytes > 0\nmax_line = len(encode(MAX))\nassert max_line * 10000 < 16777216\nrecipe = Path(__file__).read_text()\noutput = {\n    'format': 'aervium-audit-proposal-vectors', 'version': 1,\n    'scope': 'Synthetic grammar/byte/size/hash/order/cap arithmetic proposal only. No runtime codec, SQL, native, public, commit, Sync or provenance qualification.',\n    'vectors': vectors,\n    'verification': {\n        'vector_count': len(vectors), 'negative_cases': negatives,\n        'field_canary_rejections': FIELDS, 'pair_metadata_check': 'pass',\n        'unsigned_boundary_hex': [b.hex() for b in encoded],\n        'synthetic_cap_arithmetic': 'pass',\n        'pair_actual_bytes': actual_bytes, 'pair_reserved_bytes': 4096,\n        'largest_legal_v1_record_bytes': max_line,\n        'largest_v1_bytes_at_10000_records': max_line * 10000,\n        'byte_cap_reachable_before_count_cap_for_v1': False,\n    },\n    'recipe': {'language': 'Python 3 standard library',\n               'command': 'Save source verbatim as recipe.py; python3 recipe.py > audit-record-vectors-v1.json',\n               'sha256': hashlib.sha256(recipe.encode()).hexdigest(), 'source': recipe},\n}\nprint(json.dumps(output, indent=2) + '\\n', end='')\n"
+  }
+}
