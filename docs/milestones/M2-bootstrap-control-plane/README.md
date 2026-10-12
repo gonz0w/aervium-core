@@ -217,3 +217,9 @@ defines generated-object identities, exact semantic/ACL comparison, actual-role
 visibility and baseline-derived bounds. Its [C01–C14 Test Design](catalog-projection-test-design-v1.md)
 is planned. This bounded design precedes complete baseline collection and private
 startup integration; it changes no qualified fixture or source inventory.
+
+The projection contract was admitted through [Core PR #218](https://github.com/gonz0w/aervium-core/pull/218),
+merge `58ad7ecde7982be6ddf74efcc205b8405b8b54ac`. The
+[isolated canonical byte component](../../testing/M2-catalog-byte-components.md),
+tracked under Core #219, provides C03/C12 grammar/structural-budget subsets only;
+native collection/semantic comparison/baseline and startup gates remain separate.

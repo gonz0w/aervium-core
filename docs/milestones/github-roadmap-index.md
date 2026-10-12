@@ -492,3 +492,9 @@ are tracked by [Core #217](https://github.com/gonz0w/aervium-core/issues/217) un
 Merged Core PR #216 supplies bounded initial SQL/ACL evidence, not a complete
 runtime catalog baseline. Git owns the proposed comparison/collection design;
 GitHub owns current status, priority and native dependencies.
+
+The [isolated canonical catalog byte component](../testing/M2-catalog-byte-components.md)
+is tracked by [Core #219](https://github.com/gonz0w/aervium-core/issues/219) under #110.
+Projection design was admitted in merged Core PR #218; byte evidence supplies
+C03/C12 subsets only. Complete native profile and startup gates remain open;
+GitHub retains live status and native dependencies.
