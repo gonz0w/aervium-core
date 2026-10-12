@@ -98,6 +98,11 @@ and [source inventory](docs/milestones/M2-bootstrap-control-plane/schema-source-
 consolidate the admitted subsets; exact compiled SQL/native catalog and runtime
 acceptance remain open.
 
+
+The [concrete native schema fixture](docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/README.md)
+has [172 focused native SQL/privilege observations](docs/testing/M2-schema-native-fixture.md).
+Full installed catalog baseline, operator/startup and runtime qualification remain open.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

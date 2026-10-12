@@ -204,3 +204,9 @@ The [initial schema/creator/role/version manifest candidate](schema-manifest-v1.
 [planned M01–M16 matrix](schema-manifest-test-design-v1.md), under Core #213,
 consolidate exact privileges and fail-closed admission. Compiled installation SQL,
 reviewed native catalog baseline and complete operator/runtime gates remain open.
+
+The manifest was admitted in [Core PR #214](https://github.com/gonz0w/aervium-core/pull/214),
+merge `f2dfcd644e934d54893600bc641cd59d75ded05d`. Under Core #215, the
+[concrete SQL/permission fixture](schema-native-fixture-v1/README.md) adds
+[bounded native evidence](../../testing/M2-schema-native-fixture.md); full runtime
+catalog baseline/operator/startup and M01–M16 acceptance stay open.
