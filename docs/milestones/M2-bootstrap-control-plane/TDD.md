@@ -442,3 +442,13 @@ The [canonical byte component evidence](../../testing/M2-catalog-byte-components
 under Core #219, adds C03/C12 grammar/structural-budget subsets, independent
 encoder agreement, exact digest, concurrency and focused FuzzCanonicalBytes.
 No semantic field/set/profile/native-baseline or complete C03/C12 pass is claimed.
+
+## Protected-role collector slice proposal
+
+The [proposed slice](catalog-role-slice-v1.md) and
+[RS01–RS09 Test Design](catalog-role-slice-test-design-v1.md), tracked under Core
+#221/#110, refine C01/C02/C03/C04/C10/C11/C12/C14 role/membership/setting subsets
+for M2-STATE-002, M2-UPGRADE-002, M2-OPS-002 and M2-BUDGET-001. All RS cases
+remain planned. Required checks on this documentation do not qualify native
+role defaults/visibility/byte/resource bounds, authentication, complete catalog
+baseline or product C13 lifetime/pre-use behavior.

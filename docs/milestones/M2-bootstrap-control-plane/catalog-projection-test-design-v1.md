@@ -58,3 +58,8 @@ secrets checks and exact-source preservation verification. No unchanged full
 native/client suite is repeated. Later bounded collection qualifies C01–C12/C14;
 C13 and full startup/private/operator/public acceptance retain their separate
 integration ownership. A collector baseline alone closes none of #108/#109/#112.
+
+The proposed [role-slice RS01–RS09 matrix](catalog-role-slice-test-design-v1.md)
+refines role/membership/setting subsets of C01/C02/C03/C04/C10/C11/C12/C14.
+All RS cases remain planned; no broader C case changes to passing from this
+documentation. Complete ten-family collection and product C13 stay separate.
