@@ -1,6 +1,8 @@
 # M2 durable wrapping-key attempt reservation — v1 candidate
 
-Status: Proposed for maintainer design review; owner @gonz0w, 2026-10-11.
+Status: Admitted by maintainer merge of [Core PR #200](https://github.com/gonz0w/aervium-core/pull/200),
+revision `7f1f12826468cbb4a99cda89b187268e043e31ec`, 2026-10-12.
+Owner @gonz0w; original candidate 2026-10-11.
 Review: [Core #199](https://github.com/gonz0w/aervium-core/issues/199).
 Parent: [schema/payload admission #110](https://github.com/gonz0w/aervium-core/issues/110).
 Requirements: M2-KEY-003, M2-PAYLOAD-002, M2-AUDIT-001, M2-CRASH-001/002,

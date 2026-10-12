@@ -434,3 +434,9 @@ The bounded [durable reservation contract review (Core #199)](https://github.com
 belongs to schema/payload gate #110. The [proposed contract](M2-bootstrap-control-plane/reservation-contract-v1.md)
 and [planned fault matrix](M2-bootstrap-control-plane/reservation-test-design-v1.md)
 remain authoritative in Git; live status/dependencies remain in GitHub.
+
+The bounded [UTC time/watermark contract review (Core #201)](https://github.com/gonz0w/aervium-core/issues/201)
+belongs to schema gate #110. The [proposed contract](M2-bootstrap-control-plane/time-state-contract-v1.md),
+[ADR-0005](../adr/0005-m2-durable-time-admission.md) and
+[planned matrix](M2-bootstrap-control-plane/time-state-test-design-v1.md) remain
+authoritative in Git; live status/dependencies remain in GitHub.

@@ -139,11 +139,13 @@ sealing while the identity transaction holds account ownership; do not hold
 the counter row in the outer transaction. At most one outer state transaction
 and reserved counter/export connections fit the four-connection bound.
 
-The [reservation v1 candidate](reservation-contract-v1.md) proposes the exact
+The [admitted reservation v1 contract](reservation-contract-v1.md) defines the exact
 key-lifetime/count/confirmation/one-use boundaries, with a
-[planned native fault matrix](reservation-test-design-v1.md). It is pending
-maintainer admission under Core #199; no DDL, ledger or product Seal is admitted
-by the proposal. Initial schema/privileges and native runtime proof remain open.
+[planned native fault matrix](reservation-test-design-v1.md). Maintainer merge of
+[Core PR #200](https://github.com/gonz0w/aervium-core/pull/200), revision
+`7f1f12826468cbb4a99cda89b187268e043e31ec`, admitted that bounded contract
+under Core #199. No DDL, ledger or product Seal implementation is admitted;
+initial schema/privileges and native runtime proof remain open.
 Failure/exhaustion prevents sealing and mutation. Counter changes are permitted
 bookkeeping, not partially committed identity state. Restores require a new
 wrapping key before writes so a restored old counter is never reused for
@@ -181,6 +183,10 @@ Expired sessions never receive a fresh lifetime. Persist a nondecreasing UTC
 decision watermark; observed clock movement below it fails admission instead
 of reviving expired authority. Specify and test live-clock discontinuity checks
 with the injected clock; operator correction cannot silently reset the watermark.
+The [time-state v1 candidate](time-state-contract-v1.md) proposes exact UTC pairs,
+confirmed decision floors and [planned fault cases](time-state-test-design-v1.md).
+Its [ADR-0005](../../adr/0005-m2-durable-time-admission.md) requests explicit review
+of independent time bookkeeping; no database/time runtime acceptance follows.
 TLS renewal uses the existing CA until explicit renewal/recovery, not a new CA
 on each process start. Reject expired/unusable TLS material with a clear private
 operator remedy, without ignoring certificate verification.

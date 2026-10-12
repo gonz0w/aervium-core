@@ -361,3 +361,10 @@ through R01–R20: exact shared cap, committed key-row staging, separate counter
 transaction without anchor re-lock, once-only sealing, definite/ambiguous/crash
 recovery, role restrictions, rotation/restore and redaction. These cases are
 planned under Core #199; no database/Seal/runtime requirement is qualified.
+
+The proposed [time-state v1 contract](time-state-contract-v1.md),
+[ADR-0005](../../adr/0005-m2-durable-time-admission.md) and
+[planned T01–T16 matrix](time-state-test-design-v1.md) refine M2-TIME-001,
+M2-STATE-002 and related authority/crash/restore/resource gates under Core #201.
+All native/public/database scenarios remain planned; portable time arithmetic or
+merged documents cannot qualify durable time or broader runtime acceptance.
