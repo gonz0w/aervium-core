@@ -1,0 +1,555 @@
+{
+  "date": "2026-10-11",
+  "status": "Scoped repeated native owner lifetimes/stale-copy/FD-reuse candidate; maintainer review required, full #106/#107/#105 acceptance remains open",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/193",
+  "base_revision": "8d25dd5d5866615c96b38b2add90efc8ee70eada",
+  "source_binding": "Exact Go source/pin manifest, independent byte-identical native rebuild and verified transfer. Documentation is not compiled input; required PR CI is separate signed-head evidence.",
+  "source_sha256": {
+    ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
+    "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
+    "internal/durableconfig/config.go": "e6cbfc174e8b57fbdb731d2bd0262ed517578a13f3c9f0cd22f39055142d163e",
+    "internal/durableconfig/config_test.go": "e7eec2d8bcab97e345584b06040d07987b84eb90f70fe6b12f07f478c906f94d",
+    "internal/durableconfig/targets.go": "49a361f22ab1c07e948db85dcff625a8cdc90ae2e2e361069657441561311d43",
+    "internal/keycustody/config_freebsd_amd64.go": "ec09e2601252009d9f4539a8b1de0238a630ae72bbf434b95817e9585bd960a7",
+    "internal/keycustody/config_freebsd_amd64_test.go": "6538d565ea73efb5009d4a4ac6dbeae0c4d7d9646517dee1b635546c7efcf37e",
+    "internal/keycustody/config_unsupported_test.go": "f2c23fdab82614c4cfe57cfdfac61e1b1e4775f2ae7a749c0b4d4da11ddf575d",
+    "internal/keycustody/helper.go": "7f56ad5824a2ae1970b94b119f94c4f703ecbba0a30ce08cf8846f2593e44031",
+    "internal/keycustody/helper_fixture_test.go": "42f25bfc64f3dff242b7903e89092a3c9555ad24b96a2b5b5dd0c3f33f1f3d96",
+    "internal/keycustody/helper_freebsd_amd64_test.go": "41f1864054edfffa911c656d3b6ac228006a5f4b95666f69045b76a618fe4857",
+    "internal/keycustody/helper_test.go": "87aff0c3f3041015ec964f87f9a87896c3f54e136845d3e02be6e8f9bd4d54c3",
+    "internal/keycustody/identity_lifetime.go": "a5b9847ceeaabf30917deaf8efc4bb44e7f33efa8b83367cb86629fbe5c66318",
+    "internal/keycustody/identity_lifetime_test.go": "06dee9733a3c606517b0dd42106fcc1441e4adc7d25bad32a3b5daf457eedecf",
+    "internal/keycustody/identity_owner.go": "5bccd640d939d9dee6036db98dcb5808ad49bac8859f735ec2af58a85e4997f2",
+    "internal/keycustody/identity_owner_active_child_freebsd_amd64_test.go": "2e807bf933c22d39cd3a17006631c618c728eb1af32a7bbf1f27d58d92023bdc",
+    "internal/keycustody/identity_owner_ancestor_freebsd_amd64_test.go": "af20baa543b522d51f52eae966743c0608831fa59e96129b5e890c0985324313",
+    "internal/keycustody/identity_owner_cancel_freebsd_amd64_test.go": "18f29f05c0a148b9b74fd93fc560b00c0f83efeb8bfea33be7308c95d8140b5a",
+    "internal/keycustody/identity_owner_completion_freebsd_amd64_test.go": "50a657f607473b2973efaa2b91babebffee45bb78b5f73b40925f2309932af87",
+    "internal/keycustody/identity_owner_content_freebsd_amd64_test.go": "bcd3b06acc52d464f1cda55d0301df10f124e2349cd1dc9e84ea341ed8fd989d",
+    "internal/keycustody/identity_owner_credentials_freebsd_amd64_test.go": "a1678cf03c36f80c25766812851c818213470212be86eefd23d26937597cd6d0",
+    "internal/keycustody/identity_owner_cycles_freebsd_amd64_test.go": "2974c8b886eff1ec5f19666cf236c64c12b3757785e06002842c35feebcd691c",
+    "internal/keycustody/identity_owner_edges_freebsd_amd64_test.go": "4db36080e0d4a0e37dcac412279e7a04bba8d665efebaf06ce47f421fafa63cb",
+    "internal/keycustody/identity_owner_execution_freebsd_amd64_test.go": "19ae9a6f9db11d192d781ef640588704763c7115ac4e54ebfa6f8f8e6f551db7",
+    "internal/keycustody/identity_owner_freebsd_amd64_test.go": "02c3c38a23423f19ee47543df2cb2b98abd8bd64f41b2f83c5f0392cb3332a2d",
+    "internal/keycustody/identity_owner_metadata_freebsd_amd64_test.go": "749f1cbc373d36c261b2ce933308c1ff04908290f3fd113642eb5fdb8a68f257",
+    "internal/keycustody/identity_owner_observations_freebsd_amd64_test.go": "85d9d0aaa619e90ae14c52b40ea619023b80b0825a7875af0ee994103d2a768c",
+    "internal/keycustody/identity_owner_release_freebsd_amd64_test.go": "87cb118486ed80f32e9f475e1dd633e60e97de5ff02ecf164f0a5c9b0f9c2d39",
+    "internal/keycustody/identity_owner_test.go": "1b77e7484ab422fe3efefea8fb81fd364fa8f1a487a7fcfbfdbc53ef126150bf",
+    "internal/keycustody/identity_owner_unsupported_test.go": "b3590db2ba1cd833ea7c3aceedf11717e776335c1fdd459db25a8bd096dd12fa",
+    "internal/keycustody/identity_owner_wait_pipes_freebsd_amd64_test.go": "07938eaf579c017f2d50cbb5ad497b8a00be77195e026f3c92fd33a818d9c185",
+    "internal/keycustody/identity_shutdown.go": "7e238d680434bb7e7f45e1c37626a9cb26221ed52473533eb406903f606ad377",
+    "internal/keycustody/identity_shutdown_test.go": "ef544400f7ea277afc78b54fb7f600b94adea1e22e2b011fe3d1682ce3331007",
+    "internal/keycustody/installed_freebsd_amd64_test.go": "67958e92cdac9bb1e57a8e2bdbf00ef2dc48099593eaf4e88cb66eafec459966",
+    "internal/keycustody/path.go": "9dc6955ff58dfbfd267f974cd306ee367973d3a75809b33c97c0a6129109167e",
+    "internal/keycustody/path_test.go": "29c6212c71f3e4c329aece588df77e74d507202ecccedd12689828696c090153",
+    "internal/keycustody/read_freebsd_amd64.go": "9339bc769332cc451907bd63c5ec41160ac8ef29d84fa931217b0a9cae208a71",
+    "internal/keycustody/read_freebsd_amd64_test.go": "78c1913333d587f46162d1ada4980610f1d68fb323f96cc2b99b418e820fb46d",
+    "internal/keycustody/registry.go": "4f36781c64d3140dd8e5610784cbdbe41385b9b4f8ac452b50d34ba21b2658d3",
+    "internal/keycustody/registry_cleanup_freebsd_amd64_test.go": "f33336997e1794f2140d8a668938421ef4a40dca6a3efa277aa40b4705a29d56",
+    "internal/keycustody/registry_freebsd_amd64.go": "cb8d5d93375fa37eb4dd98ef96fc9fccc00602ad1b8e48671f101eac6a6eea8c",
+    "internal/keycustody/registry_freebsd_amd64_test.go": "bf0728be84f5dbd2717fd456a5d723ee7885d3b705707e29e604ccb791a644aa",
+    "internal/keycustody/registry_unsupported.go": "ee0ee541de6328dccbe29b2843a3f7335e574ee6861b786e11e6cecd45b7296e",
+    "internal/keycustody/registry_unsupported_test.go": "a1c16a4031ef273abf291464a918cb0cd6698c1b61e58ce00d367274c778acd2",
+    "internal/keycustody/unsupported.go": "5ce2d26af37b5c15eb160a487c7f1decab6886a2161598531988cbbe38682a5c",
+    "internal/keycustody/unsupported_test.go": "bacfd2ce8d2eb2649b3cbba49b66e041f2b2daee9009b09692307443fbf04f9a",
+    "internal/localidentity/capture.go": "9b17d6d95341a704642b281be08b0ad8f9215cc587947da2d8d6a6701593a00d",
+    "internal/localidentity/capture_freebsd_amd64.go": "b43bad0bcca9b90e0384760302b657a3316ab521eaa784f0220b53d2dbf82f82",
+    "internal/localidentity/capture_freebsd_amd64_test.go": "906f4b988021dcfd61d4c6200dcf14ca293fc1c4c124fca46ff7732d0adf43f5",
+    "internal/localidentity/capture_test.go": "a56f5a87025570399cf18009f36267cd4fab4a04a0830184175d4596863b4de6",
+    "internal/localidentity/capture_unsupported.go": "2a400a09ff7ee141efc186c141e9dee02f5c826e57c851ef1b5fe648ff52c71b",
+    "internal/localidentity/capture_unsupported_test.go": "0f072e54f2ea5bd1adef2cecebadfb4df6a8b00006b83e73a5ecdd06b41c619c",
+    "internal/localidentity/fuzz_test.go": "5707135577e8d3f973a99166b464ba222c62b1566843ace15ac157fd8bdb7957",
+    "internal/localidentity/inventory.go": "a759b728630b5ec2b8f0698af4e28695a5a7d1a690e061b0c5fab454c4fc23b3",
+    "internal/localidentity/inventory_test.go": "36f3e3ad7ed51adb8e0b12b7fbb6b7d03502bfae1d35d1a6c169b1cd4bf44ca0",
+    "internal/localidentity/observation_plan_test.go": "550d3740031e63fb1e8ebe0c601de9e73a22b3cfc96f216479d0347be843b7a3",
+    "internal/localidentity/observations.go": "9bdf142e459d75d35a5267dd576081880e6ddf1e299b7b7199e101516792625c",
+    "internal/localidentity/observations_test.go": "b00cdceb1c28e94e495261b60b9127b409a690583cf4a11321a2d9e8bdae0185",
+    "internal/localidentity/policy.go": "35a6e781bdcb7f939503c87c94d0cbac15610de891e88b1337c12b05e036be44",
+    "internal/localidentity/policy_test.go": "b94e49524443265e6b40427edfa0d402b5636d1fef5055a15abeaf010cd89186",
+    "internal/secretformat/envelope.go": "225c111ce0196770536f3adff3dff3cb380b268e7a85c8f868c8e743a75f09f4",
+    "internal/secretformat/envelope_test.go": "96dd34b69eded7581299723e9afe4e6a1fd80086ca42489e119f566215ce2473",
+    "internal/secretformat/keyring.go": "8b7e4c46fbc34a5e3d75493547f3b3fb2e706c79c897f264778c75e9563d4af3",
+    "internal/secretformat/keyring_test.go": "9ad84d17ae7ce1464e05b5b541566b52f8b1f767d7c689ae4c797941dd28cee5",
+    "internal/secretformat/payload.go": "767bf52e6f7bf59ab0266a9004055a6a9d263fae80652daaebf98cb827ef1530",
+    "internal/secretformat/payload_encode_test.go": "bed72d9c7b2a313a577673aeb9ec75d92190234847c2b32e74c73f40448b26a1",
+    "internal/secretformat/payload_test.go": "9d4592c8dae8a89d017e339708a2e3c4016ec8e305cf57c1e70634d414493e64",
+    "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
+    "tools/go-checks.sh": "701e94cd94da37d10f421f39d078c521c1edbddf0392bbf296d36f99350022df",
+    "tools/go-quality.sh": "ac239db3e5173fe16f6e9bb67de52e482170bb1d5dd5f38398372feaa47305ab",
+    "tools/go.sh": "11b69bf04c645f555837403f6b0eb2c0c684f832ed7a962ecee9e9ed86860753",
+    "tools/local-bsd.py": "8f8d27292f48f795e70df94dd33115673ef5449ef4787683691f0cb40ce8507b"
+  },
+  "binary": {
+    "sha256": "12354022cb5522753620e4cf753de73c42a02f0430db78cdd1ff28129ac90303",
+    "go": "go1.27.2",
+    "os": "freebsd",
+    "arch": "amd64",
+    "cgo_enabled": false,
+    "coverage_instrumented": true,
+    "build_metadata_sha256": "6875de4ce921b945e3d5fef74b732a94a5a4b94cd2271adf49f0185d9ff4f959",
+    "independent_rebuild_byte_identical": true,
+    "transfer_matches": true
+  },
+  "platform": {
+    "installed_kernel": "15.1-RELEASE-p4",
+    "running_kernel": "15.1-RELEASE-p4",
+    "userland": "15.1-RELEASE-p4",
+    "kernel_declared_build": "releng/15.1-n283627-db6066678b33 GENERIC amd64",
+    "kernel_sha256": "1cd1325929627e2ecc82642333d82e794f3621aa26011449011fc91fd1d0dde2",
+    "freebsd_version_sha256": "c89f9ecfbaab14536a5e498b3989e2e34ad85ff85d9b2d42ac1eaa89fc3b1b0d",
+    "package_inventory_sha256": "be17d0b848642b7c59891046982979122f3c9dfaaf94eca055749f48ecac7151",
+    "timecounter": "ACPI-fast",
+    "eventtimer": "LAPIC",
+    "qemu": {
+      "cpu": 4,
+      "memory_mib": 4096,
+      "acceleration": "TCG emulation; no measured-performance claim"
+    },
+    "execution": "Fresh QEMU TCG snapshot; correctness only, no native race/performance qualification",
+    "current_provenance_stdout_sha256": "dd427de2f88d2ade9f51792f52a1d1c897f5efaa01dcd2895f2af3c839f7bc53",
+    "current_after_stdout_sha256": "d2b03addc80e2a0f585cd949715f6cce296f4840a3600b7d518b2d4ae5a327c9"
+  },
+  "prior_review": {
+    "receipt": "M2-private-native-identity-owner-receipt-2026-10-11.json",
+    "receipt_sha256": "59f20f7a70d5bb405bc26f5ad4fcf375dff985682d822542fbbeaaf018c5ba5a",
+    "merged_revision": "a63d099aa96c021fbac1506b920432e4acae673d",
+    "sections_reused_after_fresh_installed_hash_and_manifest_match": [
+      "source_review",
+      "license_review",
+      "security_review.prior_review",
+      "installed_runtime.source_correspondence_limit"
+    ],
+    "limit": "Dated source/license/advisory dispositions remain historical; no fresh source-to-installed-binary reproducibility or raw advisory-byte claim."
+  },
+  "installed_runtime": {
+    "files": [
+      {
+        "path": "/usr/bin/getent",
+        "uid": 0,
+        "gid": 0,
+        "mode": "555",
+        "nlink": 1,
+        "bytes": 21104,
+        "sha256": "90334c62aa9ba4f2972c99f4691502cfd38ad2114736994e198ec2c1c241a9e9",
+        "package": "FreeBSD-utilities-15.1p4"
+      },
+      {
+        "path": "/lib/libc.so.7",
+        "uid": 0,
+        "gid": 0,
+        "mode": "444",
+        "nlink": 1,
+        "bytes": 2075688,
+        "sha256": "f03522018fd59409ab73cfc79dee207a87aa64cf56f2b3ec2659ccddda99d108",
+        "package": "FreeBSD-clibs-15.1p4"
+      },
+      {
+        "path": "/libexec/ld-elf.so.1",
+        "uid": 0,
+        "gid": 0,
+        "mode": "555",
+        "nlink": 1,
+        "bytes": 120400,
+        "sha256": "305a0b7947a890c653e32a1ed9fc50c100416658dc422f2ca8de9ebcda9ddb6f",
+        "package": "FreeBSD-clibs-15.1p4"
+      },
+      {
+        "path": "/COPYRIGHT",
+        "uid": 0,
+        "gid": 0,
+        "mode": "444",
+        "nlink": 1,
+        "bytes": 6070,
+        "sha256": "4bb0fdcd07d8a7774ba71faecf86d7db64d7a8574ee395f51a86d629c39f77cc",
+        "package": "FreeBSD-runtime-15.1p4"
+      },
+      {
+        "path": "/lib/libsys.so.7",
+        "uid": 0,
+        "gid": 0,
+        "mode": "444",
+        "nlink": 1,
+        "bytes": 111392,
+        "sha256": "22c8b6035a5b7c3b91c258ab53b087b0c1b3c9baf800714d591172cd60f3a1e8",
+        "package": "FreeBSD-clibs-15.1p4"
+      }
+    ],
+    "resolved_dependencies": [
+      "/lib/libc.so.7",
+      "/lib/libsys.so.7",
+      "kernel-provided vdso"
+    ],
+    "elf_abi": 1501000,
+    "fresh_manifests": [
+      {
+        "name": "FreeBSD-utilities",
+        "version": "15.1p4",
+        "abi": "FreeBSD:15:amd64",
+        "selected_files": {
+          "/usr/bin/getent": {
+            "sum": "1$90334c62aa9ba4f2972c99f4691502cfd38ad2114736994e198ec2c1c241a9e9",
+            "uname": "root",
+            "gname": "wheel",
+            "perm": "0555",
+            "mtime": 1790643513
+          }
+        },
+        "parsed_sorted_json_sha256": "0ed57dfb95a269362d7f3785442636dd3b5248ccdb20f0850760001d4b945d1c"
+      },
+      {
+        "name": "FreeBSD-clibs",
+        "version": "15.1p4",
+        "abi": "FreeBSD:15:amd64",
+        "selected_files": {
+          "/lib/libc.so.7": {
+            "sum": "1$f03522018fd59409ab73cfc79dee207a87aa64cf56f2b3ec2659ccddda99d108",
+            "uname": "root",
+            "gname": "wheel",
+            "perm": "0444",
+            "fflags": "schg",
+            "mtime": 1790643513
+          },
+          "/libexec/ld-elf.so.1": {
+            "sum": "1$305a0b7947a890c653e32a1ed9fc50c100416658dc422f2ca8de9ebcda9ddb6f",
+            "uname": "root",
+            "gname": "wheel",
+            "perm": "0555",
+            "fflags": "schg",
+            "mtime": 1790643513
+          },
+          "/lib/libsys.so.7": {
+            "sum": "1$22c8b6035a5b7c3b91c258ab53b087b0c1b3c9baf800714d591172cd60f3a1e8",
+            "uname": "root",
+            "gname": "wheel",
+            "perm": "0444",
+            "fflags": "schg",
+            "mtime": 1790643515
+          }
+        },
+        "parsed_sorted_json_sha256": "d2473dc87842f4380b16f00135a317ef16b81ea947b92e08f235abb877a05429"
+      },
+      {
+        "name": "FreeBSD-runtime",
+        "version": "15.1p4",
+        "abi": "FreeBSD:15:amd64",
+        "selected_files": {
+          "/COPYRIGHT": {
+            "sum": "1$4bb0fdcd07d8a7774ba71faecf86d7db64d7a8574ee395f51a86d629c39f77cc",
+            "uname": "root",
+            "gname": "wheel",
+            "perm": "0444",
+            "mtime": 1790643508
+          }
+        },
+        "parsed_sorted_json_sha256": "c71e80fea22e2d99e79f54831847899170da320f42cadeb8f58c2aa902f13324"
+      }
+    ],
+    "selected_package_file_sums_match_installed_bytes": true,
+    "pkg_check": "pkg check -s -a exit 0 before fixture installation",
+    "kernel_header_runtime_package_identity_unchanged_after": true,
+    "source_correspondence_limit": "Package manifests identify official FreeBSD-base binary packages, ABI and exact file sums, but contain no userland source Git revision. Kernel reports db6066678b33; that prefix did not resolve in the public source mirror during review. Reviewed public releng revision is separately pinned; exact source-to-installed-binary correspondence/reproduction is not asserted."
+  },
+  "security_review": {
+    "date": "2026-10-11",
+    "url": "https://www.freebsd.org/releases/15.1R/errata/",
+    "current_advisory_ids": [
+      "FreeBSD-SA-26:37.vm",
+      "FreeBSD-SA-26:38.jail",
+      "FreeBSD-SA-26:39.execve",
+      "FreeBSD-SA-26:40.zfs",
+      "FreeBSD-SA-26:41.libalias",
+      "FreeBSD-SA-26:42.unlinkat",
+      "FreeBSD-SA-26:43.tcp",
+      "FreeBSD-SA-26:44.posixshm",
+      "FreeBSD-SA-26:45.audit",
+      "FreeBSD-SA-26:46.ktls",
+      "FreeBSD-SA-26:49.iconv",
+      "FreeBSD-SA-26:50.kqueue",
+      "FreeBSD-SA-26:51.ktimer",
+      "FreeBSD-SA-26:52.if_wg",
+      "FreeBSD-SA-26:53.ktrace",
+      "FreeBSD-SA-26:54.sysvsem",
+      "FreeBSD-SA-26:55.elf",
+      "FreeBSD-SA-26:56.hwpmc",
+      "FreeBSD-SA-26:57.unix",
+      "FreeBSD-SA-26:58.sound",
+      "FreeBSD-SA-26:59.mac_do",
+      "FreeBSD-SA-26:60.ppp",
+      "FreeBSD-SA-26:61.openssl",
+      "FreeBSD-SA-26:62.tty",
+      "FreeBSD-SA-26:63.posixshm",
+      "FreeBSD-SA-26:64.sysvsem",
+      "FreeBSD-SA-26:65.kqueue",
+      "FreeBSD-SA-26:66.jail",
+      "FreeBSD-SA-26:67.ktls",
+      "FreeBSD-SA-26:68.openssl",
+      "FreeBSD-SA-26:69.udp"
+    ],
+    "ids_match_prior_review": true,
+    "official_index_last_modified": "2026-09-30",
+    "observation": "Fresh successful official primary errata web read and curl HTTP/1.1 download; dated dispositions reused only after identical fresh installed hashes/manifests.",
+    "capture_limit": "Fresh raw index digest only; advisory text/dispositions remain dated prior review and require fresh installed runtime/manifest match.",
+    "current_index_sha256": "595a5b9c6241a43dbee4ddd3d5d31b3bd173fb3cad34f7b721d2973db11d1825",
+    "fetch_attempts": [
+      {
+        "tool": "web.open",
+        "result": "Primary errata content obtained successfully"
+      },
+      {
+        "tool": "curl HTTP/1.1",
+        "result": "exit 0; raw primary HTML digest and IDs verified"
+      }
+    ]
+  },
+  "native": {
+    "compiled_owner_inventory": [
+      "TestNativeIdentityOwnerActiveChild",
+      "TestNativeIdentityOwnerActiveChildSleeper",
+      "TestNativeIdentityOwnerActiveChildWorker",
+      "TestNativeIdentityOwnerAncestor",
+      "TestNativeIdentityOwnerCancellation",
+      "TestNativeIdentityOwnerCancellationChild",
+      "TestNativeIdentityOwnerCompletion",
+      "TestNativeIdentityOwnerCompletionChild",
+      "TestNativeIdentityOwnerContent",
+      "TestNativeIdentityOwnerCredentials",
+      "TestNativeIdentityOwnerCredentialsChild",
+      "TestNativeIdentityOwnerCycles",
+      "TestNativeIdentityOwnerCyclesChild",
+      "TestNativeIdentityOwnerEdges",
+      "TestNativeIdentityOwnerEdgesChild",
+      "TestNativeIdentityOwnerExecution",
+      "TestNativeIdentityOwnerExecutionChild",
+      "TestNativeIdentityOwner",
+      "TestNativeIdentityOwnerChild",
+      "TestNativeIdentityOwnerMetadata",
+      "TestNativeIdentityOwnerObservations",
+      "TestNativeIdentityOwnerObservationsChild",
+      "TestNativeIdentityOwnerObservationHelper",
+      "TestNativeIdentityOwnerRelease",
+      "TestNativeIdentityOwnerReleaseChild",
+      "TestNativeIdentityOwnerWaitPipes",
+      "TestNativeIdentityOwnerWaitPipesChild"
+    ],
+    "named_passes": [
+      "TestNativeIdentityOwnerCycles",
+      "TestNativeIdentityOwnerCycles/writer",
+      "TestNativeIdentityOwnerCycles/writer/close",
+      "TestNativeIdentityOwnerCycles/writer/cancel",
+      "TestNativeIdentityOwnerCycles/migrator",
+      "TestNativeIdentityOwnerCycles/migrator/close",
+      "TestNativeIdentityOwnerCycles/migrator/cancel",
+      "TestNativeIdentityOwner",
+      "TestNativeIdentityOwner/writer/positive",
+      "TestNativeIdentityOwner/writer/cancel",
+      "TestNativeIdentityOwner/writer/source",
+      "TestNativeIdentityOwner/writer/groups",
+      "TestNativeIdentityOwner/writer/root",
+      "TestNativeIdentityOwner/writer/close-failure",
+      "TestNativeIdentityOwner/writer/late-cancel",
+      "TestNativeIdentityOwner/writer/uncertain-child",
+      "TestNativeIdentityOwner/migrator/positive",
+      "TestNativeIdentityOwner/migrator/cancel",
+      "TestNativeIdentityOwner/migrator/source",
+      "TestNativeIdentityOwner/migrator/groups",
+      "TestNativeIdentityOwner/migrator/root",
+      "TestNativeIdentityOwner/migrator/close-failure",
+      "TestNativeIdentityOwner/migrator/late-cancel",
+      "TestNativeIdentityOwner/migrator/uncertain-child"
+    ],
+    "failures": [],
+    "skips": [],
+    "new_matrix_named_passes": 7,
+    "new_matrix_non_root_owner_workers_confirmed_reaped": 4,
+    "regression_named_passes": 17,
+    "regression_owner_workers_confirmed_reaped": 16,
+    "all_owner_workers_confirmed_reaped": 20,
+    "fd_limit": 64,
+    "roles": [
+      "writer",
+      "migrator"
+    ],
+    "modes": [
+      "close",
+      "cancel"
+    ],
+    "warmup_lifetimes_per_worker": 1,
+    "repeated_lifetimes_per_worker": 32,
+    "warmup_lifetimes_total": 4,
+    "repeated_lifetimes_total": 128,
+    "new_owner_admissions_total": 132,
+    "matrix_installed_helpers_confirmed_reaped": 2376,
+    "installed_commands_per_admission": 18,
+    "guards_per_admission": 38,
+    "guards_after_fresh_copied_revalidation": 39,
+    "ordinary_source_release_callbacks_total": 132,
+    "source_release_callbacks_per_lifetime": 1,
+    "source_release_after_all_successful_wait_states_pending_nil_and_lifetime_cancel": true,
+    "all_sixteen_owned_source_fds_ebadf_before_next_admission_or_exit": true,
+    "lifetime_done_and_cancel_hook_done_joined_before_next_admission": true,
+    "no_shutdown_roots_created": true,
+    "all_old_owner_source_copies_and_caller_cancel_callbacks_retained": true,
+    "stale_record_checks_while_later_owner_live": 2112,
+    "actual_numeric_fd_reuse_required_for_each_old_record": true,
+    "later_live_owner_original_fd_identity_cloexec_context_guards_helpers_release_count_unchanged": true,
+    "old_copies_close_idempotently_revalidation_inventory_digest_stay_terminal": true,
+    "fresh_later_owner_copied_revalidation_succeeds": true,
+    "stable_post_warmup_open_fd_mask_after_every_cycle": true,
+    "fd_inventory_uses_nonallocating_f_getfd_scan_0_through_63": true,
+    "periodic_two_gc_checks_every_eighth_cycle_and_final": true,
+    "explicit_close_preserves_original_caller_context": true,
+    "idle_cancellation_preserves_original_context_canceled": true,
+    "actual_credentials_retained_sources_installed_helpers": true,
+    "regression_installed_helpers_confirmed_reaped": 144,
+    "regression_synthetic_initially_unconfirmed_then_drained_children": 2,
+    "regression_limit": "Historical sixteen-worker suite includes older fixture-only manual source close after blocked-child drain; no new unconfirmed-child cleanup qualification asserted.",
+    "coverage_limit": "Direct worker exits do not aggregate coverage; no native owner coverage or native race claim.",
+    "scope": "Four same-process workers, each one warm-up and 32 ordinary successful lifetimes. Retained stale copies/caller cancellation exercise actual reused FD slots while later owners are live. No arbitrary scheduling, partial source acquisition, process-uncertainty or complete owner/runtime acceptance."
+  },
+  "host": {
+    "race_packages": [
+      "internal/keycustody",
+      "internal/localidentity"
+    ],
+    "race_named_passes": 380,
+    "race_skips": [
+      {
+        "package": "github.com/gonz0w/aervium-core/internal/keycustody",
+        "test": "TestHelperChild"
+      }
+    ],
+    "race_log_sha256": "7090faceaf9744b8e507611d2d4265a6a35dff415d0dad5cf3921ab4ce636887",
+    "native_matrix_not_selected_on_host": true,
+    "required_go_analysis": "pass; host and FreeBSD selections",
+    "go_analysis_log_sha256": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549",
+    "foundation": "pass: final packaged check/lint/68 regressions/redacted secrets",
+    "foundation_log_sha256": "42019d03efdc3a9df9041e6705b9a3c3ed40017bd8bfd3ec7ed4efb0471a66ea",
+    "final_foundation_log_sha256": "082d7b3c6ea81911003f3b6bfe2c3e78b7826aa5aff19b4f3311f0cbdf4b04cc"
+  },
+  "jobs": [
+    {
+      "job": "001-pkgbase-update",
+      "exit": 0,
+      "seconds": 229.86,
+      "command_sha256": "ef6448339a65cf408aa554a4b1fbde276d1f1b9a04cbd664fe442ab56f45ab20",
+      "stdout_sha256": "f0449e0f5a07d03edc325f79c2624ce1fa23560f0c0b1a6389054da7750829c4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "002-current-provenance",
+      "exit": 0,
+      "seconds": 365.96,
+      "command_sha256": "a0a874fb256e2389e5e6b885aca9e7586bc94b3ac39522ebe69ce229df696841",
+      "stdout_sha256": "dd427de2f88d2ade9f51792f52a1d1c897f5efaa01dcd2895f2af3c839f7bc53",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "003-transfer",
+      "exit": 0,
+      "seconds": 2.71,
+      "command_sha256": "de7fc4a2dcf13f2a45e1af6fb82634977d5118cddc0c26c1a8971b8711f6c682",
+      "stdout_sha256": "9a9450d17d5f383f776e2d5e68cd0ee62587ba96e672bc3b60b1964be7be47b2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "004-fixture",
+      "exit": 0,
+      "seconds": 1.66,
+      "command_sha256": "843d0ee9e2146b85370afd87c582f490cf97b879d84318c8da222f878c22a6a9",
+      "stdout_sha256": "be3b0ddbc573884957bb9033611fd908a97175c3f153145a4c9ab28c1529833a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "005-native-owner-cycles",
+      "exit": 0,
+      "seconds": 74.16,
+      "command_sha256": "d5bcab2f6da80f208becce8b27e60d07f8f1a29a353309f5ea26f8a19e73fba6",
+      "stdout_sha256": "0c3347684775464ccf7ec0fabfa7070635b1585b29aa0c8d1a468359e825c50e",
+      "stderr_sha256": "48488981c6b3259a5ba749a41bfc988d79d185f0214626fbcd1a5f2e480d99d6",
+      "exact_native_selection": "^TestNativeIdentityOwner(Cycles)?$"
+    },
+    {
+      "job": "009-after-runtime",
+      "exit": 0,
+      "seconds": 2.2,
+      "command_sha256": "f72aa1867bfb2f6177b62f7f82853feed7fa6961734cdfa5fd5e9fb2441f4166",
+      "stdout_sha256": "d2b03addc80e2a0f585cd949715f6cce296f4840a3600b7d518b2d4ae5a327c9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "job": "011-teardown",
+      "exit": 0,
+      "seconds": 1.1,
+      "command_sha256": "4938fd55aa4a3ab097bf8c9f80334d7c051316c4026039a0f5b170523f06c80d",
+      "stdout_sha256": "b35b579251c2ad033257a10951c9935be09cd3d7d98061c587ad742b6b245cf3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "reboot_command": {
+    "exit": 0,
+    "stdout_sha256": "c8a7c072911d31240b04f29287b5abfb8f6a3e697955db496827b6d08cdd76f1",
+    "stderr_sha256": "562d96f14ec49381177e08a1d2b56bd1266dd0da5e0ad052c4b11e0754f34f79"
+  },
+  "reboot_observations": [
+    {
+      "exit": 0,
+      "versions": [
+        "15.1-RELEASE-p4",
+        "15.1-RELEASE-p3",
+        "15.1-RELEASE-p4"
+      ]
+    },
+    {
+      "exit": 255,
+      "versions": []
+    },
+    {
+      "exit": 255,
+      "versions": []
+    },
+    {
+      "exit": 255,
+      "versions": []
+    },
+    {
+      "exit": 255,
+      "versions": []
+    },
+    {
+      "exit": 0,
+      "versions": [
+        "15.1-RELEASE-p4",
+        "15.1-RELEASE-p4",
+        "15.1-RELEASE-p4"
+      ]
+    }
+  ],
+  "failed_attempts": [],
+  "failed_native_attempts": [],
+  "preserved_limitations": [
+    "Earlier exact-candidate failures/skips and source/package correspondence limits remain in their original receipts.",
+    "Fresh official primary errata web/HTML content, raw index digest and 31 advisory IDs verified; prior dispositions apply only to identical installed runtime. No fresh advisory text/disposition claim."
+  ],
+  "teardown": {
+    "original_registries_restored_byte_for_byte": true,
+    "fixture_owner_workers_synthetic_parents_descendants_getent_postgres_absent": true,
+    "fixture_binary_private_directories_package_cache_removed": true,
+    "ordinary_source_descriptors_closed_before_worker_exit_in_new_matrix": true,
+    "terminal_lifetime_and_cancel_hooks_confirmed_in_acquired_workers": true,
+    "qemu_stopped_reaped": true,
+    "loopback_ssh_listener_closed": true,
+    "ephemeral_keys_removed": true,
+    "baseline_checksum_verified_after": true
+  },
+  "remaining_gates": {
+    "full_native_identity_acceptance": 106,
+    "held_configuration_key": 107,
+    "first_slice": 105,
+    "scope": [
+      "Real set-ID executable owner admission, later credential changes, exact cap success boundaries, arbitrary read errors/unconfirmed Start/kill/deadline, arbitrary concurrent scheduling, independent ACL/FS/ancestor-edge, partial source acquisition and arbitrary repeated-cycle fault schedules remain open.",
+      "No installed getent misbehavior, exhaustive process failures or malicious-helper qualification.",
+      "No config/key/target/lock/database/runtime authority.",
+      "No native race/performance/availability or source-to-installed-binary reproducibility claim.",
+      "AWS comparison and measured AMD64 performance remain deferred."
+    ]
+  }
+}

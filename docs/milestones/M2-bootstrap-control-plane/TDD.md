@@ -321,3 +321,15 @@ qualifies M2-ID-004 / M2-KEY-002 / M2-OPS-001/002 subsets through real native ow
 close failures at every fully acquired source descriptor, sticky copied errors
 and unrelated reused FD survival through discarded-owner GC. Partial source
 acquisition/repeated-cycle/full owner and runtime gates stay open.
+
+The [native repeated-lifetime/stale-copy matrix](../../testing/M2-native-owner-cycles.md)
+implements the approved bounded-cycle obligation under M2-ID-004 / M2-KEY-002 /
+M2-OPS-001/002. Four same-process role/mode workers each run one warm-up and 32
+successive ordinary owners under exactly 64 FDs. Every child Wait succeeds before
+one source release; all sixteen source descriptors, lifetime completion and cancel
+hooks are terminal before the next admission. All old copies/caller cancels remain
+retained and are exercised against later live owners with actual numeric FD reuse,
+unchanged held identities/CLOEXEC and context/guard/helper/release counters. Fresh
+copied revalidation, exact post-warm-up FD masks and periodic GC add bounded
+correctness evidence. This leaves arbitrary schedules, partial acquisition,
+unconfirmed children, indefinite soak and complete owner/runtime gates open.

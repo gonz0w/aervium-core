@@ -413,3 +413,8 @@ The bounded [descriptor release/FD-reuse slice (Core #191)](https://github.com/g
 qualifies real close failures at every owned descriptor for both roles;
 [exact candidate evidence](../testing/M2-native-owner-release.md) remains in Git.
 Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
+
+The bounded [repeated-lifetime/stale-copy slice (Core #193)](https://github.com/gonz0w/aervium-core/issues/193)
+qualifies ordinary successive owners under the 64-FD limit for both roles;
+[exact candidate evidence](../testing/M2-native-owner-cycles.md) remains in Git.
+Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
