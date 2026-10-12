@@ -41,3 +41,8 @@ Its scoped evidence leaves broader #106/#107/#105 acceptance open.
 The [native owner release/FD-reuse slice](M2-native-owner-release.md) records real
 close failures at every owned descriptor and sticky shutdown through copied
 operations and discarded-owner GC. Broader native/runtime acceptance remains open.
+
+The [native repeated-lifetime/stale-copy slice](M2-native-owner-cycles.md) records
+32 ordinary cycles per role/mode under the 64-FD limit, with every old copy
+exercised against later live owners using reused FD numbers. Broader native/runtime
+acceptance remains open.

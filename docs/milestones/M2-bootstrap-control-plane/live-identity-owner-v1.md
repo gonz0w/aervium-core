@@ -232,3 +232,12 @@ The [release/FD-reuse slice](../../testing/M2-native-owner-release.md), tracked 
 failures at every fully acquired source descriptor with owner shutdown and
 unrelated reused FD survival through copied operations/discarded-owner GC.
 Partial source acquisition, repeated cycles and complete runtime acceptance remain open.
+
+The [bounded repeated-lifetime slice](../../testing/M2-native-owner-cycles.md),
+tracked in Core #193, exercises one warm-up and 32 successive close/cancel
+lifetimes in each of four actual non-root workers under the 64-FD limit. Original
+source cleanup and completed cancellation hooks precede each next admission;
+stale copied owners/sources and caller cancellation cannot damage later owners
+with actually reused descriptor slots. Stable post-warm-up FD masks and periodic
+GC qualify this bounded ordinary-success sequence. Arbitrary schedules, partial
+source acquisition and complete native/runtime acceptance remain open.
