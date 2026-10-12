@@ -293,3 +293,16 @@ explicit committed-floor restart boundary, without a new independent allocation
 transaction. The [I01–I16 matrix](identity-state-schema-test-design-v1.md) remains
 planned. Bookkeeping subset admission is recorded in PR #206; full audit/export,
 CA/leaf/cursor, manifest/role/operator and native/runtime gates remain open.
+
+## Audit/export physical admission candidate
+
+The [audit/export v1 candidate](audit-export-schema-v1.md), under Core #209,
+refines M2-AUDIT-001/002 with two relations, canonical redacted JSONL, eight-byte
+unsigned sequences, exact committed pending count/bytes and conservative private
+pre-decision reservation. Bounded contiguous copies synchronize file and parent
+before confirmed prefix checkpoint; duplicate/partial/unknown outcomes are explicit.
+The [synthetic vectors](audit-record-vectors-v1.json) support byte proposal review;
+[A01–A16](audit-export-schema-test-design-v1.md) remain planned. Full format/role/
+creator/CA/cursor/operator admission and #112/#115 runtime qualification stay open.
+Canonical runtime role spelling follows admitted configuration (`aervium_runtime`),
+correcting earlier bookkeeping documentation without new privilege authority.

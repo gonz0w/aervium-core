@@ -1,6 +1,7 @@
 # M2 durable IAM/STS state schema — v1 candidate
 
-Status: Proposed, 2026-10-12. Owner @gonz0w.
+Status: Admitted through [Core PR #208](https://github.com/gonz0w/aervium-core/pull/208),
+merge `d40ec9fd091c1177a99cf12eb1d685fb496a9229`, 2026-10-12. Owner @gonz0w.
 Review: [Core #207](https://github.com/gonz0w/aervium-core/issues/207), bounded child of [Core #110](https://github.com/gonz0w/aervium-core/issues/110).
 Requirements: M2-STATE-001/002, M2-AUTH-001/002/003, M2-PAYLOAD-002,
 M2-KEY-001/003, M2-AUDIT-001, M2-TIME-001, M2-CRASH-001/002,
@@ -441,6 +442,9 @@ or account state. Grant service column UPDATE only on `account_state.allocation_
 description/max-session update, credential owner/generation/time/hash change or
 secret replacement action, so none receives service UPDATE. NO ACTION FKs require
 explicit deletion order; no implicit cascade substitutes for public DeleteConflict.
+
+The canonical peer-mapped service login is `aervium_runtime` from the admitted
+configuration; there is no alternate runtime role override.
 
 Runtime gets no active-key/secret-envelope UPDATE, account INSERT, lifetime UPDATE/
 DELETE, TRUNCATE, DDL, owner/membership or SET ROLE escalation. Trusted offline

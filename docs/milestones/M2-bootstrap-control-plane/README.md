@@ -179,3 +179,12 @@ The [identity-state schema candidate](identity-state-schema-v1.md) and
 [planned I01–I16 matrix](identity-state-schema-test-design-v1.md), under Core #207,
 propose durable IAM/STS lifetime/state bindings. Full audit/export, certificate/
 cursor and schema/privilege manifest admission remain open; no SQL is installed.
+
+The identity-state subset was admitted through [Core PR #208](https://github.com/gonz0w/aervium-core/pull/208),
+merge `d40ec9fd091c1177a99cf12eb1d685fb496a9229`; I01–I16 remain planned.
+The [audit/export candidate](audit-export-schema-v1.md),
+[synthetic canonical record vectors](audit-record-vectors-v1.json) and
+[planned A01–A16 matrix](audit-export-schema-test-design-v1.md) refine #209 under #110.
+Full CA/leaf/cursor, role/creator/version manifest, operator and native/public
+runtime admission remain open. The canonical login role is `aervium_runtime`,
+matching the admitted configuration; earlier bookkeeping spelling is corrected.

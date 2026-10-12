@@ -81,6 +81,12 @@ The [durable IAM/STS state candidate](docs/milestones/M2-bootstrap-control-plane
 proposes immutable lifetime history and principal/policy/trust/credential/session
 relations. Its native/public matrix is planned; full schema/runtime gates remain open.
 
+
+The [durable audit/export candidate](docs/milestones/M2-bootstrap-control-plane/audit-export-schema-v1.md)
+defines canonical redacted records, exact backlog accounting and bounded file-copy
+checkpoint ordering. Synthetic byte vectors support proposal review; its native/public
+matrix remains planned and no durable exporter is implemented.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 
