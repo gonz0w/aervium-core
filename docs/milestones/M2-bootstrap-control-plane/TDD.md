@@ -374,3 +374,11 @@ adds portable T01 pair/order/conversion and T02 positive-second arithmetic subse
 under Core #203. Its detached values, calendar oracles and host race coverage do
 not establish time observation, database confirmation, session/TLS admission or
 complete M2-TIME-001/M2-STATE-002 acceptance.
+
+## Bookkeeping physical admission follow-up
+
+The [B01–B14 Test Design](bookkeeping-schema-test-design-v1.md) refines proposed
+context/history/counter/watermark DDL, function/role privileges and actual lock
+ordering under Core #205. It complements R01–R20 and T01–T16 without
+qualifying them. All native cases are planned; required foundation checks prove
+the design documents only. Complete schema/runtime and resource gates stay open.

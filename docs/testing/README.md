@@ -68,3 +68,8 @@ clock/database/runtime acceptance is asserted by this design candidate.
 The [isolated UTC time-format component](M2-time-format-components.md) covers
 bounded exact pair conversion, ordering and checked positive-second arithmetic
 under Core #203. It provides no clock, database, session/TLS or decision-time authority.
+
+The [bookkeeping schema B01–B14 matrix](../milestones/M2-bootstrap-control-plane/bookkeeping-schema-test-design-v1.md)
+plans exact catalog/permission/lock and lifecycle evidence for Core #205.
+No native SQL case is executed by the design PR; R/T and complete runtime gates
+retain their separate acceptance.

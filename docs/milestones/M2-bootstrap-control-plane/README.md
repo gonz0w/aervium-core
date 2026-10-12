@@ -166,3 +166,9 @@ The [isolated UTC metadata/arithmetic component](../../testing/M2-time-format-co
 under [Core #203](https://github.com/gonz0w/aervium-core/issues/203) provides portable
 T01/T02 subsets. No live clock, watermark transaction, SQL, session/TLS or native
 runtime admission follows from its immutable detached values.
+
+The [bookkeeping schema v1 candidate](bookkeeping-schema-v1.md) supplies proposed
+physical context, lifetime-history, attempt and watermark relations plus narrow
+functions/permissions under Core #205. Its [B01–B14 Test Design](bookkeeping-schema-test-design-v1.md)
+is unexecuted. Complete identity/audit/schema manifest, operator privileges and
+native/runtime admission remain open under #110/#112; this is no installed DDL.

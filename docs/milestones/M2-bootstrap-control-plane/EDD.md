@@ -271,3 +271,13 @@ miss. Carry source, toolchain, DB package/options, schema/envelope, key-ID-only
 and fixture/report provenance into the [TDD](TDD.md) evidence. New persistence,
 credential, module and workflow code stays in the full risk-sensitive lane;
 batch expensive native/fuzz/client qualification at completed behavior slices.
+
+## Bookkeeping physical admission candidate
+
+The [bookkeeping schema v1 candidate](bookkeeping-schema-v1.md) proposes exact
+context/history/counter/watermark relations, fixed function bodies, owners and
+grants under Core #205. The proposed 4,096 immutable lifetime slots require
+maintainer review and resource measurement; they do not change the 16-key ring
+or 2^24 per-key attempt cap. Its [B01–B14 matrix](bookkeeping-schema-test-design-v1.md)
+remains planned. Complete schema/version manifest, identity/audit and operator
+privileges remain separate admission gates; no product SQL is authorized here.
