@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "kind": "portable-catalog-canonical-byte-component",
+  "date": "2026-10-12",
+  "base_merge": "58ad7ecde7982be6ddf74efcc205b8405b8b54ac",
+  "source_sha256": {
+    "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
+    "internal/catalogbytes/bytes_test.go": "b79fc6a802a638393cbeb6bd03cbb654762d9fe774359e1ace1153bf12bffaf5",
+    "tools/go-quality.sh": "a00fb6e187f1951574344dbdb7a531c33fd582a8673031eb76afd14e9ee47f4d"
+  },
+  "go_version": "go version go1.27.2 darwin/arm64",
+  "go_archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+  "host": {
+    "system": "Darwin",
+    "machine": "arm64"
+  },
+  "unit_test_families": 7,
+  "focused_checks": {
+    "package_regressions": "PASS",
+    "package_race": "PASS",
+    "vet": "PASS",
+    "staticcheck": "PASS",
+    "gosec": "PASS"
+  },
+  "fuzz": {
+    "target": "FuzzCanonicalBytes",
+    "workers": 4,
+    "requested_duration": "30s",
+    "last_progress_elapsed_seconds": 31,
+    "reported_executions": 3046205,
+    "new_interesting": 191,
+    "total_reported_corpus": 199,
+    "tracked_seeds": 8,
+    "generated_cache_files": 191,
+    "generated_private_index_sha256": "636028146925bb40d5bc6d229e9b55db644cebbd395b1c66d094fd6f40c0d512",
+    "private_log_sha256": "620f033cb6b9f5433eb575b7f272dec5737dfe0fb92bdb5e8c4efb11069c8024",
+    "result": "PASS"
+  },
+  "limits": "trusted positive structural budgets; recursion ceiling 64; not native profile counts",
+  "coverage": [
+    "C03 byte grammar subset",
+    "C12 structural codec budget subset"
+  ],
+  "native_catalog_baseline": null,
+  "limitations": [
+    "no native SQL extraction, descriptor field/hex/symbolic/set validation or complete baseline",
+    "generic null JSON is a grammar scalar, never catalog baseline admission",
+    "no source/profile authority or runtime/expected fingerprint admission",
+    "no actual peer/database/VM execution, server query/RSS or startup/private/public evidence",
+    "input-cap tokenizer allocation precedes decoded-field rejection; no streaming/resource guarantee",
+    "routine focused fuzz is not extended release checkpoint; prior native failures/advisories remain separate",
+    "AWS and measured AMD64 performance deferred"
+  ]
+}

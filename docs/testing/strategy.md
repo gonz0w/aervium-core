@@ -173,3 +173,9 @@ native baseline, drift and product startup qualification. Documentation checks
 do not pass those cases. Keep the existing 172-observation fixture receipt and
 failed attempts at their own exact source/scope; run focused collection/drift
 cases after admission, and product snapshot/cleanup integration separately.
+
+The [canonical byte component](M2-catalog-byte-components.md) qualifies C03/C12
+portable grammar/structural-budget subsets with independent golden encoder,
+boundary/corruption/race and focused fuzz checks. Generic canonical bytes/digest
+are not semantic catalog validation. Native profile/two-install/drift and product
+ownership/startup evidence stay separate; historical full checkpoints keep scope.

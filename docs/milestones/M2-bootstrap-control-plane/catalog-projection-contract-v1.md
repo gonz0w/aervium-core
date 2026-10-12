@@ -1,6 +1,7 @@
 # M2 symbolic catalog projection and baseline collection — v1
 
-Status: Proposed, 2026-10-12. Bounded review:
+Status: Admitted through [Core PR #218](https://github.com/gonz0w/aervium-core/pull/218),
+merge `58ad7ecde7982be6ddf74efcc205b8405b8b54ac`, 2026-10-12. Bounded review:
 [Core #217](https://github.com/gonz0w/aervium-core/issues/217), under
 [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).
 Requirements: M2-STATE-002, M2-UPGRADE-002, M2-BOOT-001/002,
@@ -9,11 +10,13 @@ M2-OPS-001/002 and M2-BUDGET-001. Authority: approved [PRD](PRD.md),
 [configuration](config-target-contract-v1.md) and
 [M01–M16](schema-manifest-test-design-v1.md).
 
-This proposal specifies the comparison boundary needed to collect a complete
-native baseline. Maintainer merge admits this design only. No extractor,
-comparison component, captured complete baseline or startup integration is
-implemented here. The [focused Test Design](catalog-projection-test-design-v1.md)
-is planned; none of its cases has executed.
+This contract specifies the comparison boundary needed to collect a complete
+native baseline. Maintainer merge admitted this design only. The
+[isolated canonical-byte component](../../testing/M2-catalog-byte-components.md)
+supplies portable C03/C12 grammar/budget subsets. No extractor, semantic comparison,
+captured complete baseline or startup integration is implemented here. The
+[focused Test Design](catalog-projection-test-design-v1.md) remains planned beyond
+those explicit subsets; no full C01–C14 pass is asserted.
 
 ## Existing evidence and authority
 

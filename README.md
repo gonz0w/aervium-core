@@ -108,6 +108,10 @@ and [focused Test Design](docs/milestones/M2-bootstrap-control-plane/catalog-pro
 define the next reviewed symbolic comparison/collection boundary. Two-install
 baseline and drift evidence remain planned; no startup admission is implemented.
 
+The [isolated canonical catalog byte layer](docs/testing/M2-catalog-byte-components.md)
+adds focused strict grammar, encoding/digest and structural-budget coverage.
+Native collection, semantic validation and complete baseline admission remain open.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

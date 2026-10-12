@@ -437,3 +437,8 @@ semantic/ACL fields, encoding, actual peer visibility and baseline-derived bound
 The prior fixture remains bounded evidence only. No complete baseline, collector,
 drift rejection, snapshot/lock lifetime or startup pass follows from design review;
 product C13 remains separately owned by #112.
+
+The [canonical byte component evidence](../../testing/M2-catalog-byte-components.md),
+under Core #219, adds C03/C12 grammar/structural-budget subsets, independent
+encoder agreement, exact digest, concurrency and focused FuzzCanonicalBytes.
+No semantic field/set/profile/native-baseline or complete C03/C12 pass is claimed.

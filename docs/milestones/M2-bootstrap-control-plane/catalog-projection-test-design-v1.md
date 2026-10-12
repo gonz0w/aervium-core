@@ -1,6 +1,8 @@
 # M2 catalog projection — focused Test Design v1
 
-Status: Proposed, 2026-10-12; all C01–C14 cases are planned.
+Status: Admitted design through Core PR #218, 2026-10-12; full C01–C14 cases
+remain planned. [Portable byte evidence](../../testing/M2-catalog-byte-components.md)
+covers only the canonical grammar/structural-budget subsets of C03/C12.
 Review: [Core #217](https://github.com/gonz0w/aervium-core/issues/217)
 under [Core #110](https://github.com/gonz0w/aervium-core/issues/110).
 Authority: [projection contract](catalog-projection-contract-v1.md),
