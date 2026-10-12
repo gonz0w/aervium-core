@@ -452,3 +452,8 @@ for M2-STATE-002, M2-UPGRADE-002, M2-OPS-002 and M2-BUDGET-001. All RS cases
 remain planned. Required checks on this documentation do not qualify native
 role defaults/visibility/byte/resource bounds, authentication, complete catalog
 baseline or product C13 lifetime/pre-use behavior.
+
+The [protected-role query component evidence](../../testing/M2-catalog-role-components.md),
+under Core #223/#110, supplies selected synthetic RS02–RS09 mapper/context/cleanup
+subsets. RS01 and complete RS01–RS09/C01–C14 remain planned; no native query,
+peer/default/transport/resource/backend lifetime or product admission is qualified.

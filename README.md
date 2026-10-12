@@ -117,6 +117,11 @@ and [named fault Test Design](docs/milestones/M2-bootstrap-control-plane/catalog
 fix role/membership/settings scope and redacted query mapping before implementation.
 Native qualification and the complete catalog/startup baseline remain separate.
 
+The [isolated protected-role query component](docs/testing/M2-catalog-role-components.md)
+adds fixed-query mapping, exact role/denial checks and confirmed-cleanup behavior
+against synthetic sessions. Native backend/transport/default/visibility and full
+catalog/startup qualification remain open.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

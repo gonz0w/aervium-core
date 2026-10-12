@@ -1,6 +1,9 @@
 # M2 protected-role catalog collection slice — v1
 
-Status: Proposed, 2026-10-12; maintainer review required before implementation.
+Status: Admitted through [Core PR #222](https://github.com/gonz0w/aervium-core/pull/222),
+merge `8b15524896e6da549574e1128ec42554dcc17bcf`, 2026-10-12.
+The [isolated query component](../../testing/M2-catalog-role-components.md) supplies
+synthetic mapping/cleanup subsets only; native qualification remains separate.
 Review: [Core #221](https://github.com/gonz0w/aervium-core/issues/221) under
 [Core #110](https://github.com/gonz0w/aervium-core/issues/110).
 Authority: [admitted projection contract](catalog-projection-contract-v1.md),
@@ -73,8 +76,9 @@ missing authentication proof blocks full startup even if this slice matches.
 
 ## Fixed query proposal
 
-The SQL below is proposed query source for review, not an installed collector.
-The later implementation commits exact executable query bytes and their hashes.
+The SQL below is the admitted query source. The isolated component embeds exact
+query bytes and records their hashes; no native backend or installed collector
+is qualified by that component.
 No caller SQL, role name, database selector or search-path override is accepted.
 Qualification uses the disposable `aervium_fixture` database and both real peer
 logins separately: `aervium_runtime` and `aervium_migrator`. The controller knows
@@ -269,3 +273,7 @@ successful. No native execution or new passing C01–C14 result exists in this P
 Only the bounded design issue can close on review/merge. Complete catalog/profile,
 #110/#105–#109/#111–#119, native authentication, product integration and release
 acceptance remain open. AWS comparison and measured AMD64 performance stay deferred.
+
+The isolated component is tracked under [Core #223](https://github.com/gonz0w/aervium-core/issues/223).
+Its [receipt and limitations](../../testing/M2-catalog-role-components.md) do not
+qualify a native backend, transport bounds or complete role/catalog baseline.

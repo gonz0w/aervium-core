@@ -1,6 +1,8 @@
 # M2 protected-role collection slice — focused Test Design v1
 
-Status: Proposed, 2026-10-12; all cases planned, none executed by this PR.
+Status: Admitted design through Core PR #222, 2026-10-12. Full RS01–RS09
+cases remain planned; [isolated portable query evidence](../../testing/M2-catalog-role-components.md)
+adds selected mapper/context/cleanup subsets without native qualification.
 Review: [Core #221](https://github.com/gonz0w/aervium-core/issues/221) under #110.
 Authority: [slice contract](catalog-role-slice-v1.md),
 [admitted projection Test Design](catalog-projection-test-design-v1.md),
