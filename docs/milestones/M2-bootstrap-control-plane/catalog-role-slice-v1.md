@@ -277,3 +277,8 @@ acceptance remain open. AWS comparison and measured AMD64 performance stay defer
 The isolated component is tracked under [Core #223](https://github.com/gonz0w/aervium-core/issues/223).
 Its [receipt and limitations](../../testing/M2-catalog-role-components.md) do not
 qualify a native backend, transport bounds or complete role/catalog baseline.
+
+The missing disposable session/transport boundary is proposed in the
+[backend contract](catalog-role-backend-v1.md) and
+[BK Test Design](catalog-role-backend-test-design-v1.md), under Core #225.
+It remains review-only; native execution additionally requires builder upkeep.

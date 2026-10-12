@@ -1,0 +1,237 @@
+{
+  "date": "2026-10-12",
+  "status": "proposed-design-source-and-bound-review-only",
+  "base_merge": "781de842c03ff23453c5671c7ddf9e56a9463389",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/225",
+  "pgx": {
+    "version": "v5.11.0",
+    "tag_commit": "5e583fa7aabfa88b796292f849fc9d7d75ac159d",
+    "zip_sha256": "ada62e95244336484f86c274e04a6845f0c494c93b69d24f2ac4181b7c58b11d",
+    "matches_admitted_receipt": true,
+    "inspected_source_files": [
+      {
+        "path": "conn.go",
+        "sha256": "bab6d1f0c4519cf7c2e2d300215b2d8d1cb3748b8139e6d04fbd8545a55b7958"
+      },
+      {
+        "path": "internal/iobufpool/iobufpool.go",
+        "sha256": "ba5ceeb732d36e9f358f102a9b40b2ba44e370be8dca9019d6850139b6eb1c4b"
+      },
+      {
+        "path": "pgconn/config.go",
+        "sha256": "3da4d15f8e6be68d339e0cbc48dd3b2e978fc42c70d161ff259a696785c461da"
+      },
+      {
+        "path": "pgconn/ctxwatch/context_watcher.go",
+        "sha256": "1f4bc89633c5930a49a517ae254f8ebaf582f18b4a48b75adb5142fb4b5e19ab"
+      },
+      {
+        "path": "pgconn/ctxwatch/context_watcher_test.go",
+        "sha256": "98b2a462f2b893c510a05e17131083a660d13a9895fb8b63f31688d9c1a5f6a5"
+      },
+      {
+        "path": "pgconn/defaults.go",
+        "sha256": "b2b98d40262f16e1cdb89b54f463f5b2b9ce0fc0bc1fc9b0f2a3c66d86c2ac10"
+      },
+      {
+        "path": "pgconn/internal/bgreader/bgreader.go",
+        "sha256": "ef9caff5cfc6d7aa1f396aa89a6a8b086ad0580d05a9cb40a7f3e0a985431a00"
+      },
+      {
+        "path": "pgconn/pgconn.go",
+        "sha256": "08a383a3160fb1ba9c901b1aa0e6d0d53b435a3789c0481019b124a79cbe71e9"
+      },
+      {
+        "path": "pgproto3/chunkreader.go",
+        "sha256": "c4af061b54c9e48f7143b68dac92a986f52b7ec225589f4376557bdb02509e9a"
+      },
+      {
+        "path": "pgproto3/data_row.go",
+        "sha256": "bbf4ee642054ff2c6c60e0a48a4f2cddd9e461137468b410fa6e5dff262eb151"
+      },
+      {
+        "path": "pgproto3/frontend.go",
+        "sha256": "be88538ccbd1bf474c62663f1edef686b6f0580401cb48cc93e3fbafd2bb125b"
+      },
+      {
+        "path": "pgproto3/row_description.go",
+        "sha256": "91d6f3db66566f9881ace96c29a4becee309f374b37f3faef45f91f290fdd88d"
+      },
+      {
+        "path": "pgproto3/startup_message.go",
+        "sha256": "b857161e69ae3cad4f1d9f70c8b9a5c78b16fcda29704a2a1b9086d6e6196387"
+      },
+      {
+        "path": "rows.go",
+        "sha256": "55e36786fe56d083ee43eb76f69ecd12a5d3f29e35956d939e32d9b0b41873ee"
+      },
+      {
+        "path": "tx.go",
+        "sha256": "5072bc290fefc16aef08c9a4cea712b5cbe054c5d6051bcd65b0ad0764cf9393"
+      }
+    ]
+  },
+  "wire_body_formula": {
+    "row_description": "2 + sum(UTF-8 column name bytes + 1 NUL + 18 metadata bytes)",
+    "data_row": "2 + 4 * column count + sum(value bytes), NULL contributes zero"
+  },
+  "derived_limits": {
+    "B00": {
+      "columns": 9,
+      "row_description_body_bytes": 285,
+      "data_row_body_bytes": 47
+    },
+    "R00": {
+      "columns": 5,
+      "row_description_body_bytes": 152,
+      "data_row_body_bytes": 42
+    },
+    "R01": {
+      "columns": 11,
+      "row_description_body_bytes": 337,
+      "data_row_body_bytes": 85
+    },
+    "R02": {
+      "columns": 1,
+      "row_description_body_bytes": 41,
+      "data_row_body_bytes": 7
+    },
+    "R03": {
+      "columns": 1,
+      "row_description_body_bytes": 38,
+      "data_row_body_bytes": 7
+    }
+  },
+  "proposed_transport_ceilings": {
+    "rx_bytes": 65536,
+    "tx_bytes": 32768,
+    "message_body_bytes": 8192,
+    "frames": 1024,
+    "pipe_frame_bytes": 4096,
+    "pipe_stdout_bytes": 16384,
+    "pipe_frames": 32,
+    "stderr_bytes": 0
+  },
+  "b00_template_sha256": "cff3b79cf1815e86471b1cfd55cc7acb77d9540e84083efc4607038599f821a6",
+  "role_queries": [
+    {
+      "name": "R00",
+      "sha256": "664267d043c0dd6476c076f0638b53b3cec4a60a01e623a99040bd0d46b8ccd9",
+      "unchanged": true
+    },
+    {
+      "name": "R01",
+      "sha256": "cf4895c86261eb71caf80427676568c2fc72cd31a9823d9aa76301ea5d54f432",
+      "unchanged": true
+    },
+    {
+      "name": "R02",
+      "sha256": "1c09840ed2b2ef26f7f354cbb77096f44dbf6610e1abe4f14a76ccbed65c779e",
+      "unchanged": true
+    },
+    {
+      "name": "R03",
+      "sha256": "4d9cdf4f89cf19b9d8530596dfdf4d3b3a79c06a33c95d1968ec140014435fa5",
+      "unchanged": true
+    }
+  ],
+  "protected_sources": [
+    {
+      "path": "docs/milestones/M2-bootstrap-control-plane/schema-source-inventory-v1.json",
+      "sha256": "3dc3fc8cf89d01876cbb688bd6e4e9fc52238e06e62299fb03b54b23490090d8",
+      "unchanged": true
+    },
+    {
+      "path": "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/install.psql",
+      "sha256": "deb75765dfe14267a50518eb745460ea85c4f8bf54627a5489bc5e4d9d1c7c9e",
+      "unchanged": true
+    },
+    {
+      "path": "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/verify.py",
+      "sha256": "a6e220732450471ec77d5415119fa66496a1a0f40199c7284f8a1b07a038aaa2",
+      "unchanged": true
+    },
+    {
+      "path": "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-receipt-2026-10-12.json",
+      "sha256": "d57c9d503c5cabfa07bd3b762ef42e7a5b92b2c6d744f84ca6372077d9ce6334",
+      "unchanged": true
+    },
+    {
+      "path": "docs/milestones/M2-bootstrap-control-plane/dependency-source-receipt-2026-10-10.json",
+      "sha256": "bfd1b8e2c961c59ded575459d9e4fe2620f5d6a306bffc6c8c548e24a5d993fc",
+      "unchanged": true
+    },
+    {
+      "path": "docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json",
+      "sha256": "c616324b777220fa1e40d58995d9011e8838492d02b5cc0c3e41edd539bec9df",
+      "unchanged": true
+    },
+    {
+      "path": "docs/testing/M2-catalog-role-components-2026-10-12.json",
+      "sha256": "d03d57633e1ef654f2c83e0e68d8faf0a4464f3568d8dfdf3a5c27ebdc6f7eb9",
+      "unchanged": true
+    },
+    {
+      "path": "internal/catalogroles/roles.go",
+      "sha256": "01cbc03463a72c58f9da8445f71d8153070df52cb7e079c784b4c2fb694a4432",
+      "unchanged": true
+    },
+    {
+      "path": "internal/catalogroles/roles_test.go",
+      "sha256": "bd2609c8dbcdc5565695ee32943006b824c0be53bb493541e02daf8694020ae8",
+      "unchanged": true
+    },
+    {
+      "path": "internal/catalogbytes/bytes.go",
+      "sha256": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
+      "unchanged": true
+    },
+    {
+      "path": "go.mod",
+      "sha256": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
+      "unchanged": true
+    },
+    {
+      "path": "tools/go-quality.sh",
+      "sha256": "a00fb6e187f1951574344dbdb7a531c33fd582a8673031eb76afd14e9ee47f4d",
+      "unchanged": true
+    }
+  ],
+  "executed": {
+    "SQL": false,
+    "protocol_tests": false,
+    "worker_tests": false,
+    "native_VM": false,
+    "native_backend": false,
+    "BK01-BK10": false,
+    "RS01-RS09_native": false
+  },
+  "native_catalog_baseline": null,
+  "design_sources": [
+    {
+      "path": "docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-v1.md",
+      "sha256": "6da3c0c849f758bbac3756a8c1aceb070059068ecbfcf769d4456b51128bf8d4"
+    },
+    {
+      "path": "docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-test-design-v1.md",
+      "sha256": "d5be8cb477d000617d6ae2f6cb81bd5c09935a5b37a20ce1bad9387330370617"
+    }
+  ],
+  "draft_failed_checks": [
+    {
+      "check": "protected-source filename",
+      "result": "failed before receipt generation",
+      "reason": "nonexistent catalogbytes.go corrected to tracked bytes.go",
+      "final_comparison": "pass"
+    }
+  ],
+  "limitations": [
+    "Hard ceilings are proposals, not measured client/server resource evidence.",
+    "No product module/driver/operator/runtime/startup admission.",
+    "Builder Python/expat findings and issue 76 remain open; upkeep before VM reuse.",
+    "Prior four failed SQL fixture expectations and later component failed harness/style/draft-link attempts remain in their unchanged receipts.",
+    "Existing dependency scans are dated evidence, not a refreshed actual-worker scan.",
+    "Native baseline stays null; broader schema/catalog/identity/custody/race/release gates open.",
+    "AWS and dedicated native AMD64 performance remain deferred."
+  ]
+}

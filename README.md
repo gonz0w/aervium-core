@@ -122,6 +122,12 @@ adds fixed-query mapping, exact role/denial checks and confirmed-cleanup behavio
 against synthetic sessions. Native backend/transport/default/visibility and full
 catalog/startup qualification remain open.
 
+The proposed [disposable protected-role backend](docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-v1.md)
+and [BK01–BK10 Test Design](docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-test-design-v1.md)
+refine explicit peer configuration, pre-decode limits, snapshot and process/server
+cleanup before native implementation. Their [source/bound review](docs/testing/M2-catalog-role-backend-review.md)
+adds no native result or product startup authority.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

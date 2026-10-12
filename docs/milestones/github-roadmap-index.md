@@ -510,3 +510,11 @@ is tracked by [Core #223](https://github.com/gonz0w/aervium-core/issues/223) und
 Role-slice design was admitted in merged Core PR #222; synthetic result/cleanup
 subsets do not provide a native backend/profile or startup authority. GitHub
 retains live status and native dependencies.
+
+The [disposable protected-role backend proposal](M2-bootstrap-control-plane/catalog-role-backend-v1.md)
+and [planned BK01–BK10 Test Design](M2-bootstrap-control-plane/catalog-role-backend-test-design-v1.md)
+are tracked by [Core #225](https://github.com/gonz0w/aervium-core/issues/225) under #110.
+Merged Core PR #224 supplies the isolated query mapper; this proposal defines its
+missing native configuration/transport/session/cleanup entry. GitHub retains live
+status and native dependencies; implementation, upkeep and qualification remain
+separate from complete catalog/startup acceptance.
