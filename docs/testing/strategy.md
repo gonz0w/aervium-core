@@ -136,3 +136,11 @@ separate standalone synthetic byte checks from future native SQL/commit/file/
 custody/cap/public evidence. [Golden proposal vectors](../milestones/M2-bootstrap-control-plane/audit-record-vectors-v1.json)
 include reproducible grammar/length/hash checks; they do not qualify durable
 audit/export. Historical M1/component receipts keep their exact scope.
+
+## M2 endpoint trust/cursor candidate verification
+
+The [endpoint trust/cursor candidate](../milestones/M2-bootstrap-control-plane/endpoint-trust-schema-v1.md)
+and [planned E01–E18 matrix](../milestones/M2-bootstrap-control-plane/endpoint-trust-schema-test-design-v1.md)
+separate profile/SQL design from native key/certificate/time/ownership and
+independent client evidence. No native/private/public test is claimed from this
+documentation; historical M1 and isolated codec receipts retain their scope.

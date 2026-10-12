@@ -1,6 +1,7 @@
 # M2 durable audit and export schema — v1 candidate
 
-Status: Proposed, 2026-10-12. Owner @gonz0w.
+Status: Admitted through [Core PR #210](https://github.com/gonz0w/aervium-core/pull/210),
+merge `5cc8dffc4c1157a04f591bda6c764b022b67dda0`, 2026-10-12. Owner @gonz0w.
 Review: [Core #209](https://github.com/gonz0w/aervium-core/issues/209), bounded child of [Core #110](https://github.com/gonz0w/aervium-core/issues/110).
 Requirements: M2-AUDIT-001/002, M2-CRASH-001/002, M2-STATE-001,
 M2-AUTH-001/002/003, M2-OPS-001/002, M2-UPGRADE-001/002,

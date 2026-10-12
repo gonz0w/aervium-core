@@ -400,3 +400,13 @@ UPGRADE-001/002, RESTORE-002 and BUDGET-001 for the
 are separately scoped in [the vector artifact](audit-record-vectors-v1.json); no
 native/public scenario is recorded as passing. Existing component/M1 evidence
 keeps its original schema and scope; broader #110/#112/#115/#105 gates remain open.
+
+## Endpoint trust/cursor schema refinement
+
+The [planned E01–E18 matrix](endpoint-trust-schema-test-design-v1.md), under Core #211,
+refines STATE-002, PAYLOAD-001/002, TIME-001, KEY-001/003, BOOT-001/002, RESTORE-002,
+ROTATE-001, UPGRADE-002, AUDIT-001, CRASH-002, OPS-001/002, BUDGET-001 and COMPAT-001
+for the [endpoint trust/cursor candidate](endpoint-trust-schema-v1.md). None is
+executed evidence. Full catalog/creator/role/version manifest, offline renewal
+CLI/audit refinement and private/native/public qualification remain required.
+Historical M1 and isolated payload receipts keep their exact original scope.

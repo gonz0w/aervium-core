@@ -306,3 +306,15 @@ The [synthetic vectors](audit-record-vectors-v1.json) support byte proposal revi
 creator/CA/cursor/operator admission and #112/#115 runtime qualification stay open.
 Canonical runtime role spelling follows admitted configuration (`aervium_runtime`),
 correcting earlier bookkeeping documentation without new privilege authority.
+
+## Endpoint trust and cursor physical admission candidate
+
+The [endpoint trust/cursor v1 candidate](endpoint-trust-schema-v1.md), under Core #211,
+proposes four relations, exact public DER/key/issuer/purpose bindings, 4,096 retained
+endpoint lifetimes and bounded offline staging. Proposed local CA/leaf durations
+are 365/30 fixed days with half-open endpoint admission and no runtime renewal.
+Normal restart/rotation retains cursor/trust meaning; restore explicitly replaces
+all three keys and trust. Cross-secret-ID uniqueness and complete sets require
+locked admission beyond SQL constraints. [E01–E18](endpoint-trust-schema-test-design-v1.md)
+remain planned; full manifest/operator/audit-renewal/private/native/public gates
+remain open. No existing M1 developer TLS/marker behavior changes.

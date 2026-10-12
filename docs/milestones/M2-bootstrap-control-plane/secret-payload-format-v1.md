@@ -163,3 +163,10 @@ implements authenticated decoding under a subset of M2-PAYLOAD-001. The
 [isolated encoders](../../testing/M2-typed-payload-encoder.md) implement the
 canonical input-conversion/frame side. No production Seal path or complete
 M2-PAYLOAD-002 runtime admission follows from these components.
+
+## Endpoint storage/profile refinement
+
+The [endpoint trust/cursor candidate](endpoint-trust-schema-v1.md), under Core #211,
+proposes storage/lifecycle bindings for purposes 3/4/5 without changing this
+admitted plaintext format. [E01–E18](endpoint-trust-schema-test-design-v1.md) remain
+planned; complete manifest/operator/private/native/public admission still applies.
