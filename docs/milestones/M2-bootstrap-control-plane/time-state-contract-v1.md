@@ -1,6 +1,7 @@
 # M2 durable UTC time and watermark — v1 candidate
 
-Status: Proposed for maintainer design review; owner @gonz0w, 2026-10-12.
+Status: Admitted by maintainer merge of [Core PR #202](https://github.com/gonz0w/aervium-core/pull/202),
+revision `696ce2dd2d666b1b1502e99b86f142387a6d063a`, 2026-10-12. Owner @gonz0w.
 Review: [Core #201](https://github.com/gonz0w/aervium-core/issues/201), under
 [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).
 Requirements: M2-TIME-001, M2-STATE-002, M2-AUTH-001/003, M2-PAYLOAD-002,
@@ -9,9 +10,9 @@ Authority: approved [EDD](EDD.md), [Test Design](TDD.md),
 [transaction ADR](../../adr/0003-m2-durable-identity-transactions.md), admitted
 [typed payloads](secret-payload-format-v1.md), [reservation contract](reservation-contract-v1.md)
 and [config/target contract](config-target-contract-v1.md).
-The proposed [ADR-0005](../../adr/0005-m2-durable-time-admission.md) requests
-explicit review of independent watermark bookkeeping. This is a design candidate,
-not an already implemented or implicitly approved transaction change.
+The admitted [ADR-0005](../../adr/0005-m2-durable-time-admission.md) explicitly
+refines independent watermark bookkeeping. Its merge admits the bounded design;
+no clock/database/runtime implementation or qualification follows.
 
 Maintainer merge admits this bounded representation and decision-time protocol.
 It does not admit the complete schema, SQL/function/grant bodies, certificate
@@ -211,3 +212,8 @@ Full #110 schema/manifest, #112 state/audit, #106/#107 ownership, certificate an
 operator/runtime/backup gates remain open. This candidate adds no runtime code,
 SQL migration, public API, module/dependency, Actions workflow, VM or live service.
 AWS comparison and dedicated AMD64 performance remain deferred.
+
+The [isolated UTC metadata component](../../testing/M2-time-format-components.md)
+implements bounded pair conversion, ordering and positive-second arithmetic under
+Core #203. A constructed pair is detached metadata and confers no live clock or
+confirmed database authority; the native/public T01–T16 gates remain open.

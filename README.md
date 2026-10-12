@@ -68,6 +68,9 @@ authenticated signing/TLS/pagination decoding under the admitted payload v1
 design. The [isolated encoders](docs/testing/M2-typed-payload-encoder.md) add
 canonical input conversion and detached frames; schema/certificate/reservation
 integration remains open.
+The [isolated UTC metadata component](docs/testing/M2-time-format-components.md)
+adds admitted pair conversion, ordering and checked arithmetic; live-clock,
+database watermark and session/TLS integration remain open.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

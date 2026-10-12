@@ -1,0 +1,83 @@
+{
+  "kind": "portable-time-format-component",
+  "date": "2026-10-12",
+  "status": "local focused verification passes; signed-head required CI recorded in PR/issue",
+  "base_commit": "696ce2dd2d666b1b1502e99b86f142387a6d063a",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/203",
+  "toolchain": "go version go1.27.2 darwin/arm64",
+  "sources": {
+    "internal/timeformat/time.go": "1eaddbf0faf671bc94928bf79c7bdc72cbb8a810ec92c2f54b78a927e1a6998f",
+    "internal/timeformat/time_test.go": "c234355ad93b92f99aca691a41d32670b562f6d5df09395ea330f86a84d8014e"
+  },
+  "compiled_roots": [
+    "TestTimestampBounds",
+    "TestUTCCalendarConversion",
+    "TestLexicographicOrder",
+    "TestPositiveSeconds",
+    "TestImmutableCopies",
+    "TestMonotonicMetadataDiscarded"
+  ],
+  "passed_named_inventory": [
+    "TestImmutableCopies",
+    "TestLexicographicOrder",
+    "TestMonotonicMetadataDiscarded",
+    "TestPositiveSeconds",
+    "TestPositiveSeconds/beyond-unixnano",
+    "TestPositiveSeconds/epoch-one",
+    "TestPositiveSeconds/final-capacity",
+    "TestPositiveSeconds/fraction-preserved",
+    "TestPositiveSeconds/large-seconds-not-duration",
+    "TestTimestampBounds",
+    "TestTimestampBounds/epoch",
+    "TestTimestampBounds/epoch-fraction",
+    "TestTimestampBounds/fraction-max",
+    "TestTimestampBounds/fraction-max-int",
+    "TestTimestampBounds/fraction-min-int",
+    "TestTimestampBounds/fraction-next-second",
+    "TestTimestampBounds/last-instant",
+    "TestTimestampBounds/last-second",
+    "TestTimestampBounds/negative-fraction",
+    "TestTimestampBounds/negative-second",
+    "TestTimestampBounds/normalizable-past-epoch",
+    "TestTimestampBounds/seconds-max-int",
+    "TestTimestampBounds/seconds-min-int",
+    "TestTimestampBounds/seconds-over-range",
+    "TestUTCCalendarConversion",
+    "TestUTCCalendarConversion/beyond-unixnano",
+    "TestUTCCalendarConversion/epoch",
+    "TestUTCCalendarConversion/last-instant",
+    "TestUTCCalendarConversion/year-2000-fraction",
+    "TestUTCCalendarConversion/year-2038"
+  ],
+  "passed_named_count": 30,
+  "ordered_pair_comparisons": 100,
+  "commands_passed": [
+    "go test -race ./internal/timeformat -count=1 -json",
+    "go test ./internal/timeformat -list ^Test",
+    "go test -race ./internal/identity -run ^TestDiagnosticCountsAndSessionAuditID$ -count=1",
+    "go test -race ./internal/queryapi -run ^TestAssumeRoleEnvelopeAndAuditRedaction$ -count=1",
+    "go vet ./internal/timeformat",
+    "staticcheck ./internal/timeformat",
+    "gosec -quiet ./internal/timeformat"
+  ],
+  "logs_sha256": {
+    "focused-time-final.jsonl": "6e3c998bf35b3028e0107a8808f7744b9eff67131fbc3e6beefea66a81e8c9ab",
+    "compiled-tests.txt": "0b946753898de543530103e7999dfc61fff53d4b3d4fa607c1ba66707c6cfaed",
+    "legacy-expiry.log": "a31a009dd8710fea85dc12879977737a421ec635bcec328d72b35f2d9fc216db",
+    "legacy-envelope.log": "65c19ab191ca8977a32f3ec9c9afd7e6903f48be7f737754ab5b227fc7f8558f"
+  },
+  "historical_attempt": {
+    "result": "failed Go vet; always-false method-to-nil comparison in new copy test; corrected before passing checks",
+    "private_log_sha256": "bc1f5c86a9be8d283291b2ba1067d04bd29e3f53af64a807bb90f2a0410cfd1f",
+    "counts_as_pass": false
+  },
+  "limits": [
+    "detached metadata/arithmetic only; no runtime import",
+    "no native clock or PostgreSQL confirmation/DDL/privilege evidence",
+    "no session/TLS/Seal/lifecycle/public durable admission",
+    "selected legacy tests are M1 components, not public SDK integration",
+    "all integrated T01/T02 and T03\u2013T16 remain planned",
+    "no full M2-TIME-001/M2-STATE-002 or broader gate closure",
+    "AWS comparison and dedicated AMD64 performance deferred"
+  ]
+}

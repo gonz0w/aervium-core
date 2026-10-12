@@ -368,3 +368,9 @@ The proposed [time-state v1 contract](time-state-contract-v1.md),
 M2-STATE-002 and related authority/crash/restore/resource gates under Core #201.
 All native/public/database scenarios remain planned; portable time arithmetic or
 merged documents cannot qualify durable time or broader runtime acceptance.
+
+The [isolated UTC metadata component](../../testing/M2-time-format-components.md)
+adds portable T01 pair/order/conversion and T02 positive-second arithmetic subsets
+under Core #203. Its detached values, calendar oracles and host race coverage do
+not establish time observation, database confirmation, session/TLS admission or
+complete M2-TIME-001/M2-STATE-002 acceptance.

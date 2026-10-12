@@ -440,3 +440,8 @@ belongs to schema gate #110. The [proposed contract](M2-bootstrap-control-plane/
 [ADR-0005](../adr/0005-m2-durable-time-admission.md) and
 [planned matrix](M2-bootstrap-control-plane/time-state-test-design-v1.md) remain
 authoritative in Git; live status/dependencies remain in GitHub.
+
+The bounded [UTC metadata/arithmetic component (Core #203)](https://github.com/gonz0w/aervium-core/issues/203)
+belongs to schema gate #110; its [portable evidence and limits](../testing/M2-time-format-components.md)
+remain in Git. Live status/dependencies remain in GitHub; native clock/database/
+session/TLS/runtime acceptance stays open.

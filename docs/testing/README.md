@@ -64,3 +64,7 @@ The M2 [time-state v1 Test Design](../milestones/M2-bootstrap-control-plane/time
 lists planned UTC representation, independent watermark, clock/expiry, native
 transaction/fault/public and cleanup scenarios under Core #201. No passing
 clock/database/runtime acceptance is asserted by this design candidate.
+
+The [isolated UTC time-format component](M2-time-format-components.md) covers
+bounded exact pair conversion, ordering and checked positive-second arithmetic
+under Core #203. It provides no clock, database, session/TLS or decision-time authority.
