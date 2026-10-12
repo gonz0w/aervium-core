@@ -166,7 +166,7 @@ The process prints endpoint metadata and an owner-only temporary bundle path.
 that path. The [support matrix](docs/compatibility/M1-identity-probe.md) records
 current evidence and limitations.
 
-The [release fuzz inventory](docs/testing/release-fuzz.md) maps fourteen Core targets
+The [release fuzz inventory](docs/testing/release-fuzz.md) maps fifteen Core targets
 and three Conformance targets to the approved test plan, including the merged
 Query success-envelope validator in Conformance PR #31. The nine then-declared
 targets passed [recorded ten-minute checkpoint runs](docs/testing/M1-release-fuzz-evidence-2026-10-03.md),
