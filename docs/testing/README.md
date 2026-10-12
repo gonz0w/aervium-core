@@ -73,3 +73,8 @@ The [bookkeeping schema B01–B14 matrix](../milestones/M2-bootstrap-control-pla
 plans exact catalog/permission/lock and lifecycle evidence for Core #205.
 No native SQL case is executed by the design PR; R/T and complete runtime gates
 retain their separate acceptance.
+
+The [identity-state schema I01–I16 matrix](../milestones/M2-bootstrap-control-plane/identity-state-schema-test-design-v1.md)
+plans exact native relational and independent durable public lifecycle evidence
+under Core #207. All cases are unexecuted; isolated codecs, M1 receipts and
+merged design documents retain their original scope and do not qualify M2 runtime.

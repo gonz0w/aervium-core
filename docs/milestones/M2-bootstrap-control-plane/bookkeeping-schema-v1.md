@@ -1,6 +1,7 @@
 # M2 bookkeeping physical schema — v1 candidate
 
-Status: Proposed, 2026-10-12. Owner @gonz0w.
+Status: Admitted by maintainer merge of [Core PR #206](https://github.com/gonz0w/aervium-core/pull/206),
+revision `6d71e2154686b67ac24094b89908a29b36ab89e0`, 2026-10-12. Owner @gonz0w.
 Review: [Core #205](https://github.com/gonz0w/aervium-core/issues/205), bounded child of [Core schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).
 Requirements: M2-KEY-003, M2-TIME-001, M2-STATE-002, M2-AUDIT-001,
 M2-CRASH-001/002, M2-OPS-001/002, M2-RESTORE-002,

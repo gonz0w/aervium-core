@@ -172,3 +172,10 @@ physical context, lifetime-history, attempt and watermark relations plus narrow
 functions/permissions under Core #205. Its [B01–B14 Test Design](bookkeeping-schema-test-design-v1.md)
 is unexecuted. Complete identity/audit/schema manifest, operator privileges and
 native/runtime admission remain open under #110/#112; this is no installed DDL.
+
+The bookkeeping subset was admitted through [Core PR #206](https://github.com/gonz0w/aervium-core/pull/206),
+merge `6d71e2154686b67ac24094b89908a29b36ab89e0`; B01–B14 remain planned.
+The [identity-state schema candidate](identity-state-schema-v1.md) and
+[planned I01–I16 matrix](identity-state-schema-test-design-v1.md), under Core #207,
+propose durable IAM/STS lifetime/state bindings. Full audit/export, certificate/
+cursor and schema/privilege manifest admission remain open; no SQL is installed.

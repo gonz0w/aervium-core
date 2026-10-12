@@ -382,3 +382,11 @@ context/history/counter/watermark DDL, function/role privileges and actual lock
 ordering under Core #205. It complements R01–R20 and T01–T16 without
 qualifying them. All native cases are planned; required foundation checks prove
 the design documents only. Complete schema/runtime and resource gates stay open.
+
+## IAM/STS physical admission follow-up
+
+The [planned I01–I16 matrix](identity-state-schema-test-design-v1.md) under Core #207
+refines native relational and independent public lifecycle evidence for durable
+identity history, generations, trust/policy, sessions and signing-secret binding.
+It supplements the admitted bookkeeping design and existing broad requirement
+gates; no I/B/R/T native/public case is qualified by this design PR.
