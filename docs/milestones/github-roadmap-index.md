@@ -418,3 +418,8 @@ The bounded [repeated-lifetime/stale-copy slice (Core #193)](https://github.com/
 qualifies ordinary successive owners under the 64-FD limit for both roles;
 [exact candidate evidence](../testing/M2-native-owner-cycles.md) remains in Git.
 Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
+
+The bounded [partial-source cleanup slice (Core #195)](https://github.com/gonz0w/aervium-core/issues/195)
+qualifies ordinary fixed-owner construction rejection under descriptor exhaustion;
+[exact candidate evidence](../testing/M2-native-owner-partial.md) remains in Git.
+Live status and dependencies remain in GitHub; broad #106 acceptance stays open.

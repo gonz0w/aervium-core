@@ -46,3 +46,8 @@ The [native repeated-lifetime/stale-copy slice](M2-native-owner-cycles.md) recor
 32 ordinary cycles per role/mode under the 64-FD limit, with every old copy
 exercised against later live owners using reused FD numbers. Broader native/runtime
 acceptance remains open.
+
+The [fixed native owner partial-source cleanup slice](M2-native-owner-partial.md)
+records ordinary failed construction with 0–15 allocation-headroom slots under the 64-FD limit,
+complete FD-mask/hook cleanup and fresh admission after fixture headroom restoration.
+Failed partial release and broader native/runtime acceptance remain open.

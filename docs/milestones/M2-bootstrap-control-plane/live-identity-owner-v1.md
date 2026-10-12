@@ -241,3 +241,12 @@ stale copied owners/sources and caller cancellation cannot damage later owners
 with actually reused descriptor slots. Stable post-warm-up FD masks and periodic
 GC qualify this bounded ordinary-success sequence. Arbitrary schedules, partial
 source acquisition and complete native/runtime acceptance remain open.
+
+The [fixed-owner partial-source cleanup slice](../../testing/M2-native-owner-partial.md),
+tracked in Core #195, exercises ordinary failed acquisition with 0–15 allocation-headroom slots
+under exactly 64 FDs for both actual non-root roles. Whole FD masks restore before
+owner finish; source-less owner callbacks and lifetime/cancellation hooks complete
+without publishing authority. Filler descriptor identity/CLOEXEC and fresh
+admission after fixture headroom restoration are checked. This does not observe
+individual acquisition/partial-close syscalls; failed partial release, internal
+acquisition races and complete native/runtime acceptance remain open.
