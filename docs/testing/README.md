@@ -37,3 +37,7 @@ resource correction. Full native acceptance for that pair remains pending.
 The [native owner completion/concurrency slice](M2-native-owner-completion.md) records
 deterministic construction/retained-operation ordering with actual installed helpers.
 Its scoped evidence leaves broader #106/#107/#105 acceptance open.
+
+The [native owner release/FD-reuse slice](M2-native-owner-release.md) records real
+close failures at every owned descriptor and sticky shutdown through copied
+operations and discarded-owner GC. Broader native/runtime acceptance remains open.

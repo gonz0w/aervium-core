@@ -315,3 +315,9 @@ The [active-child cancellation/deadline matrix](../../testing/M2-native-owner-ac
 tracked in [Core #187](https://github.com/gonz0w/aervium-core/issues/187), adds every-slot both-role
 running-child kill/reap and source-release ordering under M2-ID-004 / M2-OPS-001/002. Concurrency
 and unconfirmed termination remain open.
+
+The [native release/FD-reuse matrix](../../testing/M2-native-owner-release.md)
+qualifies M2-ID-004 / M2-KEY-002 / M2-OPS-001/002 subsets through real native owner
+close failures at every fully acquired source descriptor, sticky copied errors
+and unrelated reused FD survival through discarded-owner GC. Partial source
+acquisition/repeated-cycle/full owner and runtime gates stay open.

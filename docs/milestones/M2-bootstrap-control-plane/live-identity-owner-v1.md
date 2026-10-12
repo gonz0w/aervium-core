@@ -226,3 +226,9 @@ tracked in [Core #189](https://github.com/gonz0w/aervium-core/issues/189), compo
 actual native custody and installed helpers with deterministic final completion,
 copied close/cancellation and overlap ordering. Arbitrary native scheduling/race
 and broader owner/configuration/key acceptance remain open.
+
+The [release/FD-reuse slice](../../testing/M2-native-owner-release.md), tracked in
+[Core #191](https://github.com/gonz0w/aervium-core/issues/191), composes real close
+failures at every fully acquired source descriptor with owner shutdown and
+unrelated reused FD survival through copied operations/discarded-owner GC.
+Partial source acquisition, repeated cycles and complete runtime acceptance remain open.
