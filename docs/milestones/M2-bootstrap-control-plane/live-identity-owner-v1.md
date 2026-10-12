@@ -220,3 +220,9 @@ tracked in [Core #187](https://github.com/gonz0w/aervium-core/issues/187), quali
 running synthetic helpers with actual native custody and installed prefixes. All eighteen slots/both
 roles prove confirmed kill/reap before source release; complete concurrency and unconfirmed
 termination remain open.
+
+The [completion/concurrency slice](../../testing/M2-native-owner-completion.md),
+tracked in [Core #189](https://github.com/gonz0w/aervium-core/issues/189), composes
+actual native custody and installed helpers with deterministic final completion,
+copied close/cancellation and overlap ordering. Arbitrary native scheduling/race
+and broader owner/configuration/key acceptance remain open.

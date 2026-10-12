@@ -33,3 +33,7 @@ acceptance remains separate.
 The [local CPU-capacity investigation](local-native-cpu-capacity-2026-10-07.md)
 records the newer merged pair's interrupted one-hour SDK run and the local VM
 resource correction. Full native acceptance for that pair remains pending.
+
+The [native owner completion/concurrency slice](M2-native-owner-completion.md) records
+deterministic construction/retained-operation ordering with actual installed helpers.
+Its scoped evidence leaves broader #106/#107/#105 acceptance open.

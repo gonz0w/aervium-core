@@ -83,6 +83,8 @@ func admitIdentityOwner(ctx context.Context, config *durableconfig.Config, role 
 	if errors.Is(failure, errIdentitySourceRelease) || identityShutdownPending() {
 		failure = errIdentityLifetimeShutdown
 	}
+	// Private fixture ordering only; both fixed constructors supply nil hooks.
+	s.barrier("before-finish")
 	if err = s.lifetime.finish(failure); err != nil {
 		return nil, ownerResult(err)
 	}
@@ -172,7 +174,9 @@ func (o *identityOwner) revalidate() error {
 	if _, err := s.lifetime.begin(); err != nil {
 		return ownerResult(err)
 	}
-	returnError := s.lifetime.finish(s.guard())
+	failure := s.guard()
+	s.barrier("before-finish")
+	returnError := s.lifetime.finish(failure)
 	if returnError != nil {
 		return ownerResult(returnError)
 	}

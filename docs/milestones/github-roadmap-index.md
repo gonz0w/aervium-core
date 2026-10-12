@@ -403,3 +403,8 @@ adds running-child rejection and confirmed source-release ordering at every quer
 slot for both roles; [exact candidate evidence](../testing/M2-native-owner-active-child.md)
 remains in Git. Live status and dependencies remain in GitHub;
 broad #106 acceptance stays open.
+
+The bounded [completion/concurrency slice (Core #189)](https://github.com/gonz0w/aervium-core/issues/189)
+qualifies deterministic cancellation/close/overlap/completion orders for both roles;
+[exact candidate evidence](../testing/M2-native-owner-completion.md) remains in Git.
+Live status and dependencies remain in GitHub; broad #106 acceptance stays open.
