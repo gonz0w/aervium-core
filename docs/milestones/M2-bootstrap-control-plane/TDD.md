@@ -333,3 +333,15 @@ unchanged held identities/CLOEXEC and context/guard/helper/release counters. Fre
 copied revalidation, exact post-warm-up FD masks and periodic GC add bounded
 correctness evidence. This leaves arbitrary schedules, partial acquisition,
 unconfirmed children, indefinite soak and complete owner/runtime gates open.
+
+The [fixed native owner partial-source matrix](../../testing/M2-native-owner-partial.md)
+qualifies ordinary failed partial construction under M2-ID-004 / M2-KEY-002 /
+M2-OPS-001/002. Thirty-two actual role/headroom workers leave 0–15 allocation-headroom slots under
+exactly 64 FDs; fixed factory rejection precedes source/plan/executor/guard/helper
+admission. Whole FD masks restore before owner finish and remain stable after
+lifetime/cancel-hook completion and terminal unpublished-copy/caller-cancel checks.
+All filler identities/CLOEXEC survive until explicit fixture close; fresh native
+admission then completes eighteen installed helpers, copied revalidation and
+ordinary source cleanup. Final GC/masks precede worker exit. No individual
+source-acquisition barrier or partial-close counter is observed. Failed partial
+release, internal races, arbitrary schedules and full owner/runtime gates stay open.
