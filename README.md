@@ -60,6 +60,9 @@ eighteen slots, with actual installed prefixes and confirmed terminal cleanup.
 The [Wait/pipe uncertainty matrix](docs/testing/M2-native-owner-wait-pipes.md)
 adds both-role missing Wait state and inherited-pipe shutdown at all eighteen
 slots, with source retention through discarded-owner GC until worker exit.
+The [active-child cancellation/deadline matrix](docs/testing/M2-native-owner-active-child.md)
+adds both-role running-child rejection at every query slot, confirmed kill/reap
+before one source release, terminal copies and readiness/hook cleanup.
 The [typed secret reader](docs/testing/M2-typed-payload-reader.md) adds isolated
 authenticated signing/TLS/pagination decoding under the admitted payload v1
 design. The [isolated encoders](docs/testing/M2-typed-payload-encoder.md) add

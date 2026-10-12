@@ -310,3 +310,8 @@ Shutdown errors, terminal copies, zero source-release calls and held FD identiti
 persist after fixture process absence and discarded-owner GC until worker exit.
 Other process/reader faults and active-child/deadline/concurrency/runtime acceptance
 remain open; this does not close full #106/#107/#105.
+
+The [active-child cancellation/deadline matrix](../../testing/M2-native-owner-active-child.md),
+tracked in [Core #187](https://github.com/gonz0w/aervium-core/issues/187), adds every-slot both-role
+running-child kill/reap and source-release ordering under M2-ID-004 / M2-OPS-001/002. Concurrency
+and unconfirmed termination remain open.
