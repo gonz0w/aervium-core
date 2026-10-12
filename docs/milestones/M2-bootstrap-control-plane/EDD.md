@@ -183,10 +183,12 @@ Expired sessions never receive a fresh lifetime. Persist a nondecreasing UTC
 decision watermark; observed clock movement below it fails admission instead
 of reviving expired authority. Specify and test live-clock discontinuity checks
 with the injected clock; operator correction cannot silently reset the watermark.
-The [time-state v1 candidate](time-state-contract-v1.md) proposes exact UTC pairs,
-confirmed decision floors and [planned fault cases](time-state-test-design-v1.md).
-Its [ADR-0005](../../adr/0005-m2-durable-time-admission.md) requests explicit review
-of independent time bookkeeping; no database/time runtime acceptance follows.
+The [time-state v1 contract](time-state-contract-v1.md) and
+[ADR-0005](../../adr/0005-m2-durable-time-admission.md) were admitted through
+[Core PR #202](https://github.com/gonz0w/aervium-core/pull/202), revision
+`696ce2dd2d666b1b1502e99b86f142387a6d063a`. Their exact UTC pairs and independent
+confirmed decision floors retain [planned fault cases](time-state-test-design-v1.md);
+no database/time runtime acceptance follows.
 TLS renewal uses the existing CA until explicit renewal/recovery, not a new CA
 on each process start. Reject expired/unusable TLS material with a clear private
 operator remedy, without ignoring certificate verification.

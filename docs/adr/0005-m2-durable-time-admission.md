@@ -1,6 +1,8 @@
 # ADR-0005 — Independently confirmed durable decision time
 
-Status: Proposed, 2026-10-12. Owner: @gonz0w.
+Status: Accepted by maintainer merge of [Core PR #202](https://github.com/gonz0w/aervium-core/pull/202),
+revision `696ce2dd2d666b1b1502e99b86f142387a6d063a`, 2026-10-12. Owner: @gonz0w.
+The original proposal and its limitations remain below; acceptance is design-only.
 Review: [Core #201](https://github.com/gonz0w/aervium-core/issues/201), under
 [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).
 Related: approved [EDD](../milestones/M2-bootstrap-control-plane/EDD.md),
