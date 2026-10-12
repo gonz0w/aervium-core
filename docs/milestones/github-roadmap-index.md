@@ -445,3 +445,9 @@ The bounded [UTC metadata/arithmetic component (Core #203)](https://github.com/g
 belongs to schema gate #110; its [portable evidence and limits](../testing/M2-time-format-components.md)
 remain in Git. Live status/dependencies remain in GitHub; native clock/database/
 session/TLS/runtime acceptance stays open.
+
+The [bookkeeping schema candidate](M2-bootstrap-control-plane/bookkeeping-schema-v1.md)
+and [planned B01–B14 matrix](M2-bootstrap-control-plane/bookkeeping-schema-test-design-v1.md)
+are tracked by [Core #205](https://github.com/gonz0w/aervium-core/issues/205) under #110.
+They supply a bounded physical review slice, with complete schema and runtime
+acceptance still open; live status/dependencies remain in GitHub.
