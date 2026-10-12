@@ -471,3 +471,11 @@ are tracked by [Core #211](https://github.com/gonz0w/aervium-core/issues/211) un
 Audit/export design admission is recorded by merged Core PR #210. Complete
 creator/catalog/role/version manifest, operator and runtime acceptance remain open;
 GitHub retains live status/dependencies.
+
+The [initial schema/creator/role/version manifest candidate](M2-bootstrap-control-plane/schema-manifest-v1.md),
+[source inventory](M2-bootstrap-control-plane/schema-source-inventory-v1.json) and
+[planned M01–M16 matrix](M2-bootstrap-control-plane/schema-manifest-test-design-v1.md)
+are tracked by [Core #213](https://github.com/gonz0w/aervium-core/issues/213) under #110.
+Endpoint admission is recorded by merged Core PR #212. Exact compiled SQL/native
+catalog baseline, operator and runtime acceptance remain open; GitHub owns live
+status and dependencies.

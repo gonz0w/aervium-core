@@ -318,3 +318,15 @@ all three keys and trust. Cross-secret-ID uniqueness and complete sets require
 locked admission beyond SQL constraints. [E01–E18](endpoint-trust-schema-test-design-v1.md)
 remain planned; full manifest/operator/audit-renewal/private/native/public gates
 remain open. No existing M1 developer TLS/marker behavior changes.
+
+## Initial catalog, creator, role and version refinement
+
+The [manifest candidate](schema-manifest-v1.md) and
+[source inventory](schema-source-inventory-v1.json), under Core #213/#110,
+consolidate five schemas/eighteen tables/two functions/two explicit indexes,
+propose immutable installation metadata, actual-creator/default privileges and
+exact runtime/offline rights. The trusted installer is separate from ordinary
+migrator DML; no login owner membership or implicit upgrade is admitted.
+A reviewed native catalog/ACL baseline and compiled exact SQL remain required
+before first use. Design/source hashes do not qualify installed semantics or
+full private/operator/public/resource acceptance.

@@ -1,6 +1,7 @@
 # M2 durable endpoint trust and cursor state — v1 candidate
 
-Status: Proposed, 2026-10-12. Owner @gonz0w.
+Status: Admitted, 2026-10-12, through [Core PR #212](https://github.com/gonz0w/aervium-core/pull/212),
+merge `19263df19bf41104d2145fd8ada4e58496457be0`. Owner @gonz0w.
 Review: [Core #211](https://github.com/gonz0w/aervium-core/issues/211), bounded child of [Core #110](https://github.com/gonz0w/aervium-core/issues/110).
 Requirements: M2-STATE-002, M2-PAYLOAD-001/002, M2-TIME-001, M2-KEY-001/003,
 M2-BOOT-001/002, M2-RESTORE-002, M2-ROTATE-001, M2-UPGRADE-002,
