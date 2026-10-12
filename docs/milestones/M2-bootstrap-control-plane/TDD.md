@@ -458,7 +458,7 @@ under Core #223/#110, supplies selected synthetic RS02–RS09 mapper/context/cle
 subsets. RS01 and complete RS01–RS09/C01–C14 remain planned; no native query,
 peer/default/transport/resource/backend lifetime or product admission is qualified.
 
-## Disposable protected-role backend proposal
+## Admitted disposable protected-role backend
 
 The [backend contract](catalog-role-backend-v1.md) and
 [planned BK01–BK10](catalog-role-backend-test-design-v1.md), under Core #225/#110,
@@ -466,3 +466,10 @@ refine RS06–RS09 configuration/transport/snapshot/cleanup coverage for the mer
 query component. [Source-derived review](../../testing/M2-catalog-role-backend-review.md)
 is not executed protocol/process/native evidence. No driver, runtime integration,
 complete catalog baseline or BK/RS native pass is introduced.
+
+## Disposable role wire/transport components
+
+[Isolated component evidence](../../testing/M2-catalog-role-wire-guards.md), Core
+#227/#110, adds selected synthetic BK03/04/06/08 pre-decode/transport subsets under
+PR #226 admission. No SQL, pgx worker, parent adapter, observer, process/server
+cleanup, native resource/peer or full BK/RS/C/M/startup acceptance is qualified.

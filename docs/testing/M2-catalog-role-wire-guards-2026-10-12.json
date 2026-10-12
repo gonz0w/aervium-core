@@ -1,0 +1,143 @@
+{
+  "date": "2026-10-12",
+  "status": "isolated-portable-wire-transport-components",
+  "base_merge": "7f816e637489f31df9431302937231417c3bdc8c",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/227",
+  "sources": {
+    "internal/catalogwire/transport.go": "4670588b129299b4ea442311c7a5e486440b4f53f920028d449d5d22d07e44d6",
+    "internal/catalogwire/wire_test.go": "045f48ff3292ad9b857c3309c55a5b63ce8419e213ba9b55565a350fafad6347",
+    "internal/catalogwire/wire.go": "7ea278fa36fabae9bc9ba922207bbbfa41db63af532747dd434ebf4de786b7e2",
+    "internal/catalogwire/transport_test.go": "aed247b1eda438d6013c32e112876b3364de9cd93749b4f4046ea17c5c58b17e",
+    "tools/go-quality.sh": "a5b2b1f79a27481550500d10d6f4e7cf92487aef9505ab3301ca12843e3f8602",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-v1.md": "1eb5d9d9e12dfb7058f4f18965d2742be0db48082011adc495d655a476613d48",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-test-design-v1.md": "d4507b4ef16066496053835ea976e7b8c3c2a1ed4bf9087b31b618c9a45d2983"
+  },
+  "protected_sources": {
+    "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
+    "internal/catalogroles/roles.go": "01cbc03463a72c58f9da8445f71d8153070df52cb7e079c784b4c2fb694a4432",
+    "internal/catalogroles/roles_test.go": "bd2609c8dbcdc5565695ee32943006b824c0be53bb493541e02daf8694020ae8",
+    "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
+    "docs/milestones/M2-bootstrap-control-plane/schema-source-inventory-v1.json": "3dc3fc8cf89d01876cbb688bd6e4e9fc52238e06e62299fb03b54b23490090d8",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/install.psql": "deb75765dfe14267a50518eb745460ea85c4f8bf54627a5489bc5e4d9d1c7c9e",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/verify.py": "a6e220732450471ec77d5415119fa66496a1a0f40199c7284f8a1b07a038aaa2",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-receipt-2026-10-12.json": "d57c9d503c5cabfa07bd3b762ef42e7a5b92b2c6d744f84ca6372077d9ce6334",
+    "docs/testing/M2-catalog-role-components-2026-10-12.json": "d03d57633e1ef654f2c83e0e68d8faf0a4464f3568d8dfdf3a5c27ebdc6f7eb9",
+    "docs/testing/M2-catalog-role-backend-review-2026-10-12.json": "feefccba3bd9541ce15e29d71089df2d588198f52fd90dc9fffdac71fe6888c5",
+    "internal/catalogroles/queries/r00.sql": "664267d043c0dd6476c076f0638b53b3cec4a60a01e623a99040bd0d46b8ccd9",
+    "internal/catalogroles/queries/r01.sql": "cf4895c86261eb71caf80427676568c2fc72cd31a9823d9aa76301ea5d54f432",
+    "internal/catalogroles/queries/r02.sql": "1c09840ed2b2ef26f7f354cbb77096f44dbf6610e1abe4f14a76ccbed65c779e",
+    "internal/catalogroles/queries/r03.sql": "4d9cdf4f89cf19b9d8530596dfdf4d3b3a79c06a33c95d1968ec140014435fa5"
+  },
+  "native_catalog_baseline": null,
+  "limits": {
+    "rx_bytes": 65536,
+    "tx_bytes": 32768,
+    "body_bytes": 8192,
+    "frames": 1024,
+    "fixed_frame_buffer_bytes": 8197,
+    "query_wire_body_bytes": {
+      "B00": [
+        285,
+        47
+      ],
+      "R00": [
+        152,
+        42
+      ],
+      "R01": [
+        337,
+        85
+      ],
+      "R02": [
+        41,
+        7
+      ],
+      "R03": [
+        38,
+        7
+      ]
+    }
+  },
+  "wire_type_correction": {
+    "R00_target_count": {
+      "OID": 20,
+      "bits": 64
+    },
+    "R01_connection_limit": {
+      "OID": 23,
+      "bits": 32
+    },
+    "authorities": [
+      "https://www.postgresql.org/docs/18/view-pg-roles.html",
+      "https://github.com/postgres/postgres/blob/REL_18_6/src/include/catalog/pg_authid.h"
+    ],
+    "SQL_bytes_unchanged": true,
+    "semantic_artifact_unchanged": true
+  },
+  "regressions": [
+    "TestCloseJoinsCancellationHandler",
+    "TestFrameAndRowCountBoundaries",
+    "TestIndependentConcurrentTransports",
+    "TestIndependentNormalStream",
+    "TestQueryAndReceiveBoundaries",
+    "TestReaderErrorDoesNotHideLastBytes",
+    "TestRejectsBeforeForwardingMalformedFrame",
+    "TestStructuralLimitsAndShortDelivery",
+    "TestTransportCloseHoldsInFlightOwnership",
+    "TestTransportDeadlineAndCancellation",
+    "TestTransportInclusiveBudgets",
+    "TestTransportPartialAcquisitionAndStickyFaults"
+  ],
+  "fuzz": {
+    "target": "FuzzResponseFrames",
+    "seeds": 4,
+    "requested_seconds": 30,
+    "workers": 4,
+    "executions": 1318159,
+    "outcome": "pass",
+    "log_sha256": "7a8d7fe07ee6efdc8c6846d6beea1553224ebe2c04db83d08056e85588926546",
+    "new_failure_corpus": false,
+    "oracle": "independent binary.Read/bytes.Buffer field decoder and unchanged bounded-prefix checks"
+  },
+  "failed_attempts": [
+    {
+      "log": "component-attempt-1.log",
+      "sha256": "2abe8cc3b33f87dec9d3710a31384b3274e29d42bac7a67ff17460871b27a663",
+      "outcome": "failed",
+      "reason": "test cleanup helper checked later fake close error instead of the retained initial close outcome",
+      "correction": "restore the test double after proving sticky close error; no production waiver"
+    },
+    {
+      "log": "race-attempt-1.log",
+      "sha256": "47eaf25e2eb3ef2b94f4986cdb66be890dc5d070e6d5fbf6eedb4fd3ccb3ea45",
+      "outcome": "failed",
+      "reason": "test cleanup helper checked later fake close error instead of the retained initial close outcome",
+      "correction": "restore the test double after proving sticky close error; no production waiver"
+    }
+  ],
+  "observations": {
+    "component": "pass",
+    "race": "pass",
+    "vet": "pass",
+    "staticcheck": "pass",
+    "gosec": "pass",
+    "scope": "selected synthetic BK03/BK04/BK06/BK08 only"
+  },
+  "executed": {
+    "SQL": false,
+    "pgx_driver": false,
+    "worker_process": false,
+    "native_VM": false,
+    "native_server_cleanup": false,
+    "native_resource_measurement": false,
+    "two_install_role_profile": false
+  },
+  "remaining": [
+    "Explicit factory/worker/parent pipe adapter/controller and sent-query authority",
+    "Actual driver/transaction/process/server/observer cleanup and held custody",
+    "Native peer/defaults/visibility/two-install mutation/resource qualification",
+    "Separate inherited Python/expat builder upkeep before VM reuse; issue 76 remains open",
+    "Complete catalog/startup/schema/product/release gates",
+    "AWS and dedicated native AMD64 performance deferred"
+  ]
+}

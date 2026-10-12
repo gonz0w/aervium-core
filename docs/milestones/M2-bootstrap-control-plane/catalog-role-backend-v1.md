@@ -1,6 +1,7 @@
 # M2 disposable protected-role backend — v1
 
-Status: Proposed for maintainer admission, 2026-10-12.
+Status: Admitted through [Core PR #226](https://github.com/gonz0w/aervium-core/pull/226),
+merge `7f816e637489f31df9431302937231417c3bdc8c`, 2026-10-12.
 Review: [Core #225](https://github.com/gonz0w/aervium-core/issues/225), under
 [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).
 Requirements: M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
@@ -169,7 +170,7 @@ bytes count too. Exceeding a limit closes the owned connection and fails termina
 | Socket bytes | 65,536 received, 32,768 sent per worker lifetime; no reads/writes above remaining allowance |
 | Protocol frame | 8,192 body bytes; checked signed length header >=4 before body allocation; 1,024 frames total |
 | Before pgproto decode | Fixed bounded frame guard validates DataRow/RowDescription field counts, lengths, complete consumption and phase-specific shape before forwarding; also set MaxProtocolMessageBodyLen=8192 |
-| Metadata | Exactly the active query's names/order; type OIDs text=25, bool=16, int8=20 and text format=0; other catalog OIDs remain private metadata |
+| Metadata | Exactly the active query's names/order; type OIDs text=25, bool=16, R00 count int8=20, R01 connection limit int4=23, and text format=0; other catalog OIDs remain private metadata |
 | Scalar conversion | At most 28 text bytes; allowlisted names only, bool exactly t/f, integers exact minimal decimal accepted by the mapper; NULL stays nil |
 | Semantic output | Existing artifact 1,005 bytes including LF; nodes 103, depth 4, container 11, string bytes 28 |
 | Private pipe frame | Canonical ASCII JSON plus one LF, <=4,096 bytes; depth 3, nodes 64, container 11, string bytes 28; total <=16,384 stdout bytes, <=32 frames; stderr must be empty |
@@ -288,3 +289,13 @@ catalog/password/HBA/ident custody, creator ACLs, native lifetime/races, startup
 operator/migration/restore/public/release acceptance remain open. AWS comparison
 and dedicated AMD64 measured performance remain deferred. No new workflows,
 paid automation, enabled services or live-system changes are admitted.
+
+The isolated [wire/transport component](../../testing/M2-catalog-role-wire-guards.md),
+tracked under [Core #227](https://github.com/gonz0w/aervium-core/issues/227), adds
+synthetic pre-decode/cancellation/close subsets. R01's original SQL selects int4
+`rolconnlimit` (OID 23), as specified by [pg_roles](https://www.postgresql.org/docs/18/view-pg-roles.html)
+and [REL_18_6 catalog source](https://github.com/postgres/postgres/blob/REL_18_6/src/include/catalog/pg_authid.h).
+The earlier int8-only metadata assumption is corrected; SQL and role semantics
+remain unchanged. Strict int4 wire conversion can map to the existing semantic
+int64 after range/canonical validation. Prior review receipts remain historical.
+Worker/driver/parent/controller integration and all native qualification remain open.

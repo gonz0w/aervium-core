@@ -22,7 +22,10 @@ target with canonical input/frame and authenticated round-trip assertions.
 The [canonical catalog byte component](M2-catalog-byte-components.md), tracked
 in [Core #219](https://github.com/gonz0w/aervium-core/issues/219), adds bounded
 canonical validation/digest and an independent encoder oracle. The inventory
-now has fifteen Core targets; earlier receipts retain their historical scopes.
+now includes the [protected-role wire guards](M2-catalog-role-wire-guards.md),
+tracked in [Core #227](https://github.com/gonz0w/aervium-core/issues/227), whose
+independent framed-input target brings Core to sixteen targets. Earlier receipts
+retain their historical scopes.
 
 ## Target inventory and assertions
 
@@ -43,6 +46,7 @@ now has fifteen Core targets; earlier receipts retain their historical scopes.
 | Core internal/localidentity | FuzzInventory | M2-ID-001/002 portable subsets: bounded public passwd/group/NSS parsing, fixed rejection/no partial inventory or plan, byte/stream parity, stable expectations and independent primary/explicit membership policy oracle |
 | Core internal/localidentity | FuzzObservations | M2-ID-003 byte-comparison subset: arbitrary supplied stdout in each of eighteen enumeration/keyed slots, single-slot/complete comparison parity, unknown-slot rejection, fixed errors and independent known-fixture complete-row/member oracle; no native helper/custody claim |
 | Core internal/catalogbytes | FuzzCanonicalBytes | M2-UPGRADE-002/OPS-002/BUDGET-001 byte subsets: bounded strict canonical ASCII JSON, fixed rejection/no digest, exact LF-bound digest and independent standard-library encoder agreement; no native semantic/profile/startup claim |
+| Core internal/catalogwire | FuzzResponseFrames | M2-UPGRADE-002/OPS-002/BUDGET-001 isolated wire subsets: bounded fixed response sequence, exact metadata/scalar fields, no rejected frame forwarding, sticky redacted errors, fragmentation and independent field decoder; no SQL/driver/native/startup claim |
 | Conformance internal/probe | FuzzUniqueJSON | M1-QUERY-002 / M1-AUDIT-001: bounded protected-fixture duplicate-key/nesting admission |
 | Conformance internal/probe | FuzzQueryErrorEnvelope | M1-ERROR-001 / M1-QUERY-002: bounded synthetic error XML admission with service, code, status-class/type and request-ID binding; introduced by [Conformance PR #29](https://github.com/gonz0w/aervium-conformance/pull/29) |
 | Conformance internal/probe | FuzzQuerySuccessEnvelope | M1-QUERY-001: bounded independent synthetic success XML admission for all 23 scoped operations, required fields, UTC dates, pagination and listener/action/status/request-ID bindings; introduced by [Conformance PR #31](https://github.com/gonz0w/aervium-conformance/pull/31) |
@@ -80,16 +84,16 @@ and authorization tests supply their semantic assertions.
 
 ## PR and release runs
 
-`make go-quality` runs all fifteen Core targets for 30 seconds each with pinned Go
+`make go-quality` runs all sixteen Core targets for 30 seconds each with pinned Go
 and at most four fuzz workers. Conformance separately runs FuzzUniqueJSON for
 10 seconds and FuzzQueryErrorEnvelope/FuzzQuerySuccessEnvelope for 30 seconds
 each with four workers.
 Passing these bounded runs does not close the ten-minute release gate.
 
-The seven M2 entries are new component targets. No historical eleven-target M1
+The eight M2 entries are new component targets. No historical eleven-target M1
 receipt qualifies them. Keep M1-only release evidence on its eleven entries;
-the completed M2 first-slice checkpoint adds all seven new targets for eighteen in
-total (at least 180 mutation minutes). Native custody and durable reservation
+the completed M2 first-slice checkpoint adds all eight new targets for nineteen in
+total (at least 190 mutation minutes). Native custody and durable reservation
 tests remain separate from byte-parser fuzzing.
 
 For release evidence, use reviewed clean exact Core and Conformance candidates

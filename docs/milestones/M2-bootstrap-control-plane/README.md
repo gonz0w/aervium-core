@@ -239,10 +239,16 @@ at `8b15524896e6da549574e1128ec42554dcc17bcf`. Its
 strict field/set/denial, shared-context and synchronous cleanup evidence. Actual
 backend/transport/peer/default/resource and complete catalog/startup gates stay open.
 
-The [disposable role-backend proposal](catalog-role-backend-v1.md) and
+The [admitted disposable role backend](catalog-role-backend-v1.md) and
 [planned BK01–BK10](catalog-role-backend-test-design-v1.md), tracked under
 [Core #225](https://github.com/gonz0w/aervium-core/issues/225), define the missing
 explicit configuration, shared snapshot/deadline, pre-decode and confirmed cleanup
 boundary after merged Core PR #224. [Source/bound review](../../testing/M2-catalog-role-backend-review.md)
 changes no implementation, native baseline or product authority. Native execution
 requires separate builder/dependency upkeep and later qualification.
+
+The [isolated role wire/transport guards](../../testing/M2-catalog-role-wire-guards.md),
+under [Core #227](https://github.com/gonz0w/aervium-core/issues/227), implement
+bounded fixed response framing, metadata/scalar checks and socket lifetime caps
+under the backend design admitted by PR #226. Synthetic faults/race/fuzz results
+retain their scope; worker/driver/controller/native and full startup gates stay open.

@@ -1,6 +1,8 @@
 # M2 disposable protected-role backend — Test Design v1
 
-Status: Proposed, 2026-10-12; all BK01–BK10 cases planned.
+Status: Admitted through Core PR #226, 2026-10-12. Full BK01–BK10 remain planned;
+[isolated wire/transport evidence](../../testing/M2-catalog-role-wire-guards.md)
+adds selected synthetic BK03/04/06/08 subsets without backend/native qualification.
 Review: [Core #225](https://github.com/gonz0w/aervium-core/issues/225) under #110.
 Authority: [backend contract](catalog-role-backend-v1.md),
 [role RS01–RS09](catalog-role-slice-test-design-v1.md),

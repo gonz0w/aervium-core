@@ -518,3 +518,9 @@ Merged Core PR #224 supplies the isolated query mapper; this proposal defines it
 missing native configuration/transport/session/cleanup entry. GitHub retains live
 status and native dependencies; implementation, upkeep and qualification remain
 separate from complete catalog/startup acceptance.
+
+The [isolated protected-role wire/transport guards](../testing/M2-catalog-role-wire-guards.md)
+are tracked by [Core #227](https://github.com/gonz0w/aervium-core/issues/227) under #110.
+Backend design was admitted in PR #226; portable protocol/net.Conn evidence does
+not provide a runnable/native backend or startup authority. GitHub retains live
+status and dependencies; full worker/controller/native work remains separate.
