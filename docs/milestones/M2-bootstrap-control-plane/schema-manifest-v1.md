@@ -1,6 +1,7 @@
 # M2 initial schema, creator, privilege and version manifest v1
 
-Status: Proposed, 2026-10-12. Bounded review: [Core #213](https://github.com/gonz0w/aervium-core/issues/213),
+Status: Admitted, 2026-10-12, through [Core PR #214](https://github.com/gonz0w/aervium-core/pull/214),
+merge `f2dfcd644e934d54893600bc641cd59d75ded05d`. Bounded review: [Core #213](https://github.com/gonz0w/aervium-core/issues/213),
 under [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).
 Requirements: M2-STATE-001/002, M2-PAYLOAD-001/002, M2-KEY-001/003,
 M2-TIME-001, M2-BOOT-001/002, M2-UPGRADE-001/002, M2-AUDIT-001,
@@ -159,7 +160,13 @@ Verify both creators' resolved defaults, current owners, object/column ACLs and
 all final grants before COMMIT. Null ACLs are resolved to PostgreSQL defaults;
 null does not mean no PUBLIC rights. Owner's implicit privileges remain. Include
 the automatically generated composite row types and their current
-type ACLs in that verification. Type USAGE controls creation of dependent objects,
+type ACLs in that verification. PostgreSQL 18.6 table row types do not inherit the
+creator's type-default revocation; explicitly REVOKE USAGE ON TYPE for each
+table's qualified row type in the same installation transaction. Automatically
+generated array types derive effective privileges from their element row type;
+do not interpret their null ACL as an independent PUBLIC grant or attempt a
+separate array-type GRANT/REVOKE. Verify both row and array effective rights. See
+the [pinned PostgreSQL 18.6 privilege implementation](https://github.com/postgres/postgres/blob/REL_18_6/src/backend/catalog/aclchk.c). Type USAGE controls creation of dependent objects,
 not ordinary SELECT of typed values; the login roles need no type-creation grant.
 See the [privilege model](https://www.postgresql.org/docs/18/ddl-priv.html). No
 PUBLIC EXECUTE/USAGE/table right or login grant option may survive on application

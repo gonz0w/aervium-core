@@ -479,3 +479,9 @@ are tracked by [Core #213](https://github.com/gonz0w/aervium-core/issues/213) un
 Endpoint admission is recorded by merged Core PR #212. Exact compiled SQL/native
 catalog baseline, operator and runtime acceptance remain open; GitHub owns live
 status and dependencies.
+
+The [concrete initial SQL/native permission fixture](M2-bootstrap-control-plane/schema-native-fixture-v1/README.md)
+is tracked by [Core #215](https://github.com/gonz0w/aervium-core/issues/215) under #110.
+[172 bounded native observations](../testing/M2-schema-native-fixture.md) retain exact
+sources, failed attempts and complete teardown; full startup catalog/role/version
+implementation and broader gates stay open. GitHub retains live tracking.

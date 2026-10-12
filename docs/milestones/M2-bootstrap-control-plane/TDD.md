@@ -420,3 +420,10 @@ refine M2-STATE/PAYLOAD/KEY/TIME/BOOT/UPGRADE/OPS/AUDIT/BUDGET admission.
 Inventory reproduction checks proposal bytes only. Native creator/ACL/peer/version/
 catalog faults, compiled SQL, coherent bounded startup and integration acceptance
 remain unexecuted; existing B/I/A/E/R/T and historical receipts retain their scope.
+
+The [concrete schema fixture](schema-native-fixture-v1/README.md), under Core #215,
+adds [172 exact-candidate native observations](../../testing/M2-schema-native-fixture.md)
+for M01/M03/M05/M06/M07/M09 and bookkeeping SQL subsets. Effective row/array-type
+revocation is explicit. Zero-row DML, metadata-only synthetic counters/time and
+limited catalog observations do not qualify full state/crypto/ownership or the
+complete planned matrices; failed controller/installation attempts are retained.

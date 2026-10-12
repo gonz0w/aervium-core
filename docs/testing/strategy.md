@@ -153,3 +153,13 @@ and [planned M01–M16 matrix](../milestones/M2-bootstrap-control-plane/schema-m
 separate lexical source reproduction from native catalog/creator/ACL/peer/version
 and runtime evidence. No compiled installation, SQL execution or native/public
 acceptance follows from inventory hashes or repository documentation checks.
+
+## M2 concrete SQL fixture evidence
+
+The [disposable native schema fixture](../milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/README.md)
+and [dated evidence](M2-schema-native-fixture.md) qualify 172 focused SQL/role/ACL/
+bookkeeping observations. Zero-row DML and limited catalog projection are explicitly
+bounded; complete native/public/private/operator/resource matrices remain open.
+The exact signed source, failed attempts and cleanup are retained. Existing CI
+conservatively selects full Go verification for .py/.psql sources; no selector
+weakening or repeated full native/client checkpoint is added.
