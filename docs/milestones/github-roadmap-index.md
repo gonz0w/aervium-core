@@ -485,3 +485,10 @@ is tracked by [Core #215](https://github.com/gonz0w/aervium-core/issues/215) und
 [172 bounded native observations](../testing/M2-schema-native-fixture.md) retain exact
 sources, failed attempts and complete teardown; full startup catalog/role/version
 implementation and broader gates stay open. GitHub retains live tracking.
+
+The [catalog-projection contract](M2-bootstrap-control-plane/catalog-projection-contract-v1.md)
+and [planned C01–C14 matrix](M2-bootstrap-control-plane/catalog-projection-test-design-v1.md)
+are tracked by [Core #217](https://github.com/gonz0w/aervium-core/issues/217) under #110.
+Merged Core PR #216 supplies bounded initial SQL/ACL evidence, not a complete
+runtime catalog baseline. Git owns the proposed comparison/collection design;
+GitHub owns current status, priority and native dependencies.

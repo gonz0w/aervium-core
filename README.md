@@ -103,6 +103,11 @@ The [concrete native schema fixture](docs/milestones/M2-bootstrap-control-plane/
 has [172 focused native SQL/privilege observations](docs/testing/M2-schema-native-fixture.md).
 Full installed catalog baseline, operator/startup and runtime qualification remain open.
 
+The [catalog-projection proposal](docs/milestones/M2-bootstrap-control-plane/catalog-projection-contract-v1.md)
+and [focused Test Design](docs/milestones/M2-bootstrap-control-plane/catalog-projection-test-design-v1.md)
+define the next reviewed symbolic comparison/collection boundary. Two-install
+baseline and drift evidence remain planned; no startup admission is implemented.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 
