@@ -51,3 +51,7 @@ The [fixed native owner partial-source cleanup slice](M2-native-owner-partial.md
 records ordinary failed construction with 0–15 allocation-headroom slots under the 64-FD limit,
 complete FD-mask/hook cleanup and fresh admission after fixture headroom restoration.
 Failed partial release and broader native/runtime acceptance remain open.
+
+The [real set-ID executable matrix](M2-native-owner-setid.md) covers actual
+setuid/setgid exec rejection and ordinary executable controls for both native roles;
+broader owner/runtime gates remain open.
