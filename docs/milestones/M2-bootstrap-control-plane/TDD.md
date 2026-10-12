@@ -427,3 +427,13 @@ for M01/M03/M05/M06/M07/M09 and bookkeeping SQL subsets. Effective row/array-typ
 revocation is explicit. Zero-row DML, metadata-only synthetic counters/time and
 limited catalog observations do not qualify full state/crypto/ownership or the
 complete planned matrices; failed controller/installation attempts are retained.
+
+## Symbolic catalog projection refinement
+
+The [projection contract](catalog-projection-contract-v1.md) and
+[planned C01–C14 matrix](catalog-projection-test-design-v1.md), under Core #217/#110,
+refine M01/M02/M04/M07/M09–M14/M16 with two-install symbolic identity, complete
+semantic/ACL fields, encoding, actual peer visibility and baseline-derived bounds.
+The prior fixture remains bounded evidence only. No complete baseline, collector,
+drift rejection, snapshot/lock lifetime or startup pass follows from design review;
+product C13 remains separately owned by #112.

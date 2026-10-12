@@ -163,3 +163,13 @@ bounded; complete native/public/private/operator/resource matrices remain open.
 The exact signed source, failed attempts and cleanup are retained. Existing CI
 conservatively selects full Go verification for .py/.psql sources; no selector
 weakening or repeated full native/client checkpoint is added.
+
+## M2 symbolic catalog projection review
+
+The [projection proposal](../milestones/M2-bootstrap-control-plane/catalog-projection-contract-v1.md)
+and [planned C01–C14 matrix](../milestones/M2-bootstrap-control-plane/catalog-projection-test-design-v1.md)
+separate reviewed semantic/encoding/visibility/bounds design from two-install
+native baseline, drift and product startup qualification. Documentation checks
+do not pass those cases. Keep the existing 172-observation fixture receipt and
+failed attempts at their own exact source/scope; run focused collection/drift
+cases after admission, and product snapshot/cleanup integration separately.

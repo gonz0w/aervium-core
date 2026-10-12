@@ -210,3 +210,10 @@ merge `f2dfcd644e934d54893600bc641cd59d75ded05d`. Under Core #215, the
 [concrete SQL/permission fixture](schema-native-fixture-v1/README.md) adds
 [bounded native evidence](../../testing/M2-schema-native-fixture.md); full runtime
 catalog baseline/operator/startup and M01–M16 acceptance stay open.
+
+The [symbolic catalog-projection proposal](catalog-projection-contract-v1.md),
+tracked by [Core #217](https://github.com/gonz0w/aervium-core/issues/217) under #110,
+defines generated-object identities, exact semantic/ACL comparison, actual-role
+visibility and baseline-derived bounds. Its [C01–C14 Test Design](catalog-projection-test-design-v1.md)
+is planned. This bounded design precedes complete baseline collection and private
+startup integration; it changes no qualified fixture or source inventory.

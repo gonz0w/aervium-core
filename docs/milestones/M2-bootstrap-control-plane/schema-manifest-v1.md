@@ -241,6 +241,12 @@ command or permits using Migrate as an unreviewed renewal audit action.
 
 ## Installed catalog admission and bounded startup
 
+The [proposed projection refinement](catalog-projection-contract-v1.md) and
+[focused Test Design](catalog-projection-test-design-v1.md), under Core #217,
+make the symbolic identity/comparison/visibility/collection boundary reviewable.
+They remain proposed, with no complete native baseline or runtime admission;
+the source inventory's null baseline remains a startup rejection.
+
 A reviewed native baseline must resolve installed OIDs to qualified names and
 ordered column identities, comparing a stable symbolic descriptor against embedded
 expectations. Database OIDs, relfilenodes, physical sizes, statistics, live rows and

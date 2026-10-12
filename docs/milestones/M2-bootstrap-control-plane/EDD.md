@@ -330,3 +330,14 @@ migrator DML; no login owner membership or implicit upgrade is admitted.
 A reviewed native catalog/ACL baseline and compiled exact SQL remain required
 before first use. Design/source hashes do not qualify installed semantics or
 full private/operator/public/resource acceptance.
+
+## Symbolic catalog comparison proposal
+
+The [projection contract](catalog-projection-contract-v1.md), under Core #217/#110,
+refines complete symbolic catalog collection/comparison before startup use. It
+distinguishes generated identities, exact stored/deparsed semantics, raw/effective
+ACLs and actual peer visibility from trusted installer authentication proof.
+The [focused Test Design](catalog-projection-test-design-v1.md) is planned. Native
+query/profile/count/byte bounds must be independently qualified and reviewed;
+a null/incomplete baseline cannot authorize runtime. Product snapshot/lock/lifetime
+integration remains #112 after target/ownership/installer admission.
