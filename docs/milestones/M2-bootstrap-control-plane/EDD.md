@@ -341,3 +341,10 @@ The [focused Test Design](catalog-projection-test-design-v1.md) is planned. Nati
 query/profile/count/byte bounds must be independently qualified and reviewed;
 a null/incomplete baseline cannot authorize runtime. Product snapshot/lock/lifetime
 integration remains #112 after target/ownership/installer admission.
+
+The proposed [protected-role collection slice](catalog-role-slice-v1.md), under
+Core #221/#110, fixes the first disposable query/mapping boundary and zero-row
+membership/settings policy. Its [focused Test Design](catalog-role-slice-test-design-v1.md)
+requires actual peer/two-install/native-bound evidence after implementation.
+The partial artifact cannot replace the complete projection or authenticate
+password/HBA/ident custody; no runtime startup authority is added.

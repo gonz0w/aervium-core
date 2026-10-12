@@ -223,3 +223,11 @@ merge `58ad7ecde7982be6ddf74efcc205b8405b8b54ac`. The
 [isolated canonical byte component](../../testing/M2-catalog-byte-components.md),
 tracked under Core #219, provides C03/C12 grammar/structural-budget subsets only;
 native collection/semantic comparison/baseline and startup gates remain separate.
+
+The byte component merged in [Core PR #220](https://github.com/gonz0w/aervium-core/pull/220)
+at `91b6953ed33c6fa51fc16831c2ce2fc9982c39e2`. The proposed
+[protected-role collection slice](catalog-role-slice-v1.md), tracked by
+[Core #221](https://github.com/gonz0w/aervium-core/issues/221) under #110, fixes
+role attribute mapping, forbidden memberships and setting-row discovery before
+executable collection. Its [focused Test Design](catalog-role-slice-test-design-v1.md)
+remains planned; no complete family/native profile or startup gate is qualified.

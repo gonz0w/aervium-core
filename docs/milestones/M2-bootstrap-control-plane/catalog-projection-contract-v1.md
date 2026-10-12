@@ -291,3 +291,12 @@ open as applicable. Specifications and evidence remain in Git; current status
 and native blockers remain in GitHub. No runtime dependency, SQL/source change,
 extra permission, workflow, VM/database execution or live service change is made.
 AWS comparison and measured AMD64 performance remain deferred.
+
+## First disposable collector slice proposal
+
+The [protected-role collection proposal](catalog-role-slice-v1.md), under Core
+#221/#110, refines the empty membership/settings and four-role initial profile
+with safe query mapping. Its [RS01–RS09 Test Design](catalog-role-slice-test-design-v1.md)
+remains planned. Positive memberships/settings are rejected without exposing
+values; this partial artifact cannot stand in for the full ten-family native
+profile, password/HBA/ident proof or startup permission.

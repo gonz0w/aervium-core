@@ -498,3 +498,9 @@ is tracked by [Core #219](https://github.com/gonz0w/aervium-core/issues/219) und
 Projection design was admitted in merged Core PR #218; byte evidence supplies
 C03/C12 subsets only. Complete native profile and startup gates remain open;
 GitHub retains live status and native dependencies.
+
+The proposed [protected-role collection slice](M2-bootstrap-control-plane/catalog-role-slice-v1.md)
+and [focused Test Design](M2-bootstrap-control-plane/catalog-role-slice-test-design-v1.md)
+are tracked by [Core #221](https://github.com/gonz0w/aervium-core/issues/221) under #110.
+Merged Core PR #220 supplies the byte primitive, not native collection/profile
+authority. All live pickup/review/dependency state remains in GitHub.

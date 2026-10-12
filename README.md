@@ -112,6 +112,11 @@ The [isolated canonical catalog byte layer](docs/testing/M2-catalog-byte-compone
 adds focused strict grammar, encoding/digest and structural-budget coverage.
 Native collection, semantic validation and complete baseline admission remain open.
 
+The proposed [protected-role collector slice](docs/milestones/M2-bootstrap-control-plane/catalog-role-slice-v1.md)
+and [named fault Test Design](docs/milestones/M2-bootstrap-control-plane/catalog-role-slice-test-design-v1.md)
+fix role/membership/settings scope and redacted query mapping before implementation.
+Native qualification and the complete catalog/startup baseline remain separate.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 
