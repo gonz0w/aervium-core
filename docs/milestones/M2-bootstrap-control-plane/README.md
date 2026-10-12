@@ -145,8 +145,17 @@ focused checks, 29 observations, removal/reinstall and verified VM teardown.
 The [Python development-tool advisory follow-up](https://github.com/gonz0w/aervium-core/issues/76)
 tracks the separate host/CI interpreter disposition.
 
-The [durable reservation v1 candidate](reservation-contract-v1.md) is pending
-maintainer review under [Core #199](https://github.com/gonz0w/aervium-core/issues/199),
+The [durable reservation v1 contract](reservation-contract-v1.md) was admitted by
+[Core PR #200](https://github.com/gonz0w/aervium-core/pull/200), merge
+`7f1f12826468cbb4a99cda89b187268e043e31ec`, under
+[Core #199](https://github.com/gonz0w/aervium-core/issues/199),
 a bounded slice of schema gate #110. Its [fault matrix](reservation-test-design-v1.md)
 is planned. It proposes only counter/context/transaction/one-use semantics; full
 DDL/role grants, time formats and native product writes remain unadmitted.
+
+The [UTC time/watermark v1 candidate](time-state-contract-v1.md),
+[proposed ADR-0005](../../adr/0005-m2-durable-time-admission.md) and
+[planned Test Design](time-state-test-design-v1.md) await maintainer review under
+[Core #201](https://github.com/gonz0w/aervium-core/issues/201), a bounded slice of
+schema gate #110. Full physical schema/grants, certificate/operator contracts and
+native/public/runtime acceptance remain separate.

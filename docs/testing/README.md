@@ -59,3 +59,8 @@ broader owner/runtime gates remain open.
 The [durable reservation v1 Test Design](../milestones/M2-bootstrap-control-plane/reservation-test-design-v1.md)
 contains planned R01–R20 cases, not passing database or Seal evidence. The linked
 contract is a bounded schema admission candidate under Core #199.
+
+The M2 [time-state v1 Test Design](../milestones/M2-bootstrap-control-plane/time-state-test-design-v1.md)
+lists planned UTC representation, independent watermark, clock/expiry, native
+transaction/fault/public and cleanup scenarios under Core #201. No passing
+clock/database/runtime acceptance is asserted by this design candidate.
