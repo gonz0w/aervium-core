@@ -504,3 +504,9 @@ and [focused Test Design](M2-bootstrap-control-plane/catalog-role-slice-test-des
 are tracked by [Core #221](https://github.com/gonz0w/aervium-core/issues/221) under #110.
 Merged Core PR #220 supplies the byte primitive, not native collection/profile
 authority. All live pickup/review/dependency state remains in GitHub.
+
+The [isolated protected-role query component](../testing/M2-catalog-role-components.md)
+is tracked by [Core #223](https://github.com/gonz0w/aervium-core/issues/223) under #110.
+Role-slice design was admitted in merged Core PR #222; synthetic result/cleanup
+subsets do not provide a native backend/profile or startup authority. GitHub
+retains live status and native dependencies.

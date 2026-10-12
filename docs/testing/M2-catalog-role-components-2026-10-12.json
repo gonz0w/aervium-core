@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "kind": "portable-protected-role-query-component",
+  "date": "2026-10-12",
+  "base_merge": "8b15524896e6da549574e1128ec42554dcc17bcf",
+  "source_sha256": {
+    "internal/catalogroles/roles.go": "01cbc03463a72c58f9da8445f71d8153070df52cb7e079c784b4c2fb694a4432",
+    "internal/catalogroles/roles_test.go": "bd2609c8dbcdc5565695ee32943006b824c0be53bb493541e02daf8694020ae8",
+    "internal/catalogroles/testdata/role-slice.json": "fb19ef76b9cd0d3ea43d0736bcdde7aa6de4db415d69483b418e6d36f100322d",
+    "internal/catalogroles/queries/r00.sql": "664267d043c0dd6476c076f0638b53b3cec4a60a01e623a99040bd0d46b8ccd9",
+    "internal/catalogroles/queries/r01.sql": "cf4895c86261eb71caf80427676568c2fc72cd31a9823d9aa76301ea5d54f432",
+    "internal/catalogroles/queries/r02.sql": "1c09840ed2b2ef26f7f354cbb77096f44dbf6610e1abe4f14a76ccbed65c779e",
+    "internal/catalogroles/queries/r03.sql": "4d9cdf4f89cf19b9d8530596dfdf4d3b3a79c06a33c95d1968ec140014435fa5"
+  },
+  "protected_unchanged_sha256": {
+    "docs/milestones/M2-bootstrap-control-plane/schema-source-inventory-v1.json": "3dc3fc8cf89d01876cbb688bd6e4e9fc52238e06e62299fb03b54b23490090d8",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/install.psql": "deb75765dfe14267a50518eb745460ea85c4f8bf54627a5489bc5e4d9d1c7c9e",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/verify.py": "a6e220732450471ec77d5415119fa66496a1a0f40199c7284f8a1b07a038aaa2",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-receipt-2026-10-12.json": "d57c9d503c5cabfa07bd3b762ef42e7a5b92b2c6d744f84ca6372077d9ce6334",
+    "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
+    "internal/catalogbytes/bytes_test.go": "b79fc6a802a638393cbeb6bd03cbb654762d9fe774359e1ace1153bf12bffaf5",
+    "tools/go-quality.sh": "a00fb6e187f1951574344dbdb7a531c33fd582a8673031eb76afd14e9ee47f4d"
+  },
+  "go_version": "go version go1.27.2 darwin/arm64",
+  "go_archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+  "host": {
+    "system": "Darwin",
+    "machine": "arm64"
+  },
+  "unit_test_families": 8,
+  "focused_checks": {
+    "package_regressions": "PASS",
+    "package_race": "PASS",
+    "vet": "PASS",
+    "staticcheck": "PASS",
+    "gosec": "PASS"
+  },
+  "semantic_encoding_bounds": {
+    "bytes_including_lf": 1005,
+    "nodes_including_keys": 103,
+    "depth": 4,
+    "container": 11,
+    "string_bytes": 28,
+    "scope": "independent fixed accepted semantic artifact; not native driver/transport/RSS budgets"
+  },
+  "independent_golden_sha256": "fb19ef76b9cd0d3ea43d0736bcdde7aa6de4db415d69483b418e6d36f100322d",
+  "query_authority": "all four embedded query files byte-match the admitted Markdown SQL",
+  "prior_failed_attempts": [
+    {
+      "kind": "unit-harness",
+      "case": "TestSharedDeadlineAndConfirmedCleanup",
+      "reason": "comparison timestamp preceded context creation",
+      "correction": "bound actual creation interval; verify same context and exact earlier caller deadline",
+      "private_log_sha256": "e5a1cb540256e41124497fc17c51532bc36f0b9d9f26ae5aecbd08a22e6adfc6"
+    },
+    {
+      "kind": "staticcheck",
+      "finding": "ST1012 test error variable naming",
+      "correction": "rename errPrivate, no waiver",
+      "private_record_sha256": "63ad1105345856de9e9691ea40f80b86205b64c7cf05c87b22c5e38aa4c9f2e1"
+    },
+    {
+      "kind": "draft-document-link",
+      "reason": "receipt not yet written",
+      "correction": "write the source-bound receipt before final foundation verification",
+      "private_log_sha256": "152ad2f67411cbd082f453b1a1c449e84263abcb9aaea9cd9a8ff9b5cf993ed7"
+    }
+  ],
+  "focused_log_sha256": {
+    "component.log": "f346decb649d4c9caf19da25ec7ff0c98fcacebc23db8556d4b4eb48f05eb86e",
+    "race.log": "667ec13390b98795ec45587e89244ecb3d074867091a3dc2c3051c87506654f5"
+  },
+  "fuzz_inventory": "existing fifteen Core targets unchanged; no new untrusted byte parser or target",
+  "coverage": [
+    "selected synthetic mapper/context/cleanup subsets of RS02\u2013RS09 only",
+    "no full RS01\u2013RS09/C01\u2013C14 or native acceptance"
+  ],
+  "native_catalog_baseline": null,
+  "limitations": [
+    "no native SQL/peer/defaults/setting or membership scope execution",
+    "no backend/driver/transport/session setup or real transaction/worker/connection cleanup qualification",
+    "interfaces assume exclusively held prepared session and synchronous confirmed cleanup; typed nil/concurrent reuse outside contract",
+    "caller must preserve original overall dependency deadline across native preparation",
+    "no native transport/field allocation/query time/RSS bounds; callback values already allocated upstream",
+    "no authentication/password/HBA/ident, held ownership, DDL/shared-role/same-name/pre-use fence or runtime wiring",
+    "partial artifact never admits a complete ten-family profile, source/provenance authority or startup permission",
+    "prior 172 native observations/four failed expectations/builder advisories retained separately",
+    "AWS and measured AMD64 performance deferred"
+  ]
+}

@@ -231,3 +231,10 @@ at `91b6953ed33c6fa51fc16831c2ce2fc9982c39e2`. The proposed
 role attribute mapping, forbidden memberships and setting-row discovery before
 executable collection. Its [focused Test Design](catalog-role-slice-test-design-v1.md)
 remains planned; no complete family/native profile or startup gate is qualified.
+
+The role-slice design was admitted in [Core PR #222](https://github.com/gonz0w/aervium-core/pull/222)
+at `8b15524896e6da549574e1128ec42554dcc17bcf`. Its
+[isolated query component](../../testing/M2-catalog-role-components.md), under
+[Core #223](https://github.com/gonz0w/aervium-core/issues/223), adds synthetic
+strict field/set/denial, shared-context and synchronous cleanup evidence. Actual
+backend/transport/peer/default/resource and complete catalog/startup gates stay open.
