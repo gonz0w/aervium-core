@@ -55,3 +55,7 @@ Failed partial release and broader native/runtime acceptance remain open.
 The [real set-ID executable matrix](M2-native-owner-setid.md) covers actual
 setuid/setgid exec rejection and ordinary executable controls for both native roles;
 broader owner/runtime gates remain open.
+
+The [durable reservation v1 Test Design](../milestones/M2-bootstrap-control-plane/reservation-test-design-v1.md)
+contains planned R01–R20 cases, not passing database or Seal evidence. The linked
+contract is a bounded schema admission candidate under Core #199.

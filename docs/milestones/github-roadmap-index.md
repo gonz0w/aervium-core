@@ -429,3 +429,8 @@ The bounded [real set-ID executable slice (Core
 early taint/triplet rejection and ordinary both-role controls; [exact candidate
 evidence](../testing/M2-native-owner-setid.md) remains in Git. Full #106/#107/#105 gates
 stay open.
+
+The bounded [durable reservation contract review (Core #199)](https://github.com/gonz0w/aervium-core/issues/199)
+belongs to schema/payload gate #110. The [proposed contract](M2-bootstrap-control-plane/reservation-contract-v1.md)
+and [planned fault matrix](M2-bootstrap-control-plane/reservation-test-design-v1.md)
+remain authoritative in Git; live status/dependencies remain in GitHub.
