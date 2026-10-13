@@ -122,11 +122,15 @@ adds fixed-query mapping, exact role/denial checks and confirmed-cleanup behavio
 against synthetic sessions. Native backend/transport/default/visibility and full
 catalog/startup qualification remain open.
 
-The proposed [disposable protected-role backend](docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-v1.md)
+The admitted [disposable protected-role backend](docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-v1.md)
 and [BK01–BK10 Test Design](docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-test-design-v1.md)
 refine explicit peer configuration, pre-decode limits, snapshot and process/server
 cleanup before native implementation. Their [source/bound review](docs/testing/M2-catalog-role-backend-review.md)
 adds no native result or product startup authority.
+
+The [isolated protocol/transport guards](docs/testing/M2-catalog-role-wire-guards.md)
+add pre-decode bounds and synthetic cancellation/close evidence under the admitted
+backend design. Driver/worker/controller and native qualification remain open.
 
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
@@ -182,7 +186,7 @@ The process prints endpoint metadata and an owner-only temporary bundle path.
 that path. The [support matrix](docs/compatibility/M1-identity-probe.md) records
 current evidence and limitations.
 
-The [release fuzz inventory](docs/testing/release-fuzz.md) maps fifteen Core targets
+The [release fuzz inventory](docs/testing/release-fuzz.md) maps sixteen Core targets
 and three Conformance targets to the approved test plan, including the merged
 Query success-envelope validator in Conformance PR #31. The nine then-declared
 targets passed [recorded ten-minute checkpoint runs](docs/testing/M1-release-fuzz-evidence-2026-10-03.md),
