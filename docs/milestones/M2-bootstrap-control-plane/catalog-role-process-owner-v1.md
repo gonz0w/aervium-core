@@ -253,3 +253,8 @@ under [Core #235](https://github.com/gonz0w/aervium-core/issues/235), adds selec
 host process/file-pipe/Wait/cancellation/held-root subsets. It is raw bounded
 staging, not the validated frame-arrival queue or native Owner.Finish. No native
 constructor, source/peer/fixture bridge or administrator observer is supplied.
+
+The [frame-arrival component](../../testing/M2-catalog-role-frame-arrival.md),
+Core #237, refines the private client seam with canonical shape/budget/order checks
+before accepted delivery. Local observation order is distinct from physical
+remote-write causality and native authority; full Owner composition remains open.

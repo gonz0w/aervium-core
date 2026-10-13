@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // Package catalogprocess contains a private client-lifecycle primitive. It has
-// no native launcher, exported constructor, frame/peer/source authority, Owner
-// implementation or server/observer proof. Internal command/resource seams are
+// no native launcher, exported constructor, peer/source authority, Owner
+// implementation or server/observer proof. Its framed seam validates local receive
+// order before accepted delivery, without granting native authority. Internal command/resource seams are
 // for trusted composition and synthetic host tests, never operator input.
 package catalogprocess
 
@@ -15,6 +16,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/gonz0w/aervium-core/internal/catalogworker"
 )
 
 var errClient = errors.New("protected-role client incomplete")
@@ -37,6 +40,7 @@ type hooks struct {
 	kill    func(*os.Process) error
 	close   func(*os.File) error
 	read    func(*os.File, []byte) (int, error)
+	write   func(*os.File, []byte) (int, error)
 }
 
 func defaults(command func() (*exec.Cmd, error)) hooks {
@@ -46,7 +50,7 @@ func defaults(command func() (*exec.Cmd, error)) hooks {
 			e := c.Wait()
 			return c.ProcessState != nil && c.ProcessState.Success(), e
 		},
-		kill: func(p *os.Process) error { return p.Kill() }, close: func(f *os.File) error { return f.Close() }, read: func(f *os.File, b []byte) (int, error) { return f.Read(b) }}
+		kill: func(p *os.Process) error { return p.Kill() }, close: func(f *os.File) error { return f.Close() }, read: func(f *os.File, b []byte) (int, error) { return f.Read(b) }, write: func(f *os.File, b []byte) (int, error) { return f.Write(b) }}
 }
 
 type endpoint struct {
@@ -84,6 +88,7 @@ type client struct {
 	err                                                     error
 	data                                                    [outputBytes]byte
 	received, consumed                                      int
+	arrival                                                 *catalogworker.Arrival
 	changed                                                 chan struct{}
 	startDone, waitDone, outDone, diagnosticDone, watchDone chan struct{}
 	stop                                                    func() bool
@@ -101,6 +106,15 @@ func (c *client) fail()            { c.mu.Lock(); c.err = errCleanup; c.signal()
 // binds a command/authority yet. The context must begin before this call; native
 // installation/source/identity/fixture and response validation are later work.
 func startClient(ctx context.Context, h hooks) (*client, error) {
+	return start(ctx, h, nil)
+}
+
+// startFramedClient adds receive validation to the private host scheduling seam.
+// It still supplies no native constructor or full fixture Owner authority.
+func startFramedClient(ctx context.Context, h hooks) (*client, error) {
+	return start(ctx, h, &catalogworker.Arrival{})
+}
+func start(ctx context.Context, h hooks, arrival *catalogworker.Arrival) (*client, error) {
 	if ctx == nil || ctx.Err() != nil {
 		return nil, errClient
 	}
@@ -108,11 +122,11 @@ func startClient(ctx context.Context, h hooks) (*client, error) {
 	if !ok || time.Until(d) <= 0 || time.Until(d) > 5*time.Second {
 		return nil, errClient
 	}
-	if h.command == nil || h.pipe == nil || h.start == nil || h.wait == nil || h.kill == nil || h.close == nil || h.read == nil {
+	if h.command == nil || h.pipe == nil || h.start == nil || h.wait == nil || h.kill == nil || h.close == nil || h.read == nil || h.write == nil {
 		return nil, errClient
 	}
 	work, cancel := context.WithCancel(ctx)
-	c := &client{ctx: work, cancel: cancel, deadline: d, h: h, changed: make(chan struct{}), startDone: make(chan struct{}), waitDone: make(chan struct{}), outDone: make(chan struct{}), diagnosticDone: make(chan struct{}), watchDone: make(chan struct{})}
+	c := &client{ctx: work, cancel: cancel, deadline: d, h: h, arrival: arrival, changed: make(chan struct{}), startDone: make(chan struct{}), waitDone: make(chan struct{}), outDone: make(chan struct{}), diagnosticDone: make(chan struct{}), watchDone: make(chan struct{})}
 	roots.Lock()
 	if len(roots.held) != 0 {
 		roots.Unlock()
@@ -254,27 +268,48 @@ func (c *client) stdout() {
 	for {
 		c.mu.Lock()
 		remaining := outputBytes - c.received
+		if c.arrival != nil {
+			remaining = c.arrival.Remaining()
+		}
 		c.mu.Unlock()
 		nmax := min(len(b), remaining)
 		if nmax == 0 {
 			nmax = 1
 		} // bounded exact-limit EOF probe
 		n, e := c.h.read(c.ends[2].file, b[:nmax])
-		if n < 0 || n > nmax || n > remaining {
+		if n < 0 || n > nmax || n > remaining || (e != nil && e != io.EOF) || (n == 0 && e == nil) {
 			c.fail()
 			return
 		}
 		c.mu.Lock()
-		if n > 0 {
-			copy(c.data[c.received:], b[:n])
-			c.received += n
+		accepted := b[:n]
+		invalid := false
+		if c.arrival != nil {
+			var err error
+			accepted, err = c.arrival.Observe(accepted)
+			invalid = err != nil
+			if e == io.EOF && !invalid {
+				invalid = c.arrival.EOF() != nil
+			}
+		}
+		if !invalid && len(accepted) > 0 {
+			copy(c.data[c.received:], accepted)
+			c.received += len(accepted)
 			c.signal()
 		}
-		if e == io.EOF {
+		if e == io.EOF && !invalid {
 			c.stdoutEOF = true
 			c.signal()
 		}
+		if invalid {
+			c.err = errCleanup
+			c.signal()
+		}
 		c.mu.Unlock()
+		if invalid {
+			c.fail()
+			return
+		}
 		if e == io.EOF {
 			return
 		}
@@ -353,6 +388,17 @@ func (c *client) read(ctx context.Context, p []byte) (int, error) {
 		return 0, e
 	}
 	defer end()
+	// No partial output or EOF is deliverable before Start has returned and
+	// launch has recorded its actual handle/error and closed child endpoints.
+	select {
+	case <-c.startDone:
+	case <-c.ctx.Done():
+		c.fail()
+		return 0, errClient
+	case <-ctx.Done():
+		c.fail()
+		return 0, errClient
+	}
 	for {
 		c.mu.Lock()
 		if c.err != nil || c.ctx.Err() != nil || !time.Now().Before(c.deadline) {
@@ -408,24 +454,30 @@ func (c *client) write(ctx context.Context, b []byte) (int, error) {
 	case 4:
 		expected = 'C'
 	}
+	armed := c.arrival == nil || c.arrival.CanCommand(expected)
 	c.mu.Unlock()
-	if len(b) != 1 || expected == 0 || b[0] != expected {
+	if len(b) != 1 || expected == 0 || b[0] != expected || !armed {
 		c.fail()
 		return 0, errClient
 	}
-	n, e := c.ends[1].file.Write(b)
+	n, e := c.h.write(c.ends[1].file, b)
 	if n != 1 || e != nil {
 		c.fail()
 		return 0, errClient
 	}
+	c.mu.Lock()
+	committed := c.arrival == nil || c.arrival.Commit(expected) == nil
+	if committed {
+		c.command++
+	}
+	live := committed && c.err == nil && c.ctx.Err() == nil && time.Now().Before(c.deadline)
+	c.mu.Unlock()
+	// C's successful write arms closed; close the sole writer before returning.
+	// A close error is sticky even if closed/EOF were observed concurrently.
 	if expected == 'C' && c.ends[1].finish() != nil {
 		c.fail()
 		return 0, errClient
 	}
-	c.mu.Lock()
-	c.command++
-	live := c.err == nil && c.ctx.Err() == nil && time.Now().Before(c.deadline)
-	c.mu.Unlock()
 	if !live {
 		c.fail()
 		return 0, errClient
@@ -452,6 +504,12 @@ func (c *client) join() error {
 			close(c.watchDone)
 		}
 		<-c.watchDone
+		// Cancellation has already interrupted I/O. Join methods and their
+		// temporary cancellation watches too, without holding the state mutex.
+		c.readMu.Lock()
+		defer c.readMu.Unlock()
+		c.writeMu.Lock()
+		defer c.writeMu.Unlock()
 		closeFailed := false
 		for _, e := range c.ends {
 			if e.finish() != nil {
@@ -459,7 +517,7 @@ func (c *client) join() error {
 			}
 		}
 		c.mu.Lock()
-		ok := graceful && c.err == nil && c.ctx.Err() == nil && time.Now().Before(c.deadline) && c.startReturned && !c.killFailed && c.waitOK && c.stdoutEOF && c.stderrEOF && !closeFailed
+		ok := graceful && c.err == nil && c.ctx.Err() == nil && time.Now().Before(c.deadline) && c.startReturned && !c.killFailed && c.waitOK && c.stdoutEOF && c.stderrEOF && !closeFailed && (c.arrival == nil || c.arrival.Complete())
 		c.mu.Unlock()
 		c.cancel()
 		if ok {

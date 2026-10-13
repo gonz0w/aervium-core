@@ -66,3 +66,10 @@ real children/file pipes, lifetime stdout/stderr rejection, C EOF, independent
 Wait/readers, partial acquisitions and held callbacks/roots. No frame-arrival
 queue, actual native descendant/authority, controller/observer or complete case
 is qualified; the source-bound receipt records remaining limits explicitly.
+
+Core #237 adds selected host PO03/04/05/06 subsets through
+[frame-arrival evidence](../../testing/M2-catalog-role-frame-arrival.md): actual
+fragmented children, paused consumers, partial/unarmed/trailing rejection, held
+write commits and joined methods. Budget arithmetic uses explicitly synthetic
+boundary states where the admitted semantic shapes are tighter. No complete PO
+or native case is closed.
