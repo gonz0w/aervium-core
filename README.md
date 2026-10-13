@@ -385,3 +385,7 @@ entropy/cancellation/audit failure and session quota rejection. Real live and
 retained counts, empty results and positive lifecycle controls establish local
 non-allocation evidence alongside public SDK preservation. Product sources and
 report inventories stay unchanged; final candidate acceptance remains open.
+
+The [protected-role frame-arrival component](docs/testing/M2-catalog-role-frame-arrival.md)
+adds canonical validation and local command/receive ordering before accepted
+pipe delivery. Full native Owner/controller/observer qualification remains open.

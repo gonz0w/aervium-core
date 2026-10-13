@@ -1,0 +1,166 @@
+{
+  "date": "2026-10-12",
+  "status": "private-frame-arrival-host-subsets",
+  "base_merge": "450c1209a47589b8d043ef4d2a726c3fc9cb2de8",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/237",
+  "sources": {
+    "internal/catalogprocess/client.go": "4dc911caf914087b1f9f5b0ae125ff4fb06b1de35a596ae24984b8d5b3c6bd61",
+    "internal/catalogprocess/arrival_test.go": "b0c24f470d28fae3a82b388a06513ff15f5d40ca800c868aec47098f1a41fc63",
+    "internal/catalogworker/arrival.go": "d6d8da4235ecf68387e4fee6e55e4df8e5134928f7b1e6f3102c68ccd5e6a849",
+    "internal/catalogworker/arrival_test.go": "698375cfd7d68d26c22c9ac62eae61c9655ceb443cbd2c85bea47bfeb92dad97",
+    "docs/testing/M2-catalog-role-frame-arrival.md": "dd791d29b11e740a9c237a2ddc4f94a7dcc6e1c2a63556e7d2b67cca76c71d7a",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-process-owner-v1.md": "abea2b82b58c88203f000342cc09f062bfaae676756bc3bb0dd8bb0f81258b5b",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-process-owner-test-design-v1.md": "f49c622261e82dfd62062443ba441b7ae0d5195c35cf10dce2a8d13d5bf3baeb"
+  },
+  "protected_sources": {
+    "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
+    "internal/catalogroles/roles.go": "01cbc03463a72c58f9da8445f71d8153070df52cb7e079c784b4c2fb694a4432",
+    "internal/catalogroles/roles_test.go": "bd2609c8dbcdc5565695ee32943006b824c0be53bb493541e02daf8694020ae8",
+    "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
+    "docs/milestones/M2-bootstrap-control-plane/schema-source-inventory-v1.json": "3dc3fc8cf89d01876cbb688bd6e4e9fc52238e06e62299fb03b54b23490090d8",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/install.psql": "deb75765dfe14267a50518eb745460ea85c4f8bf54627a5489bc5e4d9d1c7c9e",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/verify.py": "a6e220732450471ec77d5415119fa66496a1a0f40199c7284f8a1b07a038aaa2",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-receipt-2026-10-12.json": "d57c9d503c5cabfa07bd3b762ef42e7a5b92b2c6d744f84ca6372077d9ce6334",
+    "docs/testing/M2-catalog-role-components-2026-10-12.json": "d03d57633e1ef654f2c83e0e68d8faf0a4464f3568d8dfdf3a5c27ebdc6f7eb9",
+    "docs/testing/M2-catalog-role-backend-review-2026-10-12.json": "feefccba3bd9541ce15e29d71089df2d588198f52fd90dc9fffdac71fe6888c5",
+    "internal/catalogroles/queries/r00.sql": "664267d043c0dd6476c076f0638b53b3cec4a60a01e623a99040bd0d46b8ccd9",
+    "internal/catalogroles/queries/r01.sql": "cf4895c86261eb71caf80427676568c2fc72cd31a9823d9aa76301ea5d54f432",
+    "internal/catalogroles/queries/r02.sql": "1c09840ed2b2ef26f7f354cbb77096f44dbf6610e1abe4f14a76ccbed65c779e",
+    "internal/catalogroles/queries/r03.sql": "4d9cdf4f89cf19b9d8530596dfdf4d3b3a79c06a33c95d1968ec140014435fa5",
+    "internal/catalogwire/wire.go": "7ea278fa36fabae9bc9ba922207bbbfa41db63af532747dd434ebf4de786b7e2",
+    "internal/catalogwire/transport.go": "4670588b129299b4ea442311c7a5e486440b4f53f920028d449d5d22d07e44d6",
+    "internal/catalogwire/wire_test.go": "045f48ff3292ad9b857c3309c55a5b63ce8419e213ba9b55565a350fafad6347",
+    "internal/catalogwire/transport_test.go": "aed247b1eda438d6013c32e112876b3364de9cd93749b4f4046ea17c5c58b17e",
+    "docs/testing/M2-catalog-role-wire-guards-2026-10-12.json": "8b30e748fed41b42e2052f1051ae2ffc130def3364b527f4422d3777ff9376b4",
+    "internal/catalogroles/query_text.go": "1faa931f51c6fa2fc6c1b49a965a45bdc405c1af502e3a70e66bf51cf043b51f",
+    "internal/catalogworker/frames.go": "8eb4dc5e6cdd8c47e5e0f6b838c7e6cb72e28b761bb6dbe270a500af2925abf2",
+    "internal/catalogworker/session.go": "a9ddb42396b9295edb047427aec1d5e4b8f7c9298052e595a76dda63a27d9f34",
+    "docs/testing/M2-catalog-role-worker-adapter-2026-10-12.json": "36dc70882a352fd0c576d2689273aec726dcf2c5a29a7ebfa70b0594830fe28d",
+    "tools/qualification/catalog-role-worker/cmd/catalog-role-worker/main.go": "bac7134080d5495fba8a4378df4e5a393bc5a7bf0687bc7d75c3886b0639e646",
+    "tools/qualification/catalog-role-worker/cmd/catalog-role-worker/main_test.go": "d9d0e81c5ef55964654ab53ae60827f9b3d92802323806dc470fa3afdf4d3c9e",
+    "tools/qualification/catalog-role-worker/go.mod": "2073362060159caf4b7d2e40028837f2ff62473982942bdc924f1310634531b7",
+    "tools/qualification/catalog-role-worker/go.sum": "6d004c33e563d56b43ea4ad3e531010ed74cf2ff446867cc51746fb403e847a3",
+    "tools/qualification/catalog-role-worker/internal/rolebackend/b00.sql": "cff3b79cf1815e86471b1cfd55cc7acb77d9540e84083efc4607038599f821a6",
+    "tools/qualification/catalog-role-worker/internal/rolebackend/worker.go": "31a850bf0798e94158394fcf941c1bb665514b0dc1cf37e7d43ac5c2c8e8a675",
+    "tools/qualification/catalog-role-worker/internal/rolebackend/worker_test.go": "7772615f9ec05c39f80a1be21c8d3531613effea7cba883979b1f7ba476b895b",
+    "tools/catalog-role-worker.py": "802cef944ee54002a1a782461f408d25e57a7c3259fa7a395b86a47e491789c4",
+    "tools/go-quality.sh": "17fd87033e74eea7204ba871f41a613cf4018061a39ffcdf434f4819bb2e6806",
+    "docs/testing/M2-catalog-role-pgx-worker-2026-10-12.json": "5c1aa7d16ef20048ad9de70a9cbabdd7a2299f978fe208509404fd4913b8ef7e",
+    "docs/testing/M2-catalog-role-pgx-worker.md": "de75d343881ba26b8df0a487be95ca366e6a8d589e0b3322d77d0d551cf601a1",
+    "docs/testing/M2-catalog-role-process-owner-review.md": "07ff646296eb38cb19b880c9d3d5095cc4386a3b6738bb63c3ad5d9302b8e12b",
+    "docs/testing/M2-catalog-role-process-owner-review-2026-10-12.json": "5fa3350c832593a815b6635d3751ed54bc2f0bab851385dd382ac451dc0d467e",
+    "internal/catalogprocess/client_test.go": "cc40d81c7233babd7c3bd9fe5857f2e7d9811a85c04c2a5863d061b3dc14f5d0",
+    "docs/testing/M2-catalog-role-client-supervisor.md": "1eba7777fc4efc2dc4ea448bbb09020e804d8f9d8bf8c5ae6b0a11e36e1c5b64",
+    "docs/testing/M2-catalog-role-client-supervisor-2026-10-12.json": "aa40d2e1296320c36ea73e20f55197e2374f59631a5d7377b12ea37c80e8950e"
+  },
+  "tools": {
+    "actionlint": {
+      "version": "1.7.11",
+      "binary_sha256": "346aeea519e83f28da729140c0e3c07d133e0a148f72de77ed3410c76287e2a1",
+      "artifact_sha256": "a21ba7366d8329e7223faee0ed69eb13da27fe8acabb356bb7eb0b7f1e1cb6d8"
+    },
+    "shellcheck": {
+      "version": "0.11.0",
+      "binary_sha256": "61c17246d69f012cd458ae82f244c46023dac75d1b69733ca1cc7d28fb270fd7",
+      "artifact_sha256": "339b930feb1ea764467013cc1f72d09cd6b869ebf1013296ba9055ab2ffbd26f"
+    },
+    "gitleaks": {
+      "version": "8.30.1",
+      "binary_sha256": "ba52fb1bfabbcde42f032afad3d6e0b19dff8ed105229a16e7caa338bbc0e84f",
+      "artifact_sha256": "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5"
+    }
+  },
+  "go": "1.27.2 darwin/arm64",
+  "go_archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+  "host_python": "3.14.7; #76 remains open; no VM reuse",
+  "native_catalog_baseline": null,
+  "component": "PASS",
+  "race": "PASS",
+  "vet": "PASS",
+  "staticcheck": "PASS",
+  "gosec": "PASS; no suppressions",
+  "new_behavioral_families": 10,
+  "new_helper_entry_functions": 1,
+  "prior_behavioral_families": "all nine lifecycle families plus existing worker suite retained and pass",
+  "streamed_artifact": {
+    "peers": [
+      "aervium_runtime",
+      "aervium_migrator"
+    ],
+    "bytes": 1005,
+    "sha256": "fb19ef76b9cd0d3ea43d0736bcdde7aa6de4db415d69483b418e6d36f100322d",
+    "producer": "independent standard JSON/schema test child",
+    "Finish_authority": "synthetic client scheduling only; no fixture/server/observer"
+  },
+  "limits": {
+    "observed_stdout_bytes_lifetime": 16384,
+    "accepted_staging_bytes": 16384,
+    "frame_scratch_bytes": 4096,
+    "frame_count": 32,
+    "reader_scratch_bytes": 512,
+    "exact_limit_terminal_probe_bytes": 1,
+    "stderr_storage_bytes": 0,
+    "budget_boundary_tests": "trusted synthetic internal state arithmetic; valid protocol shapes are tighter, no exact-size semantic stream claim",
+    "command_order": "0123C; reply allowance only after successful full-byte write; C writer close before returning",
+    "observation_scope": "serialized local receive/commit; no remote-write causality or native authority"
+  },
+  "coverage": "selected host PO03/04/05/06 subsets; no complete named or native case",
+  "registry_scope": "client resources only; active methods/watch joins; failed initiated attempt stays rooted with no production reset",
+  "fuzz_inventory": "unchanged seventeen Core/three Conformance; unchanged parser reused; no added target",
+  "log_hashes": {
+    "component-final-4.log": "b426614c0a842b573c1dea7e2cf8820113d99b74ca4784373b80915618d5cc0f",
+    "race-final-4.log": "9868edcfb36b958a4dae6b76b9dde62c1c8a4eb9f4954e07f4b57aed2587e839",
+    "vet-final-2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "staticcheck-final-2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gosec-final-2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "failed_and_historical_attempts": {
+    "startup_race": {
+      "log_sha256": "2b1839443d4926a0e3dcb330e4eb71179950033ccbf1792b58c87ef1bde0a638",
+      "reason": "existing nil-Start failure could expose EOF before launch recorded failure; read now waits startDone"
+    },
+    "gosec": {
+      "log_sha256": "169bf8382083f36241fd2c2b6ea5cf63a640a1b3ef365082c1b5614cac361f98",
+      "reason": "G115 int-to-byte command conversion replaced with fixed bounded byte table, no suppressions"
+    },
+    "staticcheck": {
+      "log_sha256": "cec2b7487b7126968f3a09ddaa3e1414d5bfd0622d3d1653a0e282517acd7cbf",
+      "reason": "SA2001 empty lock/unlock join barriers replaced with locks held through endpoint closure and final result; no suppression"
+    },
+    "foundation_early": {
+      "log_sha256": "1814bdc4b616c9ad64b58d3c4c5e97181293c441498f21420fb7131e89fc729f",
+      "reason": "receipt link not yet generated; checks stopped before lint/tests; repaired with source-bound receipt"
+    },
+    "earlier_sources": "draft sources not retained; initial logs are historical, not final-source evidence",
+    "earlier_passes": {
+      "component-attempt-2.log": "50f49cec2d6cc4086ee28fbeae68ff64bcf4172ac66f7cc234353e6f1df56ab2",
+      "race-attempt-1.log": "15abaef0a21c7d9e7d7430468e66d9a8e67495685ae2f7eea54cfd56dee9e33c",
+      "scheduling-repeat.log": "a054a42d3e4e3b3bde32e784a0a1950018dc601fcdb03ae5bdf146f1b196c081",
+      "component-final.log": "582db08704c52c9b7f92d3e1cfe0f80dde72e78ce16bde8fadd63ebc8cb48ef2",
+      "race-final.log": "96918915e320078decce0957fb14299046c7ca9d4fdaad570f8de0b3ced5daf5",
+      "component-final-2.log": "77394dedb128efa5f2169e5f10f2be6dce5615bb5b22e6ddb11dc510c626350d",
+      "race-final-2.log": "37fbd1376be19c29b4cf39bc8e3dd25165348367f9c8f7184746b43ea786f887",
+      "component-final-3.log": "0bae337f8198d58fd4d8910d4d3b1a4dce07e60fa4eae462993f5c7ba362eb50",
+      "race-final-3.log": "07477e06859d3f1ad78f02cd4ac228f2f1ff418726a788693c60b8683662cf40"
+    }
+  },
+  "remaining": [
+    "full concrete Owner/fixture lease, source-peer/controller bridge and supervisor wall-deadline teardown",
+    "actual pgx subprocess/native installed custody",
+    "privileged worker backend/observer absence and OS PID linkage/accounting",
+    "separately reviewed inherited builder upkeep before VM reuse",
+    "two fresh native installs/full PO/BK/RS/C/M/resource/teardown",
+    "catalog/runtime/startup/public/operator/release qualification"
+  ],
+  "deferred": [
+    "AWS comparison",
+    "dedicated native AMD64 measured performance"
+  ],
+  "foundation": {
+    "result": "PASS",
+    "commands": "make check lint test secrets",
+    "tooling_tests": 68,
+    "log_sha256": "0a6474bd341a42c0aa1202ba2d582f0a5fd94f405d5aa4915d9a657d5c5a7604",
+    "checker_binary_and_artifact_pins_verified": true
+  }
+}

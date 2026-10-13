@@ -511,3 +511,12 @@ children/file pipes and independent bounded streams. Client joins are distinct
 from the complete Owner.Finish/fixture/server/observer predicate. Raw lifetime
 staging has no frame-arrival/grammar/count authority; full PO/native and all
 broader acceptance gates remain open. No new fuzz target changes the inventory.
+
+## Disposable role frame-arrival component
+
+[Host frame-arrival evidence](../../testing/M2-catalog-role-frame-arrival.md),
+Core #237/#110, adds selected PO03/04/05/06 subsets: canonical validation before
+accepted staging, fragment/prefetch budgets, local observed receive/command commit
+order and joined active methods. Full Owner.Finish, fixture/controller/observer,
+native/resource and complete PO/BK/RS/C/M qualification remain open. No inventory
+extension is claimed.

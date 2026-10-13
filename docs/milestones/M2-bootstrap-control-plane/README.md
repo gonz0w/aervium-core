@@ -278,3 +278,7 @@ under [Core #235](https://github.com/gonz0w/aervium-core/issues/235), supplies r
 host-child/file-pipe/Wait/cancellation/held-root subsets after PR #234 design
 admission. Frame-arrival delivery, full native Owner/controller/observer and
 catalog/startup acceptance remain open.
+
+The [frame-arrival component](../../testing/M2-catalog-role-frame-arrival.md),
+Core #237/#110, validates canonical observed output before accepted staging.
+Native source/peer/fixture/server/observer and runtime gates remain open.
