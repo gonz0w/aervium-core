@@ -11,7 +11,9 @@ Instructions for coding agents and automated contributors.
 7. Add tests with behavior changes; bug fixes require regression tests where possible.
 8. Run repository checks before proposing completion.
 9. Update documentation and compatibility matrices in the same change when behavior changes.
-10. Keep changes small and coherent; do not perform unrelated cleanup.
+10. Deliver a coherent capability or integration outcome per PR. Group related
+    approved components, integration/fault tests, documentation and evidence; keep
+    unrelated cleanup separate.
 11. Never commit secrets, credentials, private keys, generated cloud tokens, or captured customer data.
 12. Treat research notes as evidence, not architecture, until adopted by an ADR/EDD.
 
@@ -29,6 +31,16 @@ Read [the GitHub workflow](docs/engineering/github-workflow.md) and
 PRs and unblocked Ready issues before creating work. Reuse trackers, respect native
 parent/blocker edges, and read approved requirement/design contracts before product
 implementation. Research must remain bounded until adopted by reviewed design.
+
+Plan the complete review batch before editing. One PR may address several bounded
+issues under the same acceptance gate. Continue through related implementation
+and integration work within the approved scope; a completed component alone is
+not the default stopping point. Split at repository boundaries, required design
+admission, independently risky migrations/security changes, or an actual blocker.
+Keep each issue's criteria and evidence distinct and synchronize every linked
+issue manually. Carry routine guidance/status documentation with delivery work.
+Use focused checks during iteration and required checks on the final candidate;
+preserve conservative CI selection and release/native acceptance gates.
 
 Manually synchronize one workflow status label, priority, milestone and Project
 Status/Phase/Priority on pickup, PR opening, validation and closure. Use fully

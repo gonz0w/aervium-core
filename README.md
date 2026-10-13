@@ -389,3 +389,9 @@ report inventories stay unchanged; final candidate acceptance remains open.
 The [protected-role frame-arrival component](docs/testing/M2-catalog-role-frame-arrival.md)
 adds canonical validation and local command/receive ordering before accepted
 pipe delivery. Full native Owner/controller/observer qualification remains open.
+
+The proposed [combined protected-role fixture control](docs/milestones/M2-bootstrap-control-plane/catalog-role-fixture-control-v1.md)
+and [FC01–FC14 Test Design](docs/milestones/M2-bootstrap-control-plane/catalog-role-fixture-control-test-design-v1.md),
+under [Core #239](https://github.com/gonz0w/aervium-core/issues/239), refine the missing
+authenticated controller bridge, full Owner/fixture lease, observer and supervisor
+in one review batch. No implementation or native qualification is supplied.

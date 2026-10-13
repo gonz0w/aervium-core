@@ -520,3 +520,12 @@ accepted staging, fragment/prefetch budgets, local observed receive/command comm
 order and joined active methods. Full Owner.Finish, fixture/controller/observer,
 native/resource and complete PO/BK/RS/C/M qualification remain open. No inventory
 extension is claimed.
+
+## Combined protected-role fixture-control proposal
+
+[FC01–FC14](catalog-role-fixture-control-test-design-v1.md), Core #239/#110, refine
+M2-STATE-002/M2-UPGRADE-002/M2-OPS-002/M2-BUDGET-001 through the proposed
+[bridge/Owner/observer/supervisor composition](catalog-role-fixture-control-v1.md).
+All cases remain planned, with separate host and native lanes mapped to PO/BK/RS.
+[Primary source review](../../testing/M2-catalog-role-fixture-control-review.md)
+adds no executed syscall/process/server/native case or release authority.

@@ -111,6 +111,29 @@ before editing. Verify blockers are actually complete; update In progress when
 work starts. If delivery is blocked, independent bounded research may proceed.
 Do not begin product implementation merely because a milestone/issue exists.
 
+### Coherent delivery batches
+
+Choose a complete capability or integration outcome as the PR boundary. Keep
+related approved components, normal/fault integration coverage, documentation and
+candidate evidence in one review batch. Several bounded issues may share a PR;
+one issue per outcome does not require one PR per issue. Preserve each issue's
+acceptance, dependencies and evidence, and synchronize every linked issue.
+
+At pickup, inspect the remaining approved work under the coordinating gate and
+state the combined deliverable before editing. Continue through related work
+within that scope instead of stopping at each component. Split when repositories
+differ, required design admission must precede implementation, an independently
+risky migration/security boundary warrants separate review, or a real blocker
+prevents the remaining outcome. Document the reason for any smaller delivery.
+Native/integration/performance/release gates retain their full criteria even when
+several components merge together. Routine process/status documentation travels
+with the relevant delivery PR.
+
+Use focused verification while iterating and run required checks against the
+final review candidate. Batch full qualification at meaningful integration or
+milestone checkpoints where the existing selector permits; preserve conservative
+selection and rerun when changed sources, failures or new risk require it.
+
 Use short-lived branches, Conventional Commit summaries and `git commit -S -s`.
 All contributor commits and canonical squash history retain verified signatures
 and DCO trailers; the final maintainer author's sign-off also belongs in the

@@ -556,3 +556,10 @@ is tracked by [Core #237](https://github.com/gonz0w/aervium-core/issues/237) und
 Merged Core PR #236 supplies client supervision. Receive/commit evidence is local;
 full native Owner/controller/observer admission remains separate. GitHub owns live
 status and dependencies.
+
+The proposed [combined protected-role fixture-control boundary](M2-bootstrap-control-plane/catalog-role-fixture-control-v1.md)
+and [FC01–FC14 Test Design](M2-bootstrap-control-plane/catalog-role-fixture-control-test-design-v1.md)
+are tracked by [Core #239](https://github.com/gonz0w/aervium-core/issues/239) under #110.
+Merged Core PR #238 supplies validated local arrival order; concrete controller/
+Owner/observer/supervisor and native acceptance still require reviewed implementation.
+GitHub owns live status, priority and dependencies.
