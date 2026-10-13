@@ -481,3 +481,14 @@ cleanup, native resource/peer or full BK/RS/C/M/startup acceptance is qualified.
 and cleanup subsets through the existing role collector. The supplied owner is a
 trusted unimplemented seam; actual worker/pgx/configuration/setup/process/pipe/
 observer/native and full BK/RS/C/M/startup qualification remain separate.
+
+## Disposable role isolated pgx worker
+
+[Source-bound synthetic driver evidence](../../testing/M2-catalog-role-pgx-worker.md),
+Core #231/#110, adds selected BK01/02/03/04/05/06/07/08/10 observations through the
+real admitted driver, independent PostgreSQL encoders and merged live Session/
+collector seam. Private configuration, exact timeout/setup/B00/R probes, bounded
+raw conversion, one-shot dialing and driver cleanup are exercised. The effective
+isolated graph, license notices, source/binary scans and cross-builds are bound
+to this candidate. Actual process/controller/observer cleanup, native peers and
+resource/complete BK/RS/C/M qualification remain mandatory; no release gate closes.

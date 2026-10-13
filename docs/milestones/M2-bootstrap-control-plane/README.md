@@ -258,3 +258,10 @@ under [Core #229](https://github.com/gonz0w/aervium-core/issues/229), composes t
 existing role collector with bounded private messages and terminal owned-stream
 semantics. Synthetic owner confirmation supplies no actual process/server/observer
 proof; pgx worker/controller/native and full catalog/startup acceptance remain open.
+
+The [isolated protected-role pgx worker](../../testing/M2-catalog-role-pgx-worker.md),
+under [Core #231](https://github.com/gonz0w/aervium-core/issues/231), composes the
+admitted driver, wire guards, exact snapshot/probes and bounded messages through
+synthetic live adapter/collector exchanges. Its isolated effective graph/licenses
+and scans are reconciled; actual controller/observer/native and full catalog/
+startup acceptance remain open. Native entry still requires builder upkeep/#76.

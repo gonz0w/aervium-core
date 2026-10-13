@@ -137,6 +137,11 @@ composes bounded canonical messages with the role collector against independent
 synthetic owners. Actual pgx worker/process/controller/server cleanup and native
 qualification remain open.
 
+The [isolated protected-role pgx worker](docs/testing/M2-catalog-role-pgx-worker.md)
+adds synthetic real-driver setup/snapshot/probe and live adapter/collector evidence
+with reconciled isolated dependencies. Actual controller/observer/native and full
+catalog/startup acceptance remain open.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

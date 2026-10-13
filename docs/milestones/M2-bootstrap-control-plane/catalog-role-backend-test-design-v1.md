@@ -57,3 +57,13 @@ Core #229, adds synthetic message-consumption/command, context/callback and
 held-cleanup subsets of BK05/06/08/10 through the existing role mapper. No actual
 process/driver/observer owner is supplied; full BK and native qualifications
 remain planned. Historical wire/source receipts retain their exact scopes.
+
+The [isolated pgx worker evidence](../../testing/M2-catalog-role-pgx-worker.md),
+Core #231, supplies selected synthetic BK01/02/03/04/05/06/07/08/10 observations:
+real admitted driver, independent protocol bytes, exact setup and B00/R queries,
+fragmentation, live Session/collector integration, environment/dial rejection,
+deadlines and sticky raw-close failures. Private launch/command-EOF refinement is
+specified in the backend contract. Native syscall/HBA/peer/resource measurements,
+actual worker-process/Owner/observer custody and complete named cases remain open.
+The four-runtime/fifteen-selected effective graph and scans are candidate-specific;
+earlier admission/review graph evidence remains historical.
