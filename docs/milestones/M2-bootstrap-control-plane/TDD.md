@@ -473,3 +473,11 @@ complete catalog baseline or BK/RS native pass is introduced.
 #227/#110, adds selected synthetic BK03/04/06/08 pre-decode/transport subsets under
 PR #226 admission. No SQL, pgx worker, parent adapter, observer, process/server
 cleanup, native resource/peer or full BK/RS/C/M/startup acceptance is qualified.
+
+## Disposable role private worker adapter
+
+[Isolated adapter evidence](../../testing/M2-catalog-role-worker-adapter.md), Core
+#229/#110, adds selected synthetic BK05/06/08/10 message, command, shared-deadline
+and cleanup subsets through the existing role collector. The supplied owner is a
+trusted unimplemented seam; actual worker/pgx/configuration/setup/process/pipe/
+observer/native and full BK/RS/C/M/startup qualification remain separate.

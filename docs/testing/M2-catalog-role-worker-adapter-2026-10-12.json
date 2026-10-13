@@ -1,0 +1,149 @@
+{
+  "date": "2026-10-12",
+  "status": "isolated-portable-private-worker-adapter",
+  "base_merge": "b10224170c3a8c943c5ee3032e866e026861c523",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/229",
+  "sources": {
+    "internal/catalogworker/frames.go": "8eb4dc5e6cdd8c47e5e0f6b838c7e6cb72e28b761bb6dbe270a500af2925abf2",
+    "internal/catalogworker/session.go": "a9ddb42396b9295edb047427aec1d5e4b8f7c9298052e595a76dda63a27d9f34",
+    "internal/catalogworker/session_test.go": "6d0fa5bd3f2edfcb7e5976bdfe0b487ef9ccb7aeae1b819711012b84f56acf19",
+    "internal/catalogroles/query_text.go": "1faa931f51c6fa2fc6c1b49a965a45bdc405c1af502e3a70e66bf51cf043b51f",
+    "tools/go-quality.sh": "b66f2ff5f2e231d5da781723c7114e5bd60594b42c712fbcccf0ba110ecdd97f",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-v1.md": "986616867b1ab1fef2f05df1ceaaa071085cbf64ac63b43fcb8866ff5f13b78c",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-test-design-v1.md": "efe79df2d11a55bac77d4e309cf9fbad8c722dc10441356b7bfb281b9cb8a9b1",
+    "docs/testing/M2-catalog-role-worker-adapter.md": "d9365d9e839e5e6dba3e7c95ef8f1e55dc38c3c2d835069412ded553fbe9e764"
+  },
+  "protected_sources": {
+    "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
+    "internal/catalogroles/roles.go": "01cbc03463a72c58f9da8445f71d8153070df52cb7e079c784b4c2fb694a4432",
+    "internal/catalogroles/roles_test.go": "bd2609c8dbcdc5565695ee32943006b824c0be53bb493541e02daf8694020ae8",
+    "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
+    "docs/milestones/M2-bootstrap-control-plane/schema-source-inventory-v1.json": "3dc3fc8cf89d01876cbb688bd6e4e9fc52238e06e62299fb03b54b23490090d8",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/install.psql": "deb75765dfe14267a50518eb745460ea85c4f8bf54627a5489bc5e4d9d1c7c9e",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/verify.py": "a6e220732450471ec77d5415119fa66496a1a0f40199c7284f8a1b07a038aaa2",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-receipt-2026-10-12.json": "d57c9d503c5cabfa07bd3b762ef42e7a5b92b2c6d744f84ca6372077d9ce6334",
+    "docs/testing/M2-catalog-role-components-2026-10-12.json": "d03d57633e1ef654f2c83e0e68d8faf0a4464f3568d8dfdf3a5c27ebdc6f7eb9",
+    "docs/testing/M2-catalog-role-backend-review-2026-10-12.json": "feefccba3bd9541ce15e29d71089df2d588198f52fd90dc9fffdac71fe6888c5",
+    "internal/catalogroles/queries/r00.sql": "664267d043c0dd6476c076f0638b53b3cec4a60a01e623a99040bd0d46b8ccd9",
+    "internal/catalogroles/queries/r01.sql": "cf4895c86261eb71caf80427676568c2fc72cd31a9823d9aa76301ea5d54f432",
+    "internal/catalogroles/queries/r02.sql": "1c09840ed2b2ef26f7f354cbb77096f44dbf6610e1abe4f14a76ccbed65c779e",
+    "internal/catalogroles/queries/r03.sql": "4d9cdf4f89cf19b9d8530596dfdf4d3b3a79c06a33c95d1968ec140014435fa5",
+    "internal/catalogwire/wire.go": "7ea278fa36fabae9bc9ba922207bbbfa41db63af532747dd434ebf4de786b7e2",
+    "internal/catalogwire/transport.go": "4670588b129299b4ea442311c7a5e486440b4f53f920028d449d5d22d07e44d6",
+    "internal/catalogwire/wire_test.go": "045f48ff3292ad9b857c3309c55a5b63ce8419e213ba9b55565a350fafad6347",
+    "internal/catalogwire/transport_test.go": "aed247b1eda438d6013c32e112876b3364de9cd93749b4f4046ea17c5c58b17e",
+    "docs/testing/M2-catalog-role-wire-guards-2026-10-12.json": "8b30e748fed41b42e2052f1051ae2ffc130def3364b527f4422d3777ff9376b4"
+  },
+  "native_catalog_baseline": null,
+  "tools": {
+    "actionlint": {
+      "binary_sha256": "346aeea519e83f28da729140c0e3c07d133e0a148f72de77ed3410c76287e2a1",
+      "artifact_sha256": "a21ba7366d8329e7223faee0ed69eb13da27fe8acabb356bb7eb0b7f1e1cb6d8",
+      "version": "1.7.11"
+    },
+    "shellcheck": {
+      "binary_sha256": "61c17246d69f012cd458ae82f244c46023dac75d1b69733ca1cc7d28fb270fd7",
+      "artifact_sha256": "339b930feb1ea764467013cc1f72d09cd6b869ebf1013296ba9055ab2ffbd26f",
+      "version": "0.11.0"
+    },
+    "gitleaks": {
+      "binary_sha256": "ba52fb1bfabbcde42f032afad3d6e0b19dff8ed105229a16e7caa338bbc0e84f",
+      "artifact_sha256": "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5",
+      "version": "8.30.1"
+    }
+  },
+  "go": "1.27.2 darwin/arm64",
+  "go_archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+  "host_controller_python": "3.14.7; existing #76 advisory remains open; no VM reuse",
+  "limits": {
+    "frame_bytes": 4096,
+    "stdout_bytes": 16384,
+    "frames": 32,
+    "depth": 3,
+    "nodes": 64,
+    "container": 11,
+    "string_bytes": 28,
+    "query_row_caps": [
+      2,
+      5,
+      1,
+      1
+    ],
+    "attempt_seconds": 5,
+    "command_bytes": "0123C"
+  },
+  "artifact": {
+    "peers": [
+      "aervium_runtime",
+      "aervium_migrator"
+    ],
+    "bytes": 1005,
+    "sha256": "fb19ef76b9cd0d3ea43d0736bcdde7aa6de4db415d69483b418e6d36f100322d"
+  },
+  "portable_regression_families": 10,
+  "component": "PASS",
+  "race": "PASS",
+  "vet": "PASS",
+  "staticcheck": "PASS",
+  "gosec": "PASS",
+  "fuzz": {
+    "target": "FuzzPrivateFrames",
+    "requested_seconds": 30,
+    "elapsed_seconds": 31.156,
+    "workers": 4,
+    "executions": 55706,
+    "result": "PASS",
+    "tracked_seeds": 4,
+    "baseline_inputs": 157,
+    "cache_provenance": "reused generated inputs from earlier successful focused run of this newly added target; not an empty-cache release run",
+    "generated_entries_after": 176,
+    "generated_inventory_sha256": "7c3a13ac29008993e3d6f6c7b8f5b3d9ce3c6a75030d1b061fd8f298838b34ef",
+    "failure_corpus": false,
+    "independent_oracle": "standard JSON decode/re-encode and exact keys/phase"
+  },
+  "log_hashes": {
+    "component.log": "1a337c7b875a50f2d5a2c7132f834fdbe99b209481e45d1df36ba171c88b385b",
+    "race.log": "94c7ec870ec43d580eaf2577f957823443b4149ea433fa3ad7d091ba3824453c",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "staticcheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gosec.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fuzz.log": "0094f31f0a16e98f0445d563b961f8bbadce77b2ff6ddd910cc6e2e2f75a0c6e"
+  },
+  "failed_and_historical_attempts": {
+    "analysis_attempt_1": {
+      "component_and_race": "PASS",
+      "vet": "lostcancel in test cancellation paths",
+      "staticcheck": "SA4000 repeated Close expressions in test condition",
+      "gosec": "G115 guarded int-to-byte command conversion",
+      "resolution": "explicit cancellations, separately captured close results, fixed byte command table; no suppressions"
+    },
+    "earlier_fuzz_candidate": {
+      "executions": 1550842,
+      "elapsed_seconds": 31.146,
+      "result": "PASS",
+      "scope": "before final callback/blocked-I/O regression amendments; not final-source evidence"
+    }
+  },
+  "foundation": {
+    "result": "PASS",
+    "commands": "make check lint test secrets",
+    "tooling_tests": 68,
+    "log_sha256": "9effb7a1f2a5ffb3f1efe8585bd25cc34f1629dfb3aece2f6f23487f95a8ec61",
+    "checker_binary_and_artifact_pins_verified": true
+  },
+  "coverage": "selected synthetic BK05/06/08/10 only; no actual owner/process/server/observer",
+  "remaining": [
+    "actual pgx worker and explicit config",
+    "setup/B00/snapshot",
+    "effective module/license/advisory reconciliation",
+    "process/controller owner and arrival/pipe/Wait/stderr faults",
+    "real server and observer cleanup",
+    "separate inherited builder upkeep before VM reuse",
+    "two fresh native installs and full BK/RS/C/M",
+    "full catalog and runtime/startup/operator/public/release gates"
+  ],
+  "deferred": [
+    "AWS comparison",
+    "dedicated native AMD64 measured performance"
+  ]
+}

@@ -132,6 +132,11 @@ The [isolated protocol/transport guards](docs/testing/M2-catalog-role-wire-guard
 add pre-decode bounds and synthetic cancellation/close evidence under the admitted
 backend design. Driver/worker/controller and native qualification remain open.
 
+The [isolated private worker Session adapter](docs/testing/M2-catalog-role-worker-adapter.md)
+composes bounded canonical messages with the role collector against independent
+synthetic owners. Actual pgx worker/process/controller/server cleanup and native
+qualification remain open.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 
@@ -186,7 +191,7 @@ The process prints endpoint metadata and an owner-only temporary bundle path.
 that path. The [support matrix](docs/compatibility/M1-identity-probe.md) records
 current evidence and limitations.
 
-The [release fuzz inventory](docs/testing/release-fuzz.md) maps sixteen Core targets
+The [release fuzz inventory](docs/testing/release-fuzz.md) maps seventeen Core targets
 and three Conformance targets to the approved test plan, including the merged
 Query success-envelope validator in Conformance PR #31. The nine then-declared
 targets passed [recorded ten-minute checkpoint runs](docs/testing/M1-release-fuzz-evidence-2026-10-03.md),

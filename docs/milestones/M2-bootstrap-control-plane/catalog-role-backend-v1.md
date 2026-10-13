@@ -299,3 +299,10 @@ The earlier int8-only metadata assumption is corrected; SQL and role semantics
 remain unchanged. Strict int4 wire conversion can map to the existing semantic
 int64 after range/canonical validation. Prior review receipts remain historical.
 Worker/driver/parent/controller integration and all native qualification remain open.
+
+The [isolated parent Session/Rows adapter](../../testing/M2-catalog-role-worker-adapter.md),
+under [Core #229](https://github.com/gonz0w/aervium-core/issues/229), implements
+bounded private frame consumption, fixed query commands and terminal copied-handle
+semantics against a supplied trusted owner. That owner is not implemented; its
+synthetic confirmation cannot qualify actual process/driver/server/observer
+cleanup, prepared snapshot, peer/source custody or complete BK/native gates.
