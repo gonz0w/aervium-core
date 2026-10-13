@@ -252,3 +252,9 @@ under [Core #227](https://github.com/gonz0w/aervium-core/issues/227), implement
 bounded fixed response framing, metadata/scalar checks and socket lifetime caps
 under the backend design admitted by PR #226. Synthetic faults/race/fuzz results
 retain their scope; worker/driver/controller/native and full startup gates stay open.
+
+The [isolated private worker adapter](../../testing/M2-catalog-role-worker-adapter.md),
+under [Core #229](https://github.com/gonz0w/aervium-core/issues/229), composes the
+existing role collector with bounded private messages and terminal owned-stream
+semantics. Synthetic owner confirmation supplies no actual process/server/observer
+proof; pgx worker/controller/native and full catalog/startup acceptance remain open.

@@ -4,7 +4,7 @@ set -eu
 sh tools/go-checks.sh
 sh tools/go.sh test ./... -count=1
 sh tools/go.sh test -race ./... -count=1
-for task_fuzz in 'internal/policy FuzzPolicy' 'internal/policy FuzzTrust' 'internal/policy FuzzResourceARN' 'internal/identity FuzzMarker' 'internal/sigv4 FuzzAuthorization' 'internal/sigv4 FuzzCanonicalQuery' 'internal/queryapi FuzzQueryDecode' 'internal/queryapi FuzzXMLResponses' 'internal/secretformat FuzzKeyRing' 'internal/secretformat FuzzEnvelope' 'internal/secretformat FuzzTypedPayload' 'internal/durableconfig FuzzConfig' 'internal/localidentity FuzzInventory' 'internal/localidentity FuzzObservations' 'internal/catalogbytes FuzzCanonicalBytes' 'internal/catalogwire FuzzResponseFrames'; do
+for task_fuzz in 'internal/policy FuzzPolicy' 'internal/policy FuzzTrust' 'internal/policy FuzzResourceARN' 'internal/identity FuzzMarker' 'internal/sigv4 FuzzAuthorization' 'internal/sigv4 FuzzCanonicalQuery' 'internal/queryapi FuzzQueryDecode' 'internal/queryapi FuzzXMLResponses' 'internal/secretformat FuzzKeyRing' 'internal/secretformat FuzzEnvelope' 'internal/secretformat FuzzTypedPayload' 'internal/durableconfig FuzzConfig' 'internal/localidentity FuzzInventory' 'internal/localidentity FuzzObservations' 'internal/catalogbytes FuzzCanonicalBytes' 'internal/catalogwire FuzzResponseFrames' 'internal/catalogworker FuzzPrivateFrames'; do
     sh tools/go.sh test "./${task_fuzz%% *}" -run '^$' -fuzz "^${task_fuzz#* }$" -fuzztime=30s -parallel=4
 done
 for task_target in 'freebsd amd64' 'freebsd arm64' 'openbsd amd64'; do

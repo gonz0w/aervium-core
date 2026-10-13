@@ -51,3 +51,9 @@ The design issue can close only after foundation checks and maintainer admission
 Implementation, native qualification and builder upkeep are later bounded work;
 #108/#109/#111/#112/#119 and broader #110/#105 remain open. AWS and dedicated
 AMD64 measured performance remain deferred. No paid automation or tracking service.
+
+The [isolated private adapter](../../testing/M2-catalog-role-worker-adapter.md),
+Core #229, adds synthetic message-consumption/command, context/callback and
+held-cleanup subsets of BK05/06/08/10 through the existing role mapper. No actual
+process/driver/observer owner is supplied; full BK and native qualifications
+remain planned. Historical wire/source receipts retain their exact scopes.

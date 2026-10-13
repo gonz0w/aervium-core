@@ -524,3 +524,9 @@ are tracked by [Core #227](https://github.com/gonz0w/aervium-core/issues/227) un
 Backend design was admitted in PR #226; portable protocol/net.Conn evidence does
 not provide a runnable/native backend or startup authority. GitHub retains live
 status and dependencies; full worker/controller/native work remains separate.
+
+The [isolated private protected-role worker adapter](../testing/M2-catalog-role-worker-adapter.md)
+is tracked by [Core #229](https://github.com/gonz0w/aervium-core/issues/229) under #110.
+Merged PR #228 supplies wire/transport guards; adapter evidence covers synthetic
+framed streams through the role collector. GitHub retains live status/dependencies;
+actual pgx/process/controller/server/observer/native admission remains separate.
