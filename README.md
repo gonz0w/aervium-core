@@ -390,8 +390,17 @@ The [protected-role frame-arrival component](docs/testing/M2-catalog-role-frame-
 adds canonical validation and local command/receive ordering before accepted
 pipe delivery. Full native Owner/controller/observer qualification remains open.
 
-The proposed [combined protected-role fixture control](docs/milestones/M2-bootstrap-control-plane/catalog-role-fixture-control-v1.md)
+The admitted [combined protected-role fixture control](docs/milestones/M2-bootstrap-control-plane/catalog-role-fixture-control-v1.md)
 and [FC01–FC14 Test Design](docs/milestones/M2-bootstrap-control-plane/catalog-role-fixture-control-test-design-v1.md),
 under [Core #239](https://github.com/gonz0w/aervium-core/issues/239), refine the missing
 authenticated controller bridge, full Owner/fixture lease, observer and supervisor
-in one review batch. No implementation or native qualification is supplied.
+in one review batch. Design/source review supplies no implementation or native qualification; the subsequent host batch is linked below.
+
+The combined fixture-control design was admitted through [Core PR #240](https://github.com/gonz0w/aervium-core/pull/240),
+merge `f099fb17fc8593c31f31e52a6e381c5e0ab5d7cb`.
+[Host fixture and isolated observer driver evidence](docs/testing/M2-catalog-role-fixture-integration.md)
+is tracked by [Core #241](https://github.com/gonz0w/aervium-core/issues/241) under #110.
+The batch composes both peers, bounded permits, real process joins and independent
+teardown with synthetic source/kernel/server/VM authority. No new installed native
+executable or native baseline is admitted; complete native/resource/runtime and
+release gates remain open. GitHub owns live status, priority and dependencies.

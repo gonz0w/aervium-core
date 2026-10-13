@@ -160,3 +160,22 @@ func TestArrivalBudgetsAndRedaction(t *testing.T) {
 		}
 	}
 }
+
+func TestArrivalReadyMetadataCannotSurviveFailure(t *testing.T) {
+	a := &Arrival{}
+	if pid, e := a.ReadyPID(); pid != 0 || e == nil {
+		t.Fatal("metadata before validated ready")
+	}
+	if _, e := a.Observe([]byte("{\"backend_pid\":4321,\"kind\":\"ready\"}\n")); e != nil {
+		t.Fatal(e)
+	}
+	if pid, e := a.ReadyPID(); pid != 4321 || e != nil {
+		t.Fatal("missing detached ready metadata")
+	}
+	if _, e := a.Observe([]byte("{")); e == nil {
+		t.Fatal("unarmed byte")
+	}
+	if pid, e := a.ReadyPID(); pid != 0 || e == nil {
+		t.Fatal("failed observation retained usable metadata")
+	}
+}

@@ -13,6 +13,7 @@ import "github.com/gonz0w/aervium-core/internal/catalogroles"
 type Arrival struct {
 	line                             [FrameBytes]byte
 	used, bytes, frames, query, rows int
+	pid                              int64
 	phase                            arrivalPhase
 	failed, eof                      bool
 }
@@ -90,6 +91,7 @@ func (a *Arrival) Observe(data []byte) ([]byte, error) {
 			if f.kind != "ready" {
 				return nil, a.reject()
 			}
+			a.pid = f.pid
 			a.phase = arrivalIdle
 		case arrivalColumns:
 			if f.kind != "columns" {
@@ -135,3 +137,14 @@ func (a *Arrival) Complete() bool { return !a.failed && a.eof && a.phase == arri
 // Remaining includes incomplete observed frames, so the pipe reader uses only a
 // one-byte terminal EOF/overflow probe at the exact lifetime byte ceiling.
 func (a *Arrival) Remaining() int { return OutputBytes - a.bytes }
+
+// ReadyPID returns detached validated worker metadata, not process/server/native
+// authority. The concrete owner must separately bind source, kernel and fixture
+// custody; caller-supplied Finish arguments cannot set or replace this record.
+// Serialize with Observe under the owner's state lock. Failure suppresses it.
+func (a *Arrival) ReadyPID() (int64, error) {
+	if a.failed || a.pid <= 0 {
+		return 0, catalogroles.ErrObservation
+	}
+	return a.pid, nil
+}

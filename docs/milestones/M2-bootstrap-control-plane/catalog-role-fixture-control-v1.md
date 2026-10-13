@@ -1,8 +1,11 @@
-# M2 protected-role fixture control — v1 proposal
+# M2 protected-role fixture control — v1
 
-Status: Proposed; pending maintainer admission under
+Status: Admitted by maintainer merge of [Core PR #240](https://github.com/gonz0w/aervium-core/pull/240),
+2026-10-13, revision `f099fb17fc8593c31f31e52a6e381c5e0ab5d7cb`, under
 [Core #239](https://github.com/gonz0w/aervium-core/issues/239), parent
 [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).
+[Host implementation evidence](../../testing/M2-catalog-role-fixture-integration.md)
+under Core #241 remains separate from native executable/profile admission.
 Requirements: M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
 Authority: approved [PRD](PRD.md), [EDD](EDD.md), [TDD](TDD.md), admitted
 [process owner](catalog-role-process-owner-v1.md),
