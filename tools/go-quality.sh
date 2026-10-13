@@ -11,3 +11,4 @@ for task_target in 'freebsd amd64' 'freebsd arm64' 'openbsd amd64'; do
     GOOS="${task_target%% *}" GOARCH="${task_target#* }" CGO_ENABLED=0 sh tools/go.sh build ./...
 done
 make go-build
+.tools/venv/bin/python3 tools/catalog-role-worker.py

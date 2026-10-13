@@ -530,3 +530,10 @@ is tracked by [Core #229](https://github.com/gonz0w/aervium-core/issues/229) und
 Merged PR #228 supplies wire/transport guards; adapter evidence covers synthetic
 framed streams through the role collector. GitHub retains live status/dependencies;
 actual pgx/process/controller/server/observer/native admission remains separate.
+
+The [isolated protected-role pgx worker](../testing/M2-catalog-role-pgx-worker.md)
+is tracked by [Core #231](https://github.com/gonz0w/aervium-core/issues/231) under #110.
+Merged PR #230 supplies the parent Session adapter. Independent synthetic driver
+exchange and live adapter/collector evidence do not provide native peer/snapshot/
+process/server/observer or startup authority. GitHub owns status/dependencies;
+controller/observer, inherited builder upkeep and native admission remain separate.

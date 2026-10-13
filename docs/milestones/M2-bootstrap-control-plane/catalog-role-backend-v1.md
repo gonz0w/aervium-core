@@ -306,3 +306,22 @@ bounded private frame consumption, fixed query commands and terminal copied-hand
 semantics against a supplied trusted owner. That owner is not implemented; its
 synthetic confirmation cannot qualify actual process/driver/server/observer
 cleanup, prepared snapshot, peer/source custody or complete BK/native gates.
+
+## Private worker implementation refinement
+
+The [isolated pgx worker](../../testing/M2-catalog-role-pgx-worker.md), under
+[Core #231](https://github.com/gonz0w/aervium-core/issues/231), composes the admitted
+driver with wire guards and exact setup/B00/R00–R03 in synthetic exchanges. Its
+private launch metadata is exactly the fixed peer plus minimal decimal original
+absolute deadline (Unix nanoseconds); it accepts no DSN, SQL or operator options.
+FIFO stdin/stdout are nonblocking and bound to that deadline before parser/dial.
+The trusted parent must keep its original monotonic timer authoritative across
+launch, termination and join; serialized wall time cannot replace it.
+
+Normal Owner.Write(C) writes the single C byte and closes its command pipe. The
+worker requires EOF immediately after C before rollback/close; extra command bytes
+or delayed EOF fail under the same original deadline. This refines the private
+owner contract without changing the Session API or permitting dynamic commands.
+A worker closed marker still proves only its driver boundary. The controller,
+actual Wait/pipe/stderr custody and server/observer absence are later bounded work;
+full BK/native qualification and inherited builder upkeep remain open.

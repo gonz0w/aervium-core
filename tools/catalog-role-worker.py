@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: BSD-3-Clause
+"""Build/check the admitted private worker in a copied, isolated module workspace."""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATE = ROOT / "tools/qualification/catalog-role-worker"
+CORE = (
+    "internal/catalogbytes/bytes.go", "internal/catalogroles/roles.go",
+    "internal/catalogroles/query_text.go", "internal/catalogroles/queries/r00.sql",
+    "internal/catalogroles/queries/r01.sql", "internal/catalogroles/queries/r02.sql",
+    "internal/catalogroles/queries/r03.sql", "internal/catalogwire/wire.go",
+    "internal/catalogwire/transport.go", "internal/catalogworker/frames.go",
+    "internal/catalogworker/session.go",
+)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def prepare(destination):
+    if destination.exists():
+        raise ValueError("qualification workspace must be fresh")
+    if TEMPLATE.is_symlink() or any(p.is_symlink() for p in TEMPLATE.rglob("*")):
+        raise ValueError("qualification template symlink forbidden")
+    shutil.copytree(TEMPLATE, destination)
+    sources = {str(p.relative_to(ROOT)): digest(p) for p in TEMPLATE.rglob("*") if p.is_file()}
+    for name in CORE:
+        source = ROOT / name
+        if not source.is_file() or source.is_symlink():
+            raise ValueError("qualification source authority missing")
+        target = destination / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        assert digest(target) == digest(source)
+        sources[name] = digest(source)
+    (destination / "copied-source-manifest.json").write_text(json.dumps(sources, indent=2) + "\n")
+    return sources
+
+
+def environment():
+    return dict(os.environ, PATH=str(ROOT / ".tools/go/bin") + ":" + str(ROOT / ".tools/bin") + ":" + os.environ.get("PATH", ""),
+                GOTOOLCHAIN="local", GOENV="off", GOWORK="off", GOFLAGS="-mod=readonly -buildvcs=false", CGO_ENABLED="0", GOMAXPROCS="4",
+                GOCACHE=str(ROOT / ".tools/go-build-cache"), GOMODCACHE=str(ROOT / ".tools/go-mod-cache"),
+                STATICCHECK_CACHE=str(ROOT / ".tools/staticcheck-cache"), GOPROXY="https://proxy.golang.org", GOSUMDB="sum.golang.org")
+
+
+def invoke(workspace, *args, capture=False, extra=None):
+    env = environment()
+    if extra:
+        env.update(extra)
+    command = [str(ROOT / ".tools/go/bin/go"), *args]
+    result = subprocess.run(command, cwd=workspace, env=env, check=True, text=True, capture_output=capture)
+    return result.stdout if capture else None
+
+
+def decode_stream(text):
+    decoder = json.JSONDecoder()
+    result = []
+    while text.strip():
+        obj, end = decoder.raw_decode(text.lstrip())
+        result.append(obj)
+        text = text.lstrip()[end:]
+    return result
+
+
+def graph(workspace, output):
+    admission = json.loads((ROOT / "docs/milestones/M2-bootstrap-control-plane/dependency-source-receipt-2026-10-10.json").read_text())
+    accepted = {m["path"]: m for m in admission["modules"]}
+    modules = decode_stream(invoke(workspace, "list", "-m", "-json", "all", capture=True))
+    imported = decode_stream(invoke(workspace, "list", "-deps", "-json", "./cmd/catalog-role-worker", capture=True))
+    runtime = {p["Module"]["Path"] for p in imported if p.get("Module") and not p["Module"].get("Main")}
+    notices = []
+    checked = []
+    cache = Path(environment()["GOMODCACHE"])
+    for mod in modules:
+        if mod.get("Main"):
+            continue
+        if mod.get("Replace") or mod["Path"] not in accepted:
+            raise ValueError("unadmitted worker module")
+        expected = accepted[mod["Path"]]
+        if mod["Version"] != expected["version"]:
+            raise ValueError("unadmitted worker module version")
+        archive = cache / "cache/download" / mod["Path"] / "@v" / (mod["Version"] + ".zip")
+        if digest(archive) != expected["zip_sha256"]:
+            raise ValueError("worker module archive mismatch")
+        used = mod["Path"] in runtime
+        entry = {"path": mod["Path"], "version": mod["Version"], "runtime_imported": used,
+                 "zip_sha256": digest(archive), "license_spdx": expected["license_spdx"]}
+        entry["notices"] = []
+        for notice in expected["license_notice_files"]:
+            source = Path(mod["Dir"]) / notice["path"]
+            if digest(source) != notice["sha256"]:
+                raise ValueError("worker license notice mismatch")
+            entry["notices"].append({"path": notice["path"], "sha256": digest(source)})
+            if used:
+                notices.append(mod["Path"] + " " + mod["Version"] + " / " + notice["path"] + "\n" + source.read_text())
+        checked.append(entry)
+    forbidden = ("github.com/jackc/pgx/v5/pgxpool", "github.com/jackc/puddle/v2")
+    if any(p["ImportPath"].startswith(forbidden) for p in imported):
+        raise ValueError("unadmitted worker pool import")
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "THIRD_PARTY_NOTICES.txt").write_text("\n\n".join(notices) + "\n")
+    result = {"selected_external_modules": len(checked), "runtime_external_modules": len(runtime),
+              "modules": checked, "imports": sorted(p["ImportPath"] for p in imported),
+              "notices_sha256": digest(output / "THIRD_PARTY_NOTICES.txt")}
+    (output / "effective-graph.json").write_text(json.dumps(result, indent=2) + "\n")
+    return result
+
+
+def verify(workspace, output):
+    if invoke(workspace, "version", capture=True).strip() != "go version go1.27.2 " + invoke(workspace, "env", "GOHOSTOS", capture=True).strip() + "/" + invoke(workspace, "env", "GOHOSTARCH", capture=True).strip():
+        raise ValueError("worker toolchain pin mismatch")
+    invoke(workspace, "mod", "download", "all")
+    invoke(workspace, "mod", "verify")
+    checked = graph(workspace, output)
+    files = list((workspace / "cmd").rglob("*.go")) + list((workspace / "internal/rolebackend").rglob("*.go"))
+    result = subprocess.run([str(ROOT / ".tools/go/bin/gofmt"), "-l", *map(str, files)], check=True, text=True, capture_output=True)
+    if result.stdout:
+        raise ValueError("worker formatting mismatch")
+    invoke(workspace, "test", "./internal/rolebackend", "./cmd/catalog-role-worker", "-count=1", "-v", "-timeout=2m")
+    invoke(workspace, "test", "-race", "./internal/rolebackend", "./cmd/catalog-role-worker", "-count=1", "-v", "-timeout=2m", extra={"CGO_ENABLED": "1"})
+    invoke(workspace, "vet", "./internal/rolebackend", "./cmd/catalog-role-worker")
+    for tool, args in (("staticcheck", ["./internal/rolebackend", "./cmd/catalog-role-worker"]),
+                       ("gosec", ["-quiet", "./internal/rolebackend", "./cmd/catalog-role-worker"]),
+                       ("govulncheck", ["./cmd/catalog-role-worker"])):
+        subprocess.run([str(ROOT / ".tools/bin" / tool), *args], cwd=workspace, env=environment(), check=True)
+    builds = []
+    for goos, goarch in ((invoke(workspace, "env", "GOHOSTOS", capture=True).strip(), invoke(workspace, "env", "GOHOSTARCH", capture=True).strip()), ("freebsd", "amd64"), ("freebsd", "arm64")):
+        binary = output / ("catalog-role-worker-" + goos + "-" + goarch)
+        invoke(workspace, "build", "-trimpath", "-o", str(binary), "./cmd/catalog-role-worker", extra={"GOOS": goos, "GOARCH": goarch})
+        subprocess.run([str(ROOT / ".tools/bin/govulncheck"), "-mode=binary", str(binary)], cwd=workspace, env=environment(), check=True)
+        builds.append({"goos": goos, "goarch": goarch, "cgo_enabled": False, "sha256": digest(binary), "native_executed": False})
+    (output / "builds.json").write_text(json.dumps(builds, indent=2) + "\n")
+    print(json.dumps({"qualification": "synthetic real-driver only", "runtime_external_modules": checked["runtime_external_modules"], "cross_builds": builds}), flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prepare", type=Path)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    if args.prepare:
+        prepare(args.prepare.resolve())
+        return
+    output = args.output.resolve() if args.output else ROOT / ".tools/catalog-role-worker-artifacts"
+    with tempfile.TemporaryDirectory(prefix="catalog-role-worker-", dir=ROOT / ".tools") as temporary:
+        workspace = Path(temporary) / "module"
+        sources = prepare(workspace)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "copied-source-manifest.json").write_text(json.dumps(sources, indent=2) + "\n")
+        (output / "builder-sha256.txt").write_text(digest(Path(__file__)) + "\n")
+        verify(workspace, output)
+        current = {str(p.relative_to(ROOT)) for p in TEMPLATE.rglob("*") if p.is_file()} | set(CORE)
+        assert current == set(sources)
+        assert all(digest(ROOT / name) == sha for name, sha in sources.items())
+        (output / "copied-source-manifest.json").write_text(json.dumps(sources, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()
