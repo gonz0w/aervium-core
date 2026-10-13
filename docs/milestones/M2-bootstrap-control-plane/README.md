@@ -272,3 +272,9 @@ The [protected-role process-owner proposal](catalog-role-process-owner-v1.md) an
 fixed launch/Wait/pipe/custody/controller boundary before implementation. Their
 [source review](../../testing/M2-catalog-role-process-owner-review.md) adds no
 process/native/observer result or runtime/startup authority.
+
+The [private client supervision component](../../testing/M2-catalog-role-client-supervisor.md),
+under [Core #235](https://github.com/gonz0w/aervium-core/issues/235), supplies real
+host-child/file-pipe/Wait/cancellation/held-root subsets after PR #234 design
+admission. Frame-arrival delivery, full native Owner/controller/observer and
+catalog/startup acceptance remain open.

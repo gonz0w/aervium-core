@@ -1,6 +1,8 @@
 # M2 disposable protected-role process owner — v1
 
-Status: Proposal for maintainer admission; no launcher/Owner is implemented here.
+Status: Admitted through [Core PR #234](https://github.com/gonz0w/aervium-core/pull/234),
+merge `741cd4e69df10db64fb6f2a200271df36b176716`, 2026-10-12.
+The native launcher/full Owner/controller/observer remain unimplemented.
 Review: [Core #233](https://github.com/gonz0w/aervium-core/issues/233), under
 [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).
 Requirements: M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
@@ -245,3 +247,9 @@ fault/resource/teardown evidence. No native gate, full catalog baseline, persist
 runtime, startup, public/operator or release acceptance closes from this design.
 No new Actions workflow, paid automation, runtime dependency, service or live-system
 change. AWS comparison and dedicated native AMD64 performance remain deferred.
+
+The [isolated client lifecycle component](../../testing/M2-catalog-role-client-supervisor.md),
+under [Core #235](https://github.com/gonz0w/aervium-core/issues/235), adds selected
+host process/file-pipe/Wait/cancellation/held-root subsets. It is raw bounded
+staging, not the validated frame-arrival queue or native Owner.Finish. No native
+constructor, source/peer/fixture bridge or administrator observer is supplied.

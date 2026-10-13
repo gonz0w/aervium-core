@@ -1,6 +1,8 @@
 # M2 protected-role process owner — Test Design v1
 
-Status: Proposal; every PO01–PO12 case below is planned, not executed.
+Status: Admitted through Core PR #234. Complete PO01–PO12 cases remain planned;
+selected [host lifecycle evidence](../../testing/M2-catalog-role-client-supervisor.md)
+does not close a full named/native case.
 Review: [Core #233](https://github.com/gonz0w/aervium-core/issues/233), under #110.
 Authority: [process-owner proposal](catalog-role-process-owner-v1.md),
 [admitted backend/BK](catalog-role-backend-test-design-v1.md),
@@ -58,3 +60,9 @@ BK01–BK10/RS01–RS09, C13 lifetime, C01–C14 projection, M01–M16 schema, n
 resource/public/operator/startup/release gates stay open. AWS comparison and
 dedicated native AMD64 measured performance remain deferred. No production entry,
 service, new workflow, paid automation or runtime dependency is added.
+
+Core #235 adds selected host PO02/03/05/06/07/08/09 client scheduling subsets:
+real children/file pipes, lifetime stdout/stderr rejection, C EOF, independent
+Wait/readers, partial acquisitions and held callbacks/roots. No frame-arrival
+queue, actual native descendant/authority, controller/observer or complete case
+is qualified; the source-bound receipt records remaining limits explicitly.

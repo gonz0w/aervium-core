@@ -544,3 +544,9 @@ are tracked by [Core #233](https://github.com/gonz0w/aervium-core/issues/233) un
 Merged PR #232 supplies the isolated pgx worker. Fixed source/identity launch,
 independent Wait/pipe joins, held cleanup/controller bridge and observer/native
 admission remain separate; GitHub owns live status and dependencies.
+
+The [private protected-role client supervision component](../testing/M2-catalog-role-client-supervisor.md)
+is tracked by [Core #235](https://github.com/gonz0w/aervium-core/issues/235) under #110.
+Process-owner design was admitted in merged Core PR #234. Selected actual host
+process/file-pipe evidence supplies neither a validated arrival queue nor native
+source/peer/controller/observer authority. GitHub owns live status/dependencies.
