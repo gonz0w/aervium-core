@@ -67,3 +67,8 @@ specified in the backend contract. Native syscall/HBA/peer/resource measurements
 actual worker-process/Owner/observer custody and complete named cases remain open.
 The four-runtime/fifteen-selected effective graph and scans are candidate-specific;
 earlier admission/review graph evidence remains historical.
+
+The proposed [process-owner Test Design](catalog-role-process-owner-test-design-v1.md),
+Core #233, decomposes the missing launch/pipe/Wait/held-custody/controller boundary
+into PO01–PO12 host/native lanes mapped to BK. All PO cases are planned; primary
+source review is not process execution, observer authority or BK qualification.

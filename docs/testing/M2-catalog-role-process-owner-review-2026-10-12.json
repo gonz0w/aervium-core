@@ -1,0 +1,234 @@
+{
+  "date": "2026-10-12",
+  "status": "proposal-source-review-only",
+  "base_merge": "56b53864e2b940fcc08037b056dbbab4a39ea33d",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/233",
+  "sources": {
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-process-owner-v1.md": "7ee0bf51bd170dc169d56c89b5c9ee7176f50f20d032b97f71b3a7ace320b1eb",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-process-owner-test-design-v1.md": "304e96b9fe994295a1d3be4a92273f7586566f0562034bb2c2121040a7af8225",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-v1.md": "ee99411b60be1564c26aed3fd9cac9ae1da2a46b2d4d2cf61652620fed24c1f6",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-backend-test-design-v1.md": "2296f5ab21dce892e2b5fd29a6b8e5dfc25e213ebd22286af42fd6bdc8f53f4f",
+    "docs/testing/M2-catalog-role-process-owner-review.md": "07ff646296eb38cb19b880c9d3d5095cc4386a3b6738bb63c3ad5d9302b8e12b"
+  },
+  "protected_sources": {
+    "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
+    "internal/catalogroles/roles.go": "01cbc03463a72c58f9da8445f71d8153070df52cb7e079c784b4c2fb694a4432",
+    "internal/catalogroles/roles_test.go": "bd2609c8dbcdc5565695ee32943006b824c0be53bb493541e02daf8694020ae8",
+    "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
+    "docs/milestones/M2-bootstrap-control-plane/schema-source-inventory-v1.json": "3dc3fc8cf89d01876cbb688bd6e4e9fc52238e06e62299fb03b54b23490090d8",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/install.psql": "deb75765dfe14267a50518eb745460ea85c4f8bf54627a5489bc5e4d9d1c7c9e",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/verify.py": "a6e220732450471ec77d5415119fa66496a1a0f40199c7284f8a1b07a038aaa2",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-receipt-2026-10-12.json": "d57c9d503c5cabfa07bd3b762ef42e7a5b92b2c6d744f84ca6372077d9ce6334",
+    "docs/testing/M2-catalog-role-components-2026-10-12.json": "d03d57633e1ef654f2c83e0e68d8faf0a4464f3568d8dfdf3a5c27ebdc6f7eb9",
+    "docs/testing/M2-catalog-role-backend-review-2026-10-12.json": "feefccba3bd9541ce15e29d71089df2d588198f52fd90dc9fffdac71fe6888c5",
+    "internal/catalogroles/queries/r00.sql": "664267d043c0dd6476c076f0638b53b3cec4a60a01e623a99040bd0d46b8ccd9",
+    "internal/catalogroles/queries/r01.sql": "cf4895c86261eb71caf80427676568c2fc72cd31a9823d9aa76301ea5d54f432",
+    "internal/catalogroles/queries/r02.sql": "1c09840ed2b2ef26f7f354cbb77096f44dbf6610e1abe4f14a76ccbed65c779e",
+    "internal/catalogroles/queries/r03.sql": "4d9cdf4f89cf19b9d8530596dfdf4d3b3a79c06a33c95d1968ec140014435fa5",
+    "internal/catalogwire/wire.go": "7ea278fa36fabae9bc9ba922207bbbfa41db63af532747dd434ebf4de786b7e2",
+    "internal/catalogwire/transport.go": "4670588b129299b4ea442311c7a5e486440b4f53f920028d449d5d22d07e44d6",
+    "internal/catalogwire/wire_test.go": "045f48ff3292ad9b857c3309c55a5b63ce8419e213ba9b55565a350fafad6347",
+    "internal/catalogwire/transport_test.go": "aed247b1eda438d6013c32e112876b3364de9cd93749b4f4046ea17c5c58b17e",
+    "docs/testing/M2-catalog-role-wire-guards-2026-10-12.json": "8b30e748fed41b42e2052f1051ae2ffc130def3364b527f4422d3777ff9376b4",
+    "internal/catalogroles/query_text.go": "1faa931f51c6fa2fc6c1b49a965a45bdc405c1af502e3a70e66bf51cf043b51f",
+    "internal/catalogworker/frames.go": "8eb4dc5e6cdd8c47e5e0f6b838c7e6cb72e28b761bb6dbe270a500af2925abf2",
+    "internal/catalogworker/session.go": "a9ddb42396b9295edb047427aec1d5e4b8f7c9298052e595a76dda63a27d9f34",
+    "docs/testing/M2-catalog-role-worker-adapter-2026-10-12.json": "36dc70882a352fd0c576d2689273aec726dcf2c5a29a7ebfa70b0594830fe28d",
+    "tools/qualification/catalog-role-worker/cmd/catalog-role-worker/main.go": "bac7134080d5495fba8a4378df4e5a393bc5a7bf0687bc7d75c3886b0639e646",
+    "tools/qualification/catalog-role-worker/cmd/catalog-role-worker/main_test.go": "d9d0e81c5ef55964654ab53ae60827f9b3d92802323806dc470fa3afdf4d3c9e",
+    "tools/qualification/catalog-role-worker/go.mod": "2073362060159caf4b7d2e40028837f2ff62473982942bdc924f1310634531b7",
+    "tools/qualification/catalog-role-worker/go.sum": "6d004c33e563d56b43ea4ad3e531010ed74cf2ff446867cc51746fb403e847a3",
+    "tools/qualification/catalog-role-worker/internal/rolebackend/b00.sql": "cff3b79cf1815e86471b1cfd55cc7acb77d9540e84083efc4607038599f821a6",
+    "tools/qualification/catalog-role-worker/internal/rolebackend/worker.go": "31a850bf0798e94158394fcf941c1bb665514b0dc1cf37e7d43ac5c2c8e8a675",
+    "tools/qualification/catalog-role-worker/internal/rolebackend/worker_test.go": "7772615f9ec05c39f80a1be21c8d3531613effea7cba883979b1f7ba476b895b",
+    "tools/catalog-role-worker.py": "802cef944ee54002a1a782461f408d25e57a7c3259fa7a395b86a47e491789c4",
+    "tools/go-quality.sh": "17fd87033e74eea7204ba871f41a613cf4018061a39ffcdf434f4819bb2e6806",
+    "docs/testing/M2-catalog-role-pgx-worker-2026-10-12.json": "5c1aa7d16ef20048ad9de70a9cbabdd7a2299f978fe208509404fd4913b8ef7e",
+    "docs/testing/M2-catalog-role-pgx-worker.md": "de75d343881ba26b8df0a487be95ca366e6a8d589e0b3322d77d0d551cf601a1"
+  },
+  "primary_source_review": {
+    "version": "go1.27.2",
+    "target": "darwin_arm64",
+    "archive_url": "https://go.dev/dl/go1.27.2.darwin-arm64.tar.gz",
+    "archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+    "files": {
+      "src/os/exec/exec.go": {
+        "sha256": "3ec96eeef97a375aa5e39663961f8adf3177db9449dacd3c407fd258bc9a2498",
+        "archive_matches_installed": true
+      },
+      "src/os/exec/exec_unix.go": {
+        "sha256": "b7606c80ae631012d0d1fa17acdbfd5ec36daf2c1810138d23df923f4665163a",
+        "archive_matches_installed": true
+      },
+      "src/os/exec_posix.go": {
+        "sha256": "57f9028ac13e80d2106dc60649b0101b540957729a1dc9f775211aea6bd9a624",
+        "archive_matches_installed": true
+      },
+      "src/os/file_posix.go": {
+        "sha256": "2e93ac5f812cd7184d3ac3a2eb9a51583911a6261cf9c27772fa7dfedcbe514f",
+        "archive_matches_installed": true
+      },
+      "src/os/pipe_unix.go": {
+        "sha256": "afbd7c5f5d714feb8b72739913311719e3c352ad2c21b70b9c043106da8a9bb1",
+        "archive_matches_installed": true
+      },
+      "src/syscall/exec_unix.go": {
+        "sha256": "026985e8e1e9be3bf272bad3f708ba600292e09275c0071a31b67f6c7907a312",
+        "archive_matches_installed": true
+      },
+      "src/internal/poll/fd_poll_runtime.go": {
+        "sha256": "88fda43019c5dcf42545effdebd1747aaea377560dd041a35df8499538ee07c5",
+        "archive_matches_installed": true
+      }
+    },
+    "native_target_source_note": "platform-shared Unix source review only; not a FreeBSD binary, syscall or process trace"
+  },
+  "native_worker_proposed_authority": {
+    "goos": "freebsd",
+    "goarch": "amd64",
+    "cgo_enabled": false,
+    "sha256": "c47d209f1d8f1ba9e21348a7b3db9caed0f26fea6e0ea08163d9d537007fb603",
+    "native_executed": false,
+    "bytes": 14323979,
+    "installed_path": "/usr/local/libexec/aervium-schema-role-worker-v1",
+    "leaf_uid": 0,
+    "leaf_gid": 0,
+    "leaf_mode": "0555",
+    "link_count": 1,
+    "proposed_not_installed": true,
+    "artifact_reused_from_previous_audit": true,
+    "artifact_sha_matches_merged_receipt": true,
+    "new_rebuild": false,
+    "new_advisory_scan": false
+  },
+  "planned_cases": {
+    "PO01": {
+      "name": "launch authority",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    },
+    "PO02": {
+      "name": "partial acquisition",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    },
+    "PO03": {
+      "name": "live delivery and C EOF",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    },
+    "PO04": {
+      "name": "receive order and prefetch",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    },
+    "PO05": {
+      "name": "inclusive budgets",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    },
+    "PO06": {
+      "name": "independent completion",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    },
+    "PO07": {
+      "name": "inherited writers",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    },
+    "PO08": {
+      "name": "original deadlines",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    },
+    "PO09": {
+      "name": "held copies and GC",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    },
+    "PO10": {
+      "name": "supervisor teardown",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    },
+    "PO11": {
+      "name": "observer and accounting",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    },
+    "PO12": {
+      "name": "final provenance",
+      "status": "planned",
+      "host_executed": false,
+      "native_executed": false
+    }
+  },
+  "native_catalog_baseline": null,
+  "tools": {
+    "actionlint": {
+      "version": "1.7.11",
+      "binary_sha256": "346aeea519e83f28da729140c0e3c07d133e0a148f72de77ed3410c76287e2a1",
+      "artifact_sha256": "a21ba7366d8329e7223faee0ed69eb13da27fe8acabb356bb7eb0b7f1e1cb6d8"
+    },
+    "shellcheck": {
+      "version": "0.11.0",
+      "binary_sha256": "61c17246d69f012cd458ae82f244c46023dac75d1b69733ca1cc7d28fb270fd7",
+      "artifact_sha256": "339b930feb1ea764467013cc1f72d09cd6b869ebf1013296ba9055ab2ffbd26f"
+    },
+    "gitleaks": {
+      "version": "8.30.1",
+      "binary_sha256": "ba52fb1bfabbcde42f032afad3d6e0b19dff8ed105229a16e7caa338bbc0e84f",
+      "artifact_sha256": "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5"
+    }
+  },
+  "verification_scope": "documentation foundation only; no code/dependency/worker build/test/fuzz/native/SQL/observer execution",
+  "source_review_log_sha256": "b500d2c78f64c2146b51fc6ceb9b9331f5393eb24a1089845b9b22015abf88d5",
+  "failed_attempts": {
+    "source_pin_precondition_1": {
+      "result": "failed before download/source review",
+      "reason": "expected version without existing go prefix",
+      "script_sha256": "48639c807e987caf6dd4f3939befd70278719cf2fd81d3f1888a846d52e642bd",
+      "resolution": "exact existing go1.27.2 tag; unchanged artifact and checksum"
+    }
+  },
+  "historical_limits": [
+    "merged worker component/race/fault/source/binary scans remain dated synthetic evidence",
+    "initial worker G602 candidates retained in original receipt",
+    "native SQL expectation failures retained in original receipt",
+    "Go Unix source review is not a FreeBSD syscall or child trace",
+    "path exec with pre/post checks is not atomic fexecve or hostile-root proof",
+    "host/guest Python/expat findings under #76 remain open"
+  ],
+  "remaining": [
+    "maintainer design admission",
+    "portable private supervision engine and real host-child/pipe faults",
+    "fixed native installed worker/source/peer custody and controller bridge",
+    "privileged absence observer with OS PID linkage/absence",
+    "separately reviewed inherited builder upkeep before VM reuse",
+    "two fresh native installs/full BK/RS/C/M/resource/teardown",
+    "full catalog/runtime/startup/operator/public/release acceptance"
+  ],
+  "deferred": [
+    "AWS comparison",
+    "dedicated native AMD64 measured performance"
+  ],
+  "foundation": {
+    "result": "PASS",
+    "commands": "make check lint test secrets",
+    "tooling_tests": 68,
+    "checker_binary_and_artifact_pins_verified": true,
+    "log_sha256": "212a8372c2e5d4ad31b2e4929a945abea43388894db8a0379c8d07de055db362"
+  }
+}

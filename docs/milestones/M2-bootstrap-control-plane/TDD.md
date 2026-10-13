@@ -492,3 +492,13 @@ raw conversion, one-shot dialing and driver cleanup are exercised. The effective
 isolated graph, license notices, source/binary scans and cross-builds are bound
 to this candidate. Actual process/controller/observer cleanup, native peers and
 resource/complete BK/RS/C/M qualification remain mandatory; no release gate closes.
+
+## Disposable role process-owner proposal
+
+[PO01–PO12](catalog-role-process-owner-test-design-v1.md), Core #233/#110, propose
+independent real host-child/pipe fault lanes and later fixed native source/peer/
+controller/observer qualification. They refine BK01/03/04/05/06/07/08/09/10 without
+claiming any execution. [Process/source review](../../testing/M2-catalog-role-process-owner-review.md)
+binds pinned Go Unix semantics and unchanged merged-worker source/artifact evidence;
+it does not implement Owner or prove actual process/server/observer disappearance.
+Only reviewed bounded implementation slices may follow admission.

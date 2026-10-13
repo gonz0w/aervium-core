@@ -142,6 +142,11 @@ adds synthetic real-driver setup/snapshot/probe and live adapter/collector evide
 with reconciled isolated dependencies. Actual controller/observer/native and full
 catalog/startup acceptance remain open.
 
+The [protected-role process-owner proposal](docs/milestones/M2-bootstrap-control-plane/catalog-role-process-owner-v1.md)
+and [planned fault design](docs/milestones/M2-bootstrap-control-plane/catalog-role-process-owner-test-design-v1.md)
+refine fixed launch, Wait/pipe joins and held controller custody before implementation.
+Source review supplies no process/native/observer or startup qualification.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 
