@@ -147,6 +147,10 @@ and [planned fault design](docs/milestones/M2-bootstrap-control-plane/catalog-ro
 refine fixed launch, Wait/pipe joins and held controller custody before implementation.
 Source review supplies no process/native/observer or startup qualification.
 
+The [private client supervision component](docs/testing/M2-catalog-role-client-supervisor.md)
+adds real host-child/file-pipe/Wait and held-cleanup evidence. Validated frame
+arrival and full native Owner/controller/observer admission remain open.
+
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 

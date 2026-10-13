@@ -502,3 +502,12 @@ claiming any execution. [Process/source review](../../testing/M2-catalog-role-pr
 binds pinned Go Unix semantics and unchanged merged-worker source/artifact evidence;
 it does not implement Owner or prove actual process/server/observer disappearance.
 Only reviewed bounded implementation slices may follow admission.
+
+## Disposable role client lifecycle component
+
+[Host lifecycle evidence](../../testing/M2-catalog-role-client-supervisor.md),
+Core #235/#110, supplies selected PO02/03/05/06/07/08/09 subsets through real
+children/file pipes and independent bounded streams. Client joins are distinct
+from the complete Owner.Finish/fixture/server/observer predicate. Raw lifetime
+staging has no frame-arrival/grammar/count authority; full PO/native and all
+broader acceptance gates remain open. No new fuzz target changes the inventory.
