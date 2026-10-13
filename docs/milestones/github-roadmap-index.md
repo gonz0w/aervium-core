@@ -537,3 +537,10 @@ Merged PR #230 supplies the parent Session adapter. Independent synthetic driver
 exchange and live adapter/collector evidence do not provide native peer/snapshot/
 process/server/observer or startup authority. GitHub owns status/dependencies;
 controller/observer, inherited builder upkeep and native admission remain separate.
+
+The [protected-role process-owner proposal](M2-bootstrap-control-plane/catalog-role-process-owner-v1.md)
+and [planned PO01–PO12](M2-bootstrap-control-plane/catalog-role-process-owner-test-design-v1.md)
+are tracked by [Core #233](https://github.com/gonz0w/aervium-core/issues/233) under #110.
+Merged PR #232 supplies the isolated pgx worker. Fixed source/identity launch,
+independent Wait/pipe joins, held cleanup/controller bridge and observer/native
+admission remain separate; GitHub owns live status and dependencies.

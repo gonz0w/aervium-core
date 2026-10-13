@@ -325,3 +325,13 @@ owner contract without changing the Session API or permitting dynamic commands.
 A worker closed marker still proves only its driver boundary. The controller,
 actual Wait/pipe/stderr custody and server/observer absence are later bounded work;
 full BK/native qualification and inherited builder upkeep remain open.
+
+## Process-owner admission proposal
+
+The [process-owner proposal](catalog-role-process-owner-v1.md) and
+[planned PO01–PO12](catalog-role-process-owner-test-design-v1.md), under
+[Core #233](https://github.com/gonz0w/aervium-core/issues/233), refine fixed source/
+peer launch, manually owned file pipes, independent Wait/readers, command EOF and
+strong held cleanup/controller custody. They are pending maintainer admission,
+not an implemented Owner or native bridge/observer. Existing BK/native acceptance,
+builder upkeep and the original Session interface/protocol remain authoritative.

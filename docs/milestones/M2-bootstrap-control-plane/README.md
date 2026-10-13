@@ -265,3 +265,10 @@ admitted driver, wire guards, exact snapshot/probes and bounded messages through
 synthetic live adapter/collector exchanges. Its isolated effective graph/licenses
 and scans are reconciled; actual controller/observer/native and full catalog/
 startup acceptance remain open. Native entry still requires builder upkeep/#76.
+
+The [protected-role process-owner proposal](catalog-role-process-owner-v1.md) and
+[planned PO01–PO12](catalog-role-process-owner-test-design-v1.md), under
+[Core #233](https://github.com/gonz0w/aervium-core/issues/233), specify the next
+fixed launch/Wait/pipe/custody/controller boundary before implementation. Their
+[source review](../../testing/M2-catalog-role-process-owner-review.md) adds no
+process/native/observer result or runtime/startup authority.
