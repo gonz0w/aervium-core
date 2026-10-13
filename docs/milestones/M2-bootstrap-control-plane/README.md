@@ -282,3 +282,9 @@ catalog/startup acceptance remain open.
 The [frame-arrival component](../../testing/M2-catalog-role-frame-arrival.md),
 Core #237/#110, validates canonical observed output before accepted staging.
 Native source/peer/fixture/server/observer and runtime gates remain open.
+
+The proposed [combined fixture-control boundary](catalog-role-fixture-control-v1.md)
+and [FC01–FC14](catalog-role-fixture-control-test-design-v1.md), Core #239/#110, bind
+controller/Owner messages, original deadlines, one-shot observer and independent
+fixture teardown together. [Source review](../../testing/M2-catalog-role-fixture-control-review.md)
+is design evidence only; maintainer admission and implementation remain required.

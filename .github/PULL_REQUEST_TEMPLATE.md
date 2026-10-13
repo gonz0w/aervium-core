@@ -1,12 +1,15 @@
 ## Problem and resulting behavior
 
-<!-- Describe the concrete problem and the resulting scoped outcome. -->
+<!-- Describe the concrete problem and complete capability/integration outcome.
+Group related approved components, integration/fault tests, docs and evidence.
+Explain any smaller delivery caused by a review boundary or blocker. -->
 
 ## Tracking and design
 
 <!-- Refs gonz0w/aervium-repo#number for broader gates. Closes only if every
 criterion of that specific issue is met. Link IDs, approved PRD/EDD/Test Design,
-contracts and ADRs; identify any design review still needed. -->
+contracts and ADRs; identify any design review still needed. A coherent PR may
+address multiple bounded issues; map each issue to its acceptance/evidence. -->
 
 ## Validation
 

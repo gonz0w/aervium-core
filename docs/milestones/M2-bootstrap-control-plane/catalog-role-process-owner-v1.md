@@ -258,3 +258,9 @@ The [frame-arrival component](../../testing/M2-catalog-role-frame-arrival.md),
 Core #237, refines the private client seam with canonical shape/budget/order checks
 before accepted delivery. Local observation order is distinct from physical
 remote-write causality and native authority; full Owner composition remains open.
+
+The [combined fixture-control proposal](catalog-role-fixture-control-v1.md),
+Core #239, now specifies the previously missing bridge, observer and supervisor
+refinement together. It is pending maintainer admission; new tools, native ABI
+and installed authority are not admitted by this link. The worker launch policy
+and existing component evidence retain their exact scopes.

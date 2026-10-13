@@ -23,7 +23,13 @@ PRs must explain:
 - migration/rollback impact;
 - docs updated.
 
-Small, coherent PRs are preferred over large mixed changes.
+Prefer a complete, reviewable capability or integration outcome per PR. Group
+related approved components, normal/fault integration tests, documentation and
+evidence in the same delivery. A PR may satisfy multiple bounded issues; describe
+the result and evidence for each. Split for repository boundaries, required design
+admission, independently risky migrations/security changes, or actual blockers.
+Keep unrelated changes separate. Use focused checks during iteration and required
+checks on the final candidate, preserving the existing CI selector and gates.
 
 ## Tests
 

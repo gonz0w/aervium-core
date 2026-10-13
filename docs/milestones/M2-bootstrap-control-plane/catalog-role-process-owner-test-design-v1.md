@@ -73,3 +73,8 @@ fragmented children, paused consumers, partial/unarmed/trailing rejection, held
 write commits and joined methods. Budget arithmetic uses explicitly synthetic
 boundary states where the admitted semantic shapes are tighter. No complete PO
 or native case is closed.
+
+The proposed [FC01–FC14 combined design](catalog-role-fixture-control-test-design-v1.md),
+Core #239, details controller credentials/packet/FD/deadline, full Owner/observer
+and independent supervisor lanes together. Every FC case is planned; this
+refinement supplies no complete PO/native result.
