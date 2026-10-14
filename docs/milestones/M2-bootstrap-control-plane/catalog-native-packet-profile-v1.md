@@ -1,6 +1,8 @@
 # M2 catalog native packet source profile — v1
 
-Status: source-bound implementation/profile review under
+Status: source implementation/profile admitted by maintainer merge of
+[Core PR #248](https://github.com/gonz0w/aervium-core/pull/248), 2026-10-14,
+canonical `d66d1f5d78be2981c4cdf340538dbe33a496ba09`, under
 [Core #247](https://github.com/gonz0w/aervium-core/issues/247), parent
 [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).
 Authority: admitted [fixture control](catalog-role-fixture-control-v1.md),
@@ -121,3 +123,7 @@ C/M/resource/teardown. [Preparation evidence](../../testing/M2-catalog-builder-p
 is bounded upkeep only; broader #76 remains open. No product catalog/startup,
 runtime/operator/public/browser/performance/release gate closes here.
 AWS comparison and dedicated AMD64 measured performance remain deferred.
+
+The proposed [installed custody and launch refinement](catalog-installed-fixture-custody-v1.md)
+under Core #249 defines the next manifest/target/bootstrap/fd-3 boundary. It is
+pending admission and does not add installed binary or measured ABI authority.

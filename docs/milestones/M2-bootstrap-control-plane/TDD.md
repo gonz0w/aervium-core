@@ -538,3 +538,12 @@ The batch composes both peers, bounded permits, real process joins and independe
 teardown with synthetic source/kernel/server/VM authority. No new installed native
 executable or native baseline is admitted; complete native/resource/runtime and
 release gates remain open. GitHub owns live status, priority and dependencies.
+
+## Proposed installed catalog fixture custody
+
+[LC01–LC12](catalog-installed-fixture-custody-test-design-v1.md), Core #249/#110,
+refine FC/PO/BK through exact manifest/seed/live-target/source/credentials,
+preparation/SSH/environment and concrete server/fd-3/process/teardown ownership.
+[Source/shape review](../../testing/M2-catalog-installed-fixture-custody-review.md)
+checks only independent synthetic examples and immutable primary sources; no
+new tool/parser/native case is executed or admitted. Full acceptance stays open.

@@ -254,3 +254,14 @@ named fault/resource/teardown cases. No full PO/BK/RS/C/M, native startup/runtim
 operator/public/release gate closes from this proposal or its future host tests.
 AWS comparison and dedicated AMD64 measured performance remain deferred. Add no
 tracking runtime, paid automation, workflow, installed service or live change.
+
+## Installed custody and launch proposal
+
+[Combined installed contract](catalog-installed-fixture-custody-v1.md) and
+[LC01–LC12](catalog-installed-fixture-custody-test-design-v1.md), Core #249/#110,
+propose bounded bundle/seed/live-target expectations, fixed host/stdout shapes,
+same-lease preparation and actual server/descriptor ownership before installed
+tools. They explicitly propose a source-reviewed fixed base-env forced-command
+prefix to supply the three-entry environment/Dir before controller Go startup;
+the current direct-path requirement is not already approval for that prefix.
+All new binary/ABI/installed/native authorities remain absent.
