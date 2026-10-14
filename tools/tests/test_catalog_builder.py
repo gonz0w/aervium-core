@@ -371,6 +371,14 @@ class LibraryTrustTests(unittest.TestCase):
             with self.subTest(raw=bad), self.assertRaises(B.Refusal):
                 B.library_paths(bad, ['/usr/local/bin/psql'])
 
+    def test_native_kernel_vdso_mapping_is_separate_from_file_ownership(self):
+        raw = b'/usr/local/bin/psql:\n\tlibpq.so.5 => /usr/local/lib/libpq.so.5 (0x123)\n\t[vdso] (0x456)\n'
+        self.assertEqual(B.library_paths(raw, ['/usr/local/bin/psql']), ['/usr/local/lib/libpq.so.5'])
+        for bad in (raw + b'\t[vdso] (0x789)\n', raw.replace(b'[vdso]', b'[unknown]'),
+                    b'\t[vdso] (0x456)\n' + raw, raw + b'/usr/local/bin/psql:\n'):
+            with self.subTest(raw=bad), self.assertRaises(B.Refusal):
+                B.library_paths(bad, ['/usr/local/bin/psql'])
+
     def test_canonical_library_target_must_be_owned_by_protected_graph(self):
         packages = B.inventory(BEFORE, FORWARD, REVERSE)
         good = b'/lib/libc.so.7\t/lib/libc.so.7\t' + b'a' * 64 + b'\tFreeBSD-runtime-15.1\n'

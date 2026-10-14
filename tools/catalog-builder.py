@@ -264,10 +264,19 @@ def database_artifact(wire, sha, size):
 
 def library_paths(raw, binaries):
     paths, headers = set(), set()
+    current, vdso = None, set()
     for line in raw.decode('ascii').splitlines():
         if line in {p + ':' for p in binaries}:
+            if line[:-1] in headers:
+                raise Refusal('duplicate library binary header')
             headers.add(line[:-1])
+            current = line[:-1]
             continue
+        if re.fullmatch(r'\s+\[vdso\] \(0x[0-9a-f]+\)', line):
+            if current is None or current in vdso:
+                raise Refusal('ambiguous kernel mapping')
+            vdso.add(current)
+            continue  # Kernel mapping, never a pathname or package-file authority.
         match = re.fullmatch(r'\s+[A-Za-z0-9+_.-]+ => (/[A-Za-z0-9+_./-]+) \(0x[0-9a-f]+\)', line)
         if not match:
             raise Refusal('unresolved library trace')
@@ -275,7 +284,7 @@ def library_paths(raw, binaries):
         if '..' in Path(path).parts or not path.startswith(('/lib/', '/libexec/', '/usr/lib/', '/usr/local/lib/')):
             raise Refusal('unexpected library path')
         paths.add(path)
-    if headers != set(binaries) or not paths or len(paths) > 128:
+    if headers != set(binaries) or vdso not in (set(), set(binaries)) or not paths or len(paths) > 128:
         raise Refusal('incomplete library trace')
     return sorted(paths)
 
