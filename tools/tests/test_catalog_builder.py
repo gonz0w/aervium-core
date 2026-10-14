@@ -140,6 +140,17 @@ class InventoryTests(unittest.TestCase):
                 with self.assertRaises(B.Refusal):
                     B.verify_file(path, sha)
 
+    def test_package_manifest_rejects_ambiguous_or_unbounded_structure(self):
+        self.assertEqual(B.manifest(b'{"name":"icu","deps":{}}'), {'name': 'icu', 'deps': {}})
+        for raw in (b'{"name":"icu","name":"pkg"}', b'[]', b'{"x":NaN}',
+                    b'{"x":', b'{"x":"' + b'x' * ((1 << 20) + 1) + b'"}'):
+            with self.subTest(raw=raw[:60]), self.assertRaises(ValueError):
+                B.manifest(raw)
+        with patch.object(B.json, 'loads', side_effect=AssertionError('decoder reached')), self.assertRaises(B.Refusal):
+            B.manifest(b'[' * 33 + b'0' + b']' * 33)
+        with patch.object(B, 'EDGES', 2), self.assertRaises(B.Refusal):
+            B.manifest(b'{"x":[{}]}')
+
 
 class ProcessTests(unittest.TestCase):
     def setUp(self):
@@ -184,6 +195,12 @@ class ProcessTests(unittest.TestCase):
                 self.assertIn(c, B.LIVE)
                 with self.assertRaises(B.Refusal):
                     c.run([sys.executable, '-c', 'pass'])
+
+    def test_stderr_and_stdout_share_one_response_budget(self):
+        c = self.custody(limit=1024)
+        with self.assertRaises(B.Refusal):
+            c.run([sys.executable, '-c', 'import sys;sys.stdout.buffer.write(b"x"*512);sys.stderr.buffer.write(b"x"*513)'])
+        self.assertTrue(c.terminal)
 
     def test_actual_timeout_reaps_child_without_late_success_or_retention_release(self):
         c = self.custody()

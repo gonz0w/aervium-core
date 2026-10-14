@@ -54,6 +54,54 @@ def document(path, limit=LIMIT):
     return json.loads(path.read_bytes())
 
 
+def manifest(raw):
+    """Bound JSON structure before decode; duplicate keys cannot overwrite fields."""
+    if not isinstance(raw, bytes) or len(raw) > LIMIT:
+        raise Refusal('manifest size limit')
+    depth, containers, separators, string_bytes = 0, 0, 0, 0
+    quoted, escaped = False, False
+    for byte in raw:
+        if quoted:
+            string_bytes += 1
+            if string_bytes > 1 << 20:
+                raise Refusal('manifest string limit')
+            if escaped:
+                escaped = False
+            elif byte == 92:
+                escaped = True
+            elif byte == 34:
+                quoted = False
+        elif byte == 34:
+            quoted, string_bytes = True, 0
+        elif byte in (91, 123):
+            depth += 1; containers += 1
+            if depth > 32 or containers > EDGES:
+                raise Refusal('manifest structure limit')
+        elif byte in (93, 125):
+            depth -= 1
+            if depth < 0:
+                raise Refusal('manifest structure mismatch')
+        elif byte in (44, 58):
+            separators += 1
+            if separators > 131072:
+                raise Refusal('manifest token limit')
+    if depth or quoted:
+        raise Refusal('truncated manifest')
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise Refusal('duplicate manifest key')
+            result[key] = value
+        return result
+    def constant(_):
+        raise Refusal('invalid manifest constant')
+    result = json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
+    if not isinstance(result, dict):
+        raise Refusal('invalid manifest shape')
+    return result
+
+
 def field(value, pattern):
     if not isinstance(value, str) or len(value) > FIELD or not pattern.fullmatch(value):
         raise Refusal('invalid package identity')
@@ -525,7 +573,7 @@ def prepare(args):
         final_inventory(before, after, expected)
         for name in RUNTIME:
             raw = guest.command(shlex.join(['pkg', 'info', '-R', '--raw-format', 'json-compact', name]))[1]
-            installed = json.loads(raw)
+            installed = manifest(raw)
             e = expected[name]
             for key in ('name', 'version', 'origin', 'arch', 'options', 'deps', 'shlibs_required'):
                 if installed.get(key, {} if key in ('options', 'deps') else None) != e.get(key, {} if key in ('options', 'deps') else None):
