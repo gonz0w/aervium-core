@@ -22,3 +22,11 @@ execution or compatibility qualification. No public AWS operation changes,
 operator CLI, product persistence, installed service or released C1/C2 claim.
 Broader #76/#104/#105/#106/#110 gates stay open. AWS comparison and dedicated
 AMD64 measured performance remain explicitly deferred.
+
+[Source/seal components](../testing/M2-catalog-installed-sources.md), Core #253,
+add concrete FreeBSD source/ACL/descriptor and exclusive sealing code with host
+fault/copy/GC/race and cross-build coverage. The internal metadata-only public
+inventory comparator preserves product config selection and ordinary peer
+rules; root uses no libc/getent lookup. Native filesystem/entry/write/fsync/
+close/recovery/timing, actual process/socket/FD/same-VM and full qualification
+remain open; no new installed executable or native result is supplied.

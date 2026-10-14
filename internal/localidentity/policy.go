@@ -50,12 +50,57 @@ func (i *Inventory) Plan(c *durableconfig.Config) (*Plan, error) {
 	if err != nil {
 		return nil, ErrIdentity
 	}
+	return i.planIDs([3]uint32{v.Owners.WriterUID, v.Owners.MigratorUID, v.Owners.PostgresUID}, v.Owners.OperatorGID, v.Owners.SocketGID)
+}
+
+// CatalogPlan compares the admitted disposable seed's fixed peer expectations
+// against a complete PUBLIC inventory. It opens no files, invokes no libc/getent
+// lookup, and supplies no kernel/source/operation authority. Product Plan still
+// requires a parsed durable configuration; this separate qualification profile
+// cannot change that boundary or weaken ordinary selected-peer alias rules.
+func (i *Inventory) CatalogPlan(want Expectations) (*Plan, error) {
+	if i == nil || !i.valid || want.Writer.Name != "aervium" || want.Migrator.Name != "aervium_migrate" || want.Postgres.Name != "postgres" {
+		return nil, ErrIdentity
+	}
+	root, ok := i.users["root"]
+	if !ok || root.uid != 0 || root.gid != 0 {
+		return nil, ErrIdentity
+	}
+	// Root's complete public effective groups must be exactly group zero.
+	// Historical root aliases (e.g. FreeBSD toor) do not become ordinary peers
+	// or provide controller source/parent authority via a matching UID.
+	for gid, members := range i.members {
+		if gid != 0 && members["root"] {
+			return nil, ErrIdentity
+		}
+	}
+	uids := [3]uint32{want.Writer.UID, want.Migrator.UID, want.Postgres.UID}
+	for _, id := range uids {
+		if id == 0 || id > maxID {
+			return nil, ErrIdentity
+		}
+	}
+	if uids[0] == uids[1] || uids[0] == uids[2] || uids[1] == uids[2] {
+		return nil, ErrIdentity
+	}
+	for _, id := range []uint32{want.Writer.PrimaryGID, want.Migrator.PrimaryGID, want.Postgres.PrimaryGID, want.OperatorGID, want.SocketGID} {
+		if id == 0 || id > maxID {
+			return nil, ErrIdentity
+		}
+	}
+	p, e := i.planIDs(uids, want.OperatorGID, want.SocketGID)
+	if e != nil || p.expected != want {
+		return nil, ErrIdentity
+	}
+	return p, nil
+}
+
+func (i *Inventory) planIDs(uids [3]uint32, operator, socket uint32) (*Plan, error) {
 	// Keep a private value copy: callers can assign a different parsed Inventory
 	// to *i even though its fields/maps are private. The maps have no mutating
 	// API, so sharing those immutable maps preserves this snapshot safely.
 	snapshot := *i
 	p := &Plan{inventory: &snapshot}
-	uids := [3]uint32{v.Owners.WriterUID, v.Owners.MigratorUID, v.Owners.PostgresUID}
 	for j, uid := range uids {
 		count := 0
 		for _, row := range i.users {
@@ -68,7 +113,7 @@ func (i *Inventory) Plan(c *durableconfig.Config) (*Plan, error) {
 			return nil, ErrIdentity
 		}
 	}
-	gids := [5]uint32{p.accounts[0].gid, p.accounts[1].gid, p.accounts[2].gid, v.Owners.OperatorGID, v.Owners.SocketGID}
+	gids := [5]uint32{p.accounts[0].gid, p.accounts[1].gid, p.accounts[2].gid, operator, socket}
 	seenGIDs := make(map[uint32]bool, len(gids))
 	for j, gid := range gids {
 		if gid == 0 || seenGIDs[gid] {
@@ -100,9 +145,9 @@ func (i *Inventory) Plan(c *durableconfig.Config) (*Plan, error) {
 		}
 	}
 	for j, a := range p.accounts {
-		want := map[uint32]bool{a.gid: true, v.Owners.SocketGID: true}
+		want := map[uint32]bool{a.gid: true, socket: true}
 		if j < 2 {
-			want[v.Owners.OperatorGID] = true
+			want[operator] = true
 		}
 		for _, g := range i.groups {
 			if i.members[g.gid][a.name] && !want[g.gid] {
@@ -111,7 +156,7 @@ func (i *Inventory) Plan(c *durableconfig.Config) (*Plan, error) {
 		}
 	}
 	convert := func(a account) Account { return Account{a.name, a.uid, a.gid} }
-	p.expected = Expectations{convert(p.accounts[0]), convert(p.accounts[1]), convert(p.accounts[2]), v.Owners.OperatorGID, v.Owners.SocketGID}
+	p.expected = Expectations{convert(p.accounts[0]), convert(p.accounts[1]), convert(p.accounts[2]), operator, socket}
 	return p, nil
 }
 

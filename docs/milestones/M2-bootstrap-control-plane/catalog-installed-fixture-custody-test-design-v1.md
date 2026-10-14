@@ -57,3 +57,10 @@ composition remains independently risky subsequent implementation and qualificat
 Do not launch a new helper to bootstrap its own binary/profile authority.
 Full LC/FC/PO/BK/RS/C/M, native resource, schema/runtime/startup/operator/public/
 browser/performance/release stay open; AWS and AMD64 performance remain deferred.
+
+The [source/seal subset](../../testing/M2-catalog-installed-sources.md), Core #253,
+adds sixteen-source/root/public inventory faults, pending methods, copies/GC/close
+uncertainty and no-retry seal cases. Host providers are synthetic; native shape
+tests are cross-compiled only. Actual descriptor/ACL/edge/write/fsync/freeze/close/
+recovery/credential/timing cases stay planned. No complete LC row is qualified
+by these component checks.

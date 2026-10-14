@@ -169,6 +169,10 @@ The [private installed byte-binding batch](docs/testing/M2-catalog-installed-bin
 groups all formats, cross-format comparisons and bounded streams with independent
 fault tests. Decoded digests/PIDs/metadata and passing host byte tests supply no
 native source/process/FD/VM authority or durable product implementation.
+The [installed source lifetime/target seal](docs/testing/M2-catalog-installed-sources.md)
+adds private fixed-source custody, root/public inventory checks and a concrete
+FreeBSD filesystem/seal provider with portable faults and cross-build review.
+No new installed tool or native filesystem/entry/launch result is claimed.
 
 ## Responsibilities
 
