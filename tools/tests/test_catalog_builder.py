@@ -363,6 +363,19 @@ class AuditTests(unittest.TestCase):
 
 
 class LibraryTrustTests(unittest.TestCase):
+    def test_optional_removed_tool_directory_is_not_an_inventory_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            directory = root / 'library space'; directory.mkdir()
+            missing = root / 'removed-libexec'
+            script = B.residue_script((str(directory), str(missing)))
+            result = subprocess.run(['sh', '-s'], input=script.encode(), capture_output=True, check=True)
+            self.assertEqual(result.stdout, b'')
+            (directory / 'python-residue').write_text('fixture')
+            result = subprocess.run(['sh', '-s'], input=script.encode(), capture_output=True, check=True)
+            self.assertIn(b'python-residue', result.stdout)
+            missing.symlink_to(directory)
+            self.assertNotEqual(subprocess.run(['sh', '-s'], input=script.encode(), capture_output=True).returncode, 0)
     def test_library_trace_must_resolve_every_fixed_binary(self):
         raw = b'/usr/local/bin/psql:\n\tlibpq.so.5 => /usr/local/lib/libpq.so.5 (0x123)\n'
         self.assertEqual(B.library_paths(raw, ['/usr/local/bin/psql']), ['/usr/local/lib/libpq.so.5'])

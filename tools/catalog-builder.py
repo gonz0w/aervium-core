@@ -320,6 +320,14 @@ def base_repository(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def residue_script(roots=('/usr/local/bin', '/usr/local/sbin', '/usr/local/lib', '/usr/local/libexec')):
+    return ('set -eu\nfor directory in ' + shlex.join(roots) + '; do\n'
+            'if test -e "$directory" || test -L "$directory"; then\n'
+            'test ! -L "$directory"\ntest -d "$directory"\n'
+            'find "$directory" -iname "*python*" -o -iname "pip" -o -iname "pip[0-9]*"\n'
+            'fi\ndone\n')
+
+
 def environment(work):
     return {'PATH': '/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin', 'HOME': str(work),
             'LC_ALL': 'C', 'LANG': 'C', 'TMPDIR': str(work)}
@@ -697,7 +705,7 @@ def prepare(args):
                 raise Refusal('installed port library mismatch')
         result['linked_libraries'] = observed_libraries
         result['after_repository_provenance_sha256'] = base_repository(guest.command('set -eu\npkg -vv\nfind /etc/pkg /usr/local/etc/pkg/repos /usr/share/keys -type f -exec sha256 {} \\;\nfind /var/db/pkg -maxdepth 1 -name "*.sqlite" -exec sha256 {} \\;')[1])
-        leftovers = guest.command("set -eu\nfind /usr/local/bin /usr/local/lib /usr/local/libexec -iname '*python*' -o -iname '*pip*'\n")[1]
+        leftovers = guest.command(residue_script())[1]
         if leftovers.strip():
             raise Refusal('guest interpreter residue')
         result['after_audit'] = guest.audit(final=True)
