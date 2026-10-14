@@ -32,3 +32,5 @@ close/recovery/timing, actual process/socket/FD/same-VM and full qualification
 remain open; no new installed executable or native result is supplied.
 
 [Root process/fd-handoff components](../testing/M2-catalog-root-processes.md), Core #255, add real host child/pipe/Wait/FIFO-fd3/signal and bounded diagnostic faults with synthetic source/kernel/packet-route providers. Private native helper construction has no installed caller and is cross-built only. PostgreSQL source/library, child saved-ID/taint/parent/SCM/FD/driver/protocol and same-VM/native fixture/runtime gates remain open. Original-close correction adds no retrospective native admission to prior packet receipts.
+
+[Core #257 packet-backed Owner/root integration](../testing/M2-catalog-packet-dialogues.md) covers independent local protocol/worker cleanup and observer admission comparisons. Host children and synthetic packet/guard/observer seams do not qualify installed entry, native credential/FD/parent/OS absence, full controller/server/target or same-VM custody.

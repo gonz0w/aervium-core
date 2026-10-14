@@ -66,3 +66,5 @@ recovery/credential/timing cases stay planned. No complete LC row is qualified
 by these component checks.
 
 [Root process subsets](../../testing/M2-catalog-root-processes.md), Core #255, map portable LC05/07/09–12 with actual host exec/pipe/Wait/FIFO-fd transfer and synthetic source/kernel/packet-route barriers. Pending methods, missing EOF/Wait, inherited writers, command mutation and close uncertainty retain failure. Native helper construction and single-attempt original-close are cross-reviewed only; complete native source/saved-ID/taint/SCM/FD/entry/process and full gates stay planned.
+
+[Core #257 packet/worker subset](../../testing/M2-catalog-packet-dialogues.md) adds portable independent two-sided phase/transport faults, actual host worker acknowledgement/Wait/EOF and retained callback/deadline/copy cases, plus distinct observer admission vectors. Credentials/source/observer callbacks are synthetic; full native LC/FC/PO/BK and installed/controller/fixture predicates remain planned.

@@ -1,0 +1,116 @@
+{
+  "date": "2026-10-14",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/257",
+  "merged_base": "c7bebbb44e4689057d4124c1df862bd8b33d2fb5",
+  "implementation_source_commit": "b218ea87ed1eb0299aa39de3392958ea6b432a3e",
+  "scope": "private two-sided packet/worker/observer-admission composition; real host workers with independent synthetic packet credentials/source/kernel/observer seams",
+  "source_inventory": {
+    "internal/catalogprocess/client.go": "6d4ae8d45376fcd7c4a9dc35f4b7d6d2d11caa9744dbe1f38659908ef2c2c3da",
+    "internal/catalogprocess/observer_admission.go": "deca8097486e76f9dda4ecd9db795fefdb2a09edcf9df9a68e117902bdc9d3d3",
+    "internal/catalogprocess/packet_dialogue.go": "4b69294ae91a8f981775025ff675af7f7cbc963e01ba0afd514e838cb94d63c0",
+    "internal/catalogprocess/packet_owner.go": "7c4f851619128e71acbe8b6c7615e8953c148b9bb698b4fd77a44fb87c448cc8",
+    "internal/catalogprocess/packet_dialogue_test.go": "ddb6e835e7e05d7f8910852909195531bb8743008de234d5ae4cd4cf930e3a60"
+  },
+  "new_targeted_families": 16,
+  "prior_tracked_paths_unchanged": 484,
+  "prior_tracked_paths_changed": [
+    "README.md",
+    "docs/compatibility/M2-installed-catalog-bindings.md",
+    "docs/milestones/M2-bootstrap-control-plane/TDD.md",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-test-design-v1.md",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md",
+    "docs/milestones/github-roadmap-index.md",
+    "internal/catalogprocess/client.go"
+  ],
+  "historical_testing_receipts": "ALL UNCHANGED",
+  "frozen_worker_source_module_query_builder_and_binary_authority": "UNCHANGED",
+  "shared_client_correction": "retain actual ProcessState presence; boolean Wait result alone cannot emit joined; observer copied source changed, its isolated verifier refreshed",
+  "checks": {
+    "package-race-final.log": {
+      "status": "PASS",
+      "log_sha256": "26b0d38ccd05bfc5d42b8edc5092d56da6ec24180a6b3442308b86c27337fa97",
+      "scope": "all catalogprocess host package tests with -race; 84.935s, shared client correction and 16 new dialogue/admission families"
+    },
+    "static-complete.log": {
+      "status": "PASS",
+      "log_sha256": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549"
+    },
+    "observer-builder.log": {
+      "status": "PASS",
+      "log_sha256": "923af9fa40e77971914ca6b0dcde91a28cd59e83ce056e8eee12d42ce35987e3"
+    },
+    "foundation-final.log": {
+      "status": "PASS",
+      "scope": "make check lint test secrets",
+      "tests": 99,
+      "log_sha256": "4a93bcd9adc54cdd98d25febdded89c46a4f6207d94d33d36735abad874a9bc4"
+    }
+  },
+  "cross_builds": {
+    "status": "PASS",
+    "targets": [
+      "freebsd/amd64 test-c",
+      "freebsd/arm64 package build",
+      "openbsd/amd64 package build"
+    ],
+    "native_executed": false
+  },
+  "native_installed_entry_profile_parent_source_saved_id_taint_credential_fd_measurement": null,
+  "actual_observer_sql_driver_os_absence": null,
+  "opening_slot_controller_and_two_peer_native_composition": null,
+  "pg_source_library_constructor_server_socket_target": null,
+  "same_vm_ssh_key_host_supervisor": null,
+  "broader_gates": "OPEN",
+  "aws": "DEFERRED",
+  "dedicated_amd64_performance": "DEFERRED",
+  "required_ci": "pending final PR candidate",
+  "failed_or_limited": [
+    {
+      "lane": "focused-initial.log",
+      "result": "FAIL: test asserted live complete() after successful dialogue teardown canceled its context; corrected assertion checks durable phase=6, both halves and seven independent counts; exact initial sources retained",
+      "log_sha256": "06ae3a14a6574585ff461c58a51a818f5fb93bf39dd272e631ad84d03f3481be"
+    },
+    {
+      "lane": "synthetic transport/observer",
+      "result": "Separate in-memory record queues and credential producer; no actual kernel SCM_CREDS2, native parent/FD/source or observer SQL/OS result. Root observer nil is a scheduling seam only."
+    },
+    {
+      "lane": "observer API review",
+      "result": "Pre-review comparison prototype took expected PID from caller; corrected receiver returns positive int32 PID from authenticated root admit plus clean EOF; no caller-PID/process reconstruction input. Pre-review source retained; not native-executed."
+    }
+  ],
+  "observer_archives": [
+    {
+      "goos": "darwin",
+      "goarch": "arm64",
+      "cgo_enabled": false,
+      "sha256": "1b76e71be8df28cdff3c042022db5e9eacaf58a20539c740033d2817941eca58",
+      "native_executed": false,
+      "artifact_kind": "library archive; not an installed executable"
+    },
+    {
+      "goos": "freebsd",
+      "goarch": "amd64",
+      "cgo_enabled": false,
+      "sha256": "8827e1d603bd01a91a54f27da098adfa3905c2e7f165f0718fda0d3c0f9b6a96",
+      "native_executed": false,
+      "artifact_kind": "library archive; not an installed executable"
+    },
+    {
+      "goos": "freebsd",
+      "goarch": "arm64",
+      "cgo_enabled": false,
+      "sha256": "070881e0fa5363179242f7824bdc6eff87a070dc1ea1b11efebd3b892950a88f",
+      "native_executed": false,
+      "artifact_kind": "library archive; not an installed executable"
+    }
+  ],
+  "observer_copied_manifest_sha256": "390d72daa7e89d50a24b1130c3313cfb57677d7c5c8dd08008c78bef5cf209e1",
+  "unexecuted_test_artifact": {
+    "target": "freebsd/amd64",
+    "bytes": 7739296,
+    "sha256": "e4981fefeef8a67240fb0599754af974b27403952c5de4fe413af5197f97fc98",
+    "native_executed": false,
+    "native_measurement_review": null
+  }
+}

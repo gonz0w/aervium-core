@@ -417,3 +417,5 @@ socket/parent/driver/VM. Runnable tool/process/FD/supervisor composition and exa
 binary/profile/native measurement gates remain separate.
 
 [Root process/fd-handoff components](../../testing/M2-catalog-root-processes.md), Core #255, add low-level fixed Owner/observer launch, actual owned process/stdio/route joins and bounded foreground supervision. No installed caller or actual PostgreSQL source/library/target/process and native entry/profile/measurement authority is supplied. Full worker/peer protocol, controller and same-VM composition remain open.
+
+[Packet dialogue integration](../../testing/M2-catalog-packet-dialogues.md), Core #257, adds independent root/Owner endpoint machines, worker acknowledgement/Wait cleanup and distinct observer admit/EOF comparison. It supplies no installed caller, native parent/source/profile, observer SQL/OS absence, opening-slot controller, PG target/server or same-VM authority.
