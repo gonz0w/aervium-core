@@ -24,9 +24,11 @@ BEFORE = (b'FreeBSD-runtime\t15.1\tbase/FreeBSD-runtime\t0\n'
           b'py312-setuptools\t80.0\tdevel/py-setuptools\t1\n'
           b'expat\t2.8.4\ttextproc/expat2\t1\n')
 FORWARD = (b'python312\texpat\t2.8.4\ttextproc/expat2\n'
-           b'py312-setuptools\tpython312\t3.12.14\tlang/python312\n')
+           b'py312-setuptools\tpython312\t3.12.14\tlang/python312\n'
+           b'FreeBSD-runtime\t\t\t\npkg\t\t\t\nexpat\t\t\t\n')
 REVERSE = (b'expat\tpython312\t3.12.14\tlang/python312\n'
-           b'python312\tpy312-setuptools\t80.0\tdevel/py-setuptools\n')
+           b'python312\tpy312-setuptools\t80.0\tdevel/py-setuptools\n'
+           b'FreeBSD-runtime\t\t\t\npkg\t\t\t\npy312-setuptools\t\t\t\n')
 DRY = (b'The following 3 package(s) will be affected (of 0 checked):\n\n'
        b'Installed packages to be REMOVED:\n'
        b'\texpat: 2.8.4\n\tpy312-setuptools: 80.0\n\tpython312: 3.12.14\n\n'
@@ -71,6 +73,14 @@ class InventoryTests(unittest.TestCase):
                                  (FORWARD, REVERSE.replace(b'lang/', b'wrong/'))):
             with self.subTest(forward=forward, reverse=reverse), self.assertRaises(B.Refusal):
                 B.inventory(BEFORE, forward, reverse)
+
+    def test_native_query_empty_dependency_placeholders_are_explicit_complete_and_unique(self):
+        self.assertEqual(self.before['expat']['deps'], [])
+        for forward in (FORWARD.replace(b'expat\t\t\t\n', b''),
+                        FORWARD + b'expat\t\t\t\n', FORWARD + b'python312\t\t\t\n',
+                        FORWARD.replace(b'expat\t\t\t\n', b'expat\t\t2.8.4\t\n')):
+            with self.subTest(forward=forward), self.assertRaises(B.Refusal):
+                B.inventory(BEFORE, forward, REVERSE)
 
     def test_protected_reverse_dependency_blocks_expat_removal(self):
         self.before['pkg']['deps'] = ['expat']

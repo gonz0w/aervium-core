@@ -81,16 +81,27 @@ def inventory(raw, forward, reverse):
             raise Refusal('ambiguous base identity')
         packages[name] = {'version': version, 'origin': origin, 'automatic': automatic == '1', 'deps': []}
     def edges(data, backwards=False):
-        if data == b'':
-            return set()
-        seen = set()
-        for owner, other, version, origin in rows(data, 4, EDGES):
-            field(owner, NAME); field(other, NAME); field(version, VERSION); field(origin, ORIGIN)
+        seen, represented, empty = set(), set(), set()
+        for owner, other, version, origin in rows(data, 4, EDGES + PACKAGES):
+            field(owner, NAME)
+            if owner not in packages:
+                raise Refusal('unknown dependency owner')
+            represented.add(owner)
+            if (other, version, origin) == ('', '', ''):
+                if owner in empty:
+                    raise Refusal('duplicate empty dependency row')
+                empty.add(owner)
+                continue
+            field(other, NAME); field(version, VERSION); field(origin, ORIGIN)
             if owner not in packages or other not in packages or (owner, other) in seen:
                 raise Refusal('invalid dependency edge')
             if packages[other]['version'] != version or packages[other]['origin'] != origin:
                 raise Refusal('dependency identity mismatch')
             seen.add((owner, other))
+            if len(seen) > EDGES:
+                raise Refusal('too many dependency edges')
+        if represented != packages.keys() or empty & {owner for owner, _ in seen}:
+            raise Refusal('incomplete or mixed dependency inventory')
         return {(b, a) for a, b in seen} if backwards else seen
     dependencies = edges(forward)
     if dependencies != edges(reverse, True):
