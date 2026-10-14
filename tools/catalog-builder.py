@@ -6,6 +6,7 @@ BU01–BU10. Raw responses remain in a new owner-only directory. No catalog help
 cluster or product credential is created. Success is published only after joins.
 """
 import argparse
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -24,6 +25,7 @@ import sys
 import tarfile
 import threading
 import time
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +34,7 @@ PACKAGES = 4096
 EDGES = 32768
 FIELD = 256
 SECONDS = 7200
+DATABASE = 64 << 20  # Artifact bytes are streamed; command/diagnostic response stays 8 MiB.
 RUNTIME = ('icu', 'libedit', 'postgresql18-client', 'postgresql18-server')
 GUEST = '/var/tmp/aervium-catalog-preparation'
 LIVE = set()  # Strong custody survives a dropped caller while work/joins are pending.
@@ -235,6 +238,74 @@ def final_inventory(before, after, expected):
             raise Refusal('unplanned retained package mutation')
 
 
+def database_artifact(wire, sha, size):
+    if len(wire) > LIMIT or type(size) is not int or not 0 < size <= DATABASE:
+        raise Refusal('audit artifact budget')
+    count, observed = 0, hashlib.sha256()
+    try:
+        with gzip.GzipFile(fileobj=io.BytesIO(wire)) as compressed:
+            while block := compressed.read(65536):
+                count += len(block)
+                if count > size or count > DATABASE:
+                    raise Refusal('audit artifact expansion budget')
+                observed.update(block)
+    except (OSError, EOFError, zlib.error):
+        raise Refusal('invalid compressed audit artifact') from None
+    if count != size or observed.hexdigest() != sha:
+        raise Refusal('audit artifact digest mismatch')
+    return {'bytes': count, 'sha256': sha, 'compressed_bytes': len(wire),
+            'compressed_sha256': hashlib.sha256(wire).hexdigest()}
+
+
+def library_paths(raw, binaries):
+    paths, headers = set(), set()
+    for line in raw.decode('ascii').splitlines():
+        if line in {p + ':' for p in binaries}:
+            headers.add(line[:-1])
+            continue
+        match = re.fullmatch(r'\s+[A-Za-z0-9+_.-]+ => (/[A-Za-z0-9+_./-]+) \(0x[0-9a-f]+\)', line)
+        if not match:
+            raise Refusal('unresolved library trace')
+        path = match[1]
+        if '..' in Path(path).parts or not path.startswith(('/lib/', '/libexec/', '/usr/lib/', '/usr/local/lib/')):
+            raise Refusal('unexpected library path')
+        paths.add(path)
+    if headers != set(binaries) or not paths or len(paths) > 128:
+        raise Refusal('incomplete library trace')
+    return sorted(paths)
+
+
+def library_inventory(raw, paths, packages):
+    allowed = {n + '-' + p['version'] for n, p in packages.items()
+               if n in RUNTIME or p['origin'].startswith('base/')}
+    observed = {}
+    for requested, canonical, sha, owner in rows(raw, 4, 128):
+        if requested not in paths or requested in observed or '..' in Path(canonical).parts:
+            raise Refusal('ambiguous library observation')
+        if not re.fullmatch(r'/(?:lib|libexec|usr/lib|usr/local/lib)/[A-Za-z0-9+_./-]+', canonical) or not re.fullmatch('[0-9a-f]{64}', sha) or owner not in allowed:
+            raise Refusal('unowned or unexpected library')
+        observed[requested] = {'canonical': canonical, 'sha256': sha, 'owner': owner}
+    if set(observed) != set(paths):
+        raise Refusal('incomplete library inventory')
+    return observed
+
+
+def base_repository(raw):
+    blocks = re.findall(r'(?ms)^\s*FreeBSD-base: \{(.*?)^\s*\}', raw.decode('ascii'))
+    if len(blocks) != 1:
+        raise Refusal('ambiguous base repository')
+    pairs = re.findall(r'^\s*([a-z_]+)\s*:\s*(.*?)\s*$', blocks[0], re.M)
+    fields = {k: v.rstrip(',') for k, v in pairs}
+    if len(fields) != len(pairs):
+        raise Refusal('duplicate base repository field')
+    if (fields.get('url') != '"pkg+https://pkg.FreeBSD.org/FreeBSD:15:amd64/base_release_1"'
+            or fields.get('enabled') != 'yes'
+            or fields.get('signature_type') != '"FINGERPRINTS"'
+            or fields.get('fingerprints') != '"/usr/share/keys/pkgbase-15"'):
+        raise Refusal('unreviewed base repository trust')
+    return hashlib.sha256(raw).hexdigest()
+
+
 def environment(work):
     return {'PATH': '/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin', 'HOME': str(work),
             'LC_ALL': 'C', 'LANG': 'C', 'TMPDIR': str(work)}
@@ -387,22 +458,20 @@ class Guest:
         database = GUEST + ('/final-vuln.xml' if final else '/before-vuln.xml')
         script = ('umask 077\ntest ! -e ' + database + ' || exit 2\npkg audit -F -f ' + database + '\nr=$?\n'
                   'test -s ' + database + ' || exit 2\n'
-                  'sha256 -q ' + database + '\ndate -u +%Y-%m-%dT%H:%M:%SZ\nexit "$r"\n')
+                  'sha256 -q ' + database + '\nstat -f %z ' + database + '\ndate -u +%Y-%m-%dT%H:%M:%SZ\nexit "$r"\n')
         status, out, err = self.command(script, seconds=300, allowed=(0,) if final else (0, 1))
         lines = out.decode('ascii').splitlines()
-        if len(lines) < 2 or not re.fullmatch('[0-9a-f]{64}', lines[-2]) or not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', lines[-1]):
+        if len(lines) < 3 or not re.fullmatch('[0-9a-f]{64}', lines[-3]) or not re.fullmatch('[0-9]{1,9}', lines[-2]) or not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', lines[-1]):
             raise Refusal('missing audit database provenance')
-        clean = out[:-len(('\n'.join(lines[-2:]) + '\n').encode())]
+        clean = out[:-len(('\n'.join(lines[-3:]) + '\n').encode())]
         counts = re.findall(rb'(?m)^([0-9]+) problem\(s\) in ([0-9]+) (?:installed )?package\(s\) found\.$', clean)
         if len(counts) != 1 or (status == 0) != (counts[0] == (b'0', b'0')):
             raise Refusal('audit status report disagreement')
         if final and status != 0:
             raise Refusal('final audit is not zero findings')
-        raw_database = self.command('cat ' + database)[1]
-        if hashlib.sha256(raw_database).hexdigest() != lines[-2]:
-            raise Refusal('audit database changed')
+        artifact = database_artifact(self.command('gzip -cn ' + database)[1], lines[-3], int(lines[-2]))
         return {'exit': status, 'report_sha256': hashlib.sha256(out + err).hexdigest(),
-                'vuxml_sha256': lines[-2], 'fetched_at': lines[-1], 'clean': status == 0}
+                'vuxml_sha256': lines[-3], 'fetched_at': lines[-1], 'clean': status == 0, 'artifact': artifact}
 
 
 def fixed_module():
@@ -533,7 +602,8 @@ def prepare(args):
         result['phase'] = 'before-inventory'
         before = guest.inventory()
         result['before_inventory_sha256'] = hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest()
-        guest.command('set -eu\nfreebsd-version -kru\npkg -v\nsha256 -q /usr/local/sbin/pkg\npkg -vv\nfind /etc/pkg /usr/local/etc/pkg/repos /usr/share/keys/pkg -type f -exec sha256 {} \\;')
+        provenance = guest.command('set -eu\nfreebsd-version -kru\npkg -v\nsha256 -q /usr/local/sbin/pkg\npkg -vv\nfind /etc/pkg /usr/local/etc/pkg/repos /usr/share/keys -type f -exec sha256 {} \\;\nfind /var/db/pkg -maxdepth 1 -name "*.sqlite" -exec sha256 {} \\;')[1]
+        result['before_repository_provenance_sha256'] = base_repository(provenance)
         guest.command('pkg check -s -a', seconds=900)
         result['before_audit'] = guest.audit()
         removed = plan(before, expected)
@@ -578,7 +648,8 @@ def prepare(args):
             actual = guest.command('sha256 -q ' + shlex.quote(GUEST + '/input/' + e['filename']))[1].decode().strip()
             if actual != e['archive']['sha256']:
                 raise Refusal('transferred archive mismatch')
-        guest.command(shlex.join(['pkg', 'add', *[GUEST + '/input/' + expected[n]['filename'] for n in RUNTIME if n not in stripped]]), seconds=600) if any(n not in stripped for n in RUNTIME) else None
+        if any(n not in stripped for n in RUNTIME):
+            guest.command(shlex.join(['pkg', '-o', 'HANDLE_RC_SCRIPTS=false', 'add', *[GUEST + '/input/' + expected[n]['filename'] for n in RUNTIME if n not in stripped]]), seconds=600)
         result['phase'] = 'final-inventory'
         after = guest.inventory()
         final_inventory(before, after, expected)
@@ -590,6 +661,25 @@ def prepare(args):
                 if installed.get(key, {} if key in ('options', 'deps') else None) != e.get(key, {} if key in ('options', 'deps') else None):
                     raise Refusal('runtime manifest mismatch')
         guest.command('set -eu\npkg check -d -a\npkg check -s -a', seconds=900)
+        admitted = document(ROOT / 'docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json')
+        binaries = ['/usr/local/bin/' + b['name'] for b in admitted['executable_hashes']]
+        binary_hashes = guest.command('set -eu\n' + '\n'.join('sha256 -q ' + shlex.quote(p) for p in binaries))[1].decode().splitlines()
+        if binary_hashes != [b['sha256'] for b in admitted['executable_hashes']]:
+            raise Refusal('installed executable mismatch')
+        linked = library_paths(guest.command('set -eu\nldd ' + ' '.join(shlex.quote(p) for p in binaries))[1], binaries)
+        if set(linked) != {p['path'] for p in admitted['linked_library_hashes']}:
+            raise Refusal('changed linked library set')
+        library_script = ('set -eu\nfor file in ' + ' '.join(shlex.quote(p) for p in linked) + '; do\n'
+                          'canonical=$(realpath "$file")\n'
+                          'printf "%s\\t%s\\t" "$file" "$canonical"\n'
+                          'sha256 -q "$canonical" | tr "\\n" "\\t"\n'
+                          'pkg which -q "$canonical"\ndone\n')
+        observed_libraries = library_inventory(guest.command(library_script)[1], linked, after)
+        for old in admitted['linked_library_hashes']:
+            if old['path'].startswith('/usr/local/lib/') and observed_libraries[old['path']]['sha256'] != old['sha256']:
+                raise Refusal('installed port library mismatch')
+        result['linked_libraries'] = observed_libraries
+        result['after_repository_provenance_sha256'] = base_repository(guest.command('set -eu\npkg -vv\nfind /etc/pkg /usr/local/etc/pkg/repos /usr/share/keys -type f -exec sha256 {} \\;\nfind /var/db/pkg -maxdepth 1 -name "*.sqlite" -exec sha256 {} \\;')[1])
         leftovers = guest.command("set -eu\nfind /usr/local/bin /usr/local/lib /usr/local/libexec -iname '*python*' -o -iname '*pip*'\n")[1]
         if leftovers.strip():
             raise Refusal('guest interpreter residue')
@@ -609,6 +699,8 @@ def prepare(args):
     finally:
         joined = custody.close()
         result['joined'] = joined
+        result['owned_handle_waits_joined'] = not custody.pending and all(p.poll() is not None for p in custody.children)
+        result['command_IO_joined'] = all(c['joined'] for c in custody.records)
         if joined:
             for name in ('rotated.key', 'rotated.key.pub', 'bootstrap.key', 'ssh_config', 'known_hosts'):
                 (work / name).unlink(missing_ok=True)

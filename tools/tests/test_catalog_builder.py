@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Independent hostile inventory/plan fixtures and actual host process joins."""
 import copy
+import gzip
 import hashlib
 import importlib.util
 import json
@@ -295,6 +296,18 @@ class ProcessTests(unittest.TestCase):
 
 
 class AuditTests(unittest.TestCase):
+    def test_streamed_compressed_database_obeys_wire_expansion_size_and_digest(self):
+        raw = b'XML fixture' * 100
+        wire = gzip.compress(raw, mtime=0)
+        sha = hashlib.sha256(raw).hexdigest()
+        with patch.object(B, 'LIMIT', len(wire)), patch.object(B, 'DATABASE', len(raw)):
+            self.assertEqual(B.database_artifact(wire, sha, len(raw))['bytes'], len(raw))
+            for data, digest, size in ((wire, '0' * 64, len(raw)), (wire, sha, len(raw) - 1),
+                                       (wire, sha, len(raw) + 1), (wire[:-1], sha, len(raw)),
+                                       (wire + b'x', sha, len(raw))):
+                with self.subTest(size=size), self.assertRaises(B.Refusal):
+                    B.database_artifact(data, digest, size)
+
     def test_fresh_full_audit_status_database_and_summary_must_agree(self):
         database = b'<vuxml>independent fixture</vuxml>'
         sha = hashlib.sha256(database).hexdigest()
@@ -308,10 +321,10 @@ class AuditTests(unittest.TestCase):
                                                (clean + clean, 0, True, False)):
             class FixtureGuest(B.Guest):
                 def command(self, script, **kwargs):
-                    if script.startswith('cat '):
-                        return 0, database, b''
+                    if script.startswith('gzip '):
+                        return 0, gzip.compress(database, mtime=0), b''
                     self.script = script
-                    return status, report + sha.encode() + b'\n2026-10-13T00:00:00Z\n', b''
+                    return status, report + sha.encode() + b'\n' + str(len(database)).encode() + b'\n2026-10-13T00:00:00Z\n', b''
             guest = FixtureGuest(None, None)
             if passes:
                 self.assertEqual(guest.audit(final)['clean'], status == 0)
@@ -323,11 +336,39 @@ class AuditTests(unittest.TestCase):
     def test_changed_audit_database_cannot_claim_recorded_hash(self):
         class FixtureGuest(B.Guest):
             def command(self, script, **kwargs):
-                if script.startswith('cat '):
-                    return 0, b'changed', b''
-                return 0, b'0 problem(s) in 0 installed package(s) found.\n' + b'0' * 64 + b'\n2026-10-13T00:00:00Z\n', b''
+                if script.startswith('gzip '):
+                    return 0, gzip.compress(b'changed', mtime=0), b''
+                return 0, b'0 problem(s) in 0 installed package(s) found.\n' + b'0' * 64 + b'\n7\n2026-10-13T00:00:00Z\n', b''
         with self.assertRaises(B.Refusal):
             FixtureGuest(None, None).audit(True)
+
+
+class LibraryTrustTests(unittest.TestCase):
+    def test_library_trace_must_resolve_every_fixed_binary(self):
+        raw = b'/usr/local/bin/psql:\n\tlibpq.so.5 => /usr/local/lib/libpq.so.5 (0x123)\n'
+        self.assertEqual(B.library_paths(raw, ['/usr/local/bin/psql']), ['/usr/local/lib/libpq.so.5'])
+        for bad in (raw.replace(b'=> /usr/local/lib/libpq.so.5 (0x123)', b'=> not found'),
+                    raw.replace(b'/usr/local/lib/libpq.so.5', b'/private/libpq.so.5'), raw + b'PRIVATE_CANARY\n', b''):
+            with self.subTest(raw=bad), self.assertRaises(B.Refusal):
+                B.library_paths(bad, ['/usr/local/bin/psql'])
+
+    def test_canonical_library_target_must_be_owned_by_protected_graph(self):
+        packages = B.inventory(BEFORE, FORWARD, REVERSE)
+        good = b'/lib/libc.so.7\t/lib/libc.so.7\t' + b'a' * 64 + b'\tFreeBSD-runtime-15.1\n'
+        self.assertEqual(B.library_inventory(good, ['/lib/libc.so.7'], packages)['/lib/libc.so.7']['owner'], 'FreeBSD-runtime-15.1')
+        for raw in (good + good, good.replace(b'FreeBSD-runtime-15.1', b'python312-3.12.14'),
+                    good.replace(b'\t/lib/libc.so.7\t', b'\t/private/changed\t'), good.replace(b'a' * 64, b'not-a-hash')):
+            with self.subTest(raw=raw), self.assertRaises(B.Refusal):
+                B.library_inventory(raw, ['/lib/libc.so.7'], packages)
+
+    def test_base_repository_requires_exact_authenticated_profile_and_unique_fields(self):
+        config = (b'FreeBSD-base: {\n url: "pkg+https://pkg.FreeBSD.org/FreeBSD:15:amd64/base_release_1",\n'
+                  b' enabled: yes,\n signature_type: "FINGERPRINTS",\n fingerprints: "/usr/share/keys/pkgbase-15"\n}\n')
+        self.assertEqual(len(B.base_repository(config)), 64)
+        for raw in (config + config, config.replace(b'FINGERPRINTS', b'NONE'), config.replace(b'enabled: yes', b'enabled: no'),
+                    config.replace(b'https:', b'http:'), config.replace(b' fingerprints:', b' enabled: yes,\n fingerprints:')):
+            with self.subTest(raw=raw), self.assertRaises(B.Refusal):
+                B.base_repository(raw)
 
 
 if __name__ == '__main__':

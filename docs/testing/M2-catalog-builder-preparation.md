@@ -45,6 +45,21 @@ archives. Reconcile final graph/manifests/file integrity and fresh whole-package
 audit. No guest Python, product key, database cluster, role fixture or Go helper
 is launched. The generic full native product/hosted paths remain separate.
 
+VuXML is retained as a compressed artifact under the same 8 MiB wire-response
+cap; its expanded bytes are hashed in 64 KiB streaming chunks, with an independent
+64 MiB artifact ceiling and exact size/digest checks. This does not parse XML on
+the host or enlarge diagnostic/inventory response budgets. Preserve both failed
+raw-transfer and artifact-mismatch observations. pkg's native parser remains an
+external-tool boundary, bounded by the owned guest resources and stage deadline.
+
+Base preparation requires the exact HTTPS pkgbase repository and fingerprint
+profile. After install, all six admitted PostgreSQL executable hashes, declared
+options/dependencies, actual dynamic library set, resolved canonical-file ownership
+and port-library digests are checked. Changed base library bytes remain dated
+authenticated preparation evidence; they do not admit installed catalog helpers,
+their ABI or future runtime interoperability. Service-script handling is disabled
+for archive installation; this command starts no database or product listener.
+
 ## Portable verification and native limits
 
 Independent fixtures cover malformed/truncated/oversized/duplicate identities,

@@ -93,6 +93,11 @@ and one-over counts before publishing a graph. Invoke commands using fixed argv
 or reviewed shell scripts; never evaluate package/report text as commands. Raw
 private diagnostic streams also have a cap; reaching it fails collection rather
 than treating the retained prefix as a complete report.
+The implemented transport keeps the same 8 MiB response cap for compressed VuXML
+artifacts. Expand only in 64 KiB hashing chunks, with a separate 64 MiB artifact
+ceiling and exact observed size/digest binding. Artifact collection does not parse
+XML on the host or relax inventory/diagnostic limits; native pkg parsing remains
+an external execution boundary under the guest resource/deadline profile.
 
 **BU04 — reviewed package closure.** Protect all FreeBSD base packages, pkg and
 the admitted PostgreSQL client/server, ICU and libedit runtime closure. Their
