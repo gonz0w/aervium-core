@@ -47,7 +47,7 @@ PO/BK/RS/C/M, runtime/startup/operator/public/browser/performance/release accept
 
 ## Validation and preserved failures
 
-18 focused packet families, the complete catalogprocess component suite and packet
+The initial 18 focused packet families, the complete catalogprocess component suite and packet
 race checks pass. FreeBSD/amd64 vet/staticcheck/gosec/govulncheck and test
 cross-compilation pass; the test binary is recorded solely as a cross artifact.
 Required repository-wide Go static/security/vulnerability checks pass.
@@ -69,7 +69,11 @@ FD signed conversion, two test-only static issues and one missing mutex field
 while adding retained deadline watches. Preserve failed logs/status in the dated
 receipt; corrected passing checks do not turn them into passing candidates.
 Source review corrected a draft assumption that FreeBSD ReadMsgUnix requested
-atomic CLOEXEC. No native command was run under that assumption.
+atomic CLOEXEC. No native command was run under that assumption. A final source check also found
+FreeBSD preserves the requested CLOEXEC bit in returned flags, and Go may return
+-1 for would-block. The initial review candidate is retained; the same PR adds
+strict known-bit normalization and no-progress poll regressions before final
+qualification. No native command used either draft adapter.
 
 ## Next work and limits
 

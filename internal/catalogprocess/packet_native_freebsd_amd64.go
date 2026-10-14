@@ -32,12 +32,16 @@ func (n *nativePacketIO) receive(b, o []byte) (count, control, flags int, err er
 			return true
 		}
 		count, control, flags, _, receiveErr = syscall.Recvmsg(int(fd), b, o, syscall.MSG_CMSG_CLOEXEC)
-		return count != 0 || control != 0 || receiveErr != syscall.EAGAIN && receiveErr != syscall.EWOULDBLOCK
+		return packetPollComplete(count, control, receiveErr == syscall.EAGAIN || receiveErr == syscall.EWOULDBLOCK)
 	})
 	if e != nil {
 		return count, control, flags, e
 	}
-	return count, control, flags, receiveErr
+	normalized, profileErr := packetReceivedFlags(flags, receiveErr != nil)
+	if profileErr != nil {
+		return count, control, flags, profileErr
+	}
+	return count, control, normalized, receiveErr
 }
 func (n *nativePacketIO) send(b []byte) (count int, err error) {
 	// One sendmsg is one record. Conn.Write's stream completion loop could hide
@@ -53,7 +57,7 @@ func (n *nativePacketIO) send(b []byte) (count int, err error) {
 			return true
 		}
 		count, sendErr = syscall.SendmsgN(int(fd), b, nil, nil, syscall.MSG_EOR)
-		return count != 0 || sendErr != syscall.EAGAIN && sendErr != syscall.EWOULDBLOCK
+		return packetPollComplete(count, 0, sendErr == syscall.EAGAIN || sendErr == syscall.EWOULDBLOCK)
 	})
 	if e != nil {
 		return count, e

@@ -132,3 +132,21 @@ func (r *ancillaryReceipt) discard(mark func(int) error, closeFD func(int) error
 		}
 	}
 }
+
+const packetCloexec = 262144
+
+// A would-block syscall may return -1, which is not packet progress. Positive
+// payload/control progress must never be discarded for a poll retry.
+func packetPollComplete(n, ancillary int, wouldBlock bool) bool {
+	return n > 0 || ancillary != 0 || n < -1 || !wouldBlock
+}
+
+// The pinned FreeBSD recvmsg/soreceive path preserves the requested input flag
+// in msg_flags. Strip ONLY that known hint; preserve every other unknown bit for
+// endpoint rejection. Missing hint on a successful call rejects this profile.
+func packetReceivedFlags(flags int, failed bool) (int, error) {
+	if !failed && flags&packetCloexec == 0 {
+		return flags, errClient
+	}
+	return flags &^ packetCloexec, nil
+}

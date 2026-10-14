@@ -43,12 +43,12 @@ byte/test component without a native acquisition fallback.
 | Complete groups | exactly 1–15 unique groups, primary GID included, IDs/PID <=int32 max; group order normalized only for exact set comparison; 16 rejected |
 | Credential body | 32–88 bytes; exact 28+4×count, no trailing body |
 | Cmsg credentials | CMSG_LEN 48–104; exactly one credential record; zero header/alignment padding in this proposed profile |
-| Receive scratch | 1025 payload bytes, 512 ancillary bytes; accepted record 1–1024 bytes and MSG_EOR 8 only |
+| Receive scratch | 1025 payload bytes, 512 ancillary bytes; accepted record 1–1024 bytes and MSG_EOR 8 only after normalizing the preserved requested CLOEXEC input bit |
 | Truncation | MSG_TRUNC 16 or MSG_CTRUNC 32 rejects; ancillary truncation keeps uncertainty regardless of visible descriptor cleanup |
 | Rights | SCM_RIGHTS 1 always rejects; bounded fixed table <=124 identifiable descriptor slots; mark/read back CLOEXEC, close each once even after earlier invalid record |
 | Lifetime | <=eight packets and <=8192 bytes in each direction; independent counters, no reset at permit/query/half-close |
 | Deadline | original monotonic context <=five seconds; earlier caller deadline retained after operation return; <=18 bounded tightening watches (eight sends + eight receives + two half-close observations) |
-| Ancillary inheritance | recvmsg explicitly requests MSG_CMSG_CLOEXEC 262144 through poll-aware RawConn.Read; no post-receive-only fallback |
+| Ancillary inheritance | recvmsg explicitly requests MSG_CMSG_CLOEXEC 262144 through poll-aware RawConn.Read; no post-receive-only fallback; require returned input bit on success, strip only that bit, reject other unknown flags |
 | Send | one sendmsg with MSG_EOR per packet through RawConn.Write; partial progress terminal, no stream completion/split loop |
 | Pair custody | record before acquisition, original FD numbers plus owned files, separately owned FileConn duplicates; <=two held pairs for the overlapping Owner/observer routes; this cap grants no retry/fixture authority |
 | Close | stop/join original, shorter-bound and active operation watches, actual reader/writer/provider return and local close before release; unknown descriptor/close accounting remains strongly rooted |
@@ -69,12 +69,18 @@ native empty-record/shutdown measurements**; local synthetic tests do not admit 
 ## Source review decisions
 
 Re-read immutable FreeBSD releng/15.1 snapshot
-`e38a7085f3a8ecd317c947591fe42b5ca9ab317b`; four files match the prior
+`e38a7085f3a8ecd317c947591fe42b5ca9ab317b`; the first four files match the prior
 [review receipt](../../testing/M2-catalog-role-fixture-control-review-2026-10-12.json):
 [socket layout](https://github.com/freebsd/freebsd-src/blob/e38a7085f3a8ecd317c947591fe42b5ca9ab317b/sys/sys/socket.h),
 [local options](https://github.com/freebsd/freebsd-src/blob/e38a7085f3a8ecd317c947591fe42b5ca9ab317b/sys/sys/un.h),
 [kernel implementation](https://github.com/freebsd/freebsd-src/blob/e38a7085f3a8ecd317c947591fe42b5ca9ab317b/sys/kern/uipc_usrreq.c)
-and its Unix socket manual. Snapshot identity does not establish the guest's
+and its Unix socket manual. Additional
+[syscall source](https://github.com/freebsd/freebsd-src/blob/e38a7085f3a8ecd317c947591fe42b5ca9ab317b/sys/kern/uipc_syscalls.c)
+shows requested recvmsg flags copied to msg_flags, preserved by soreceive and
+copied back. Normalize only that input hint. Go's generated FreeBSD syscall may
+return -1 on would-block; RawConn poll retries only with no positive payload or
+ancillary progress. Independent tests cover both source-derived edge decisions.
+Snapshot identity does not establish the guest's
 patched ABI or actual cmsg padding, group ordering, descriptor/EOF behavior.
 
 Verify the reviewed Go 1.27.2 Darwin/arm64 archive, source files and installed

@@ -188,3 +188,25 @@ func TestPacketAncillaryRedacts(t *testing.T) {
 		t.Fatal("private fd leak")
 	}
 }
+
+func TestPacketNativePollAndReturnedInputFlags(t *testing.T) {
+	for _, v := range []struct {
+		n, c           int
+		wait, complete bool
+	}{{-1, 0, true, false}, {0, 0, true, false}, {1, 0, true, true}, {-1, 48, true, true}, {-1, -1, true, true}, {-2, 0, true, true}, {-1, 0, false, true}, {0, 0, false, true}} {
+		if packetPollComplete(v.n, v.c, v.wait) != v.complete {
+			t.Fatal("negative syscall return treated as progress or partial progress discarded")
+		}
+	}
+	for _, v := range []struct {
+		flags  int
+		failed bool
+		out    int
+		valid  bool
+	}{{262144 | 8, false, 8, true}, {262144, false, 0, true}, {262144 | 8 | 32, false, 8 | 32, true}, {262144 | 8 | 256, false, 8 | 256, true}, {8, false, 8, false}, {0, false, 0, false}, {0, true, 0, true}, {262144 | 32, true, 32, true}} {
+		n, e := packetReceivedFlags(v.flags, v.failed)
+		if n != v.out || (e == nil) != v.valid {
+			t.Fatal("input hint normalization broadened flags or admitted missing hint")
+		}
+	}
+}
