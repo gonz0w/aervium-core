@@ -1,12 +1,15 @@
 # Disposable M2 catalog builder upkeep v1
 
-Status: **Proposed; maintainer merge required before implementation or guest reuse.**
+Status: **Admitted for bounded local catalog preparation** through maintainer
+merge of [Core #244](https://github.com/gonz0w/aervium-core/pull/244), canonical
+signed/DCO `bc9a62bfaacc438050edfbad96b8d1d8029852ab`. Native evidence and
+installed catalog executable/ABI admission remain separate.
 Review under [Core #76](https://github.com/gonz0w/aervium-core/issues/76), supporting
 [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110) and
 [first-slice gate #105](https://github.com/gonz0w/aervium-core/issues/105).
 The [source review](../testing/native-builder-source-review-2026-10-13.md) and
 [planned Test Design](native-builder-upkeep-test-design-v1.md) belong to this batch.
-GitHub owns live status; this document defines a proposed execution boundary.
+GitHub owns live status; this document defines the admitted execution boundary.
 
 ## Purpose and requirement mapping
 
@@ -40,7 +43,7 @@ Keep these boundaries separate:
 
 | Boundary | Admission in this proposal |
 | --- | --- |
-| Local catalog preparation | Proposed contract and Test Design only; no execution evidence |
+| Local catalog preparation | Admitted contract/Test Design; implementation and candidate evidence remain distinct |
 | Full native product suite | Still needs its guest interpreter/import/artifact disposition; `bsd-native-prepare.sh` installs Python/Git and is not this profile |
 | Hosted vmactions/anyvm | Source inspected only; helper digest is currently checked after initial execution; no hosted launch admission |
 | OpenBSD/native client/CLI | Existing dated evidence only; no new inventory, artifact or execution |
@@ -90,6 +93,11 @@ and one-over counts before publishing a graph. Invoke commands using fixed argv
 or reviewed shell scripts; never evaluate package/report text as commands. Raw
 private diagnostic streams also have a cap; reaching it fails collection rather
 than treating the retained prefix as a complete report.
+The implemented transport keeps the same 8 MiB response cap for compressed VuXML
+artifacts. Expand only in 64 KiB hashing chunks, with a separate 64 MiB artifact
+ceiling and exact observed size/digest binding. Artifact collection does not parse
+XML on the host or relax inventory/diagnostic limits; native pkg parsing remains
+an external execution boundary under the guest resource/deadline profile.
 
 **BU04 — reviewed package closure.** Protect all FreeBSD base packages, pkg and
 the admitted PostgreSQL client/server, ICU and libedit runtime closure. Their
@@ -170,6 +178,15 @@ below remain planned until actual execution and candidate-specific receipts.
 Required foundation checks do not satisfy native preparation or FC/PO/BK cases.
 
 ## Delivery and tracking
+
+The explicit [preparation command](../../tools/catalog-builder.py) implements this
+qualification path without falling through to product/native/anyvm tests. Its
+[usage and evidence scope](../testing/M2-catalog-builder-preparation.md) separate
+portable process/plan tests from native outcomes. The standalone command always
+tears down the guest and exposes no reusable live-VM handoff or helper launch token.
+Any future composed handoff still needs its own exact installed binary/ABI/profile
+review and the same owned supervisor; a stopped preparation receipt cannot admit
+another guest or installation.
 
 Maintainer review of this combined source/upkeep/Test Design proposal precedes a
 coherent implementation batch: explicit local preparation controller, bounded

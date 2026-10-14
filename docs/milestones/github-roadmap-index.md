@@ -586,3 +586,11 @@ The pinned helper release matches immutable source, but the current hosted diges
 check follows initial execution. Local guest inventory/removal/base preparation,
 new installed catalog executable/ABI/profile admission and actual native evidence
 remain separate. GitHub owns review status and dependencies; no native gate closes.
+
+The [standalone catalog preparation implementation/evidence](../testing/M2-catalog-builder-preparation.md)
+is tracked by [Core #245](https://github.com/gonz0w/aervium-core/issues/245) under #76.
+One source-bound local preparation passes complete graph/removal/runtime/library/
+audit/teardown checks; wrong-archive entry and real host fault regressions are
+separate. Seven failed/nonqualifying native candidates remain in the receipt.
+Full native fault/two-install/catalog/helper/ABI/runtime/release and remaining
+guest/CLI/hosted/vendor boundaries remain open. GitHub owns status/dependencies.

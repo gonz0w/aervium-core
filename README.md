@@ -188,12 +188,20 @@ deferred. M1 closure and released C1/C2 claims remain open.
 
 ## Development
 
-The proposed [disposable catalog builder upkeep](docs/engineering/native-builder-upkeep-v1.md)
+The admitted [disposable catalog builder upkeep](docs/engineering/native-builder-upkeep-v1.md)
 and [planned fault design](docs/engineering/native-builder-upkeep-test-design-v1.md)
 define the next local M2 preparation boundary. Its
 [source review](docs/testing/native-builder-source-review-2026-10-13.md) records
 the pinned delegated helper and the hosted post-execution digest limitation.
-No guest reuse, package mutation or native executable admission is asserted.
+Native preparation receipts and installed executable admission remain separate.
+
+The separate [catalog builder preparation command](docs/testing/M2-catalog-builder-preparation.md)
+implements the admitted upkeep boundary with bounded inventories, removal/audit
+checks and independent process teardown. Its portable tests and native attempt
+receipts remain distinct from catalog/runtime qualification.
+One signed-candidate standalone preparation and wrong-archive entry probe have
+dated evidence; seven failed/nonqualifying attempts retain their exact sources.
+Installed catalog executable/ABI, full native fault and runtime gates remain open.
 
 The [user-name boundary regressions](docs/testing/M1-user-name-boundaries.md)
 distinguish CreateUser's 64-character limit from the 128-character limit on the

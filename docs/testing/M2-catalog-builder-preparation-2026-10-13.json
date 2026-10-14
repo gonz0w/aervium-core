@@ -1,0 +1,914 @@
+{
+  "schema": "aervium-catalog-builder-preparation-evidence-v1",
+  "date": "2026-10-13",
+  "scope": "one standalone local preparation; no native catalog helper/cluster/product authority",
+  "source_revision": "6163c89e9a34214b7025e8b4a846e352e85d28c0",
+  "base_revision": "bc9a62bfaacc438050edfbad96b8d1d8029852ab",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/245",
+  "parent": "https://github.com/gonz0w/aervium-core/issues/76",
+  "inputs": {
+    "tools/catalog-builder.py": "fc8f90920a404777cc48f36c83c0b83778adbd5dc83b51f6318d089c816a9580",
+    "tools/tests/test_catalog_builder.py": "d5c4cc2f3b0d74ac8515dc9ea212e5826c99dcd77978945f84b29ec04154551f",
+    "tools/local-bsd.py": "8f8d27292f48f795e70df94dd33115673ef5449ef4787683691f0cb40ce8507b",
+    "tools/native-evidence.py": "c1608b6cd716bda37ff3f373112108f1c528eda888e79849ece6dc188bd9212a",
+    "tools/local-bsd-images.json": "21325cbab5f2acf195b0696a5fca171a03253a7342ddc3e9fc4c469d9746a3a4",
+    "docs/engineering/native-builder-upkeep-v1.md": "3a4286c5655113dd2229ae91a1dace0682b53e05e461daf913aeb2866ff1e0f1",
+    "docs/engineering/native-builder-upkeep-test-design-v1.md": "ff5deb98ebf29504d710c8bf20f4a8b99d875fdaabdc30d53b86ccb33d0e43c7",
+    "docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json": "c616324b777220fa1e40d58995d9011e8838492d02b5cc0c3e41edd539bec9df",
+    "docs/testing/python-tooling-import-graph-2026-10-13.json": "5c26702d713d45993e1f381b79e362cf47dfe42f95e31cb3b9c13b14745281cc",
+    "tools/pins.json": "e463112c3820300a81857c822a293e9d30cabdeb3363624a6d15dbaca702d00f",
+    ".github/workflows/bsd-smoke.yml": "148bf439b145c156e54d859875710799777e8fc1a2632a35a5e39a4f0ea59952",
+    "tools/ci-profile.py": "6febbfe03070019440978f36584caacfe10224b92a2edd6333c710c7e03a1c71"
+  },
+  "normal_preparation": {
+    "result": "PASS",
+    "platform": [
+      "15.1-RELEASE-p4",
+      "15.1-RELEASE-p4",
+      "15.1-RELEASE-p4",
+      "FreeBSD:15:amd64"
+    ],
+    "backend": "QEMU TCG",
+    "cpu": 4,
+    "memory_mib": 4096,
+    "before_packages": 518,
+    "removed_unused_ports": 18,
+    "protected_after_removal": 500,
+    "final_packages": 504,
+    "baseline_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788",
+    "baseline_assets_unchanged": true,
+    "source_binding_unchanged": true,
+    "host_interpreter_sha256": "87d4df53fd91304be5bac391fb204643c36b7df2023c04a0953bcbc7d4fdf634",
+    "framework_sha256": "b112695af23f5e46d84a7c4ef6057603b70b94aacc32e9d548808c2875759d47",
+    "signer_authority_sha256": "8befb29365c82a021604115abbc61d0840c2dd1b3c0b22ae47959193298e227e",
+    "QEMU_sha256": "25afcb2986e4a0f2c567de17273f55de3c99792b78a07c99e923bb62024c088f",
+    "QEMU_version_sha256": "92870dbe490cd75464d5d6e0a53d0a65b3e57e0de79f32cc000dfe7a5f1694c0",
+    "private_launch_argv_sha256": "e9ed17d0f611cf7ae4dceee958970bc8a46040eabf1f0ac0fefb914c3daac353",
+    "before_repository_provenance_sha256": "fe78bc4b50f1c20e3305bcf936516670f787598ef5bcdcf9a9cd6a9d48f0c56a",
+    "after_repository_provenance_sha256": "203d80b4a47b93402e857152a531f38518963f7cced98baaf8f51b5f555e0341",
+    "before_inventory_sha256": "2020b70ea4848933db06efcbdc30c86e5820806aa20bb07732b7ff2be12625c4",
+    "final_inventory_sha256": "039521ff1d2429b9334f1d779e4c8a637ff69f05b6d18162cc6f6f5251553971",
+    "removal_plan_sha256": "3d69bf74bcdfca88e3873810748959d997eb6c31e3b4743c486f131ead334a43",
+    "before_audit": {
+      "exit": 1,
+      "report_sha256": "f8f7b59ade68f79f187b3c03b50d3464020e8e3e9ade1dabbfe829fe9eaa0bfe",
+      "vuxml_sha256": "7957ba8c939d730de9542b031751721797ea2363a3d30a58b17616039cd75f04",
+      "fetched_at": "2026-10-14T03:29:10Z",
+      "clean": false,
+      "artifact": {
+        "bytes": 10143189,
+        "sha256": "7957ba8c939d730de9542b031751721797ea2363a3d30a58b17616039cd75f04",
+        "compressed_bytes": 2074874,
+        "compressed_sha256": "5c6ca52d1963acc65eaeaaf44a5f810ecf2812700d35934cc913024100e26d01"
+      }
+    },
+    "after_audit": {
+      "exit": 0,
+      "report_sha256": "a5314e4aff80ba068c457e7e83460954718b6582f5a7b99106abaf08614108a7",
+      "vuxml_sha256": "7957ba8c939d730de9542b031751721797ea2363a3d30a58b17616039cd75f04",
+      "fetched_at": "2026-10-14T03:36:11Z",
+      "clean": true,
+      "artifact": {
+        "bytes": 10143189,
+        "sha256": "7957ba8c939d730de9542b031751721797ea2363a3d30a58b17616039cd75f04",
+        "compressed_bytes": 2074874,
+        "compressed_sha256": "5c6ca52d1963acc65eaeaaf44a5f810ecf2812700d35934cc913024100e26d01"
+      }
+    },
+    "filesystem_library_count": 19,
+    "filesystem_libraries": {
+      "/lib/libc++.so.1": {
+        "canonical": "/lib/libc++.so.1",
+        "sha256": "6a7313890db59d32abba032a37d42cc66b93c76d789081c7c2d6322eddbaa0d2",
+        "owner": "FreeBSD-clibs-15.1p4"
+      },
+      "/lib/libc.so.7": {
+        "canonical": "/lib/libc.so.7",
+        "sha256": "f03522018fd59409ab73cfc79dee207a87aa64cf56f2b3ec2659ccddda99d108",
+        "owner": "FreeBSD-clibs-15.1p4"
+      },
+      "/lib/libcrypto.so.35": {
+        "canonical": "/lib/libcrypto.so.35",
+        "sha256": "3657f50b377e37b3c2f382e0491d7c6f2baf0e99d059406ab43c53d76bfa7266",
+        "owner": "FreeBSD-openssl-lib-15.1p4"
+      },
+      "/lib/libcxxrt.so.1": {
+        "canonical": "/lib/libcxxrt.so.1",
+        "sha256": "a0ff512599a163ba61cddf9a841992e189ef577904a7ae7900c4afdad67df5ed",
+        "owner": "FreeBSD-clibs-15.1p4"
+      },
+      "/lib/libelf.so.2": {
+        "canonical": "/lib/libelf.so.2",
+        "sha256": "140dfd94736fe24aff93c342ccf1b04536f11d3e42e4d76fd711bb405dbb029e",
+        "owner": "FreeBSD-runtime-15.1p4"
+      },
+      "/lib/libgcc_s.so.1": {
+        "canonical": "/lib/libgcc_s.so.1",
+        "sha256": "85bc49d2239e51377b66109bbf8fa7485592f96744fb25a5aad7500a989d8526",
+        "owner": "FreeBSD-clibs-15.1p4"
+      },
+      "/lib/libm.so.5": {
+        "canonical": "/lib/libm.so.5",
+        "sha256": "e2e305ba93b76670df4373a7665a0a56daa9e1913715694cdf4d0b5e7becbcfb",
+        "owner": "FreeBSD-clibs-15.1p4"
+      },
+      "/lib/libncursesw.so.9": {
+        "canonical": "/lib/libncursesw.so.9",
+        "sha256": "3e0a17c9aa4b80479ceb51a01cfdfb36676af3cd737929cbe4fd743ecacc38b6",
+        "owner": "FreeBSD-ncurses-lib-15.1"
+      },
+      "/lib/libsys.so.7": {
+        "canonical": "/lib/libsys.so.7",
+        "sha256": "22c8b6035a5b7c3b91c258ab53b087b0c1b3c9baf800714d591172cd60f3a1e8",
+        "owner": "FreeBSD-clibs-15.1p4"
+      },
+      "/lib/libthr.so.3": {
+        "canonical": "/lib/libthr.so.3",
+        "sha256": "0dec1f746d9415c86dff7d719e6b55208e5e007bc1543ddd17e1e8e810c05537",
+        "owner": "FreeBSD-clibs-15.1p4"
+      },
+      "/lib/libtinfow.so.9": {
+        "canonical": "/lib/libtinfow.so.9",
+        "sha256": "bcb1cb1c4b80e33364070631c0929bcd21a235712b31e2ad22436ec71f2c7588",
+        "owner": "FreeBSD-ncurses-lib-15.1"
+      },
+      "/lib/libz.so.6": {
+        "canonical": "/lib/libz.so.6",
+        "sha256": "6cff47739a1ba1d179adf0eeb3756c28de135f6b3473d661b3bc1d94a8fa1c35",
+        "owner": "FreeBSD-zlib-15.1"
+      },
+      "/usr/lib/libexecinfo.so.1": {
+        "canonical": "/usr/lib/libexecinfo.so.1",
+        "sha256": "0fecec3af8710eb1fa76c16ecc3e61665a041e2cee4194d27af9ee37fd0eec90",
+        "owner": "FreeBSD-libexecinfo-15.1"
+      },
+      "/usr/lib/libssl.so.35": {
+        "canonical": "/usr/lib/libssl.so.35",
+        "sha256": "6fbf907ed94cc3d66f03bde6535e2b7862b91f9bf4c7f7c10806afb44a255d5c",
+        "owner": "FreeBSD-openssl-lib-15.1p4"
+      },
+      "/usr/local/lib/libedit.so.0": {
+        "canonical": "/usr/local/lib/libedit.so.0.0.78",
+        "sha256": "81048da108236920922ffa6d97d570b2928ef25ae5f0c6fedbe33e7237989a9b",
+        "owner": "libedit-3.1.20260512,1"
+      },
+      "/usr/local/lib/libicudata.so.76": {
+        "canonical": "/usr/local/lib/libicudata.so.76.1",
+        "sha256": "56374545411eb3aabf5e118c5adad999c7f21ffc7e631889689019ebfcbff019",
+        "owner": "icu-76.1,1"
+      },
+      "/usr/local/lib/libicui18n.so.76": {
+        "canonical": "/usr/local/lib/libicui18n.so.76.1",
+        "sha256": "5c8aed70d25809fb28dcf3b5667aa3bd6debeb7c2d8b439cfd7dda36fea0b000",
+        "owner": "icu-76.1,1"
+      },
+      "/usr/local/lib/libicuuc.so.76": {
+        "canonical": "/usr/local/lib/libicuuc.so.76.1",
+        "sha256": "65451b0b045452788c5961a3d224a85e902a705f12c6a872907714ad35e681b9",
+        "owner": "icu-76.1,1"
+      },
+      "/usr/local/lib/libpq.so.5": {
+        "canonical": "/usr/local/lib/libpq.so.5",
+        "sha256": "98203d0d7a807ff4a12337e9f626770a70d417cafd55a7d4584cc979a224fdd0",
+        "owner": "postgresql18-client-18.6"
+      }
+    },
+    "kernel_mappings": "six vDSO rows, classified separately from filesystem/package ownership; raw addresses private",
+    "rotated_private_SSH": true,
+    "owned_wait_handles_joined": true,
+    "command_IO_joined": true,
+    "supervisor_joined": true,
+    "private_keys_configs_removed": true,
+    "private_receipt_sha256": "763f020757725c5713d95e73f4ddbc1fe9c7c61618c1040d59fb094394cd97a6",
+    "private_driver_log_sha256": "706ba9ebbf1083d788b1b75884740c9a2586d51b35ea685245df0108fd1c004f",
+    "command_count": 59,
+    "command_records": [
+      {
+        "index": 0,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "919cd74bea28310004e5c3610858808adcc38890b6782c5bc609369843ef2e18",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 41,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 1,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "2468d55df8b2246797d490c93726c770cd0e07e51fbe383e1aabbd12d2f45844",
+        "stdout_bytes": 0,
+        "stderr_bytes": 118
+      },
+      {
+        "index": 2,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 3,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "92870dbe490cd75464d5d6e0a53d0a65b3e57e0de79f32cc000dfe7a5f1694c0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 101,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 4,
+        "joined": true,
+        "exit": 255,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e1eb062e270572cf6f899d0d2a87e4fa822f9141b79411871888a0b0896f0d14",
+        "stdout_bytes": 0,
+        "stderr_bytes": 63
+      },
+      {
+        "index": 5,
+        "joined": true,
+        "exit": 255,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "43e873f5f8e4c56c4c01a355ca68b3472d19026fd42fbf89d8fe5da37628f3dc",
+        "stdout_bytes": 0,
+        "stderr_bytes": 45
+      },
+      {
+        "index": 6,
+        "joined": true,
+        "exit": 255,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "43e873f5f8e4c56c4c01a355ca68b3472d19026fd42fbf89d8fe5da37628f3dc",
+        "stdout_bytes": 0,
+        "stderr_bytes": 45
+      },
+      {
+        "index": 7,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "f6e6231910896824a1926aac6e83b202515e96f79de27d542b6b54af17fbb0b8",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 14,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 8,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 9,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 10,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 11,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 12,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "f2791b1c2ce39edc99db284685f8b45ecbac89fd9c29ca60fd039547119e7baa",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 26760,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 13,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "7d979bc61334408da8b7ef92131713aa6e893572292e7736aa6b888ed584dfd7",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 61347,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 14,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "a7dc4facc2cd9b6f9e4a2c4c3e5f5651f5652b7dec0a5c38abc125df87af5669",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 61028,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 15,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "fe78bc4b50f1c20e3305bcf936516670f787598ef5bcdcf9a9cd6a9d48f0c56a",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 5243,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 16,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "9c5a4d2ec7a085fe9be8b165b48f5183cce3149a84c481cfcfa606238319ccf2",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 39,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 17,
+        "joined": true,
+        "exit": 1,
+        "stdout_sha256": "f8f7b59ade68f79f187b3c03b50d3464020e8e3e9ade1dabbfe829fe9eaa0bfe",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 838,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 18,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "5c6ca52d1963acc65eaeaaf44a5f810ecf2812700d35934cc913024100e26d01",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 2074874,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 19,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "34d42b4526659b626a0eab3fc26a28ac436ae658ba129532ae86d64c2503deb0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 566,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 20,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "f2791b1c2ce39edc99db284685f8b45ecbac89fd9c29ca60fd039547119e7baa",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 26760,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 21,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "7d979bc61334408da8b7ef92131713aa6e893572292e7736aa6b888ed584dfd7",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 61347,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 22,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "a7dc4facc2cd9b6f9e4a2c4c3e5f5651f5652b7dec0a5c38abc125df87af5669",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 61028,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 23,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "6d4bdc4660d4ecad29da368bcf96ace21b504e6e485313d4560d3c0117c86a03",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 2426,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 24,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "4da19f7aa7aaf62c2c3b2d29ed41d09efd5b1b25150cdcbfb35e6d4ee5d46cb0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 26153,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 25,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "d11145cb79a2f10efe0c3f7b26c070c1bc59926ea9c6b44b47a670ad0e40e0f1",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 60278,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 26,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "987ed95a80a2064aa71064996a2eb4739e9206734dae5f9201bf8c2ddd254556",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 60080,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 27,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "7f1184583480509420fe3fbf0ebc3ed3007e5c00780f91088856bf9508a69c74",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 61,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 28,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "8ae5619dc0b1c6bd6fde8bf64d5921f83b46856818c62bf9161e7ba128afb3f7",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 28065,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 29,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "c8a7c072911d31240b04f29287b5abfb8f6a3e697955db496827b6d08cdd76f1",
+        "stderr_sha256": "616123af16b96c5d566b70dd765b8422d3d5e76d4fc569bf03c73f245ae0091e",
+        "stdout_bytes": 66,
+        "stderr_bytes": 21
+      },
+      {
+        "index": 30,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "7f1184583480509420fe3fbf0ebc3ed3007e5c00780f91088856bf9508a69c74",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 61,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 31,
+        "joined": true,
+        "exit": 255,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "506fa0a41158d41ad3f8bb467de43042a283216e32fa8dbcdb1f3f6e00e9770a",
+        "stdout_bytes": 0,
+        "stderr_bytes": 61
+      },
+      {
+        "index": 32,
+        "joined": true,
+        "exit": 255,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "43e873f5f8e4c56c4c01a355ca68b3472d19026fd42fbf89d8fe5da37628f3dc",
+        "stdout_bytes": 0,
+        "stderr_bytes": 45
+      },
+      {
+        "index": 33,
+        "joined": true,
+        "exit": 255,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "43e873f5f8e4c56c4c01a355ca68b3472d19026fd42fbf89d8fe5da37628f3dc",
+        "stdout_bytes": 0,
+        "stderr_bytes": 45
+      },
+      {
+        "index": 34,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "218b3efd23d5e00ca85f2383766a234428e695ff7c67eaa4b1d1bb47d456230d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 61,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 35,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "be8da6b4be5fde1374ea2e61288a749ea9edbf1db66bcb3f204537258f3039bc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 65,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 36,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 37,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "f10200903286e5a65bc124b8e3095fb68eabfd57b7ecf6ff3dd05fd9a9ce5c91",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 65,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 38,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "deb3ade1e84a851f0c3132d18a9d2cd0570d89e45ffe6e6bf85d34de460bdef3",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 65,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 39,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "34451e6fc12d10033ca1c12289d84a556491dc15ca6366f861810b6e2c483529",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 65,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 40,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "91769361fdc411f38a9642e83a377da324ef0330724641ee0948d00b162f7219",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 65,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 41,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "86e9789ce39977775faa71e9d3884642a5ac97b72dc3baa4cb230bad6e0a9f40",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 4264,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 42,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "c56dce3e64de6c579e6940d2c43a5a81888732cd38915c5c7d7ca0a07c6f87aa",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 26389,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 43,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "45aded5a65229abd7c5c8ff48a4a1b8333e87f27f62522967cb75c1acbc87f01",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 60593,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 44,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "2dfee97a5a67d7c52deb3b3f86ef542c8c09215225f95f1ea262eb299c0bca1f",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 60336,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 45,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "d0e3814ea63efcd872a163eb3a0c15c1daf54d058c8a682c9e6599c755e3f93d",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 62554,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 46,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "309d1eae402fbba3e64c71328f2fbe217f3b64e7c6e0110a5d7b4a26178f0c96",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 14617,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 47,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "141082a9791ba9ceeab245348a8f84ceb89e000a4ff5eb23653b86020511f428",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 301345,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 48,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "60dc0bdee921153912c22715c8d266ee7f54b72c49941696ec2fc8f760acbc98",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 30195,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 49,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "99d493d7721189cbaf7a8c19a94379e203bec6d59b145edad95c09ed8ccd124c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 78,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 50,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "11fb08a5fdeb2ede273c9bc879dd5f443eed3d456d64de701735da173a29ec37",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 390,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 51,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "a64e2d7bee99b6d48db5f5a82f878685714b9ae89c50cccbd81d5f8a779323a0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 3346,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 52,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "6f6e2ce10979a92039c2a577885c05b08658b7b7a08bd42a1781cc871a04807a",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 2464,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 53,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "203d80b4a47b93402e857152a531f38518963f7cced98baaf8f51b5f555e0341",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 5124,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 54,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 55,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "a5314e4aff80ba068c457e7e83460954718b6582f5a7b99106abaf08614108a7",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 169,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 56,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "5c6ca52d1963acc65eaeaaf44a5f810ecf2812700d35934cc913024100e26d01",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 2074874,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 57,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      {
+        "index": 58,
+        "joined": true,
+        "exit": 0,
+        "stdout_sha256": "919cd74bea28310004e5c3610858808adcc38890b6782c5bc609369843ef2e18",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_bytes": 41,
+        "stderr_bytes": 0
+      }
+    ],
+    "owned_child_count": 60,
+    "native_catalog": false,
+    "helper_admission": null
+  },
+  "wrong_archive_preflight": {
+    "result": "EXPECTED REFUSAL",
+    "source": "6163c89e9a34214b7025e8b4a846e352e85d28c0",
+    "phase": "inputs",
+    "guest_booted": false,
+    "package_mutation_started": false,
+    "owned_joins": true,
+    "private_receipt_sha256": "9366c9c2f68ed22a6901d520f903bfb4fd3a224704da6acdc19eaacc57a1379c"
+  },
+  "portable_checks": {
+    "focused_tests": 31,
+    "foundation_tests": 99,
+    "make_check_lint_test_secrets": "PASS",
+    "focused_log_sha256": "87363792b11a0f56090b86b627b151cdf601228a2ec13f701b610605ecb5be09",
+    "foundation_log_sha256": "f3cdacf81fa4c438b751a67acc5192272005c91743fd13d724db4172c5fe28ac",
+    "first_failed_fixture_log_sha256": "6c24674f8ff0a6cec886e36d1d8ddfaf4ef4ba3c40aeed2cc7ce9f16feb8cb03",
+    "first_failure_scope": "one mismatch fixture replaced a string absent from the reverse rows; fixed fixture, preserved failure",
+    "real_host_process_tests": "duplex I/O, stdout/stderr budget, Start/exit, watchdog/timeout, pending late Start, held writer after parent Wait, sticky cancellation and private canary summary"
+  },
+  "owned_source_import_review": {
+    "tools/catalog-builder.py": {
+      "sha256": "fc8f90920a404777cc48f36c83c0b83778adbd5dc83b51f6318d089c816a9580",
+      "root_imports": [
+        "argparse",
+        "gzip",
+        "hashlib",
+        "importlib.util",
+        "io",
+        "json",
+        "os",
+        "pathlib",
+        "platform",
+        "re",
+        "selectors",
+        "shlex",
+        "shutil",
+        "signal",
+        "site",
+        "socket",
+        "subprocess",
+        "sys",
+        "tarfile",
+        "threading",
+        "time",
+        "zlib"
+      ],
+      "all_roots_map_to_prior_host_graph": true,
+      "POP_IMAP_import": false
+    },
+    "tools/tests/test_catalog_builder.py": {
+      "sha256": "d5c4cc2f3b0d74ac8515dc9ea212e5826c99dcd77978945f84b29ec04154551f",
+      "root_imports": [
+        "copy",
+        "gzip",
+        "hashlib",
+        "importlib.util",
+        "json",
+        "os",
+        "pathlib",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "threading",
+        "time",
+        "types",
+        "unittest",
+        "unittest.mock"
+      ],
+      "all_roots_map_to_prior_host_graph": true,
+      "POP_IMAP_import": false
+    }
+  },
+  "failed_attempts": [
+    {
+      "attempt": 1,
+      "source": "721077aa56381a88fb278e15963a9f35ee7a0001",
+      "phase": "before-inventory",
+      "passing": false,
+      "reason": "native pkg query emits explicit empty dependency placeholders; strict parser corrected",
+      "private_receipt_sha256": "b2498d9081c516d2245b2bb12178405bd1a63a7894399859917cc6008515a60a",
+      "private_log_sha256": "bbce4ad899a306ae431c7c7314ddc80a49efac3411317391eaf35e3010c712f3",
+      "commands": 15,
+      "recorded_joins": true,
+      "recorded_baseline_field": true,
+      "source_binding_field": null,
+      "claim": "failed/nonqualifying; no broad acceptance; original fields retained unmodified"
+    },
+    {
+      "attempt": 2,
+      "source": "74641950216112930f1280d8f55845145d140f1a",
+      "phase": "before-inventory",
+      "passing": false,
+      "reason": "native audit summary format differed; source edits during execution make this attempt nonqualifying; old baseline field combined source and image checks",
+      "private_receipt_sha256": "cb48f2b88a4f67d150a371949e248f980f3d819667ec732c7736b86b262c0d3b",
+      "private_log_sha256": "bbce4ad899a306ae431c7c7314ddc80a49efac3411317391eaf35e3010c712f3",
+      "commands": 18,
+      "recorded_joins": true,
+      "recorded_baseline_field": false,
+      "source_binding_field": null,
+      "claim": "failed/nonqualifying; no broad acceptance; original fields retained unmodified"
+    },
+    {
+      "attempt": 3,
+      "source": "a9f91e32d568186254600b1963c3ab081f0e6c16",
+      "phase": "before-inventory",
+      "passing": false,
+      "reason": "uncompressed VuXML exceeded 8 MiB wire cap; forced local I/O close retains uncertainty and private recovery files",
+      "private_receipt_sha256": "f64cebb947c9b26c1f37b2fa07e0b5ef5018727a27bb1a3feebcc237a422377b",
+      "private_log_sha256": "bbce4ad899a306ae431c7c7314ddc80a49efac3411317391eaf35e3010c712f3",
+      "commands": 19,
+      "recorded_joins": false,
+      "recorded_baseline_field": true,
+      "source_binding_field": true,
+      "claim": "failed/nonqualifying; no broad acceptance; original fields retained unmodified"
+    },
+    {
+      "attempt": 4,
+      "source": "c89e63105ba416b737c9b284e740b8faf6cd011d",
+      "phase": "removal-plan",
+      "passing": false,
+      "reason": "native pkg dry-run deinstallation header differed; no package changes",
+      "private_receipt_sha256": "ae8fcbf35aeec91b5d2fa38b50d2c6457545c490f009f220998bc44ec70e1e63",
+      "private_log_sha256": "bbce4ad899a306ae431c7c7314ddc80a49efac3411317391eaf35e3010c712f3",
+      "commands": 20,
+      "recorded_joins": true,
+      "recorded_baseline_field": true,
+      "source_binding_field": true,
+      "claim": "failed/nonqualifying; no broad acceptance; original fields retained unmodified"
+    },
+    {
+      "attempt": 5,
+      "source": "c3514b02174c44933489056ea15c70b383c8c52c",
+      "phase": "final-inventory",
+      "passing": false,
+      "reason": "native pkg single manifest is a one-element JSON array; actual package/base installation occurred only in disposable snapshot",
+      "private_receipt_sha256": "1b5045db97a827959e824d1bf9dd438056e85c6342c50ce78a24f7b6ec0ab10c",
+      "private_log_sha256": "bbce4ad899a306ae431c7c7314ddc80a49efac3411317391eaf35e3010c712f3",
+      "commands": 46,
+      "recorded_joins": true,
+      "recorded_baseline_field": true,
+      "source_binding_field": true,
+      "claim": "failed/nonqualifying; no broad acceptance; original fields retained unmodified"
+    },
+    {
+      "attempt": 6,
+      "source": "03115553fe692b056dbe7ee4a006acf1b7a423b2",
+      "phase": "final-inventory",
+      "passing": false,
+      "reason": "native ldd includes kernel-backed vDSO rows; filesystem set matches nineteen admitted libraries but no final passing audit",
+      "private_receipt_sha256": "60d3e07acc8ec9f424c44c14ae6ed476ed550e62c74bd4ad901c8e5dd1e62b71",
+      "private_log_sha256": "bbce4ad899a306ae431c7c7314ddc80a49efac3411317391eaf35e3010c712f3",
+      "commands": 52,
+      "recorded_joins": true,
+      "recorded_baseline_field": true,
+      "source_binding_field": true,
+      "claim": "failed/nonqualifying; no broad acceptance; original fields retained unmodified"
+    },
+    {
+      "attempt": 7,
+      "source": "63d455372788169de79dafd6ba016810647565f6",
+      "phase": "final-inventory",
+      "passing": false,
+      "reason": "optional unused libexec directory absent after tooling removal; all nineteen library ownership/hash checks pass, final audit not run",
+      "private_receipt_sha256": "5bbfab449de416bf7cab200e750be6c1b495c322df2198b1aae3ed3ac1d15578",
+      "private_log_sha256": "bbce4ad899a306ae431c7c7314ddc80a49efac3411317391eaf35e3010c712f3",
+      "commands": 55,
+      "recorded_joins": true,
+      "recorded_baseline_field": true,
+      "source_binding_field": true,
+      "claim": "failed/nonqualifying; no broad acceptance; original fields retained unmodified"
+    }
+  ],
+  "test_design_scope": {
+    "BU-T01_to_BU-T14": "selected portable guards, native normal preparation and actual wrong-archive preflight only; full native fault matrix remains open",
+    "two_fresh_catalog_installations": "NOT RUN",
+    "installed_controller_Owner_observer_ABI_budget": "NOT ADMITTED",
+    "FC_PO_BK_RS_C_M": "OPEN"
+  },
+  "remaining": [
+    "full native preparation fault/resource matrix, repeated two-install catalog handoff and exact installed helper/ABI/profile admission",
+    "full native product guest Python, hosted first-execution verification, CLI guest and vendor pip metadata provenance",
+    "M2 complete schema/catalog/startup/runtime/public/operator/release acceptance",
+    "original host POP interpreter remains vulnerable; bounded reviewed host use only",
+    "AWS comparison and dedicated AMD64 measured performance deferred"
+  ],
+  "native_preparation_executed": true,
+  "native_catalog_executed": false,
+  "database_started": false,
+  "AWS_calls": false,
+  "live_system_changes": false,
+  "pin_module_or_workflow_changes": false,
+  "required_CI": "pending final PR; exact head linked there"
+}

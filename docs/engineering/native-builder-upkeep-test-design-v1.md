@@ -1,6 +1,8 @@
 # Disposable catalog builder upkeep — Test Design v1
 
-Status: **Planned; proposed alongside the upkeep contract. No native cases run.**
+Status: **Admitted planned matrix** through [Core #244](https://github.com/gonz0w/aervium-core/pull/244),
+merge `bc9a62bfaacc438050edfbad96b8d1d8029852ab`. Portable/native case results
+remain separately bound in the [preparation evidence](../testing/M2-catalog-builder-preparation.md).
 Authority: [BU01–BU10](native-builder-upkeep-v1.md),
 [source review/receipt](../testing/native-builder-source-review-2026-10-13.md),
 [Core #76](https://github.com/gonz0w/aervium-core/issues/76).
