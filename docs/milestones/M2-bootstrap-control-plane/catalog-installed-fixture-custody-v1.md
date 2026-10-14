@@ -1,6 +1,8 @@
 # M2 installed catalog fixture custody and launch — v1
 
-Status: Proposed for maintainer admission under
+Status: Admitted by maintainer merge of
+[Core #250](https://github.com/gonz0w/aervium-core/pull/250), canonical
+`a6be3fc7f3dc3e3d08ac83e7c702502a0b90e639`, under
 [Core #249](https://github.com/gonz0w/aervium-core/issues/249), parent
 [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).
 Requirements: M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
@@ -21,7 +23,7 @@ public API, durable-runtime format, service privilege or deployed instance.
 Maintainer merge permits the described implementation; it supplies **no actual
 new executable hash, measured ABI/FD profile or native launch approval**.
 
-The three proposed tools remain controller, Owner and observer at their admitted
+The three designed tools remain controller, Owner and observer at their admitted
 absolute paths. The frozen worker and B00/R00–R03 bytes remain unchanged. The
 controller and peers hold root-owned source/manifest descriptors and walked
 ancestors before launch, then revalidate at every admitted source/operation/join
@@ -73,7 +75,7 @@ The live target is root/socket-GID mode 0440, under root/socket-GID directory
 0550. Its only group readers are the admitted writer/migrator/postgres peers.
 Create exclusively under the held root namespace, fully write/fsync/close and
 freeze directory/file metadata before the first helper launch. No overwrite,
-retry, fixture reuse or public diagnostic copy. These are **proposed target-file
+retry, fixture reuse or public diagnostic copy. These are **admitted target-file
 permissions**, distinct from root/GID-0 executable custody; native ACL/edge and
 partial-create/close evidence is required. No target permission relaxes the
 admitted identity/public registry policies.
@@ -121,7 +123,7 @@ a previously stopped guest's preparation receipt. A receipt digest records
 provenance; the same concrete preparation/VM lease must also be live.
 
 `database` has exactly name `aervium_fixture`, port 55434, socket path
-`/var/run/aervium-schema-fixture/.s.PGSQL.55434` and proposed PGDATA
+`/var/run/aervium-schema-fixture/.s.PGSQL.55434` and admitted PGDATA
 `/var/db/aervium-schema-fixture`. No connection-string/alternate address field.
 Explicit disposable admin setup uses admitted SQL/package/HBA/ident requirements,
 then stops every admin/fault connection and the setup server before collection.
@@ -188,7 +190,7 @@ client environment, and use instance-pinned host keys, batch authentication and
 an explicit private host SSH config. No accept-new, ambient config/agent or
 arbitrary remote command. No new host/system service or runner is involved.
 
-**Proposed refinement to FC's direct controller forced command:** authorize only
+**Admitted refinement to FC's direct controller forced command:** authorize only
 this literal, non-interpolated command:
 
 ```text
@@ -204,8 +206,9 @@ The literal prefix adds no shell syntax, search, caller substitution, login-clas
 or verbose env option. It selects an absolute executable; it is not shell-free
 SSH or a protection against malicious root. Base env is an explicit reviewed
 launch dependency, not a new package/module or an implicitly trusted wrapper.
-This change is proposed here; current FC direct-path wording is not silently
-reinterpreted as already admitting the prefix.
+Core #250 admits this fixed prefix as design. Actual binary/source/SSH entry
+measurement remains separately required; the old direct-path wording does not
+supply installed execution evidence.
 
 ## Host admission and retained deadlines — LC05
 
@@ -387,9 +390,20 @@ before the reviewed experiment can obtain it:
    and full LC/FC/PO/BK/RS/C/M/resource/teardown lanes. Component measurement success
    does not satisfy the complete installed fixture or runtime profile.
 
-No native execution happens in this proposal. Missing binary/admission or
+No native execution happened in the design review. Missing binary/admission or
 measurement authority at its required stage blocks progress; synthetic examples,
 cross-builds, nil Close or a claimed measurement cannot fill it. Broader #76, schema #110, live
 identity #106, runtime/startup/operator/public/browser/performance/release gates
 stay open. AWS and dedicated AMD64 performance remain deferred. No new tracking
 automation, workflow, service, runtime module or live-system change is proposed.
+
+## Byte boundary implementation
+
+[Core #251](https://github.com/gonz0w/aervium-core/issues/251) groups the complete
+private manifest/seed/target/custody/admission/candidate byte-binding and stream
+comparison boundary with independent faults. [Component evidence](../../testing/M2-catalog-installed-bindings.md)
+distinguishes these comparisons from the independently risky privileged native
+source/kernel/descriptor/sealing/process and same-VM supervisor composition.
+No new executable or exported authority API is introduced by those comparisons.
+Required native binary/profile/measurement review and full installed qualification
+still precede catalog claims.

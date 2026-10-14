@@ -255,13 +255,16 @@ operator/public/release gate closes from this proposal or its future host tests.
 AWS comparison and dedicated AMD64 measured performance remain deferred. Add no
 tracking runtime, paid automation, workflow, installed service or live change.
 
-## Installed custody and launch proposal
+## Admitted installed custody and launch refinement
 
 [Combined installed contract](catalog-installed-fixture-custody-v1.md) and
 [LC01–LC12](catalog-installed-fixture-custody-test-design-v1.md), Core #249/#110,
-propose bounded bundle/seed/live-target expectations, fixed host/stdout shapes,
+admitted by [Core #250](https://github.com/gonz0w/aervium-core/pull/250), define
+bounded bundle/seed/live-target expectations, fixed host/stdout shapes,
 same-lease preparation and actual server/descriptor ownership before installed
-tools. They explicitly propose a source-reviewed fixed base-env forced-command
+tools. They admit a source-reviewed fixed base-env forced-command
 prefix to supply the three-entry environment/Dir before controller Go startup;
-the current direct-path requirement is not already approval for that prefix.
+the refinement replaces the earlier direct-path design, without supplying actual
+binary/SSH entry measurements. [Byte comparisons](../../testing/M2-catalog-installed-bindings.md)
+add no installed or native authority.
 All new binary/ABI/installed/native authorities remain absent.

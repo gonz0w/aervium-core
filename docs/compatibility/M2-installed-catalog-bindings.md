@@ -1,0 +1,24 @@
+# M2 installed catalog comparison scope
+
+Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001;
+[admitted LC contract](../milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md),
+[Test Design](../milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-test-design-v1.md),
+[component evidence](../testing/M2-catalog-installed-bindings.md).
+Live work: [Core #251](https://github.com/gonz0w/aervium-core/issues/251), parent #110.
+
+| Boundary | Implemented comparison / evidence | Remaining acceptance |
+| --- | --- | --- |
+| LC01–02 bundle | Fixed-storage preflight before variable JSON allocation; exact nested keys/paths/types/hash syntax and externally supplied digest; frozen worker size/hash | Reviewed new tool/receipt/graph/binary authority; actual file/ACL/ancestor/digest continuity |
+| LC03 seed | Fixed database/source paths; exact peer/private/operator/socket group policy and integer/file limits; directories lack bytes/links/hash, pwd.db metadata only; source aliases reject | Actual public inventory/HBA/ident/prepared state; native saved IDs/taint/libc and held sources |
+| LC06/08 target | Exact seed/manifest/profile/fixture linkage and independently supplied process/socket/custody comparison values | Actual root-owned Start/socket/source records and exclusive seal; authenticated fd-3/parent/route |
+| LC01/06 custody material | Canonical cap, sorted unique allowed fixed source/ancestor/socket paths, exact independently supplied records and digest | Complete required native inventory, descriptors/ACL/flags, socket and source observations; supplied records alone have no authority |
+| LC05 admission | One bounded frame and clean EOF; exact fixture/digest bindings and nonrenewable original/serialized time comparisons | Actual original host/root timers, owned pipe/SSH I/O deadlines, restricted key transition and same live guest |
+| LC10 candidates | Runtime then migrator, exact semantic golden/digest and original inner caps; full two-frame EOF/error rejection | Actual zero stderr/Wait, worker/Owner/observer/bridge/driver joins, root teardown and independent host/VM/key joins |
+| LC11–12 | Blocked-read/cancel/late-EOF suppression and detached/redacted comparisons on the host | Concrete strong native resource custody, uncertainty/recovery, two fresh installations/different OIDs and full named matrix |
+
+These are private, unexported qualification comparisons, with no executable
+caller. BSD cross-build/static evidence is compilation/source coverage, not native
+execution or compatibility qualification. No public AWS operation changes,
+operator CLI, product persistence, installed service or released C1/C2 claim.
+Broader #76/#104/#105/#106/#110 gates stay open. AWS comparison and dedicated
+AMD64 measured performance remain explicitly deferred.
