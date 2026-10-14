@@ -521,11 +521,20 @@ order and joined active methods. Full Owner.Finish, fixture/controller/observer,
 native/resource and complete PO/BK/RS/C/M qualification remain open. No inventory
 extension is claimed.
 
-## Combined protected-role fixture-control proposal
+## Combined protected-role fixture-control design
 
 [FC01–FC14](catalog-role-fixture-control-test-design-v1.md), Core #239/#110, refine
-M2-STATE-002/M2-UPGRADE-002/M2-OPS-002/M2-BUDGET-001 through the proposed
+M2-STATE-002/M2-UPGRADE-002/M2-OPS-002/M2-BUDGET-001 through the admitted
 [bridge/Owner/observer/supervisor composition](catalog-role-fixture-control-v1.md).
-All cases remain planned, with separate host and native lanes mapped to PO/BK/RS.
+Complete cases remain planned, with separate host and native lanes mapped to PO/BK/RS.
 [Primary source review](../../testing/M2-catalog-role-fixture-control-review.md)
 adds no executed syscall/process/server/native case or release authority.
+
+The combined fixture-control design was admitted through [Core PR #240](https://github.com/gonz0w/aervium-core/pull/240),
+merge `f099fb17fc8593c31f31e52a6e381c5e0ab5d7cb`.
+[Host fixture and isolated observer driver evidence](../../testing/M2-catalog-role-fixture-integration.md)
+is tracked by [Core #241](https://github.com/gonz0w/aervium-core/issues/241) under #110.
+The batch composes both peers, bounded permits, real process joins and independent
+teardown with synthetic source/kernel/server/VM authority. No new installed native
+executable or native baseline is admitted; complete native/resource/runtime and
+release gates remain open. GitHub owns live status, priority and dependencies.

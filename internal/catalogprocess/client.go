@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Package catalogprocess contains a private client-lifecycle primitive. It has
-// no native launcher, exported constructor, peer/source authority, Owner
-// implementation or server/observer proof. Its framed seam validates local receive
-// order before accepted delivery, without granting native authority. Internal command/resource seams are
-// for trusted composition and synthetic host tests, never operator input.
+// Package catalogprocess contains private client and host-fixture primitives.
+// Its synthetic Owner composes bounded receive, command and cleanup paths without
+// native launch, credential, source, server or VM authority. No exported/native
+// constructor accepts operator input or supplied metadata as that authority.
 package catalogprocess
 
 import (
@@ -19,6 +18,16 @@ import (
 
 	"github.com/gonz0w/aervium-core/internal/catalogworker"
 )
+
+type outputGuard interface {
+	Observe([]byte) ([]byte, error)
+	EOF() error
+	Complete() bool
+	Remaining() int
+	CanCommand(byte) bool
+	Commit(byte) error
+	ReadyPID() (int64, error)
+}
 
 var errClient = errors.New("protected-role client incomplete")
 var errCleanup = errors.New("protected-role client cleanup unconfirmed")
@@ -88,7 +97,8 @@ type client struct {
 	err                                                     error
 	data                                                    [outputBytes]byte
 	received, consumed                                      int
-	arrival                                                 *catalogworker.Arrival
+	arrival                                                 outputGuard
+	passive                                                 bool
 	changed                                                 chan struct{}
 	startDone, waitDone, outDone, diagnosticDone, watchDone chan struct{}
 	stop                                                    func() bool
@@ -106,15 +116,21 @@ func (c *client) fail()            { c.mu.Lock(); c.err = errCleanup; c.signal()
 // binds a command/authority yet. The context must begin before this call; native
 // installation/source/identity/fixture and response validation are later work.
 func startClient(ctx context.Context, h hooks) (*client, error) {
-	return start(ctx, h, nil)
+	return start(ctx, h, nil, false)
 }
 
 // startFramedClient adds receive validation to the private host scheduling seam.
 // It still supplies no native constructor or full fixture Owner authority.
 func startFramedClient(ctx context.Context, h hooks) (*client, error) {
-	return start(ctx, h, &catalogworker.Arrival{})
+	return start(ctx, h, &catalogworker.Arrival{}, false)
 }
-func start(ctx context.Context, h hooks, arrival *catalogworker.Arrival) (*client, error) {
+
+// startObserverClient is a private host lifecycle seam, not a native launcher.
+// The distinct guard has no worker command allowance; stdin must reach EOF.
+func startObserverClient(ctx context.Context, h hooks) (*client, error) {
+	return start(ctx, h, &observerArrival{}, true)
+}
+func start(ctx context.Context, h hooks, arrival outputGuard, passive bool) (*client, error) {
 	if ctx == nil || ctx.Err() != nil {
 		return nil, errClient
 	}
@@ -126,7 +142,7 @@ func start(ctx context.Context, h hooks, arrival *catalogworker.Arrival) (*clien
 		return nil, errClient
 	}
 	work, cancel := context.WithCancel(ctx)
-	c := &client{ctx: work, cancel: cancel, deadline: d, h: h, arrival: arrival, changed: make(chan struct{}), startDone: make(chan struct{}), waitDone: make(chan struct{}), outDone: make(chan struct{}), diagnosticDone: make(chan struct{}), watchDone: make(chan struct{})}
+	c := &client{ctx: work, cancel: cancel, deadline: d, h: h, arrival: arrival, passive: passive, changed: make(chan struct{}), startDone: make(chan struct{}), waitDone: make(chan struct{}), outDone: make(chan struct{}), diagnosticDone: make(chan struct{}), watchDone: make(chan struct{})}
 	roots.Lock()
 	if len(roots.held) != 0 {
 		roots.Unlock()
@@ -231,6 +247,9 @@ func (c *client) launch(cmd *exec.Cmd) {
 		if c.ends[i].finish() != nil {
 			c.fail()
 		}
+	}
+	if c.passive && c.ends[1].finish() != nil {
+		c.fail()
 	}
 	if e != nil || p == nil {
 		c.fail()
@@ -491,7 +510,7 @@ func (c *client) write(ctx context.Context, b []byte) (int, error) {
 func (c *client) join() error {
 	c.joinOnce.Do(func() {
 		c.mu.Lock()
-		graceful := c.command == 5 && c.err == nil
+		graceful := c.err == nil && (c.command == 5 && !c.passive || c.command == 0 && c.passive && c.ends[1] != nil && c.ends[1].closed.Load())
 		c.mu.Unlock()
 		if !graceful {
 			c.fail()

@@ -283,8 +283,17 @@ The [frame-arrival component](../../testing/M2-catalog-role-frame-arrival.md),
 Core #237/#110, validates canonical observed output before accepted staging.
 Native source/peer/fixture/server/observer and runtime gates remain open.
 
-The proposed [combined fixture-control boundary](catalog-role-fixture-control-v1.md)
+The admitted [combined fixture-control boundary](catalog-role-fixture-control-v1.md)
 and [FC01–FC14](catalog-role-fixture-control-test-design-v1.md), Core #239/#110, bind
 controller/Owner messages, original deadlines, one-shot observer and independent
 fixture teardown together. [Source review](../../testing/M2-catalog-role-fixture-control-review.md)
-is design evidence only; maintainer admission and implementation remain required.
+is historical design evidence only; subsequent admission and host implementation are linked below.
+
+The combined fixture-control design was admitted through [Core PR #240](https://github.com/gonz0w/aervium-core/pull/240),
+merge `f099fb17fc8593c31f31e52a6e381c5e0ab5d7cb`.
+[Host fixture and isolated observer driver evidence](../../testing/M2-catalog-role-fixture-integration.md)
+is tracked by [Core #241](https://github.com/gonz0w/aervium-core/issues/241) under #110.
+The batch composes both peers, bounded permits, real process joins and independent
+teardown with synthetic source/kernel/server/VM authority. No new installed native
+executable or native baseline is admitted; complete native/resource/runtime and
+release gates remain open. GitHub owns live status, priority and dependencies.

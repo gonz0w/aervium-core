@@ -1,12 +1,15 @@
-# M2 protected-role fixture control — Test Design v1 proposal
+# M2 protected-role fixture control — Test Design v1
 
-Status: Proposed with [fixture-control design](catalog-role-fixture-control-v1.md)
-under [Core #239](https://github.com/gonz0w/aervium-core/issues/239), parent #110.
+Status: Admitted with [fixture-control design](catalog-role-fixture-control-v1.md)
+by maintainer merge of [Core PR #240](https://github.com/gonz0w/aervium-core/pull/240),
+revision `f099fb17fc8593c31f31e52a6e381c5e0ab5d7cb`, under Core #239, parent #110.
 Requirements: M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
 Authority: approved [TDD](TDD.md), admitted [PO design](catalog-role-process-owner-test-design-v1.md),
 [BK design](catalog-role-backend-test-design-v1.md) and
 [RS design](catalog-role-slice-test-design-v1.md).
-All FC01–FC14 below are planned. Source review is not execution.
+Complete FC01–FC14 below remain planned. The [host integration evidence](../../testing/M2-catalog-role-fixture-integration.md),
+Core #241, records selected synthetic/host subsets, including the actual observer
+driver against a fake server. Source review and host subsets are not native execution.
 
 ## Independent evidence lanes
 
@@ -46,8 +49,8 @@ passed because documentation checks or its synthetic analogue pass.
 
 ## Admission and closure
 
-This issue is a combined design gate only. Required foundation/source consistency
-checks and maintainer merge admit the proposal, not these cases. Implement the
+Core #239 was a combined design gate only. Required foundation/source consistency
+checks and maintainer merge admitted the design, not these complete cases. Implement the
 related Owner/bridge/observer/supervisor with focused iteration checks and final
 required candidate verification in one coherent batch where feasible. Native
 execution still waits for exact new binary/ABI/observer budgets and reviewed upkeep.

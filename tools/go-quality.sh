@@ -12,3 +12,4 @@ for task_target in 'freebsd amd64' 'freebsd arm64' 'openbsd amd64'; do
 done
 make go-build
 .tools/venv/bin/python3 tools/catalog-role-worker.py
+.tools/venv/bin/python3 tools/catalog-role-observer.py
