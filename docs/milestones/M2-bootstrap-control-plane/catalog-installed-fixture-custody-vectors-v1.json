@@ -1,0 +1,495 @@
+{
+  "format": "aervium-installed-fixture-proposal-vectors",
+  "version": 1,
+  "scope": "synthetic shape/canonical/budget review only; no implemented manifest/seed/target/admission/native parser or custody",
+  "new_tool_hashes": "synthetic; no native binary authority",
+  "vectors": [
+    {
+      "name": "bundle-synthetic-shape",
+      "shape": "bundle",
+      "wire": "{\"candidate\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"dependency_receipt_sha256\":\"0000000000000000000000000000000000000000000000000000000000000016\",\"format\":\"aervium-catalog-launch\",\"go\":\"1.27.2\",\"notices_sha256\":\"0000000000000000000000000000000000000000000000000000000000000018\",\"observer_budget_sha256\":\"0000000000000000000000000000000000000000000000000000000000000015\",\"packet_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000014\",\"source_inventory_sha256\":\"0000000000000000000000000000000000000000000000000000000000000017\",\"target\":\"freebsd/amd64\",\"tools\":{\"controller\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-controller-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000b\"},\"launch_env\":{\"bytes\":12345,\"path\":\"/usr/bin/env\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000005\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000f\"},\"observer\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-observer-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000003\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000d\"},\"owner\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-owner-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000002\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000c\"},\"worker\":{\"bytes\":14323979,\"path\":\"/usr/local/libexec/aervium-schema-role-worker-v1\",\"sha256\":\"c47d209f1d8f1ba9e21348a7b3db9caed0f26fea6e0ea08163d9d537007fb603\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000e\"}},\"version\":1}\n",
+      "bytes": 1838,
+      "sha256": "25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5",
+      "limits": {
+        "bytes": 16384,
+        "depth": 5,
+        "nodes": 256,
+        "container": 16,
+        "string": 128
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "ACCEPT-SHAPE-ONLY",
+      "native_admission": false,
+      "independent_metrics": {
+        "nodes": 73,
+        "depth": 4,
+        "container": 11,
+        "string": 64
+      }
+    },
+    {
+      "name": "seed-synthetic-shape",
+      "shape": "seed",
+      "wire": "{\"database\":{\"name\":\"aervium_fixture\",\"pgdata\":\"/var/db/aervium-schema-fixture\",\"port\":55434,\"socket_path\":\"/var/run/aervium-schema-fixture/.s.PGSQL.55434\"},\"files\":{\"getent\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":108,\"kind\":\"content\",\"links\":1,\"mode\":365,\"path\":\"/usr/bin/getent\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000026\",\"uid\":0},\"group\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":105,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/group\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000023\",\"uid\":0},\"hba\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":100,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/pg_hba.conf\",\"sha256\":\"000000000000000000000000000000000000000000000000000000000000001e\",\"uid\":103},\"ident\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":101,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/pg_ident.conf\",\"sha256\":\"000000000000000000000000000000000000000000000000000000000000001f\",\"uid\":103},\"nsswitch\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":106,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/nsswitch.conf\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000024\",\"uid\":0},\"passwd\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":104,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/passwd\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000022\",\"uid\":0},\"pgdata\":{\"device\":1,\"flags\":0,\"gid\":203,\"inode\":103,\"kind\":\"directory\",\"mode\":448,\"path\":\"/var/db/aervium-schema-fixture\",\"uid\":103},\"postgres_config\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":102,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/postgresql.conf\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000020\",\"uid\":103},\"pwd_db\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":107,\"kind\":\"metadata\",\"links\":1,\"mode\":420,\"path\":\"/etc/pwd.db\",\"uid\":0}},\"format\":\"aervium-catalog-seed\",\"groups\":{\"operator\":301,\"socket\":302},\"identities\":{\"controller\":{\"gid\":0,\"groups\":[0],\"name\":\"root\",\"uid\":0},\"migrator\":{\"gid\":202,\"groups\":[202,301,302],\"name\":\"aervium_migrate\",\"uid\":102},\"postgres\":{\"gid\":203,\"groups\":[203,302],\"name\":\"postgres\",\"uid\":103},\"runtime\":{\"gid\":201,\"groups\":[201,301,302],\"name\":\"aervium\",\"uid\":101}},\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"native_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000033\",\"preparation_receipt_sha256\":\"0000000000000000000000000000000000000000000000000000000000000032\",\"source_inventory_sha256\":\"0000000000000000000000000000000000000000000000000000000000000017\",\"version\":1}\n",
+      "bytes": 2761,
+      "sha256": "19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff",
+      "limits": {
+        "bytes": 16384,
+        "depth": 6,
+        "nodes": 512,
+        "container": 16,
+        "string": 256
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "ACCEPT-SHAPE-ONLY",
+      "native_admission": false,
+      "independent_metrics": {
+        "nodes": 290,
+        "depth": 5,
+        "container": 11,
+        "string": 64
+      }
+    },
+    {
+      "name": "target-synthetic-shape",
+      "shape": "target",
+      "wire": "{\"fixture_id\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"format\":\"aervium-catalog-target\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"native_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000033\",\"seed_sha256\":\"19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff\",\"server\":{\"exe_sha256\":\"000000000000000000000000000000000000000000000000000000000000003c\",\"gid\":203,\"groups\":[203,302],\"lease_id\":\"cccccccccccccccccccccccccccccccc\",\"pid\":1234,\"uid\":103},\"socket\":{\"device\":1,\"gid\":302,\"inode\":999,\"lease_id\":\"dddddddddddddddddddddddddddddddd\",\"mode\":504,\"path\":\"/var/run/aervium-schema-fixture/.s.PGSQL.55434\",\"uid\":103},\"source_custody_sha256\":\"000000000000000000000000000000000000000000000000000000000000003d\",\"version\":1}\n",
+      "bytes": 805,
+      "sha256": "ddb6816169587c96fb6c399ff185f9d757376fc7eb612862d783ad879ad5fc3e",
+      "limits": {
+        "bytes": 8192,
+        "depth": 5,
+        "nodes": 256,
+        "container": 16,
+        "string": 128
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "ACCEPT-SHAPE-ONLY",
+      "native_admission": false,
+      "independent_metrics": {
+        "nodes": 47,
+        "depth": 4,
+        "container": 9,
+        "string": 64
+      }
+    },
+    {
+      "name": "host_admit-synthetic-shape",
+      "shape": "host_admit",
+      "wire": "{\"deadline_unix_ns\":1800000000000000000,\"fixture_id\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"kind\":\"fixture_admit\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"seed_sha256\":\"19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff\",\"version\":1}\n",
+      "bytes": 297,
+      "sha256": "08b82f04a34b300f7ae41b6b3e461608ba87d1103bf67ef454472e39c24aa853",
+      "limits": {
+        "bytes": 512,
+        "depth": 2,
+        "nodes": 16,
+        "container": 6,
+        "string": 64
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "ACCEPT-SHAPE-ONLY",
+      "native_admission": false,
+      "independent_metrics": {
+        "nodes": 13,
+        "depth": 2,
+        "container": 6,
+        "string": 64
+      }
+    },
+    {
+      "name": "candidate-synthetic-shape",
+      "shape": "candidate",
+      "wire": "{\"kind\":\"candidate\",\"peer\":\"runtime\",\"sha256\":\"fb19ef76b9cd0d3ea43d0736bcdde7aa6de4db415d69483b418e6d36f100322d\",\"slice\":{\"memberships\":[],\"profile\":\"pg18.6-initial-four-role-v1\",\"role_slice_contract\":1,\"roles\":[{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":false,\"name\":\"aervium_bookkeeping_executor\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":true,\"name\":\"aervium_migrator\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":true,\"name\":\"aervium_runtime\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":false,\"name\":\"aervium_storage_owner\",\"replication\":false,\"superuser\":false,\"valid_until\":null}],\"settings\":[]}}\n",
+      "bytes": 1127,
+      "sha256": "dc08242b65d96789bcb327f6333b0bf8585edf1732c1e1b8c02e244484d007ca",
+      "limits": {
+        "bytes": 2048,
+        "depth": 5,
+        "nodes": 128,
+        "container": 11,
+        "string": 64
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "ACCEPT-SHAPE-ONLY",
+      "native_admission": false,
+      "independent_metrics": {
+        "nodes": 111,
+        "depth": 5,
+        "container": 11,
+        "string": 64
+      }
+    },
+    {
+      "name": "bundle-null-controller",
+      "shape": "bundle",
+      "wire": "{\"candidate\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"dependency_receipt_sha256\":\"0000000000000000000000000000000000000000000000000000000000000016\",\"format\":\"aervium-catalog-launch\",\"go\":\"1.27.2\",\"notices_sha256\":\"0000000000000000000000000000000000000000000000000000000000000018\",\"observer_budget_sha256\":\"0000000000000000000000000000000000000000000000000000000000000015\",\"packet_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000014\",\"source_inventory_sha256\":\"0000000000000000000000000000000000000000000000000000000000000017\",\"target\":\"freebsd/amd64\",\"tools\":{\"controller\":null,\"launch_env\":{\"bytes\":12345,\"path\":\"/usr/bin/env\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000005\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000f\"},\"observer\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-observer-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000003\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000d\"},\"owner\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-owner-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000002\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000c\"},\"worker\":{\"bytes\":14323979,\"path\":\"/usr/local/libexec/aervium-schema-role-worker-v1\",\"sha256\":\"c47d209f1d8f1ba9e21348a7b3db9caed0f26fea6e0ea08163d9d537007fb603\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000e\"}},\"version\":1}\n",
+      "bytes": 1598,
+      "sha256": "547cec07e4420255dde9fb7b0c930731aed50f874f570fef2c076044146e95ac",
+      "limits": {
+        "bytes": 16384,
+        "depth": 5,
+        "nodes": 256,
+        "container": 16,
+        "string": 128
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "bundle-missing-observer",
+      "shape": "bundle",
+      "wire": "{\"candidate\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"dependency_receipt_sha256\":\"0000000000000000000000000000000000000000000000000000000000000016\",\"format\":\"aervium-catalog-launch\",\"go\":\"1.27.2\",\"notices_sha256\":\"0000000000000000000000000000000000000000000000000000000000000018\",\"observer_budget_sha256\":\"0000000000000000000000000000000000000000000000000000000000000015\",\"packet_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000014\",\"source_inventory_sha256\":\"0000000000000000000000000000000000000000000000000000000000000017\",\"target\":\"freebsd/amd64\",\"tools\":{\"controller\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-controller-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000b\"},\"launch_env\":{\"bytes\":12345,\"path\":\"/usr/bin/env\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000005\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000f\"},\"owner\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-owner-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000002\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000c\"},\"worker\":{\"bytes\":14323979,\"path\":\"/usr/local/libexec/aervium-schema-role-worker-v1\",\"sha256\":\"c47d209f1d8f1ba9e21348a7b3db9caed0f26fea6e0ea08163d9d537007fb603\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000e\"}},\"version\":1}\n",
+      "bytes": 1584,
+      "sha256": "5dbb1e7a37e6517d325a39e92579cf7ab5e6078f8c0d8eb53c28ffc1e79eb66b",
+      "limits": {
+        "bytes": 16384,
+        "depth": 5,
+        "nodes": 256,
+        "container": 16,
+        "string": 128
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "bundle-wrong-worker-digest",
+      "shape": "bundle",
+      "wire": "{\"candidate\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"dependency_receipt_sha256\":\"0000000000000000000000000000000000000000000000000000000000000016\",\"format\":\"aervium-catalog-launch\",\"go\":\"1.27.2\",\"notices_sha256\":\"0000000000000000000000000000000000000000000000000000000000000018\",\"observer_budget_sha256\":\"0000000000000000000000000000000000000000000000000000000000000015\",\"packet_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000014\",\"source_inventory_sha256\":\"0000000000000000000000000000000000000000000000000000000000000017\",\"target\":\"freebsd/amd64\",\"tools\":{\"controller\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-controller-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000b\"},\"launch_env\":{\"bytes\":12345,\"path\":\"/usr/bin/env\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000005\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000f\"},\"observer\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-observer-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000003\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000d\"},\"owner\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-owner-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000002\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000c\"},\"worker\":{\"bytes\":14323979,\"path\":\"/usr/local/libexec/aervium-schema-role-worker-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000042\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000e\"}},\"version\":1}\n",
+      "bytes": 1838,
+      "sha256": "56fdaf08d1e1104f479ee0bc2c5b430667792102ee9e948478890ece2a859311",
+      "limits": {
+        "bytes": 16384,
+        "depth": 5,
+        "nodes": 256,
+        "container": 16,
+        "string": 128
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "bundle-self-hash",
+      "shape": "bundle",
+      "wire": "{\"candidate\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"dependency_receipt_sha256\":\"0000000000000000000000000000000000000000000000000000000000000016\",\"format\":\"aervium-catalog-launch\",\"go\":\"1.27.2\",\"notices_sha256\":\"0000000000000000000000000000000000000000000000000000000000000018\",\"observer_budget_sha256\":\"0000000000000000000000000000000000000000000000000000000000000015\",\"packet_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000014\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000043\",\"source_inventory_sha256\":\"0000000000000000000000000000000000000000000000000000000000000017\",\"target\":\"freebsd/amd64\",\"tools\":{\"controller\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-controller-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000b\"},\"launch_env\":{\"bytes\":12345,\"path\":\"/usr/bin/env\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000005\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000f\"},\"observer\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-observer-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000003\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000d\"},\"owner\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-owner-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000002\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000c\"},\"worker\":{\"bytes\":14323979,\"path\":\"/usr/local/libexec/aervium-schema-role-worker-v1\",\"sha256\":\"c47d209f1d8f1ba9e21348a7b3db9caed0f26fea6e0ea08163d9d537007fb603\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000e\"}},\"version\":1}\n",
+      "bytes": 1914,
+      "sha256": "a61513c292a479c9eaa8609342945c697c1306ef23bcd888cb1b2838d759d555",
+      "limits": {
+        "bytes": 16384,
+        "depth": 5,
+        "nodes": 256,
+        "container": 16,
+        "string": 128
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "bundle-wrong-env-path",
+      "shape": "bundle",
+      "wire": "{\"candidate\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"dependency_receipt_sha256\":\"0000000000000000000000000000000000000000000000000000000000000016\",\"format\":\"aervium-catalog-launch\",\"go\":\"1.27.2\",\"notices_sha256\":\"0000000000000000000000000000000000000000000000000000000000000018\",\"observer_budget_sha256\":\"0000000000000000000000000000000000000000000000000000000000000015\",\"packet_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000014\",\"source_inventory_sha256\":\"0000000000000000000000000000000000000000000000000000000000000017\",\"target\":\"freebsd/amd64\",\"tools\":{\"controller\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-controller-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000001\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000b\"},\"launch_env\":{\"bytes\":12345,\"path\":\"/bin/env\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000005\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000f\"},\"observer\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-observer-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000003\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000d\"},\"owner\":{\"bytes\":12345,\"path\":\"/usr/local/libexec/aervium-schema-role-owner-v1\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000002\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000c\"},\"worker\":{\"bytes\":14323979,\"path\":\"/usr/local/libexec/aervium-schema-role-worker-v1\",\"sha256\":\"c47d209f1d8f1ba9e21348a7b3db9caed0f26fea6e0ea08163d9d537007fb603\",\"source_receipt_sha256\":\"000000000000000000000000000000000000000000000000000000000000000e\"}},\"version\":1}\n",
+      "bytes": 1834,
+      "sha256": "9ff235a6fbd76c6266370f80a8a88a4671e5cdd2b89d3b23987a00fd9e498d1e",
+      "limits": {
+        "bytes": 16384,
+        "depth": 5,
+        "nodes": 256,
+        "container": 16,
+        "string": 128
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "seed-pwd-content-hash",
+      "shape": "seed",
+      "wire": "{\"database\":{\"name\":\"aervium_fixture\",\"pgdata\":\"/var/db/aervium-schema-fixture\",\"port\":55434,\"socket_path\":\"/var/run/aervium-schema-fixture/.s.PGSQL.55434\"},\"files\":{\"getent\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":108,\"kind\":\"content\",\"links\":1,\"mode\":365,\"path\":\"/usr/bin/getent\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000026\",\"uid\":0},\"group\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":105,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/group\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000023\",\"uid\":0},\"hba\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":100,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/pg_hba.conf\",\"sha256\":\"000000000000000000000000000000000000000000000000000000000000001e\",\"uid\":103},\"ident\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":101,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/pg_ident.conf\",\"sha256\":\"000000000000000000000000000000000000000000000000000000000000001f\",\"uid\":103},\"nsswitch\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":106,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/nsswitch.conf\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000024\",\"uid\":0},\"passwd\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":104,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/passwd\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000022\",\"uid\":0},\"pgdata\":{\"device\":1,\"flags\":0,\"gid\":203,\"inode\":103,\"kind\":\"directory\",\"mode\":448,\"path\":\"/var/db/aervium-schema-fixture\",\"uid\":103},\"postgres_config\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":102,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/postgresql.conf\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000020\",\"uid\":103},\"pwd_db\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":107,\"kind\":\"metadata\",\"links\":1,\"mode\":420,\"path\":\"/etc/pwd.db\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000044\",\"uid\":0}},\"format\":\"aervium-catalog-seed\",\"groups\":{\"operator\":301,\"socket\":302},\"identities\":{\"controller\":{\"gid\":0,\"groups\":[0],\"name\":\"root\",\"uid\":0},\"migrator\":{\"gid\":202,\"groups\":[202,301,302],\"name\":\"aervium_migrate\",\"uid\":102},\"postgres\":{\"gid\":203,\"groups\":[203,302],\"name\":\"postgres\",\"uid\":103},\"runtime\":{\"gid\":201,\"groups\":[201,301,302],\"name\":\"aervium\",\"uid\":101}},\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"native_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000033\",\"preparation_receipt_sha256\":\"0000000000000000000000000000000000000000000000000000000000000032\",\"source_inventory_sha256\":\"0000000000000000000000000000000000000000000000000000000000000017\",\"version\":1}\n",
+      "bytes": 2837,
+      "sha256": "795c11b3d353d0f5d1150ae7e42364ed109492b7757218eb93f3232911beb366",
+      "limits": {
+        "bytes": 16384,
+        "depth": 6,
+        "nodes": 512,
+        "container": 16,
+        "string": 256
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "seed-master-path",
+      "shape": "seed",
+      "wire": "{\"database\":{\"name\":\"aervium_fixture\",\"pgdata\":\"/var/db/aervium-schema-fixture\",\"port\":55434,\"socket_path\":\"/var/run/aervium-schema-fixture/.s.PGSQL.55434\"},\"files\":{\"getent\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":108,\"kind\":\"content\",\"links\":1,\"mode\":365,\"path\":\"/usr/bin/getent\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000026\",\"uid\":0},\"group\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":105,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/group\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000023\",\"uid\":0},\"hba\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":100,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/pg_hba.conf\",\"sha256\":\"000000000000000000000000000000000000000000000000000000000000001e\",\"uid\":103},\"ident\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":101,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/pg_ident.conf\",\"sha256\":\"000000000000000000000000000000000000000000000000000000000000001f\",\"uid\":103},\"nsswitch\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":106,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/nsswitch.conf\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000024\",\"uid\":0},\"passwd\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":104,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/passwd\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000022\",\"uid\":0},\"pgdata\":{\"device\":1,\"flags\":0,\"gid\":203,\"inode\":103,\"kind\":\"directory\",\"mode\":448,\"path\":\"/var/db/aervium-schema-fixture\",\"uid\":103},\"postgres_config\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":102,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/postgresql.conf\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000020\",\"uid\":103},\"pwd_db\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":107,\"kind\":\"metadata\",\"links\":1,\"mode\":420,\"path\":\"/etc/master.passwd\",\"uid\":0}},\"format\":\"aervium-catalog-seed\",\"groups\":{\"operator\":301,\"socket\":302},\"identities\":{\"controller\":{\"gid\":0,\"groups\":[0],\"name\":\"root\",\"uid\":0},\"migrator\":{\"gid\":202,\"groups\":[202,301,302],\"name\":\"aervium_migrate\",\"uid\":102},\"postgres\":{\"gid\":203,\"groups\":[203,302],\"name\":\"postgres\",\"uid\":103},\"runtime\":{\"gid\":201,\"groups\":[201,301,302],\"name\":\"aervium\",\"uid\":101}},\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"native_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000033\",\"preparation_receipt_sha256\":\"0000000000000000000000000000000000000000000000000000000000000032\",\"source_inventory_sha256\":\"0000000000000000000000000000000000000000000000000000000000000017\",\"version\":1}\n",
+      "bytes": 2768,
+      "sha256": "a496989db784388191fbe185bc73bef4fdfff133d54b509f52fe4e4fcbce6867",
+      "limits": {
+        "bytes": 16384,
+        "depth": 6,
+        "nodes": 512,
+        "container": 16,
+        "string": 256
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "seed-extra-peer-group",
+      "shape": "seed",
+      "wire": "{\"database\":{\"name\":\"aervium_fixture\",\"pgdata\":\"/var/db/aervium-schema-fixture\",\"port\":55434,\"socket_path\":\"/var/run/aervium-schema-fixture/.s.PGSQL.55434\"},\"files\":{\"getent\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":108,\"kind\":\"content\",\"links\":1,\"mode\":365,\"path\":\"/usr/bin/getent\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000026\",\"uid\":0},\"group\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":105,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/group\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000023\",\"uid\":0},\"hba\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":100,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/pg_hba.conf\",\"sha256\":\"000000000000000000000000000000000000000000000000000000000000001e\",\"uid\":103},\"ident\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":101,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/pg_ident.conf\",\"sha256\":\"000000000000000000000000000000000000000000000000000000000000001f\",\"uid\":103},\"nsswitch\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":106,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/nsswitch.conf\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000024\",\"uid\":0},\"passwd\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":104,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/passwd\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000022\",\"uid\":0},\"pgdata\":{\"device\":1,\"flags\":0,\"gid\":203,\"inode\":103,\"kind\":\"directory\",\"mode\":448,\"path\":\"/var/db/aervium-schema-fixture\",\"uid\":103},\"postgres_config\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":102,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/postgresql.conf\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000020\",\"uid\":103},\"pwd_db\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":107,\"kind\":\"metadata\",\"links\":1,\"mode\":420,\"path\":\"/etc/pwd.db\",\"uid\":0}},\"format\":\"aervium-catalog-seed\",\"groups\":{\"operator\":301,\"socket\":302},\"identities\":{\"controller\":{\"gid\":0,\"groups\":[0],\"name\":\"root\",\"uid\":0},\"migrator\":{\"gid\":202,\"groups\":[202,301,302],\"name\":\"aervium_migrate\",\"uid\":102},\"postgres\":{\"gid\":203,\"groups\":[203,302],\"name\":\"postgres\",\"uid\":103},\"runtime\":{\"gid\":201,\"groups\":[201,301,302,777],\"name\":\"aervium\",\"uid\":101}},\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"native_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000033\",\"preparation_receipt_sha256\":\"0000000000000000000000000000000000000000000000000000000000000032\",\"source_inventory_sha256\":\"0000000000000000000000000000000000000000000000000000000000000017\",\"version\":1}\n",
+      "bytes": 2765,
+      "sha256": "8f7dd26ad631fe90bbbc4f4bfca7101f0d1f2476fa327c63869a556ca4c59a2a",
+      "limits": {
+        "bytes": 16384,
+        "depth": 6,
+        "nodes": 512,
+        "container": 16,
+        "string": 256
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "seed-wrong-socket",
+      "shape": "seed",
+      "wire": "{\"database\":{\"name\":\"aervium_fixture\",\"pgdata\":\"/var/db/aervium-schema-fixture\",\"port\":55434,\"socket_path\":\"/tmp/.s.PGSQL.55434\"},\"files\":{\"getent\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":108,\"kind\":\"content\",\"links\":1,\"mode\":365,\"path\":\"/usr/bin/getent\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000026\",\"uid\":0},\"group\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":105,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/group\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000023\",\"uid\":0},\"hba\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":100,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/pg_hba.conf\",\"sha256\":\"000000000000000000000000000000000000000000000000000000000000001e\",\"uid\":103},\"ident\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":101,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/pg_ident.conf\",\"sha256\":\"000000000000000000000000000000000000000000000000000000000000001f\",\"uid\":103},\"nsswitch\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":106,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/nsswitch.conf\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000024\",\"uid\":0},\"passwd\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":104,\"kind\":\"content\",\"links\":1,\"mode\":420,\"path\":\"/etc/passwd\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000022\",\"uid\":0},\"pgdata\":{\"device\":1,\"flags\":0,\"gid\":203,\"inode\":103,\"kind\":\"directory\",\"mode\":448,\"path\":\"/var/db/aervium-schema-fixture\",\"uid\":103},\"postgres_config\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":203,\"inode\":102,\"kind\":\"content\",\"links\":1,\"mode\":384,\"path\":\"/var/db/aervium-schema-fixture/postgresql.conf\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000020\",\"uid\":103},\"pwd_db\":{\"bytes\":128,\"device\":1,\"flags\":0,\"gid\":0,\"inode\":107,\"kind\":\"metadata\",\"links\":1,\"mode\":420,\"path\":\"/etc/pwd.db\",\"uid\":0}},\"format\":\"aervium-catalog-seed\",\"groups\":{\"operator\":301,\"socket\":302},\"identities\":{\"controller\":{\"gid\":0,\"groups\":[0],\"name\":\"root\",\"uid\":0},\"migrator\":{\"gid\":202,\"groups\":[202,301,302],\"name\":\"aervium_migrate\",\"uid\":102},\"postgres\":{\"gid\":203,\"groups\":[203,302],\"name\":\"postgres\",\"uid\":103},\"runtime\":{\"gid\":201,\"groups\":[201,301,302],\"name\":\"aervium\",\"uid\":101}},\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"native_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000033\",\"preparation_receipt_sha256\":\"0000000000000000000000000000000000000000000000000000000000000032\",\"source_inventory_sha256\":\"0000000000000000000000000000000000000000000000000000000000000017\",\"version\":1}\n",
+      "bytes": 2734,
+      "sha256": "f56cca23d1688955fe601192cd48d4a364888a2b026e4c49ba89df951d01e67a",
+      "limits": {
+        "bytes": 16384,
+        "depth": 6,
+        "nodes": 512,
+        "container": 16,
+        "string": 256
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "target-wrong-seed",
+      "shape": "target",
+      "wire": "{\"fixture_id\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"format\":\"aervium-catalog-target\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"native_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000033\",\"seed_sha256\":\"0000000000000000000000000000000000000000000000000000000000000045\",\"server\":{\"exe_sha256\":\"000000000000000000000000000000000000000000000000000000000000003c\",\"gid\":203,\"groups\":[203,302],\"lease_id\":\"cccccccccccccccccccccccccccccccc\",\"pid\":1234,\"uid\":103},\"socket\":{\"device\":1,\"gid\":302,\"inode\":999,\"lease_id\":\"dddddddddddddddddddddddddddddddd\",\"mode\":504,\"path\":\"/var/run/aervium-schema-fixture/.s.PGSQL.55434\",\"uid\":103},\"source_custody_sha256\":\"000000000000000000000000000000000000000000000000000000000000003d\",\"version\":1}\n",
+      "bytes": 805,
+      "sha256": "70ca07708de46d59da68622dec06e2bb9786ac9c11029128fbdaa111ff0ab713",
+      "limits": {
+        "bytes": 8192,
+        "depth": 5,
+        "nodes": 256,
+        "container": 16,
+        "string": 128
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "target-wrong-server-uid",
+      "shape": "target",
+      "wire": "{\"fixture_id\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"format\":\"aervium-catalog-target\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"native_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000033\",\"seed_sha256\":\"19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff\",\"server\":{\"exe_sha256\":\"000000000000000000000000000000000000000000000000000000000000003c\",\"gid\":203,\"groups\":[203,302],\"lease_id\":\"cccccccccccccccccccccccccccccccc\",\"pid\":1234,\"uid\":101},\"socket\":{\"device\":1,\"gid\":302,\"inode\":999,\"lease_id\":\"dddddddddddddddddddddddddddddddd\",\"mode\":504,\"path\":\"/var/run/aervium-schema-fixture/.s.PGSQL.55434\",\"uid\":103},\"source_custody_sha256\":\"000000000000000000000000000000000000000000000000000000000000003d\",\"version\":1}\n",
+      "bytes": 805,
+      "sha256": "94485367c291bf7cce7c519aab16c888986e8ceff499565b60fc964378b21f1c",
+      "limits": {
+        "bytes": 8192,
+        "depth": 5,
+        "nodes": 256,
+        "container": 16,
+        "string": 128
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "target-zero-pid",
+      "shape": "target",
+      "wire": "{\"fixture_id\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"format\":\"aervium-catalog-target\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"native_profile_sha256\":\"0000000000000000000000000000000000000000000000000000000000000033\",\"seed_sha256\":\"19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff\",\"server\":{\"exe_sha256\":\"000000000000000000000000000000000000000000000000000000000000003c\",\"gid\":203,\"groups\":[203,302],\"lease_id\":\"cccccccccccccccccccccccccccccccc\",\"pid\":0,\"uid\":103},\"socket\":{\"device\":1,\"gid\":302,\"inode\":999,\"lease_id\":\"dddddddddddddddddddddddddddddddd\",\"mode\":504,\"path\":\"/var/run/aervium-schema-fixture/.s.PGSQL.55434\",\"uid\":103},\"source_custody_sha256\":\"000000000000000000000000000000000000000000000000000000000000003d\",\"version\":1}\n",
+      "bytes": 802,
+      "sha256": "221a59bbbd7bced3964dfb8f939806f30d5cdc1aee94f2d366a1d137f720eac3",
+      "limits": {
+        "bytes": 8192,
+        "depth": 5,
+        "nodes": 256,
+        "container": 16,
+        "string": 128
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "host-stale-fixture",
+      "shape": "host_admit",
+      "wire": "{\"deadline_unix_ns\":1800000000000000000,\"fixture_id\":\"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\",\"kind\":\"fixture_admit\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"seed_sha256\":\"19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff\",\"version\":1}\n",
+      "bytes": 297,
+      "sha256": "5490cc05d4c62854d28264a4753c13d83df2d4fe5046f339630ecb6c15192a6e",
+      "limits": {
+        "bytes": 512,
+        "depth": 2,
+        "nodes": 16,
+        "container": 6,
+        "string": 64
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "host-unknown-key",
+      "shape": "host_admit",
+      "wire": "{\"deadline_unix_ns\":1800000000000000000,\"fixture_id\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"kind\":\"fixture_admit\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"retry\":true,\"seed_sha256\":\"19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff\",\"version\":1}\n",
+      "bytes": 310,
+      "sha256": "2422aea72720c0c5078131696f3b7261f2dd92ff26238e31f939046e1e825bcc",
+      "limits": {
+        "bytes": 512,
+        "depth": 2,
+        "nodes": 16,
+        "container": 6,
+        "string": 64
+      },
+      "existing_canonical_expected": "REJECT",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "candidate-wrong-digest",
+      "shape": "candidate",
+      "wire": "{\"kind\":\"candidate\",\"peer\":\"runtime\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000046\",\"slice\":{\"memberships\":[],\"profile\":\"pg18.6-initial-four-role-v1\",\"role_slice_contract\":1,\"roles\":[{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":false,\"name\":\"aervium_bookkeeping_executor\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":true,\"name\":\"aervium_migrator\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":true,\"name\":\"aervium_runtime\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":false,\"name\":\"aervium_storage_owner\",\"replication\":false,\"superuser\":false,\"valid_until\":null}],\"settings\":[]}}\n",
+      "bytes": 1127,
+      "sha256": "4707696fdff7480bbd29bd27f36fbf44030d9ae22bd42fc3b2ab6a66e0a7719f",
+      "limits": {
+        "bytes": 2048,
+        "depth": 5,
+        "nodes": 128,
+        "container": 11,
+        "string": 64
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "candidate-unknown-peer",
+      "shape": "candidate",
+      "wire": "{\"kind\":\"candidate\",\"peer\":\"postgres\",\"sha256\":\"fb19ef76b9cd0d3ea43d0736bcdde7aa6de4db415d69483b418e6d36f100322d\",\"slice\":{\"memberships\":[],\"profile\":\"pg18.6-initial-four-role-v1\",\"role_slice_contract\":1,\"roles\":[{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":false,\"name\":\"aervium_bookkeeping_executor\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":true,\"name\":\"aervium_migrator\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":true,\"name\":\"aervium_runtime\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":false,\"name\":\"aervium_storage_owner\",\"replication\":false,\"superuser\":false,\"valid_until\":null}],\"settings\":[]}}\n",
+      "bytes": 1128,
+      "sha256": "2b9600925b68ddd363065bc83eeb7fb832b3b8fc64f4cd6393f1b47cb3ba50cd",
+      "limits": {
+        "bytes": 2048,
+        "depth": 5,
+        "nodes": 128,
+        "container": 11,
+        "string": 64
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "candidate-inner-extra",
+      "shape": "candidate",
+      "wire": "{\"kind\":\"candidate\",\"peer\":\"runtime\",\"sha256\":\"fb19ef76b9cd0d3ea43d0736bcdde7aa6de4db415d69483b418e6d36f100322d\",\"slice\":{\"memberships\":[],\"profile\":\"pg18.6-initial-four-role-v1\",\"retry\":true,\"role_slice_contract\":1,\"roles\":[{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":false,\"name\":\"aervium_bookkeeping_executor\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":true,\"name\":\"aervium_migrator\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":true,\"name\":\"aervium_runtime\",\"replication\":false,\"superuser\":false,\"valid_until\":null},{\"bypass_rls\":false,\"configuration\":null,\"connection_limit\":-1,\"create_database\":false,\"create_role\":false,\"inherit\":false,\"login\":false,\"name\":\"aervium_storage_owner\",\"replication\":false,\"superuser\":false,\"valid_until\":null}],\"settings\":[]}}\n",
+      "bytes": 1140,
+      "sha256": "edf219535d48d37216f9053e297759fce02e1ad2a978dd527c9d8e84f4509d94",
+      "limits": {
+        "bytes": 2048,
+        "depth": 5,
+        "nodes": 128,
+        "container": 11,
+        "string": 64
+      },
+      "existing_canonical_expected": "PASS",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "host-duplicate-kind",
+      "shape": "host_admit",
+      "wire": "{\"kind\":\"fixture_admit\",\"deadline_unix_ns\":1800000000000000000,\"fixture_id\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"kind\":\"fixture_admit\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"seed_sha256\":\"19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff\",\"version\":1}\n",
+      "bytes": 320,
+      "sha256": "47a88d1625e321486b64caa507241052be0b560787a309dc50d0a5251864e4cc",
+      "limits": {
+        "bytes": 512,
+        "depth": 2,
+        "nodes": 16,
+        "container": 6,
+        "string": 64
+      },
+      "existing_canonical_expected": "REJECT",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "host-leading-space",
+      "shape": "host_admit",
+      "wire": " {\"deadline_unix_ns\":1800000000000000000,\"fixture_id\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"kind\":\"fixture_admit\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"seed_sha256\":\"19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff\",\"version\":1}\n",
+      "bytes": 298,
+      "sha256": "3a344012e24d0f3a6db8ed3becac8db18fa57564ae5308ef691f617f349718b0",
+      "limits": {
+        "bytes": 512,
+        "depth": 2,
+        "nodes": 16,
+        "container": 6,
+        "string": 64
+      },
+      "existing_canonical_expected": "REJECT",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "host-no-final-lf",
+      "shape": "host_admit",
+      "wire": "{\"deadline_unix_ns\":1800000000000000000,\"fixture_id\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"kind\":\"fixture_admit\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"seed_sha256\":\"19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff\",\"version\":1}",
+      "bytes": 296,
+      "sha256": "69ea302153ecb1bf6313d9f063f6091c6f77008f40b65c576a0af2c077d97ccd",
+      "limits": {
+        "bytes": 512,
+        "depth": 2,
+        "nodes": 16,
+        "container": 6,
+        "string": 64
+      },
+      "existing_canonical_expected": "REJECT",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    },
+    {
+      "name": "host-two-frames",
+      "shape": "host_admit",
+      "wire": "{\"deadline_unix_ns\":1800000000000000000,\"fixture_id\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"kind\":\"fixture_admit\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"seed_sha256\":\"19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff\",\"version\":1}\n{\"deadline_unix_ns\":1800000000000000000,\"fixture_id\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"kind\":\"fixture_admit\",\"launch_manifest_sha256\":\"25c453c7a3edbc9daa43658433465b8a06eb99408c2c13231370c4cce10e4fb5\",\"seed_sha256\":\"19ddfd68b9c72218f7339e77832fe81e33604d674b943361116f2d946505c6ff\",\"version\":1}\n",
+      "bytes": 594,
+      "sha256": "d258776a036241533654296656519d25f134798a3378805390005c1b908d090e",
+      "limits": {
+        "bytes": 512,
+        "depth": 2,
+        "nodes": 16,
+        "container": 6,
+        "string": 64
+      },
+      "existing_canonical_expected": "REJECT",
+      "proposed_semantic_expected": "REJECT",
+      "native_admission": false
+    }
+  ],
+  "arithmetic_caps": {
+    "bundle_seed_bytes": 16384,
+    "target_bytes": 8192,
+    "custody_material_bytes": 32768,
+    "host_frame_bytes": 512,
+    "root_frame_bytes": 2048,
+    "root_frames": 2,
+    "root_lifetime_bytes": 4096,
+    "unchanged_slice_bytes": 1005,
+    "unchanged_slice_nodes": 103,
+    "unchanged_slice_strings": 28,
+    "peer_seconds": 5,
+    "outer_seconds": 30,
+    "startup_seconds": 1
+  }
+}
