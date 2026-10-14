@@ -8,7 +8,10 @@ This batch implements a private packet security boundary, not an installed nativ
 controller/Owner/observer or native launch admission. Host fixtures exercise
 independent FreeBSD-layout byte producers and local lifetime ownership. Native
 code is cross-compiled and scanned; no FreeBSD packet/kernel/FD test is executed.
-Exact candidate/check/source/artifact evidence is added after required checks.
+[Dated receipt](M2-catalog-native-packets-2026-10-14.json) binds signed implementation
+`e4d7005c4e678901b325d8399415e85f592b3885`. The final receipt/documentation overlay
+preserves all implementation bytes; required exact-head CI remains pending at
+PR opening.
 The frozen worker, driver modules, SQL, native baseline and historical receipts
 remain unchanged. No runtime dependency, public API, Actions or service is added.
 
@@ -44,7 +47,18 @@ PO/BK/RS/C/M, runtime/startup/operator/public/browser/performance/release accept
 
 ## Validation and preserved failures
 
-Run focused packet and complete catalogprocess component tests, packet race tests,
+18 focused packet families, the complete catalogprocess component suite and packet
+race checks pass. FreeBSD/amd64 vet/staticcheck/gosec/govulncheck and test
+cross-compilation pass; the test binary is recorded solely as a cross artifact.
+Required repository-wide Go static/security/vulnerability checks pass.
+The prior foundation run passes all 99 tooling tests, lint/links/pins/secrets;
+final signed precommit content/secrets checks and required CI check the final tree.
+Four immutable FreeBSD sources and fourteen Go source/compiler/formatter artifacts
+match the verified archive/previous source receipt. 34 protected source/query/
+module/builder/native-inventory paths are byte-identical to the merged base.
+
+The validation lane consists of focused packet and complete catalogprocess tests,
+packet race tests,
 FreeBSD/amd64 vet/staticcheck/gosec/govulncheck and test cross-compilation. Existing
 `go-checks.sh` now includes this FreeBSD-only package in its native static lane;
 no suppression or selector waiver. Run required foundation/lint/tests/secrets and
