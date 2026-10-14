@@ -1,0 +1,238 @@
+{
+  "date": "2026-10-14",
+  "scope": "corrected private packet byte/host/source/static/cross component only",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/247",
+  "pr": "https://github.com/gonz0w/aervium-core/pull/248",
+  "signed_implementation_source": "9684fcec878cec41f726c0e215258cf3fe1a3e5d",
+  "merged_base": "d76cfd20334ec47238b6dae5f6ea8ff9730f8895",
+  "supersedes_native_adapter_source_assumptions": "e4d7005c4e678901b325d8399415e85f592b3885",
+  "original_receipt": "M2-catalog-native-packets-2026-10-14.json",
+  "original_passing_subset_logs_and_artifact_retained_and_hash_verified": true,
+  "original_review_head": "65b5aac88cedee703f050c1586b99647281b8c8f",
+  "corrections": [
+    {
+      "primary_source": "FreeBSD e38a7085 sys/kern/uipc_syscalls.c and uipc_usrreq.c",
+      "finding": "recvmsg request CLOEXEC bit preserved in returned msg_flags",
+      "behavior": "require requested bit on successful receive, normalize only that bit, keep all unknown/truncation bits for rejection"
+    },
+    {
+      "primary_source": "Go 1.27.2 generated FreeBSD syscall and BSD raw wrappers",
+      "finding": "would-block may return -1 without packet progress",
+      "behavior": "poll retry only without positive payload or any ancillary progress; preserve partial/error/truncated control for cleanup"
+    }
+  ],
+  "host_focused_families": 19,
+  "foundation_tooling_tests": 99,
+  "checks": {
+    "packet-focused-final": {
+      "status": "PASS",
+      "log_sha256": "605f3c0f09818762afad3d3873b689c8995ccb40b4cb3fef61eab726de889c91"
+    },
+    "component-final": {
+      "status": "PASS",
+      "log_sha256": "f77b06965d1d12f6b1651faa525d266a6eb3cc1c146f5d0400feeca6f0b61210"
+    },
+    "packet-race-final": {
+      "status": "PASS",
+      "log_sha256": "73a1b4b41d597e1ba03ac370bfc1cb87ec41b8ba3bd2371ebdf8a3a6069696c6"
+    },
+    "native-vet-final": {
+      "status": "PASS",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-static-final": {
+      "status": "PASS",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-security-final": {
+      "status": "PASS",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "native-vulnerability-final": {
+      "status": "PASS",
+      "log_sha256": "3016e51e4eac0d421674d2128bbbdefb2924b4646e0c14a1ab034977ad73fae5"
+    },
+    "native-cross-final": {
+      "status": "PASS",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "corrected-foundation": {
+      "status": "PASS",
+      "log_sha256": "6842040480505f51e7c39cccd694923f4e46409247dc46c1d03a0b6babd106fa"
+    },
+    "corrected-repository-go-checks": {
+      "status": "PASS",
+      "log_sha256": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549"
+    }
+  },
+  "source_manifest": {
+    "README.md": {
+      "sha256": "7eda196fac3ddbe66e7bb92aa7283c1a4c8ede235e20c3da820484efce02e2db",
+      "bytes": 30080
+    },
+    "docs/milestones/M2-bootstrap-control-plane/catalog-native-packet-profile-v1.md": {
+      "sha256": "61c8b31b2887b0bacfc3424ded9544d6e8083d370ae93ca6d2ec794d316b84cf",
+      "bytes": 9381
+    },
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-fixture-control-test-design-v1.md": {
+      "sha256": "773c08c296b1b75ea33beb798ef0384023a7caf754a40c22d930f3d7c034f64b",
+      "bytes": 9910
+    },
+    "docs/milestones/github-roadmap-index.md": {
+      "sha256": "d2046477f4e44fba1c503c262bad26c248c408251666249495bec238d56a614d",
+      "bytes": 39817
+    },
+    "docs/testing/M2-catalog-native-packets-2026-10-14.json": {
+      "sha256": "33887d160c29fa7b27fb08afbff26fb0fd795a8fe100c5d6e224d4a6e2762930",
+      "bytes": 10279
+    },
+    "docs/testing/M2-catalog-native-packets.md": {
+      "sha256": "d81e9b92eb9b3321f826f2f57809961e6f2c945621a92ed945d5659aada2ca25",
+      "bytes": 5807
+    },
+    "internal/catalogprocess/packet_ancillary.go": {
+      "sha256": "ceb5f5915bbabd4f0ba93038dc6f3ff4d9badc4c2c30b71ee85d5494cfad8339",
+      "bytes": 4504
+    },
+    "internal/catalogprocess/packet_ancillary_test.go": {
+      "sha256": "24e6d55b061a8c651e4a3c7c78fcaa5a643b67481c4edbfa37009accf758946d",
+      "bytes": 7152
+    },
+    "internal/catalogprocess/packet_endpoint.go": {
+      "sha256": "85e440fce70792c5479d7f07fbbf958de534d38378c6244818e79c614847171c",
+      "bytes": 9045
+    },
+    "internal/catalogprocess/packet_endpoint_test.go": {
+      "sha256": "cab640f005f280ecead305e7d659483bf9199d9c1a4e3c16e9441e2d2a05165b",
+      "bytes": 16240
+    },
+    "internal/catalogprocess/packet_native_freebsd_amd64.go": {
+      "sha256": "6b26a43fd5c700610a75d7bd298f9dde59b082df3d121f8ea7c631e5cf9edd3c",
+      "bytes": 8174
+    },
+    "internal/catalogprocess/packet_native_freebsd_amd64_test.go": {
+      "sha256": "cd5868b31b2876471595a7c02adb54f758fac8c45e16838c9328b64ded401b32",
+      "bytes": 1671
+    },
+    "tools/go-checks.sh": {
+      "sha256": "8719f1c68d849379f90a8b2ec6fa57927124913e144bd1bf76b38d53e4d67ae1",
+      "bytes": 1131
+    }
+  },
+  "go_source_and_compiler_formatter": {
+    "archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+    "files": {
+      "src/net/file_unix.go": {
+        "sha256": "e7a51efd33c3fa150c901dbac835c686321f331a3d73ad9f02efd9340f0f828e",
+        "bytes": 610
+      },
+      "src/net/file_posix.go": {
+        "sha256": "8b3d3182c9224689510975cfa05a9c17185ba07992447aa622418e81855b8f66",
+        "bytes": 2312
+      },
+      "src/net/unixsock_posix.go": {
+        "sha256": "472016972215bcb170c588bab5d36fb920e071e64c0b595d68da91a45147d561",
+        "bytes": 6801
+      },
+      "src/net/unixsock_readmsg_cloexec.go": {
+        "sha256": "c9ba39caec1254b9da4ba2a2559ffb9be5008389f2ece7e1934cf643da35f9c8",
+        "bytes": 654
+      },
+      "src/net/fd_unix.go": {
+        "sha256": "c9bf26c2e83fb733f5eaeefe39f7dabdc315c5019873e1270e3b1c0fe12a2126",
+        "bytes": 5031
+      },
+      "src/internal/poll/fd_unix.go": {
+        "sha256": "675f74e8cbfc73170e08b43947c131706cd59e498d722555fe3b793618f5f162",
+        "bytes": 18546
+      },
+      "src/syscall/sockcmsg_unix.go": {
+        "sha256": "8e78ac0374da70229837cd41eed4fd3a5ad06dbc90ef3ea4136ccedacf762616",
+        "bytes": 2569
+      },
+      "src/syscall/sockcmsg_unix_other.go": {
+        "sha256": "a2320d4a54bb9b491374508605c892597c85e5a07c57574a2aec4ed7885ae021",
+        "bytes": 1111
+      },
+      "src/syscall/zerrors_freebsd_amd64.go": {
+        "sha256": "c91e12ea699810c4c47b9a9315a18294a2dd87504057e131d7900cf57e88a411",
+        "bytes": 69000
+      },
+      "src/syscall/ztypes_freebsd_amd64.go": {
+        "sha256": "6490f3361ee6aeafa81a4d4258b977b19099d845b61c1d876d9731dcea496fd7",
+        "bytes": 8189
+      },
+      "src/syscall/syscall_unix.go": {
+        "sha256": "7361dc67cc63399a24a39473e0e3b0b02695464236630f6963604991fd1d4873",
+        "bytes": 13648
+      },
+      "src/syscall/syscall_freebsd.go": {
+        "sha256": "e9f92b879051635de6b2b7f54f3016c6883ae1d314c73c756b2a485dbfa81268",
+        "bytes": 8932
+      },
+      "src/syscall/zsyscall_freebsd_amd64.go": {
+        "sha256": "c5207e9cd31c842fc5f00bdbbda40f80442de5d2673c56779c08a797d1d9c127",
+        "bytes": 31812
+      },
+      "src/syscall/syscall_bsd.go": {
+        "sha256": "b772fe50da97a5a4c76e480bf4240d3fdc85a6ee87513eb8f8a785812159d263",
+        "bytes": 13957
+      },
+      "bin/go": {
+        "sha256": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1",
+        "bytes": 16106160
+      },
+      "bin/gofmt": {
+        "sha256": "5894006a03afafb375c8dcde9eeae1e6e5bd292d5e6d8a5eaac9ff0974694482",
+        "bytes": 2990912
+      }
+    }
+  },
+  "freebsd_source": {
+    "freebsd-sys-kern-uipc_syscalls.c": {
+      "sha256": "8e9649f4bcb55e021986afa3af48b65bb0fa68f5c13e018cb778ff2a3b8ec002",
+      "bytes": 36219
+    },
+    "freebsd-share-man-man4-unix.4": {
+      "sha256": "f70dfca639282042b33c462ebcfe2e66ebe3278b9d7c15cd72698a1908d88e5a",
+      "bytes": 11985
+    },
+    "freebsd-sys-kern-uipc_usrreq.c": {
+      "sha256": "3fa665df34efc9c7ae25fd84134c577348eb70e02841aa223b9ae57e4b7f9fbd",
+      "bytes": 124112
+    },
+    "freebsd-sys-sys-socket.h": {
+      "sha256": "7123131ae818863971cc91c7723a187ba79fc24f8b91384d40c5a2e0b2d60789",
+      "bytes": 23968
+    },
+    "freebsd-sys-sys-un.h": {
+      "sha256": "c668b6bc3172d1be86f6d1a75306be422455dbb29f6355bc6a8155b30488bd6c",
+      "bytes": 2923
+    }
+  },
+  "cross_artifact": {
+    "target": "freebsd/amd64",
+    "kind": "test binary; unexecuted, uninstalled, unadmitted",
+    "sha256": "a8e57e2211a9eb61ce4d02ad23462ba8dc8471ec7dba7e2579aaebf1de3416db",
+    "bytes": 6863967
+  },
+  "native_execution": false,
+  "installed_controller_owner_observer_binary_authority": null,
+  "measured_native_abi_fd_credentials_eof_authority": null,
+  "native_catalog_baseline": false,
+  "protected_worker_module_sql_inventory": "34 paths remain byte-identical to merged base; original worker authority unchanged",
+  "frozen_worker_sha256": "c47d209f1d8f1ba9e21348a7b3db9caed0f26fea6e0ea08163d9d537007fb603",
+  "historical_failed_skipped_evidence": "original receipt and prior historical receipts unchanged; no source draft was executed natively",
+  "required_final_head_ci": "pending; result is linked from live PR after completion without editing passing implementation",
+  "remaining": [
+    "actual native ABI/group/credentials/rights/FD flood/exec/empty packet/EOF measurements",
+    "installed source/credentials/target/fd3/controller/Owner/observer qualification",
+    "two fresh native catalog installations",
+    "complete FC/PO/BK/RS/C/M/resource/runtime/startup/operator/public/browser/performance/release gates",
+    "broader tooling review #76"
+  ],
+  "deferred": [
+    "AWS comparison",
+    "dedicated native AMD64 measured performance"
+  ]
+}

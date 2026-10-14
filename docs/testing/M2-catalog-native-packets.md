@@ -9,9 +9,14 @@ controller/Owner/observer or native launch admission. Host fixtures exercise
 independent FreeBSD-layout byte producers and local lifetime ownership. Native
 code is cross-compiled and scanned; no FreeBSD packet/kernel/FD test is executed.
 [Dated receipt](M2-catalog-native-packets-2026-10-14.json) binds signed implementation
-`e4d7005c4e678901b325d8399415e85f592b3885`. The final receipt/documentation overlay
-preserves all implementation bytes; required exact-head CI remains pending at
-PR opening.
+`e4d7005c4e678901b325d8399415e85f592b3885`. The [source-edge correction receipt](M2-catalog-native-packets-source-edges-2026-10-14.json)
+binds final signed implementation `9684fcec878cec41f726c0e215258cf3fe1a3e5d` with 19 focused families,
+complete component/race, corrected foundation (99 tooling tests), repository and
+native static/vulnerability/cross checks passing. Five immutable FreeBSD and
+sixteen Go source/compiler/formatter artifacts are verified. The original
+passing subsets/log/artifact hashes remain intact; initial adapter assumptions
+are superseded before any native execution. Final overlays change documentation
+and evidence only; exact-head CI is linked from the PR.
 The frozen worker, driver modules, SQL, native baseline and historical receipts
 remain unchanged. No runtime dependency, public API, Actions or service is added.
 
