@@ -572,3 +572,9 @@ The batch composes both peers, bounded permits, real process joins and independe
 teardown with synthetic source/kernel/server/VM authority. No new installed native
 executable or native baseline is admitted; complete native/resource/runtime and
 release gates remain open. GitHub owns live status, priority and dependencies.
+
+The [dated cross-repository Python tooling review](../engineering/python-tooling-review-2026-10-13.md)
+records current artifacts, import/input boundaries and a proposed bounded advisory
+disposition under Core #76. The advisory, vendor metadata differences, unexecuted
+native/delegated paths and builder-upkeep gate remain visible. GitHub owns live
+review status; this record changes no interpreter pin or scanner policy.
