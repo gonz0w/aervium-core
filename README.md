@@ -188,6 +188,13 @@ deferred. M1 closure and released C1/C2 claims remain open.
 
 ## Development
 
+The proposed [disposable catalog builder upkeep](docs/engineering/native-builder-upkeep-v1.md)
+and [planned fault design](docs/engineering/native-builder-upkeep-test-design-v1.md)
+define the next local M2 preparation boundary. Its
+[source review](docs/testing/native-builder-source-review-2026-10-13.md) records
+the pinned delegated helper and the hosted post-execution digest limitation.
+No guest reuse, package mutation or native executable admission is asserted.
+
 The [user-name boundary regressions](docs/testing/M1-user-name-boundaries.md)
 distinguish CreateUser's 64-character limit from the 128-character limit on the
 other ten scoped UserName inputs, preserving authorization and rejected state.

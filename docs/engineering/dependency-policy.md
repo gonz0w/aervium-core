@@ -48,3 +48,11 @@ records current artifacts, import/input boundaries and a proposed bounded adviso
 disposition under Core #76. The advisory, vendor metadata differences, unexecuted
 native/delegated paths and builder-upkeep gate remain visible. GitHub owns live
 review status; this record changes no interpreter pin or scanner policy.
+
+The proposed [disposable catalog builder upkeep](native-builder-upkeep-v1.md)
+and [Test Design](native-builder-upkeep-test-design-v1.md) separate a minimal local
+guest preparation profile from full native product/CLI/hosted interpreter paths.
+The [source review](../testing/native-builder-source-review-2026-10-13.md) identifies
+hosted helper verification after initial execution. No hosted resumption or guest
+upkeep implementation is admitted by source checks alone; exact package graph,
+artifact, before/after audit and teardown evidence remain required.

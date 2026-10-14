@@ -578,3 +578,11 @@ records current artifacts, import/input boundaries and a proposed bounded adviso
 disposition under Core #76. The advisory, vendor metadata differences, unexecuted
 native/delegated paths and builder-upkeep gate remain visible. GitHub owns live
 review status; this record changes no interpreter pin or scanner policy.
+
+The proposed [local catalog builder upkeep contract](../engineering/native-builder-upkeep-v1.md)
+and [planned BU-T01–BU-T14 matrix](../engineering/native-builder-upkeep-test-design-v1.md)
+continue Core #76 with a [delegated-source review](../testing/native-builder-source-review-2026-10-13.md).
+The pinned helper release matches immutable source, but the current hosted digest
+check follows initial execution. Local guest inventory/removal/base preparation,
+new installed catalog executable/ABI/profile admission and actual native evidence
+remain separate. GitHub owns review status and dependencies; no native gate closes.

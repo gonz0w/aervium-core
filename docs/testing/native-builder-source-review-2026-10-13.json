@@ -1,0 +1,1023 @@
+{
+  "schema": "aervium-native-builder-source-review-v1",
+  "date": "2026-10-13",
+  "status": "source-only evidence; upkeep/Test Design proposed",
+  "source_base": "ea3197186a0e34adf63910098471452118b683e5",
+  "scope": "immutable pinned hosted entry source inspection and proposed local catalog preparation; no vendor script imported/executed",
+  "inputs": {
+    "tools/native-evidence.py": "c1608b6cd716bda37ff3f373112108f1c528eda888e79849ece6dc188bd9212a",
+    "tools/local-bsd.py": "8f8d27292f48f795e70df94dd33115673ef5449ef4787683691f0cb40ce8507b",
+    "tools/bsd-native-prepare.sh": "9249e197c9cf2aac0696dcfb234ab37c395532f4df2939e648cbe9b416f03b79",
+    "tools/local-bsd-images.json": "21325cbab5f2acf195b0696a5fca171a03253a7342ddc3e9fc4c469d9746a3a4",
+    ".github/workflows/bsd-smoke.yml": "148bf439b145c156e54d859875710799777e8fc1a2632a35a5e39a4f0ea59952",
+    "tools/pins.json": "e463112c3820300a81857c822a293e9d30cabdeb3363624a6d15dbaca702d00f",
+    "docs/engineering/native-builder-upkeep-v1.md": "2c7c776d3bb1d99123ab8e969aba076f3274bcec8f333cf1a0fe81d55eebd3e4",
+    "docs/engineering/native-builder-upkeep-test-design-v1.md": "295b554f2891f74ca533487035aa33bfaa1cbc129aa942baa5d9b8f018036152",
+    "docs/testing/native-builder-source-review-2026-10-13.md": "d1a87bd8e6d450fd2075632e822a739c40f409623fd7bd662997187612f4f1bd",
+    "docs/testing/python-tooling-import-graph-2026-10-13.json": "5c26702d713d45993e1f381b79e362cf47dfe42f95e31cb3b9c13b14745281cc",
+    "docs/testing/python-tooling-review-2026-10-13.json": "c7e81fc9f1a8f6e9255bbbcf27803f390123e01f6bbdea5cc2e80d7b0cd0de01",
+    "docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json": "c616324b777220fa1e40d58995d9011e8838492d02b5cc0c3e41edd539bec9df",
+    "docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-receipt-2026-10-12.json": "d57c9d503c5cabfa07bd3b762ef42e7a5b92b2c6d744f84ca6372077d9ce6334",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-role-fixture-control-v1.md": "4be923dabc451eb5a2c965007781cb5ec952710f18e4cf9e79d230d1154dd674"
+  },
+  "external_actions": {
+    "freebsd": {
+      "repo": "vmactions/freebsd-vm",
+      "commit": "c46abacb49f09938ca4e1702d15d836285d694cc",
+      "tree": "c46abacb49f09938ca4e1702d15d836285d694cc",
+      "tree_object_count": 5086,
+      "tree_truncated": false,
+      "python_files": [],
+      "sources": {
+        "index.js": {
+          "sha256": "c1e821ad07b8d5957a87298790de4bd50de9f6de87dcd6d91662ec943249d85f",
+          "bytes": 80325,
+          "git_blob": "95b61571d13ed8bfbd0bd9c8f6a1ea5a8457d0df"
+        },
+        "action.yml": {
+          "sha256": "ddf98eaec926d9dd304b435741af7777cb2907784482f32da3417df0a8ee3ef3",
+          "bytes": 3366,
+          "git_blob": "cbf3fea21d48ded4de43e0ef36a8eaabe22b2d1f"
+        },
+        "conf/15.1.conf": {
+          "sha256": "7979cdfa6380fb55b0d0de013a7c635a9a7ed2a89d2b17c6e6ead7e31a82ccb1",
+          "bytes": 131,
+          "git_blob": "bfe2c074b07d2a03c9be172b9a34235de44d31ff"
+        },
+        "package.json": {
+          "sha256": "5f25a4ca728041d9b5d74af775bc148d687fdbd0d5c579d2cbabff3b4f410489",
+          "bytes": 600,
+          "git_blob": "09fa1282e38dc26d91016b201ca710463ae559ea"
+        }
+      },
+      "launch_verification": "asset downloaded then executed before owned Core digest gate"
+    },
+    "openbsd": {
+      "repo": "vmactions/openbsd-vm",
+      "commit": "5f7b2c933b8846a138361d6843c52af4bef5d945",
+      "tree": "5f7b2c933b8846a138361d6843c52af4bef5d945",
+      "tree_object_count": 5054,
+      "tree_truncated": false,
+      "python_files": [],
+      "sources": {
+        "index.js": {
+          "sha256": "4baa5065795cbd133b04c84b6d9a77f91da55e864094c0d235da2a6bf272ae35",
+          "bytes": 79556,
+          "git_blob": "6809d0bd14ed02295c6832f7ae3cb185ba2e8e17"
+        },
+        "action.yml": {
+          "sha256": "cdbddf82ba4c449fefe0b6963b6762286d6af50980c19e1d92e17b4bb95b7d37",
+          "bytes": 3117,
+          "git_blob": "6a59b3d96b0184bb70ad09e0bbf6a5d305b084f9"
+        },
+        "conf/7.9.conf": {
+          "sha256": "3359de876ff173bfb6c25dfef3b9d001c40d061adc7350d603d36f2c2332ae56",
+          "bytes": 127,
+          "git_blob": "ff606b26d5589629230970fb5fc78c425c8ef4cf"
+        },
+        "package.json": {
+          "sha256": "a9e10f0e82caa19f311b0ef5517f3d0bd7d7ebf713c4ff2ff66d1439bd1d4fc6",
+          "bytes": 600,
+          "git_blob": "3a9fc50ac7bff866fe8eb13219689be4fa188029"
+        }
+      },
+      "launch_verification": "asset downloaded then executed before owned Core digest gate"
+    }
+  },
+  "anyvm": {
+    "release_url": "https://github.com/anyvm-org/anyvm/releases/tag/v0.7.2",
+    "source_commit": "8324bc7601ad38dd47b634cb3e08a8f07ebd2232",
+    "upstream_signature_verified": false,
+    "asset_url": "https://github.com/anyvm-org/anyvm/releases/download/v0.7.2/anyvm.py",
+    "asset_id": "RA_kwDOQawtwM4jHvgY",
+    "sha256": "40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d",
+    "bytes": 618865,
+    "lines": 12701,
+    "release_metadata_digest_matches": true,
+    "immutable_source_bytes_match": true,
+    "existing_owned_pin_matches": true,
+    "executed": false,
+    "import_declarations": [
+      {
+        "line": 4,
+        "module": "__future__",
+        "symbols": [
+          "print_function"
+        ]
+      },
+      {
+        "line": 5,
+        "module": "sys"
+      },
+      {
+        "line": 6,
+        "module": "os"
+      },
+      {
+        "line": 7,
+        "module": "platform"
+      },
+      {
+        "line": 8,
+        "module": "subprocess"
+      },
+      {
+        "line": 9,
+        "module": "time"
+      },
+      {
+        "line": 10,
+        "module": "socket"
+      },
+      {
+        "line": 11,
+        "module": "json"
+      },
+      {
+        "line": 12,
+        "module": "getpass"
+      },
+      {
+        "line": 13,
+        "module": "shutil"
+      },
+      {
+        "line": 14,
+        "module": "shlex"
+      },
+      {
+        "line": 15,
+        "module": "tarfile"
+      },
+      {
+        "line": 16,
+        "module": "tempfile"
+      },
+      {
+        "line": 17,
+        "module": "re"
+      },
+      {
+        "line": 18,
+        "module": "select"
+      },
+      {
+        "line": 19,
+        "module": "threading"
+      },
+      {
+        "line": 20,
+        "module": "random"
+      },
+      {
+        "line": 21,
+        "module": "asyncio"
+      },
+      {
+        "line": 22,
+        "module": "base64"
+      },
+      {
+        "line": 23,
+        "module": "hashlib"
+      },
+      {
+        "line": 24,
+        "module": "struct"
+      },
+      {
+        "line": 25,
+        "module": "collections"
+      },
+      {
+        "line": 26,
+        "module": "ssl"
+      },
+      {
+        "line": 27,
+        "module": "ipaddress"
+      },
+      {
+        "line": 32,
+        "module": "urllib.request",
+        "symbols": [
+          "urlopen",
+          "Request",
+          "urlretrieve"
+        ]
+      },
+      {
+        "line": 33,
+        "module": "urllib.request",
+        "symbols": [
+          "ProxyHandler",
+          "build_opener",
+          "install_opener"
+        ]
+      },
+      {
+        "line": 34,
+        "module": "urllib.request",
+        "symbols": [
+          "HTTPHandler",
+          "HTTPSHandler",
+          "proxy_bypass"
+        ]
+      },
+      {
+        "line": 35,
+        "module": "urllib.request",
+        "symbols": [
+          "HTTPRedirectHandler"
+        ]
+      },
+      {
+        "line": 36,
+        "module": "urllib.error",
+        "symbols": [
+          "HTTPError",
+          "URLError"
+        ]
+      },
+      {
+        "line": 37,
+        "module": "urllib.parse",
+        "symbols": [
+          "urljoin",
+          "urlsplit",
+          "unquote"
+        ]
+      },
+      {
+        "line": 38,
+        "module": "http.client"
+      },
+      {
+        "line": 42,
+        "module": "urllib2",
+        "symbols": [
+          "urlopen",
+          "Request",
+          "HTTPError",
+          "URLError"
+        ]
+      },
+      {
+        "line": 43,
+        "module": "urllib2",
+        "symbols": [
+          "ProxyHandler",
+          "build_opener",
+          "install_opener"
+        ]
+      },
+      {
+        "line": 44,
+        "module": "urllib2",
+        "symbols": [
+          "HTTPHandler",
+          "HTTPSHandler",
+          "HTTPRedirectHandler"
+        ]
+      },
+      {
+        "line": 45,
+        "module": "urllib",
+        "symbols": [
+          "proxy_bypass",
+          "unquote"
+        ]
+      },
+      {
+        "line": 46,
+        "module": "urlparse",
+        "symbols": [
+          "urljoin",
+          "urlsplit"
+        ]
+      },
+      {
+        "line": 126,
+        "module": "certifi"
+      },
+      {
+        "line": 382,
+        "module": "runpy"
+      },
+      {
+        "line": 491,
+        "module": "errno"
+      },
+      {
+        "line": 2454,
+        "module": "ctypes"
+      },
+      {
+        "line": 2479,
+        "module": "errno"
+      },
+      {
+        "line": 2600,
+        "module": "signal"
+      },
+      {
+        "line": 3057,
+        "module": "ipaddress"
+      },
+      {
+        "line": 4448,
+        "module": "distutils.spawn",
+        "symbols": [
+          "find_executable"
+        ]
+      },
+      {
+        "line": 4482,
+        "module": "ctypes"
+      },
+      {
+        "line": 5083,
+        "module": "winreg"
+      },
+      {
+        "line": 5209,
+        "module": "ctypes"
+      },
+      {
+        "line": 6355,
+        "module": "termios"
+      },
+      {
+        "line": 6356,
+        "module": "tty"
+      },
+      {
+        "line": 6357,
+        "module": "select"
+      },
+      {
+        "line": 7690,
+        "module": "winreg"
+      },
+      {
+        "line": 11324,
+        "module": "random"
+      },
+      {
+        "line": 11324,
+        "module": "string"
+      },
+      {
+        "line": 12656,
+        "module": "ctypes"
+      },
+      {
+        "line": 12676,
+        "module": "errno"
+      }
+    ],
+    "selected_subprocess_os_url_sites": [
+      {
+        "line": 53,
+        "call": "urlopen",
+        "keywords": {}
+      },
+      {
+        "line": 482,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "shell": "IS_WINDOWS"
+        }
+      },
+      {
+        "line": 485,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 488,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 2735,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "null": "kwargs"
+        }
+      },
+      {
+        "line": 2847,
+        "call": "subprocess.call",
+        "keywords": {}
+      },
+      {
+        "line": 3073,
+        "call": "subprocess.check_output",
+        "keywords": {
+          "stderr": "subprocess.DEVNULL",
+          "timeout": "5"
+        }
+      },
+      {
+        "line": 3085,
+        "call": "subprocess.check_output",
+        "keywords": {
+          "stderr": "subprocess.DEVNULL",
+          "timeout": "5"
+        }
+      },
+      {
+        "line": 3503,
+        "call": "urlopen",
+        "keywords": {}
+      },
+      {
+        "line": 3566,
+        "call": "urlopen",
+        "keywords": {}
+      },
+      {
+        "line": 3592,
+        "call": "urlopen",
+        "keywords": {
+          "timeout": "10"
+        }
+      },
+      {
+        "line": 3657,
+        "call": "urlopen",
+        "keywords": {}
+      },
+      {
+        "line": 3789,
+        "call": "urlretrieve",
+        "keywords": {}
+      },
+      {
+        "line": 3792,
+        "call": "urlretrieve",
+        "keywords": {}
+      },
+      {
+        "line": 3817,
+        "call": "urlopen",
+        "keywords": {}
+      },
+      {
+        "line": 3860,
+        "call": "urlopen",
+        "keywords": {}
+      },
+      {
+        "line": 3918,
+        "call": "subprocess.check_call",
+        "keywords": {
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 3924,
+        "call": "subprocess.check_call",
+        "keywords": {
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 3930,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "null": "popen_kwargs"
+        }
+      },
+      {
+        "line": 4193,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdout": "subprocess.PIPE",
+          "stderr": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 4503,
+        "call": "subprocess.check_output",
+        "keywords": {}
+      },
+      {
+        "line": 4572,
+        "call": "subprocess.call",
+        "keywords": {
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 4648,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdout": "subprocess.PIPE",
+          "stderr": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 4662,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdout": "subprocess.PIPE",
+          "stderr": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 4675,
+        "call": "subprocess.check_output",
+        "keywords": {
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 4811,
+        "call": "subprocess.call",
+        "keywords": {}
+      },
+      {
+        "line": 4992,
+        "call": "subprocess.check_output",
+        "keywords": {
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 5233,
+        "call": "subprocess.check_output",
+        "keywords": {
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 5280,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 5404,
+        "call": "urlopen",
+        "keywords": {
+          "timeout": "30"
+        }
+      },
+      {
+        "line": 5457,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "DEVNULL",
+          "stdout": "logf",
+          "stderr": "logf"
+        }
+      },
+      {
+        "line": 5481,
+        "call": "subprocess.call",
+        "keywords": {
+          "stdout": "devnull",
+          "stderr": "devnull"
+        }
+      },
+      {
+        "line": 5533,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "DEVNULL",
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL",
+          "null": "popen_kwargs"
+        }
+      },
+      {
+        "line": 5716,
+        "call": "subprocess.call",
+        "keywords": {}
+      },
+      {
+        "line": 5726,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "subprocess.PIPE",
+          "stdout": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 5765,
+        "call": "subprocess.check_output",
+        "keywords": {
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 5773,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "subprocess.PIPE",
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 5793,
+        "call": "subprocess.check_output",
+        "keywords": {
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 5862,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 5991,
+        "call": "subprocess.Popen",
+        "keywords": {}
+      },
+      {
+        "line": 6436,
+        "call": "subprocess.call",
+        "keywords": {
+          "stdout": "DEVNULL",
+          "stderr": "None if debug else DEVNULL"
+        }
+      },
+      {
+        "line": 6485,
+        "call": "subprocess.call",
+        "keywords": {
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 6554,
+        "call": "subprocess.call",
+        "keywords": {
+          "stdout": "DEVNULL",
+          "stderr": "None if debug else DEVNULL"
+        }
+      },
+      {
+        "line": 6598,
+        "call": "subprocess.call",
+        "keywords": {
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 6614,
+        "call": "subprocess.call",
+        "keywords": {}
+      },
+      {
+        "line": 6665,
+        "call": "subprocess.call",
+        "keywords": {}
+      },
+      {
+        "line": 6742,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdout": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 6778,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 6999,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdout": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 7001,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "p_tar.stdout"
+        }
+      },
+      {
+        "line": 7011,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 7040,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdout": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 7042,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "p_ssh.stdout"
+        }
+      },
+      {
+        "line": 7055,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdout": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 7757,
+        "call": "subprocess.check_output",
+        "keywords": {
+          "stderr": "subprocess.STDOUT",
+          "timeout": "5"
+        }
+      },
+      {
+        "line": 8364,
+        "call": "subprocess.check_output",
+        "keywords": {
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 9023,
+        "call": "subprocess.STARTUPINFO",
+        "keywords": {}
+      },
+      {
+        "line": 9025,
+        "call": "subprocess.call",
+        "keywords": {
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL",
+          "startupinfo": "startupinfo"
+        }
+      },
+      {
+        "line": 9038,
+        "call": "subprocess.call",
+        "keywords": {}
+      },
+      {
+        "line": 9058,
+        "call": "subprocess.call",
+        "keywords": {
+          "stdout": "f"
+        }
+      },
+      {
+        "line": 9520,
+        "call": "subprocess.check_output",
+        "keywords": {
+          "stderr": "DEVNULL"
+        }
+      },
+      {
+        "line": 11369,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "DEVNULL",
+          "stdout": "DEVNULL",
+          "stderr": "DEVNULL",
+          "null": "popen_kwargs"
+        }
+      },
+      {
+        "line": 11413,
+        "call": "subprocess.Popen",
+        "keywords": {}
+      },
+      {
+        "line": 11419,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "subprocess.PIPE",
+          "stdout": "subprocess.PIPE",
+          "stderr": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 12148,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "subprocess.PIPE",
+          "stdout": "subprocess.PIPE",
+          "stderr": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 12303,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 12367,
+        "call": "subprocess.Popen",
+        "keywords": {
+          "stdin": "subprocess.PIPE"
+        }
+      },
+      {
+        "line": 12394,
+        "call": "subprocess.call",
+        "keywords": {
+          "shell": "True",
+          "stdout": "devnull",
+          "stderr": "devnull"
+        }
+      },
+      {
+        "line": 12557,
+        "call": "subprocess.call",
+        "keywords": {}
+      }
+    ],
+    "dynamic_script_dispatch": [
+      {
+        "line": 384,
+        "call": "runpy.run_path",
+        "args": [
+          "script_path"
+        ]
+      }
+    ],
+    "direct_POP_IMAP_import": false,
+    "stdlib_graph_comparison": {
+      "graph_file": "docs/testing/python-tooling-import-graph-2026-10-13.json",
+      "graph_sha256": "5c26702d713d45993e1f381b79e362cf47dfe42f95e31cb3b9c13b14745281cc",
+      "unique_roots": 41,
+      "mapped_roots": 37,
+      "unmapped_roots": [
+        "certifi",
+        "distutils.spawn",
+        "urllib2",
+        "urlparse"
+      ],
+      "transitive_nodes": 383,
+      "native_extension_leaves": 47,
+      "mail_nodes": [],
+      "unresolved_declarations": 1183,
+      "scope": "earlier actual macOS 3.14.7 sources only; hosted Ubuntu interpreter/native/optional/dynamic/external processes not qualified"
+    }
+  },
+  "hosted_ordering": {
+    "first_helper_execution": "inside pinned vmactions Node action",
+    "owned_digest_verification": "later native-evidence.py execute step",
+    "pre_execution_verification": false,
+    "future_entry_blocker": "review exact delegated artifacts before first execution and actual hosted interpreter/startup graph",
+    "workflow_changed": false,
+    "hosted_dispatched": false
+  },
+  "proposed_local_profile": {
+    "OS": "FreeBSD",
+    "arch": "amd64",
+    "backend": "local-qemu",
+    "acceleration": "tcg",
+    "builder": "2.2.8",
+    "guest_python_allowed": false,
+    "package_sources": "previously admitted exact runtime archives; protected base/pkg; no new ports artifact",
+    "inventory_max_bytes": 8388608,
+    "audit_max_bytes": 8388608,
+    "package_max_count": 4096,
+    "dependency_edge_max_count": 32768,
+    "identity_field_max_bytes": 256,
+    "preparation_max_seconds": 7200,
+    "requirements": [
+      "BU01",
+      "BU02",
+      "BU03",
+      "BU04",
+      "BU05",
+      "BU06",
+      "BU07",
+      "BU08",
+      "BU09",
+      "BU10"
+    ],
+    "test_cases": [
+      {
+        "id": "BU-T01",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T02",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T03",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T04",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T05",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T06",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T07",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T08",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T09",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T10",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T11",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T12",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T13",
+        "result": "PLANNED"
+      },
+      {
+        "id": "BU-T14",
+        "result": "PLANNED"
+      }
+    ],
+    "native_baseline": null,
+    "native_preparation_receipt": null,
+    "native_installed_binary_admission": null
+  },
+  "historical_limitations_retained": [
+    "previous helper retrieval from action trees unavailable; correct release retrieval now supplies source only",
+    "October 10 inherited Python/Expat audit/remove/reinstall exact-candidate findings",
+    "October 12 inherited Python 3.12.14 / Expat 2.8.4 findings",
+    "host Python still vulnerable POP implementation; bounded reviewed paths only",
+    "vendor pip metadata rebuild not provenance-qualified",
+    "Conformance CLI guest/Python/signed CLI bundle not refreshed",
+    "OpenBSD/full native product guest interpreter remains unqualified for new entry",
+    "all FC/PO/BK/RS/C/M/native/runtime/release broader gates remain open",
+    "AWS comparison and dedicated AMD64 measured performance deferred"
+  ],
+  "validation": {
+    "artifact_and_AST_reconciliation": "PASS",
+    "documentation_requirements_and_case_counts": "PASS",
+    "repository_checks": {
+      "command": "make check lint test secrets",
+      "result": "PASS",
+      "foundation_tests": 68,
+      "log_sha256": "2c47430eb8e4e932615422b2b31a7c94a9afc6586343c7d79e050c3257e9a79f",
+      "scope": "foundation/links/pins/lint/tool fixtures/secrets only; no product/native full suite"
+    },
+    "new_implementation_tests": false
+  },
+  "native_executed": false,
+  "vendor_helper_imported": false,
+  "VM_booted": false,
+  "package_mutations": false,
+  "AWS_calls": false,
+  "services_enabled": false,
+  "private_log_hashes": {
+    "freebsd-tree.json": "375d9d06a24b0c29e9797e2215407f0bc09805f90b4103bd62e2159e5cce9f39",
+    "openbsd-tree.json": "7773003927c9390dd714ddacb1e09c67cd9e65abdc2cdf810eb037019f6b4f28",
+    "anyvm-release.json": "411301f71d097b03e29ba1ce8dd746a0dc6d1c39a4909c0a4e0b7869bfe1ceeb",
+    "anyvm-upstream-commit.json": "e652f9cb70a7f8820eda0fe7cadc59c5498ab78880c36a84224527da609e55cd",
+    "anyvm-static.json": "1b64ad1a6b5ad04680c6be2f75fce4a8eb378fe486bd9ea47b8edb0b4e0b38c2",
+    "merged-tracking.json": "cdf8a5f344be037a89b3b33f84bf74a640e30dce1efc25b818957bb426d8885a"
+  }
+}
