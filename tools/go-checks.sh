@@ -13,7 +13,7 @@ sh tools/go.sh run-tool staticcheck ./...
 sh tools/go.sh run-tool govulncheck ./...
 sh tools/go.sh run-tool gosec -quiet ./cmd/... ./internal/...
 # Host checks do not select FreeBSD-only descriptor/ACL and credential code.
-GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh vet ./internal/keycustody ./internal/localidentity
-GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh run-tool staticcheck ./internal/keycustody ./internal/localidentity
-GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh run-tool govulncheck ./internal/keycustody ./internal/localidentity
-GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh run-tool gosec -quiet ./internal/keycustody ./internal/localidentity
+GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh vet ./internal/keycustody ./internal/localidentity ./internal/catalogprocess
+GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh run-tool staticcheck ./internal/keycustody ./internal/localidentity ./internal/catalogprocess
+GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh run-tool govulncheck ./internal/keycustody ./internal/localidentity ./internal/catalogprocess
+GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0 sh tools/go.sh run-tool gosec -quiet ./internal/keycustody ./internal/localidentity ./internal/catalogprocess

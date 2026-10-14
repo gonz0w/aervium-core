@@ -594,3 +594,10 @@ audit/teardown checks; wrong-archive entry and real host fault regressions are
 separate. Seven failed/nonqualifying native candidates remain in the receipt.
 Full native fault/two-install/catalog/helper/ABI/runtime/release and remaining
 guest/CLI/hosted/vendor boundaries remain open. GitHub owns status/dependencies.
+
+The [catalog native packet security boundary](../testing/M2-catalog-native-packets.md),
+[Core #247](https://github.com/gonz0w/aervium-core/issues/247) under schema gate #110,
+combines strict ancillary parsing, actual local descriptor cleanup, bounded
+packet/deadline ownership and source-derived FreeBSD acquisition/profile review.
+Host subsets and cross-build/static checks supply no installed executable or
+measured native credential/FD/EOF authority; all broader gates stay open.
