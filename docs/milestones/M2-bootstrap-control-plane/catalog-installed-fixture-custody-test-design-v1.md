@@ -64,3 +64,5 @@ uncertainty and no-retry seal cases. Host providers are synthetic; native shape
 tests are cross-compiled only. Actual descriptor/ACL/edge/write/fsync/freeze/close/
 recovery/credential/timing cases stay planned. No complete LC row is qualified
 by these component checks.
+
+[Root process subsets](../../testing/M2-catalog-root-processes.md), Core #255, map portable LC05/07/09–12 with actual host exec/pipe/Wait/FIFO-fd transfer and synthetic source/kernel/packet-route barriers. Pending methods, missing EOF/Wait, inherited writers, command mutation and close uncertainty retain failure. Native helper construction and single-attempt original-close are cross-reviewed only; complete native source/saved-ID/taint/SCM/FD/entry/process and full gates stay planned.

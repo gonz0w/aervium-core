@@ -90,3 +90,7 @@ cross-compilation or a nil local close supplies none of that admission.
 Historical package/Go/Python failures/skips remain unchanged; #76 remains open.
 AWS and dedicated native AMD64 performance remain deferred. GitHub owns live
 status/priority/dependencies; Git owns authoritative designs/tests/evidence.
+
+## Root handoff integration correction
+
+[Root process integration](M2-catalog-root-processes.md), Core #255, records each original close attempt before invoking it, retaining error/reference/uncertainty without teardown retry. This prevents a second close after an uncertain outcome or descriptor reuse. The private native pair changes; portable scheduling tests and cross builds are separate from its still-planned actual native lane. Earlier receipts retain their exact sources and results.
