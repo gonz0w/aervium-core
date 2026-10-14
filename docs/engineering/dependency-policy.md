@@ -42,3 +42,9 @@ Automated PRs do not bypass tests/review.
 ## License policy
 
 The project license is BSD-3-Clause. Every runtime dependency must record its SPDX license, purpose, BSD support, and maintainer before adoption. New or ambiguous licenses require an explicit review; the project does not assume every permissive or copyleft license is compatible with every distribution. Dependency review checks vulnerabilities when the repository subscription supports it. License evaluation remains a documented review gate until a vetted automated policy is adopted.
+
+The [dated cross-repository Python tooling review](python-tooling-review-2026-10-13.md)
+records current artifacts, import/input boundaries and a proposed bounded advisory
+disposition under Core #76. The advisory, vendor metadata differences, unexecuted
+native/delegated paths and builder-upkeep gate remain visible. GitHub owns live
+review status; this record changes no interpreter pin or scanner policy.
