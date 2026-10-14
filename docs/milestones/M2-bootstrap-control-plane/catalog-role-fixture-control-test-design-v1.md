@@ -47,6 +47,15 @@ passed because documentation checks or its synthetic analogue pass.
 | FC13 — provenance and redaction | Reject substituted source/module/license/binary/ABI/target expectations; retain original worker/source/query hashes and native-null inventory until qualification. Private PID, key, password, setting and error canaries absent from public outputs/receipts. Two installations have distinct actual OIDs, no fabricated values. | Host binding/redaction and candidate scans; native installation/profile/OID source and teardown. PO12, BK10. |
 | FC14 — failure recovery | Every partial Start/dial/channel/close/observer/teardown failure is terminal, no retry, replaced observer, finalizer, duplicate release or late nil revival. Independently confirmed never-started cleanup is distinguished from uncertain initiated Start. Restoring source or baseline cannot resurrect attempt. | Host deterministic acquisition/failure matrix; native startup/fault/retained teardown. PO02/06/09/10, BK06/07/08/10. |
 
+## Private native packet component subsets
+
+[Core #247 packet evidence](../../testing/M2-catalog-native-packets.md) records
+selected FC01/02/03/05/06/07/13/14 byte/host subsets, actual host descriptor closure,
+synthetic complete bridge exchange and FreeBSD-only cross/static checks under the
+[source-derived packet profile](catalog-native-packet-profile-v1.md). It adds no
+native syscall/credentials/FD/EOF, installed executable or full-case result;
+complete FC01–FC14 remain planned. Earlier failures/evidence stay intact.
+
 ## Admission and closure
 
 Core #239 was a combined design gate only. Required foundation/source consistency

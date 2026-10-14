@@ -154,6 +154,12 @@ arrival and full native Owner/controller/observer admission remain open.
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
 remain open. M2 product persistence has not been implemented.
 
+The [private catalog packet boundary](docs/testing/M2-catalog-native-packets.md)
+adds bounded ancillary/credential/descriptor handling, original deadline and
+joined cleanup coverage under the admitted fixture design. Its
+[source-derived native profile](docs/milestones/M2-bootstrap-control-plane/catalog-native-packet-profile-v1.md)
+remains separate from installed helper and measured native ABI/FD admission.
+
 ## Responsibilities
 
 - AWS-compatible public API layer.
