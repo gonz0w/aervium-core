@@ -615,3 +615,9 @@ comparison format and stream with independent integration/fault coverage at the
 security boundary. Installed source/kernel/descriptor/sealing/process/same-VM
 composition, actual new binaries/profile review and full native qualification
 remain open under #110; byte comparisons cannot unblock runtime admission.
+The [root source/target-seal batch](../testing/M2-catalog-installed-sources.md),
+[Core #253](https://github.com/gonz0w/aervium-core/issues/253), groups fixed
+sources, root/public inventory, descriptor/ACL/digest, exclusive seal and terminal
+lifetime work at one security boundary. Portable faults/copy/GC/race and native
+source/cross evidence supply no executed native filesystem/credential/entry or
+process/driver/FD/same-VM/complete catalog acceptance.

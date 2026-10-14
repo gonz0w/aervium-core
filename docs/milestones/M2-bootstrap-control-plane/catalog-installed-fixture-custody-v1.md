@@ -407,3 +407,11 @@ source/kernel/descriptor/sealing/process and same-VM supervisor composition.
 No new executable or exported authority API is introduced by those comparisons.
 Required native binary/profile/measurement review and full installed qualification
 still precede catalog claims.
+
+The [root source/sealing batch](../../testing/M2-catalog-installed-sources.md),
+[Core #253](https://github.com/gonz0w/aervium-core/issues/253), implements fixed
+source/descriptor/ACL/content/root-public-inventory and exclusive target-file
+custody as private components. Portable faults and native source/cross review
+do not admit actual native filesystem/entry execution or create a held server/
+socket/parent/driver/VM. Runnable tool/process/FD/supervisor composition and exact
+binary/profile/native measurement gates remain separate.

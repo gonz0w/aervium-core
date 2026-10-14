@@ -552,3 +552,15 @@ Core #251, add pre-allocation grammar, nested policy/cross-format bindings and
 bounded admission/candidate stream faults. Their portable subsets do not supply
 native file/ACL/kernel/FD/process/VM or installed executable admission. Full
 acceptance stays open.
+
+## Installed source lifetime and target sealing subset
+
+[Core #253](https://github.com/gonz0w/aervium-core/issues/253) and
+[source/seal evidence](../../testing/M2-catalog-installed-sources.md) map portable
+LC01–03/06/11–12 subsets: fixed-source faults, root/public inventory, bounded
+reads, terminal copies, pending acquisition/read/seal/close callbacks, GC roots,
+no retry and cached uncertainty. Concrete FreeBSD stat/flags/ACL/descriptor/edge/
+seal code is cross-built and reviewed; its pure native shape tests are unexecuted.
+Actual filesystem/write/fsync/close/recovery/credential faults and five/30-second
+budgets need separately admitted native candidates. No installed helper/server/
+FD/VM or full LC/FC/PO/BK/RS/C/M/runtime claim.

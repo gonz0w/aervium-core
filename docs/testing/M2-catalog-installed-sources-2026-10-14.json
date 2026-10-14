@@ -1,0 +1,90 @@
+{
+  "date": "2026-10-14",
+  "scope": "private source lifetime/root-public inventory/exclusive target seal components; portable seam faults and native source/cross review only",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/253",
+  "merged_base": "9cd1da4066a13af214740f4bf808c22110ba0108",
+  "implementation_source_commit": "d65bdc52dbd3920bea7899cc54fc090b0e30ff06",
+  "source_inventory": {
+    "internal/catalogprocess/installed_sources.go": "3b01544daf6d1ae2822e10b2849fe6a5bd15e906d71691f2c407b73e24cb3fc9",
+    "internal/catalogprocess/installed_sources_freebsd_amd64.go": "bd50443f665abb83766fdb6d037b33c4a77d77f4dd9f3bfaf4835e608c6c06ab",
+    "internal/catalogprocess/installed_sources_freebsd_amd64_test.go": "d2e92b895b56fb3d552d4bc917766b8783fabbd91bc9cd7620dc7b7b478bbdee",
+    "internal/catalogprocess/installed_sources_test.go": "46963a826a813dcd2af2756ae5dee9962398d90e6722ae268c9c25f1a47d68e3",
+    "internal/catalogprocess/installed_sources_unsupported.go": "7094f1fb9c8633cee645894ff43a52acad38fe0c0ee255fcf2bae5a98e9f85c7",
+    "internal/catalogprocess/installed_sources_unsupported_test.go": "65da4258accc977e513f385429accac549e6f08bed88ce31375bc4261678413f",
+    "internal/localidentity/catalog_test.go": "572c4f5a9361513a6765f106d1cd422d476a8b112154eadd439cebe34238f309",
+    "internal/localidentity/policy.go": "c3c3f8ed30758ec46f77f6c98509b10d575c72f23211ebef853518caa4c8ca8b"
+  },
+  "fixed_sources": 16,
+  "optional_sealed_target": 1,
+  "source_fault_positions_cases": 168,
+  "host_new_test_families": 12,
+  "native_shape_families_compiled_only": 2,
+  "native_executed": false,
+  "installed_tools": null,
+  "native_source_kernel_acl_fd_seal_entry_measurement": null,
+  "actual_server_socket_process_driver_ssh_vm_authority": null,
+  "positive_host_fixture": "explicitly synthetic typed tool/source/kernel/namespace metadata; real constructor rejects unmatched synthetic installed bytes; no frozen-worker preimage or installed authority claimed",
+  "new_internal_metadata_api": "Inventory.CatalogPlan; product Plan still requires parsed durable config and shares unchanged membership logic",
+  "frozen_worker_queries_modules_builders_workflows_historical_evidence": "UNCHANGED",
+  "prior_protected_paths_unchanged": 330,
+  "prior_protected_path_changed": "internal/localidentity/policy.go: shared comparison factoring plus separate internal fixed catalog/root-public profile",
+  "five_prior_installed_byte_files": "UNCHANGED",
+  "aws": "DEFERRED",
+  "dedicated_amd64_performance": "DEFERRED",
+  "broader_gates": "OPEN",
+  "required_ci": "pending final PR candidate",
+  "checks": {
+    "focused-final-race.log": {
+      "status": "PASS",
+      "log_sha256": "7722d817be7a3be9c98bd18f8478e766bd062411a7419f0ddaaaf4e9d282727e",
+      "scope": "changed source/copy/root/catalog tests plus existing portable identity regression families; only native Nlink literal conversion followed, with native static/cross refresh"
+    },
+    "static-complete.log": {
+      "status": "PASS",
+      "log_sha256": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549"
+    },
+    "cross-final.log": {
+      "status": "PASS",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "foundation.log": {
+      "status": "PASS",
+      "log_sha256": "4a9fbb919891240f5f37b2630f3e6b1d4c74338fbe7efb4fee012f0d6b80e5ab",
+      "scope": "complete final code/docs tree; 99 tooling checks/lint/tests/secrets; receipt provenance update followed by signed precommit content/secrets checks"
+    }
+  },
+  "failed_or_limited": [
+    {
+      "lane": "static-initial.log",
+      "result": "G115 already parsed ID conversions and G602 guarded index projections; made local bounds and fixed slots explicit",
+      "log_sha256": "7f21593f2d09c776e6096315ffa2b47b17619094937798785114a6087ab19354",
+      "full_before_source_snapshot": "not captured; retained diagnostic snippets/logs only; no native attempt or passing candidate inferred"
+    },
+    {
+      "lane": "static-corrected.log",
+      "result": "SA1012 nil-context test convention; use deadline-absent Background instead",
+      "log_sha256": "67e9c7c7e5fee33150fd64e668cdc85deba1a3dd9188fc26c580dbed044a29ea",
+      "full_before_source_snapshot": "not captured; retained diagnostic snippets/logs only; no native attempt or passing candidate inferred"
+    },
+    {
+      "lane": "static-final.log",
+      "result": "G115 native Nlink conversion after actual Nlink==1 guard; emit exact one",
+      "log_sha256": "124de4eed2fb87da5125963af1064c44ede7655c8e9edc1cd3cec498cceffc6d",
+      "full_before_source_snapshot": "not captured; retained diagnostic snippets/logs only; no native attempt or passing candidate inferred"
+    }
+  ],
+  "unexecuted_cross_test_artifact": {
+    "target": "freebsd/amd64",
+    "bytes": 7400906,
+    "sha256": "dbf43d071270f3adcf937d1eda1d5bb80629ae0b9fe58aab6d983a81c0cb2c96",
+    "native_executed": false,
+    "native_admitted_measurement_plan": null
+  },
+  "existing_source_basis": [
+    "internal/keycustody/read_freebsd_amd64.go: openat/filesystem/4088-byte kernel ACL ABI",
+    "internal/keycustody/config_freebsd_amd64.go: constrained control group read/search ACL profile",
+    "internal/localidentity/capture_freebsd_amd64.go: retained existing native capture source; new distinct root comparison is unmeasured"
+  ],
+  "source_basis_unchanged": true,
+  "foundation_tooling_tests": 99
+}
