@@ -31,6 +31,8 @@ does not initdb or execute setup DDL. Guest death cannot join host callbacks.
 The seed/target proposal preserves public-registry restrictions: pwd.db is
 metadata-only and master.passwd/spwd.db are never opened, even by this controller.
 Source/peer/target file readers and root-only HBA/PGDATA guards remain separate.
+Directory records bind identity/security metadata, not mutable PGDATA directory
+size/link counts; regular immutable leaves retain strict size/link/hash checks.
 Ordinary identities retain their exact admitted groups; a separate root profile
 is not an exception to their no-root policy.
 
@@ -65,7 +67,7 @@ profiles/preparation/source receipts and UID/GID/PID/dev/inode/lease examples ar
 synthetic. Only the frozen worker's reviewed size/hash and original role golden
 bytes retain existing authority; an example including them still grants no launch.
 
-Five normal shapes measure 1838/2784/805/297/1127 bytes for bundle/seed/live target/
+Five normal shapes measure 1838/2761/805/297/1127 bytes for bundle/seed/live target/
 host admission/candidate. They fit the proposed inclusive limits. The candidate's
 inner role slice is exactly the existing 1005-byte golden. Unknown/null/missing/
 wrong source/path/hash/group/peer/target examples propose semantic rejection;

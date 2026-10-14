@@ -131,11 +131,16 @@ initdb nor psql/DDL/migration. Missing or wrong preexisting state rejects.
 `files` has exactly hba, ident, postgres_config, pgdata, passwd, group, nsswitch,
 pwd_db, getent. Fixed paths are PGDATA's `pg_hba.conf`, `pg_ident.conf`,
 `postgresql.conf`, PGDATA itself and the five admitted identity sources.
-Each row has exact `path`, `kind`, `device`, `inode`, `bytes`, `uid`, `gid`,
-`mode`, `links`, `flags`; content rows additionally have `sha256`.
+Every row has exact `path`, `kind`, `device`, `inode`, `uid`, `gid`, `mode`,
+`flags`. Regular leaves additionally have `bytes` and `links` (exactly one);
+content leaves additionally have `sha256`. Directory rows have **no bytes,
+links or content digest**: PostgreSQL may legitimately change directory size/link
+counts while using the same held PGDATA inode. Bind directory device/inode,
+owner/group/mode/ACL/flags and walked edges instead; this grants no recursive
+contents/cross-directory replacement authority.
 Device/inode are nonnegative/positive <=signed-int64 max, ownership IDs <=int32
-max, mode is decimal permission bits without file-type/set-ID bits, links one
-for leaves and observed positive directory link count, flags zero. Filesystem
+max, mode is decimal permission bits without file-type/set-ID bits, flags zero.
+Filesystem
 kind is checked independently against the descriptor's native stat; JSON cannot
 assert it. No recursive PGDATA listing, file content dump or directory hashing.
 
@@ -294,8 +299,7 @@ packet, never argv or an independently looked-up message PID.
 Root registers the pair and both originals before option/wrapper/Start work;
 preserves the child original until Start outcome, passes only it as fd 3, then
 closes the parent copy on either outcome. Track original and FileConn duplicate
-separately. Child marks received fd 3 CLOEXEC before creating any child/threaded
-launch, validates type/options/expected kernel parent/source/profile, records its
+separately. Child marks received fd 3 CLOEXEC before any application child Start, validates type/options/expected kernel parent/source/profile, records its
 original/duplicate and confirms original close. Record Go runtime descriptors
 separately. Never pass manifest/seed/target/source/key/lock/parent endpoint into
 worker or observer. No pointer to a local pair or Close nil proves a child copy
