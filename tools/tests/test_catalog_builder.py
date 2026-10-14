@@ -1,0 +1,305 @@
+# SPDX-License-Identifier: BSD-3-Clause
+"""Independent hostile inventory/plan fixtures and actual host process joins."""
+import copy
+import hashlib
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+SPEC = importlib.util.spec_from_file_location('catalog_builder', Path(__file__).resolve().parents[1] / 'catalog-builder.py')
+B = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(B)
+
+BEFORE = (b'FreeBSD-runtime\t15.1\tbase/FreeBSD-runtime\t0\n'
+          b'pkg\t2.4\tports-mgmt/pkg\t0\n'
+          b'python312\t3.12.14\tlang/python312\t0\n'
+          b'py312-setuptools\t80.0\tdevel/py-setuptools\t1\n'
+          b'expat\t2.8.4\ttextproc/expat2\t1\n')
+FORWARD = (b'python312\texpat\t2.8.4\ttextproc/expat2\n'
+           b'py312-setuptools\tpython312\t3.12.14\tlang/python312\n')
+REVERSE = (b'expat\tpython312\t3.12.14\tlang/python312\n'
+           b'python312\tpy312-setuptools\t80.0\tdevel/py-setuptools\n')
+DRY = (b'The following 3 package(s) will be affected (of 0 checked):\n\n'
+       b'Installed packages to be REMOVED:\n'
+       b'\texpat: 2.8.4\n\tpy312-setuptools: 80.0\n\tpython312: 3.12.14\n\n'
+       b'Number of packages to be removed: 3\n\nThe operation will free 200 MiB.\n')
+
+
+class InventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.before = B.inventory(BEFORE, FORWARD, REVERSE)
+        self.expected = B.expected_runtime()
+
+    def test_full_dependency_plan_and_exact_after_reconcile(self):
+        wanted = ['expat', 'py312-setuptools', 'python312']
+        self.assertEqual(B.plan(self.before, self.expected), wanted)
+        self.assertEqual(B.removal(DRY, self.before, wanted), wanted)
+        after = {n: p for n, p in self.before.items() if n not in wanted}
+        B.after_removal(self.before, after, wanted)
+        self.assertEqual(self.before['python312']['deps'], ['expat'])
+
+    def test_rejects_duplicates_truncation_nonascii_controls_and_shell_text(self):
+        for raw in (BEFORE + BEFORE, BEFORE[:-1], BEFORE.replace(b'pkg\t', b'pkg;id\t', 1),
+                    BEFORE.replace(b'2.4', b'2\r.4'), BEFORE.replace(b'2.4', b'\xff'),
+                    BEFORE.replace(b'ports-mgmt/pkg', b'base/FreeBSD-pkg'), b'',
+                    BEFORE.replace(b'pkg\t2.4', b'-pkg\t2.4'), BEFORE.replace(b'2.4', b'x' * 257)):
+            with self.subTest(raw=raw[:80]), self.assertRaises(ValueError):
+                B.inventory(raw, FORWARD, REVERSE)
+
+    def test_exact_and_one_over_inventory_budgets(self):
+        with patch.object(B, 'PACKAGES', 5), patch.object(B, 'EDGES', 2), patch.object(B, 'LIMIT', len(BEFORE)):
+            B.inventory(BEFORE, FORWARD, REVERSE)
+            with self.assertRaises(B.Refusal):
+                B.inventory(BEFORE + b'\n', FORWARD, REVERSE)
+        with patch.object(B, 'PACKAGES', 4), self.assertRaises(B.Refusal):
+            B.inventory(BEFORE, FORWARD, REVERSE)
+        with patch.object(B, 'EDGES', 1), self.assertRaises(B.Refusal):
+            B.inventory(BEFORE, FORWARD, REVERSE)
+
+    def test_missing_conflicting_or_asymmetric_edges_reject(self):
+        for forward, reverse in ((FORWARD, b''), (FORWARD + FORWARD, REVERSE),
+                                 (FORWARD.replace(b'2.8.4', b'2.8.5'), REVERSE),
+                                 (FORWARD.replace(b'\texpat\t', b'\tmissing\t'), REVERSE),
+                                 (FORWARD, REVERSE.replace(b'lang/', b'wrong/'))):
+            with self.subTest(forward=forward, reverse=reverse), self.assertRaises(B.Refusal):
+                B.inventory(BEFORE, forward, reverse)
+
+    def test_protected_reverse_dependency_blocks_expat_removal(self):
+        self.before['pkg']['deps'] = ['expat']
+        with self.assertRaises(B.Refusal):
+            B.plan(self.before, self.expected)
+
+    def test_existing_runtime_version_or_closure_drift_rejects(self):
+        e = self.expected['postgresql18-client']
+        for version, deps in (('18.5', ['libedit']), (e['version'], ['expat'])):
+            p = copy.deepcopy(self.before)
+            p['postgresql18-client'] = {'version': version, 'origin': e['origin'], 'automatic': False, 'deps': deps}
+            with self.assertRaises(B.Refusal):
+                B.plan(p, self.expected)
+
+    def test_dry_run_must_match_all_identities_and_only_removal(self):
+        wanted = B.plan(self.before, self.expected)
+        for raw in (DRY.replace(b'2.8.4', b'2.8.5'), DRY.replace(b'expat: 2.8.4', b'pkg: 2.4'),
+                    DRY.replace(b'REMOVED', b'UPGRADED'), DRY + b'\tpython312: 3.12.14\n',
+                    DRY + b'Installed packages to be INSTALLED:\n', DRY.replace(b'\texpat: 2.8.4\n', b''),
+                    DRY.replace(b'removed: 3', b'removed: 30'),
+                    DRY + b'PRIVATE_CANARY\n'):
+            with self.subTest(raw=raw[:80]), self.assertRaises(B.Refusal):
+                B.removal(raw, self.before, wanted)
+
+    def test_after_cannot_hide_extra_removal_install_upgrade_or_metadata_change(self):
+        removed = B.plan(self.before, self.expected)
+        good = {n: p for n, p in self.before.items() if n not in removed}
+        for altered in ({'pkg': good['pkg']}, {**good, 'expat': self.before['expat']},
+                        {**good, 'pkg': {**good['pkg'], 'version': '2.5'}},
+                        {**good, 'pkg': {**good['pkg'], 'automatic': True}}):
+            with self.subTest(after=altered), self.assertRaises(B.Refusal):
+                B.after_removal(self.before, altered, removed)
+
+    def test_final_inventory_preserves_pkg_and_exact_runtime(self):
+        good = {n: p for n, p in self.before.items() if n not in B.plan(self.before, self.expected)}
+        for n, e in self.expected.items():
+            good[n] = {'version': e['version'], 'origin': e['origin'], 'automatic': False, 'deps': sorted(e.get('deps', {}))}
+        B.final_inventory(self.before, good, self.expected)
+        for n in ['pkg', 'icu', 'postgresql18-server']:
+            altered = copy.deepcopy(good)
+            altered[n]['version'] += '_1'
+            with self.subTest(package=n), self.assertRaises(B.Refusal):
+                B.final_inventory(self.before, altered, self.expected)
+
+    def test_archive_tampering_symlink_size_and_readonly_baseline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'input'
+            p.write_bytes(b'candidate')
+            expected = hashlib.sha256(b'candidate').hexdigest()
+            B.verify_file(p, expected)
+            with self.assertRaises(B.Refusal):
+                B.verify_file(p, expected, readonly=True)
+            p.chmod(0o400)
+            B.verify_file(p, expected, readonly=True)
+            link = Path(tmp) / 'link'; link.symlink_to(p)
+            for path, sha in ((link, expected), (p, '0' * 64)):
+                with self.assertRaises(B.Refusal):
+                    B.verify_file(path, sha)
+
+
+class ProcessTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.work = Path(self.tmp.name)
+        self.custodies = []
+
+    def custody(self, seconds=10, limit=B.LIMIT):
+        c = B.Custody(self.work, seconds=seconds, limit=limit)
+        self.custodies.append(c)
+        return c
+
+    def tearDown(self):
+        for c in self.custodies:
+            c.close()
+            self.assertTrue(all(p.poll() is not None for p in c.children))
+            # Test-owned recovery only after all real children have exited.
+            B.LIVE.discard(c)
+        self.tmp.cleanup()
+
+    def test_actual_duplex_child_wait_eof_and_sanitized_environment(self):
+        c = self.custody()
+        code = 'import sys,os;data=sys.stdin.buffer.read();sys.stdout.buffer.write(data);sys.stderr.write(str(any(k.startswith(("AWS_","GH_","PG","GITHUB_","PYTHON")) or k=="SSH_AUTH_SOCK" for k in os.environ)))'
+        with patch.dict(os.environ, {'AWS_SECRET_ACCESS_KEY': 'PRIVATE_CANARY', 'PGPASSWORD': 'PRIVATE_CANARY', 'SSH_AUTH_SOCK': 'PRIVATE_CANARY'}):
+            status, out, err = c.run([sys.executable, '-c', code], data=b'duplex' * 20000)
+        self.assertEqual((status, out, err), (0, b'duplex' * 20000, b'False'))
+        self.assertTrue(c.records[0]['joined'])
+        self.assertTrue(c.close())
+        self.assertNotIn(c, B.LIVE)
+
+    def test_actual_exact_output_and_one_over_are_distinct(self):
+        for size, passing in ((1024, True), (1025, False)):
+            c = self.custody(limit=1024)
+            command = [sys.executable, '-c', f'import sys;sys.stdout.buffer.write(b"x"*{size})']
+            if passing:
+                self.assertEqual(len(c.run(command)[1]), 1024)
+            else:
+                with self.assertRaises(B.Refusal):
+                    c.run(command)
+                self.assertTrue(c.terminal)
+                self.assertFalse(c.close())
+                self.assertIn(c, B.LIVE)
+                with self.assertRaises(B.Refusal):
+                    c.run([sys.executable, '-c', 'pass'])
+
+    def test_actual_timeout_reaps_child_without_late_success_or_retention_release(self):
+        c = self.custody()
+        with self.assertRaises(B.Refusal):
+            c.run([sys.executable, '-c', 'import time;time.sleep(30)'], seconds=.1)
+        self.assertTrue(c.terminal)
+        self.assertFalse(c.records[0]['joined'])
+        self.assertFalse(c.close())
+        self.assertIn(c, B.LIVE)
+        self.assertIsNotNone(c.children[0].poll())
+
+    def test_overall_watchdog_kills_owned_child_independently(self):
+        c = self.custody(seconds=.15)
+        child = c.start([sys.executable, '-c', 'import time;time.sleep(30)'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        child.wait(timeout=3)
+        self.assertTrue(c.terminal)
+        self.assertTrue(c.close())
+        with self.assertRaises(B.Refusal):
+            c.start([sys.executable, '-c', 'pass'])
+
+    def test_failed_start_and_rejected_exit_are_terminal_but_confirmed_join_is_distinct(self):
+        c = self.custody()
+        with self.assertRaises(OSError):
+            c.run(['/nonexistent/aervium-test-child'])
+        self.assertEqual(c.pending, 0)
+        self.assertTrue(c.terminal)
+        self.assertTrue(c.close())
+        c = self.custody()
+        with self.assertRaises(B.Refusal):
+            c.run([sys.executable, '-c', 'raise SystemExit(7)'])
+        self.assertTrue(c.records[0]['joined'])
+        self.assertEqual(c.records[0]['exit'], 7)
+        self.assertTrue(c.close())
+
+    def test_passive_command_arguments_do_not_export_raw_private_output(self):
+        c = self.custody()
+        c.run([sys.executable, '-c', 'print("PRIVATE_CANARY")'])
+        self.assertNotIn('PRIVATE_CANARY', json.dumps(c.records))
+        self.assertIn(b'PRIVATE_CANARY', (self.work / '000.stdout').read_bytes())
+
+    def test_pending_start_retains_custody_until_return_and_cannot_revive(self):
+        import threading
+        c = self.custody(seconds=.1)
+        entered, release = threading.Event(), threading.Event()
+        child = subprocess.Popen([sys.executable, '-c', 'import time;time.sleep(30)'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        errors = []
+        def pending(*args, **kwargs):
+            entered.set()
+            release.wait(3)
+            return child
+        def launch():
+            try:
+                c.start(['owned-child'])
+            except B.Refusal:
+                errors.append('terminal')
+        with patch.object(B.subprocess, 'Popen', side_effect=pending):
+            thread = threading.Thread(target=launch)
+            thread.start()
+            self.assertTrue(entered.wait(1))
+            c.timer.join(timeout=1)
+            self.assertEqual(c.pending, 1)
+            self.assertFalse(c.close())
+            self.assertIn(c, B.LIVE)
+            release.set()
+            thread.join(timeout=2)
+        child.wait(timeout=2)
+        self.assertEqual(errors, ['terminal'])
+        self.assertEqual(c.pending, 0)
+        self.assertTrue(c.close())
+
+    def test_parent_wait_does_not_prove_eof_while_owned_other_writer_holds_pipe(self):
+        c = self.custody()
+        readfd, writefd = os.pipe()
+        holder = subprocess.Popen([sys.executable, '-c', 'import time;time.sleep(30)'], stdout=writefd, stderr=subprocess.DEVNULL)
+        actual = subprocess.Popen
+        def attached(argv, **kwargs):
+            kwargs['stdout'] = writefd
+            child = actual(argv, **kwargs)
+            child.stdout = os.fdopen(readfd, 'rb')
+            return child
+        try:
+            with patch.object(B.subprocess, 'Popen', side_effect=attached), self.assertRaises(B.Refusal):
+                c.run([sys.executable, '-c', 'print("closed parent")'], seconds=.1)
+            self.assertIsNotNone(c.children[0].poll())
+            self.assertFalse(c.records[0]['joined'])
+            self.assertFalse(c.close())
+            self.assertIn(c, B.LIVE)
+        finally:
+            os.close(writefd)
+            holder.kill()
+            holder.wait(timeout=2)
+
+
+class AuditTests(unittest.TestCase):
+    def test_fresh_full_audit_status_database_and_summary_must_agree(self):
+        database = b'<vuxml>independent fixture</vuxml>'
+        sha = hashlib.sha256(database).hexdigest()
+        clean = b'0 problem(s) in 0 installed package(s) found.\n'
+        found = b'2 problem(s) in 1 installed package(s) found.\n'
+        for report, status, final, passes in ((clean, 0, True, True), (found, 1, False, True),
+                                               (clean, 1, False, False), (found, 0, False, False),
+                                               (b'fetch failed\n', 1, False, False),
+                                               (clean + clean, 0, True, False)):
+            class FixtureGuest(B.Guest):
+                def command(self, script, **kwargs):
+                    if script.startswith('cat '):
+                        return 0, database, b''
+                    self.script = script
+                    return status, report + sha.encode() + b'\n2026-10-13T00:00:00Z\n', b''
+            guest = FixtureGuest(None, None)
+            if passes:
+                self.assertEqual(guest.audit(final)['clean'], status == 0)
+                self.assertIn('test ! -e', guest.script)
+            else:
+                with self.assertRaises(B.Refusal):
+                    guest.audit(final)
+
+    def test_changed_audit_database_cannot_claim_recorded_hash(self):
+        class FixtureGuest(B.Guest):
+            def command(self, script, **kwargs):
+                if script.startswith('cat '):
+                    return 0, b'changed', b''
+                return 0, b'0 problem(s) in 0 installed package(s) found.\n' + b'0' * 64 + b'\n2026-10-13T00:00:00Z\n', b''
+        with self.assertRaises(B.Refusal):
+            FixtureGuest(None, None).audit(True)
+
+
+if __name__ == '__main__':
+    unittest.main()
