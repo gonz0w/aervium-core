@@ -199,6 +199,9 @@ The separate [catalog builder preparation command](docs/testing/M2-catalog-build
 implements the admitted upkeep boundary with bounded inventories, removal/audit
 checks and independent process teardown. Its portable tests and native attempt
 receipts remain distinct from catalog/runtime qualification.
+One signed-candidate standalone preparation and wrong-archive entry probe have
+dated evidence; seven failed/nonqualifying attempts retain their exact sources.
+Installed catalog executable/ABI, full native fault and runtime gates remain open.
 
 The [user-name boundary regressions](docs/testing/M1-user-name-boundaries.md)
 distinguish CreateUser's 64-character limit from the 128-character limit on the

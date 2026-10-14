@@ -7,6 +7,50 @@ Authority: admitted [BU01–BU10](../engineering/native-builder-upkeep-v1.md) an
 [BU-T01–BU-T14](../engineering/native-builder-upkeep-test-design-v1.md), maintainer
 merge [Core #244](https://github.com/gonz0w/aervium-core/pull/244).
 
+Status: **PASS for one bounded standalone preparation** at signed/DCO source
+`6163c89e9a34214b7025e8b4a846e352e85d28c0`, local date 2026-10-13.
+The [structured receipt](M2-catalog-builder-preparation-2026-10-13.json) retains
+exact UTC fetch times, source/input/command hashes and failed candidates.
+This is not full BU-T native fault, two-install catalog, helper/ABI or runtime acceptance.
+
+## Selected native observations
+
+| Observation | Result and boundary |
+| --- | --- |
+| Before graph / unused tooling | 518 packages; exact forward/reverse graph and pkg dry-run agree on 18 unused ports. Before/after removal preserves every protected package and yields 500 packages. No guest Python is invoked. |
+| Fresh before audit | Three findings in two inherited packages, retained with fresh VuXML bytes/hash/status. No runtime-only filtering or suppression. |
+| Authenticated preparation | Exact HTTPS/fingerprint pkgbase profile; patched and rebooted kernel/running-kernel/userland all 15.1-RELEASE-p4, ABI FreeBSD:15:amd64. |
+| Runtime admission | Four exact previously admitted archives; final 504-package graph, all options/dependencies and installed-file checks pass. Six PostgreSQL executable hashes match. No database/helper starts. |
+| Actual libraries | Nineteen filesystem libraries have canonical target ownership and hashes; port libraries match admitted bytes. Six kernel-backed vDSO mappings are classified separately, not treated as package files or ABI qualification. |
+| Fresh final audit | Zero findings in the whole installed package graph. Compressed transport retains the 8 MiB wire cap; the 10143189-byte VuXML artifact streams to its exact digest within the separate artifact limit. This is dated package metadata evidence, not a complete base/source/native safety proof. |
+| Wrong-archive entry | Same signed source refuses an independent wrong client archive before VM boot/package mutation, with confirmed host joins. |
+| Final teardown | Owned handles/Wait, command I/O and timer join; rotated private keys/configs removed; compressed/expanded baseline assets and bound sources unchanged. Standalone receipt has no live-guest, catalog helper or product authority. |
+
+QEMU TCG on macOS ARM64 uses four CPUs/4096 MiB. Private receipts retain exact
+argv, PIDs, source, QEMU executable/version, package/repository and command logs;
+the Git receipt publishes only reviewed fixed fields, hashes, counts and system
+library/package identities. No physical AMD64 performance claim is made.
+
+## Retained failed and nonqualifying attempts
+
+| Attempt | Failure / preserved limitation |
+| --- | --- |
+| 1 | Native pkg query emits empty dependency placeholders; reject before mutation. Parser now requires complete, unique placeholders/edges. |
+| 2 | Native audit summary differs from the initial fixture; source edits during execution independently invalidate qualification. Its old baseline field combined source and image checks; preserve original fields, never turn it into passing evidence. |
+| 3 | Raw VuXML exceeded the 8 MiB response cap. Forced local I/O closure retains uncertainty and private recovery files; no passing join or preparation claim. |
+| 4 | Native pkg deinstallation header differs from the initial fixture. Exact set/count reconciliation now accepts that observed format and rejects conflicts; no package mutation in this failed attempt. |
+| 5 | Native pkg info returns a one-element JSON array. Both admitted single-object shapes are now bounded; batches/duplicates/hostile structures reject. Its disposable package/base work is not a passing preparation. |
+| 6 | Actual ldd includes vDSO rows. The filesystem set matches admission but this attempt is not a complete passing library/audit result. |
+| 7 | Tool removal leaves optional libexec absent. Actual shell regression covers absence, residue and symlink refusal; this attempt verifies libraries but does not run the final audit. |
+
+Every attempt retains its own signed source and private log/receipt hashes. Failed
+snapshots are discarded; the passing attempt is fresh. The initial failed portable
+fixture is retained too: it attempted to replace text absent from the reverse
+rows, so its negative expectation was invalid. Corrected fixtures and all **31
+focused tests / 99 foundation tests** pass. Required PR CI is linked on the exact
+final review head; documentation-only evidence overlay changes no implementation
+or native inputs. Existing conservative selection and broader gates are unchanged.
+
 ## Explicit local command
 
 Run from a clean signed/DCO candidate using the reviewed macOS ARM64 Python 3.14.7
