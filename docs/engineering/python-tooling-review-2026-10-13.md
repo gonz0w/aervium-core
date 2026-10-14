@@ -141,6 +141,14 @@ AMD64 measured performance stay deferred.
 
 ## Candidate verification and retained limitations
 
+Follow-up [delegated-source review](../testing/native-builder-source-review-2026-10-13.md)
+locates the release asset that was absent from the action trees and records its
+matching digest/source plus the post-execution verification limitation. The
+[catalog-only upkeep proposal](native-builder-upkeep-v1.md) and
+[planned Test Design](native-builder-upkeep-test-design-v1.md) do not change this
+dated receipt or qualify full guest/hosted/CLI paths. Live review status remains
+in Core #76.
+
 Run required `make check lint test secrets` normally in each repository. These
 are documentation/receipt changes; existing selectors retain foundation checks,
 with no extra full Go, native, browser, performance or paid run. Required exact-
