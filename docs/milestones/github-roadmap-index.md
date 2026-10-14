@@ -602,9 +602,16 @@ packet/deadline ownership and source-derived FreeBSD acquisition/profile review.
 Host subsets and cross-build/static checks supply no installed executable or
 measured native credential/FD/EOF authority; all broader gates stay open.
 
-The proposed [installed catalog custody/launch boundary](M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md),
+The admitted [installed catalog custody/launch boundary](M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md),
 [Core #249](https://github.com/gonz0w/aervium-core/issues/249) under #110, combines
 manifest/seed/live-target, restricted bootstrap/environment, fd-3 and server/
 process/stdio/supervisor handoff in one design-review batch. [LC01–LC12](M2-bootstrap-control-plane/catalog-installed-fixture-custody-test-design-v1.md)
 and [source/shape evidence](../testing/M2-catalog-installed-fixture-custody-review.md)
 remain separate from implementation and actual installed/native admission.
+Maintainer merge of Core #250 admits design/build only. The
+[private installed byte-binding batch](../testing/M2-catalog-installed-bindings.md),
+[Core #251](https://github.com/gonz0w/aervium-core/issues/251), groups every
+comparison format and stream with independent integration/fault coverage at the
+security boundary. Installed source/kernel/descriptor/sealing/process/same-VM
+composition, actual new binaries/profile review and full native qualification
+remain open under #110; byte comparisons cannot unblock runtime admission.

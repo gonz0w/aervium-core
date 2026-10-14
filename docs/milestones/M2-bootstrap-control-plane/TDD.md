@@ -539,11 +539,16 @@ teardown with synthetic source/kernel/server/VM authority. No new installed nati
 executable or native baseline is admitted; complete native/resource/runtime and
 release gates remain open. GitHub owns live status, priority and dependencies.
 
-## Proposed installed catalog fixture custody
+## Admitted installed catalog fixture custody
 
 [LC01–LC12](catalog-installed-fixture-custody-test-design-v1.md), Core #249/#110,
 refine FC/PO/BK through exact manifest/seed/live-target/source/credentials,
 preparation/SSH/environment and concrete server/fd-3/process/teardown ownership.
 [Source/shape review](../../testing/M2-catalog-installed-fixture-custody-review.md)
 checks only independent synthetic examples and immutable primary sources; no
-new tool/parser/native case is executed or admitted. Full acceptance stays open.
+new tool/parser/native case was executed or admitted by that historical review.
+Core #250 admits the design only. [Installed byte comparisons](../../testing/M2-catalog-installed-bindings.md),
+Core #251, add pre-allocation grammar, nested policy/cross-format bindings and
+bounded admission/candidate stream faults. Their portable subsets do not supply
+native file/ACL/kernel/FD/process/VM or installed executable admission. Full
+acceptance stays open.

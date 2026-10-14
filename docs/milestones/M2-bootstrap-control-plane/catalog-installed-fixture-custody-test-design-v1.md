@@ -1,10 +1,12 @@
 # M2 installed catalog fixture custody — Test Design v1
 
-Status: Proposed with [custody/launch contract](catalog-installed-fixture-custody-v1.md)
+Status: Admitted with [custody/launch contract](catalog-installed-fixture-custody-v1.md)
+by maintainer merge of [Core #250](https://github.com/gonz0w/aervium-core/pull/250)
 under [Core #249](https://github.com/gonz0w/aervium-core/issues/249), parent #110.
 M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001. Refines admitted
 FC01–FC14, PO01–PO12 and BK01–BK10 without replacing their complete cases.
-All native/implementation rows below are planned. Source/shape review supplies
+All native rows below remain planned. [Byte comparison evidence](../../testing/M2-catalog-installed-bindings.md)
+under Core #251 covers only the explicitly mapped portable subsets. Historical source/shape review supplies
 no installation, process/credential/FD/VM, SQL or native outcome.
 
 ## Independent lanes
@@ -48,8 +50,10 @@ Close #249 only after required foundation/source/shape checks and maintainer
 admission. The combined design introduces qualification-only manifest/seed/live
 comparison formats and host/candidate protocols; it does not implement them or
 replace native binary/profile review. Existing code/evidence remain frozen.
-After admission, aim for one coherent installed-tools/source/kernel/FD/target/
-process/driver/supervisor implementation and independent fault/build batch.
+The design is admitted. Deliver related implementation/integration work together;
+Core #251 groups all byte formats and streams at the security comparison boundary.
+Privileged installed source/kernel/FD/target sealing/process/driver/supervisor
+composition remains independently risky subsequent implementation and qualification.
 Do not launch a new helper to bootstrap its own binary/profile authority.
 Full LC/FC/PO/BK/RS/C/M, native resource, schema/runtime/startup/operator/public/
 browser/performance/release stay open; AWS and AMD64 performance remain deferred.

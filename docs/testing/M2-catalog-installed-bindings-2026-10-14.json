@@ -1,0 +1,94 @@
+{
+  "date": "2026-10-14",
+  "scope": "private installed catalog byte comparisons and synchronous stream consumers only; no executable caller or native custody",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/251",
+  "merged_design": "a6be3fc7f3dc3e3d08ac83e7c702502a0b90e639",
+  "source_inventory": {
+    "internal/catalogprocess/installed_bytes.go": "9c9f1b0c50e4dbb5726d7ea2625b502201b403f3804d8241ad673bdd064c1265",
+    "internal/catalogprocess/installed_seed.go": "6500534aeedbc9d39f436cde00f803b65ed9b207d879a67eb063bfb87c52780e",
+    "internal/catalogprocess/installed_stream.go": "42701c5ce29d0f44ba11486d6f9017cd9a17db4e8db6efafc64dbf58c263b000",
+    "internal/catalogprocess/installed_target.go": "83d712f11a757f9544d79d7a9fd12749a0fb63f3a6270463dcdd47325048d0fc",
+    "internal/catalogprocess/installed_test.go": "62e7a3f38ba9461ae48563e46816a9938d942316b133bb3f6aa5bc81eee3bdb9"
+  },
+  "implementation_source_commit": "656e3beeb212e1eaf0e557e5ef0f9255b5ed8a42",
+  "portable_lanes": [
+    "LC01-03/05/06/08/10/12 byte/metadata comparison subsets only"
+  ],
+  "proposal_vectors": 26,
+  "native_executed": false,
+  "installed_tools": null,
+  "native_source_kernel_fd_acl_process_socket_vm_authority": null,
+  "broader_gates": "OPEN",
+  "aws_reference": "DEFERRED",
+  "amd64_measured_performance": "DEFERRED",
+  "protected_prior_paths": 331,
+  "historical_proposal_vectors_unchanged": true,
+  "required_ci": "pending final PR candidate",
+  "checks": {
+    "focused.log": {
+      "status": "PASS",
+      "log_sha256": "96e4c4621ef01b22e1b95e0ce5bff07e02a16204ad1b98212c5b7b258aa01dd7"
+    },
+    "focused-final-race.log": {
+      "status": "PASS",
+      "log_sha256": "8b2f255a59a8d0a6d9a8a1f50b38104dda201a3e422c39be40c798d12dec2a19"
+    },
+    "package-race.log": {
+      "status": "PASS",
+      "log_sha256": "bd063fd22c25498cbcde1ef286868c97dd744dcf9c928c776328c4222f7479a9",
+      "scope": "all catalogprocess tests before equivalent prior-scalar gosec correction; changed installed tests rerun under race afterward"
+    },
+    "foundation.log": {
+      "status": "PASS",
+      "log_sha256": "e6883c6dda87c454c24e5a1c7eb9b348068d4736384b7a44adc9fbe3234133fc",
+      "scope": "99 tooling tests/lint/check/secrets before documentation update; final documentation checks still pending"
+    },
+    "static-final.log": {
+      "status": "PASS",
+      "log_sha256": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549"
+    },
+    "cross.log": {
+      "status": "PASS",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "targets": [
+        "freebsd/amd64",
+        "freebsd/arm64",
+        "openbsd/amd64"
+      ],
+      "scope": "all product package cross-builds plus unexecuted FreeBSD/amd64 catalogprocess test binary"
+    },
+    "foundation-final.log": {
+      "status": "PASS",
+      "log_sha256": "ebbac000d7593a888a7d40bc68ff38a5f20e14df78ae5bf724915fe7a66d88bb",
+      "scope": "complete docs/code tree, 99 tooling tests/check/lint/secrets; final receipt metadata followed by precommit content/secrets checks"
+    }
+  },
+  "failed_or_limited": [
+    {
+      "lane": "initial advisory scan",
+      "result": "sandbox DNS unavailable",
+      "log_sha256": "3542488c66d67c9c0df2837083a530868709ec8e13340cedc996be575f213084"
+    },
+    {
+      "lane": "first network-enabled static scan",
+      "result": "gosec G602 guarded prior-group index; corrected without suppression",
+      "log_sha256": "90fcce8eb4bce36aeff7e6a85246f2a625ee4b4660c54baf0adbacfe63cea786"
+    },
+    {
+      "lane": "historical proposal vector",
+      "result": "incorrect seven-key host expectation retained in original design receipt; unchanged here"
+    }
+  ],
+  "unexecuted_cross_test_binary": {
+    "target": "freebsd/amd64",
+    "bytes": 7129243,
+    "sha256": "15c722cb0529c1435581af8ce8d370c861ba660b0faddf15672cb3acbbdc74be",
+    "native_executed": false,
+    "admitted_measurement_plan": null
+  },
+  "new_focused_test_families": 13,
+  "foundation_tooling_tests": 99,
+  "new_runtime_dependencies": 0,
+  "exported_apis": 0,
+  "protected_prior_inventory_sha256": "14a8d97655fffa4a8f08430df75b4811a0bacdaeafc6fbfafebec83644a7bbcc"
+}

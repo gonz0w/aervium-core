@@ -160,11 +160,15 @@ joined cleanup coverage under the admitted fixture design. Its
 [source-derived native profile](docs/milestones/M2-bootstrap-control-plane/catalog-native-packet-profile-v1.md)
 remains separate from installed helper and measured native ABI/FD admission.
 
-The [installed catalog custody/launch proposal](docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md)
+The [admitted installed catalog custody/launch contract](docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md)
 combines independent manifest/target expectations, fixed host/FD/process bootstrap
 and same-guest supervisor ownership before implementing the three tools.
 Its [source/shape review](docs/testing/M2-catalog-installed-fixture-custody-review.md)
 supplies no installed executable, kernel profile or native catalog admission.
+The [private installed byte-binding batch](docs/testing/M2-catalog-installed-bindings.md)
+groups all formats, cross-format comparisons and bounded streams with independent
+fault tests. Decoded digests/PIDs/metadata and passing host byte tests supply no
+native source/process/FD/VM authority or durable product implementation.
 
 ## Responsibilities
 
