@@ -301,6 +301,8 @@ class AuditTests(unittest.TestCase):
         clean = b'0 problem(s) in 0 installed package(s) found.\n'
         found = b'2 problem(s) in 1 installed package(s) found.\n'
         for report, status, final, passes in ((clean, 0, True, True), (found, 1, False, True),
+                                               (clean.replace(b'installed ', b''), 0, True, True),
+                                               (found.replace(b'installed ', b''), 1, False, True),
                                                (clean, 1, False, False), (found, 0, False, False),
                                                (b'fetch failed\n', 1, False, False),
                                                (clean + clean, 0, True, False)):

@@ -17,6 +17,7 @@ import selectors
 import shlex
 import shutil
 import site
+import signal
 import socket
 import subprocess
 import sys
@@ -244,7 +245,7 @@ class Custody:
     def __init__(self, work, seconds=SECONDS, limit=LIMIT):
         self.work, self.limit = work, limit
         self.deadline = time.monotonic() + seconds
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
         self.children, self.pending, self.terminal, self.uncertain = [], 0, False, False
         self.records = []
         LIVE.add(self)
@@ -392,7 +393,7 @@ class Guest:
         if len(lines) < 2 or not re.fullmatch('[0-9a-f]{64}', lines[-2]) or not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', lines[-1]):
             raise Refusal('missing audit database provenance')
         clean = out[:-len(('\n'.join(lines[-2:]) + '\n').encode())]
-        counts = re.findall(rb'(?m)^([0-9]+) problem\(s\) in ([0-9]+) installed package\(s\) found\.$', clean)
+        counts = re.findall(rb'(?m)^([0-9]+) problem\(s\) in ([0-9]+) (?:installed )?package\(s\) found\.$', clean)
         if len(counts) != 1 or (status == 0) != (counts[0] == (b'0', b'0')):
             raise Refusal('audit status report disagreement')
         if final and status != 0:
@@ -473,8 +474,15 @@ def prepare(args):
     if work.is_symlink() or work.stat().st_mode & 0o077:
         raise Refusal('invalid private directory')
     custody = Custody(work)
+    handlers = {}
+    if threading.current_thread() is threading.main_thread():
+        def interrupted(_signal, _frame):
+            custody.expire()
+        for number in (signal.SIGINT, signal.SIGTERM):
+            handlers[number] = signal.signal(number, interrupted)
     result = {'schema': 'aervium-catalog-preparation-v1', 'passed': False, 'phase': 'inputs',
-              'native_catalog': False, 'AWS_calls': False, 'installed_helper_admission': None}
+              'native_catalog': False, 'AWS_calls': False, 'installed_helper_admission': None,
+              'guest_booted': False, 'package_mutation_started': False}
     image, bsd = None, None
     try:
         result['binding'] = host_binding(custody, args.allowed_signers)
@@ -514,6 +522,7 @@ def prepare(args):
         else:
             raise Refusal('boot deadline')
         key = work / 'rotated.key'
+        result['guest_booted'] = True
         custody.run(['ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', str(key)], seconds=30)
         guest.command('umask 077; mkdir -p /root/.ssh; cat > /root/.ssh/authorized_keys', data=key.with_suffix('.key.pub').read_bytes())
         bsd.ssh_config(config, 'FreeBSD', port, key, work)
@@ -535,12 +544,14 @@ def prepare(args):
             # Compare again immediately before mutation; plan bytes cannot select argv.
             if guest.inventory() != before:
                 raise Refusal('inventory changed before mutation')
+            result['package_mutation_started'] = True
             guest.command(shlex.join(['pkg', 'delete', '-y', '--', *removed]), seconds=900)
         stripped = guest.inventory()
         after_removal(before, stripped, removed)
         result['removed_package_count'] = len(removed)
         result['removal_plan_sha256'] = hashlib.sha256(json.dumps(removed).encode()).hexdigest()
         result['phase'] = 'base-preparation'
+        result['package_mutation_started'] = True
         boot = guest.command('/sbin/sysctl -n kern.boottime')[1]
         guest.command('set -eu\nmkdir -m 700 ' + GUEST + '/base-archives\npkg which -q /bin/sh\npkg -o PKG_CACHEDIR=' + GUEST + '/base-archives update -r FreeBSD-base\npkg -o PKG_CACHEDIR=' + GUEST + '/base-archives upgrade -y -r FreeBSD-base\nfind ' + GUEST + '/base-archives -type f -exec sha256 {} \\;', seconds=1800)
         guest.command('/sbin/shutdown -r now', allowed=(0, 255))
@@ -587,6 +598,8 @@ def prepare(args):
         result['final_package_count'] = len(after)
         if custody.run(['git', '-C', str(ROOT), 'status', '--porcelain', '--untracked-files=no'])[1]:
             raise Refusal('candidate changed during preparation')
+        if custody.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'])[1].decode().strip() != result['binding']['candidate']:
+            raise Refusal('candidate changed during preparation')
         with custody.lock:
             if custody.terminal or time.monotonic() >= custody.deadline:
                 raise Refusal('terminal preparation')
@@ -604,14 +617,18 @@ def prepare(args):
             try:
                 bsd.verify_image(args.images, 'FreeBSD')
                 verify_file(image, result['baseline_sha256'], readonly=True)
-                baseline = all(digest(ROOT / n) == sha for n, sha in result['binding']['sources'].items())
+                baseline = True
             except (OSError, ValueError):
                 baseline = False
         result['baseline_unchanged'] = baseline
-        result['passed'] = bool(result.get('prepared') and joined and baseline and time.monotonic() < custody.deadline)
+        sources = all(digest(ROOT / n) == sha for n, sha in result.get('binding', {}).get('sources', {}).items())
+        result['source_binding_unchanged'] = bool(result.get('binding') and sources)
+        result['passed'] = bool(result.get('prepared') and joined and baseline and sources and time.monotonic() < custody.deadline)
         result['commands'] = custody.records
         # Private evidence only. No live-VM handoff or public acceptance token.
         (work / 'receipt.json').write_text(json.dumps(result, indent=2) + '\n')
+        for number, handler in handlers.items():
+            signal.signal(number, handler)
     return result
 
 
