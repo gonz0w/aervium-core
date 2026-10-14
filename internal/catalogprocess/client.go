@@ -92,7 +92,7 @@ type client struct {
 	ends                                                    [6]*endpoint // stdin read/write, stdout read/write, stderr read/write
 	process                                                 *os.Process
 	startReturned, waitReturned                             bool
-	waitOK, stdoutEOF, stderrEOF                            bool
+	waitOK, waitReaped, stdoutEOF, stderrEOF                bool
 	command                                                 int
 	err                                                     error
 	data                                                    [outputBytes]byte
@@ -231,7 +231,8 @@ func (c *client) launch(cmd *exec.Cmd) {
 		go func() {
 			ok, e := c.h.wait(cmd)
 			c.mu.Lock()
-			c.waitOK = ok && e == nil
+			c.waitReaped = cmd.ProcessState != nil
+			c.waitOK = ok && e == nil && c.waitReaped
 			c.waitReturned = true
 			c.signal()
 			c.mu.Unlock()
