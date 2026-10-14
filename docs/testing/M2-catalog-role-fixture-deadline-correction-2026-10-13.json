@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-13",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/241",
+  "PR": "https://github.com/gonz0w/aervium-core/pull/242",
+  "original_head": "dcc1368cbffd98f16164fd39572029dd8906471f",
+  "retained_failed_CI_run": "https://github.com/gonz0w/aervium-core/actions/runs/38420998350",
+  "retained_failed_CI_log_sha256": "6fe2f258c704a398ccdf8e6c343cab053668ccb056b2f811520efe4480557a00",
+  "failed_case": "TestFixtureEarlierQueryPermitRemainsTerminal; caller monotonic deadline not exactly retained before serialized permit",
+  "correction": "retain earlier caller monotonic time before serialization; reject wall-time disagreement that extends bound",
+  "sources": {
+    "internal/catalogprocess/fixture_protocol.go": "a1e25fc64651a0c212b51199c154b8219ab825da1b735aeeba0bce0ff42bd5ba",
+    "internal/catalogprocess/fixture_protocol_test.go": "792fa8071a8c090738bc255c89eec5b3666e70d9d8ca67f64c1f6a7cb3f10ee7",
+    "docs/testing/M2-catalog-role-fixture-integration.md": "ceb9b9d5464a2d35d5cdf44bd7bf730f377262c9d67a1434d2579e9ac52cae8c"
+  },
+  "original_receipt_sha256": "53cfa4738fe6c318013c223912b59825d0e34f90647a74b36302b84e102165be",
+  "new_regression": "TestBridgeEffectiveRetainsCallerBeforeSerialization",
+  "behavior_family_total": 27,
+  "focused_repetitions": {
+    "ordinary": 25,
+    "race": 5
+  },
+  "checks": {
+    "focused_repetition": "PASS",
+    "affected_package_race": "PASS",
+    "analysis": "PASS",
+    "foundation": "PASS"
+  },
+  "logs": {
+    "deadline-correction-repeat.log": "c53e8e3c07d497331a4cf7b58505bedf900329fcda6ab8424f4ffea2047a7af7",
+    "deadline-correction-race.log": "ce3ce4ae8806d4981afd04703d1b50dbc5306ef33e1d97e9de9bc67d443886ac",
+    "deadline-correction-component.log": "306bf7b94307967a69e8b949d69aaa4519c933a10247d7ab6236eceff50aea84",
+    "deadline-correction-analysis.log": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549",
+    "deadline-correction-foundation.log": "a87228adb35c9b8470d872a187d0f91376893d2a319ff877d3e040aead0c13ed"
+  },
+  "authority": "host scheduling correction only; native catalog baseline/new executable/profile remain null",
+  "native_executed": false,
+  "candidate_binding": "Source-bound supplemental evidence; exact signed corrective commit and required CI linked in PR. Original receipt and failure retained."
+}

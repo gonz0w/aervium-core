@@ -282,8 +282,16 @@ func (m *bridgeMachine) effective(ctx context.Context) (context.Context, context
 	}
 	d := m.deadline
 	if old, ok := ctx.Deadline(); ok && old.Before(d) {
+		// A caller context carries its own monotonic deadline. Retain it
+		// directly before serializing a permit; converting its wall timestamp
+		// through the original attempt's clock sample can weaken that bound.
+		if old.UnixNano() > d.UnixNano() {
+			m.failed = true
+			return nil, nil, errClient
+		}
 		d = old
 	}
+	m.deadline = d
 	work, cancel := context.WithDeadline(ctx, d)
 	return work, cancel, nil
 }

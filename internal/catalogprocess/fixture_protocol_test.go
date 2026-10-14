@@ -89,6 +89,37 @@ func TestBridgeIndependentSuccessAndMonotonicBudget(t *testing.T) {
 		t.Fatal("duplicate shutdown revived route")
 	}
 }
+
+func TestBridgeEffectiveRetainsCallerBeforeSerialization(t *testing.T) {
+	m := bridgeTest(t)
+	openedTest(t, m)
+	ctx, cancel := context.WithTimeout(m.ctx, time.Second)
+	defer cancel()
+	d, _ := ctx.Deadline()
+	work, stop, e := m.effective(ctx)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer stop()
+	got, _ := work.Deadline()
+	if !m.deadline.Equal(d) || !got.Equal(d) {
+		t.Fatal("caller monotonic deadline not retained before serialization")
+	}
+	feedTest(t, m, bridgeOwner, "permit", map[string]any{"command": "0", "deadline_unix_ns": d.UnixNano()})
+	feedTest(t, m, bridgeRoot, "permitted", map[string]any{"command": "0", "deadline_unix_ns": d.UnixNano()})
+	if !m.deadline.Equal(d) {
+		t.Fatal("serialized permit weakened caller monotonic deadline")
+	}
+	work, stop2, e := m.effective(m.ctx)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer stop2()
+	got, _ = work.Deadline()
+	if !got.Equal(d) {
+		t.Fatal("later context renewed retained deadline")
+	}
+}
 func TestBridgeRejectsForeignPhaseAndAuthority(t *testing.T) {
 	for _, mode := range []string{"fixture", "attempt", "peer", "target", "sequence", "credential-pid", "credential-uid", "credential-groups", "credential-primary", "missing", "extra", "duplicate-key", "whitespace", "empty", "overflow", "negative-pid", "large-pid", "wrong-direction", "failed-code", "prefetch", "deadline-renew", "deadline-expired", "unknown-command", "early-observed", "missing-owner-eof", "trailing"} {
 		t.Run(mode, func(t *testing.T) {

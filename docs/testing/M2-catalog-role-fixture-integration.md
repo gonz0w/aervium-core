@@ -109,3 +109,25 @@ review the real installed controller/helper/observer acquisition, credentials,
 source custody, ABI, binary/budget/profile and supervisor VM/SSH restrictions.
 No VM is reused, service enabled, deployment performed or AWS call made here.
 AWS comparison and dedicated native AMD64 measured performance remain deferred.
+
+## Earlier Query deadline correction after CI resume
+
+The original signed candidate `dcc1368cbffd98f16164fd39572029dd8906471f`
+failed `TestFixtureEarlierQueryPermitRemainsTerminal` in
+[required CI run 38420998350](https://github.com/gonz0w/aervium-core/actions/runs/38420998350)
+after the stopped Core runner was restarted. Its local passing logs remain
+historical; they do not override that CI failure. The runner's legacy repository
+URL and current URL resolve to the same private repository and registration;
+no service installation, registration or protection change was needed.
+
+The bridge now retains an earlier caller context's actual monotonic deadline
+before serializing the permit. Mapping its wall timestamp through a different
+attempt clock sample could otherwise make the recorded bound slightly later.
+Clock disagreement that would extend the wall bound rejects. A new deterministic
+regression checks retention before serialization, exact permit/ack preservation
+and no renewal by a later context; the existing real Session.Query regression
+checks terminal expiry and held fixture custody. Repeated focused ordinary/race
+checks and complete affected-package race verification accompany the correction.
+[Supplemental candidate receipt](M2-catalog-role-fixture-deadline-correction-2026-10-13.json)
+binds its changed sources and preserves the failed head/log. The original receipt,
+isolated observer/worker authority and native limitations remain unchanged.
