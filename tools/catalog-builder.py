@@ -211,10 +211,12 @@ def removal(raw, packages, requested):
             observed.add(name)
         else:
             count = re.fullmatch(r'The following ([0-9]+) package\(s\) will be affected \(of [0-9]+ checked\):', line)
+            count = count or re.fullmatch(r'Deinstallation has been requested for the following ([0-9]+) packages \(of [0-9]+ packages in the universe\):', line)
             count = count or re.fullmatch(r'Number of packages to be removed: ([0-9]+)', line)
             if count:
                 totals.append(int(count[1]))
-            elif not re.fullmatch(r'The operation will free [0-9.]+ [A-Za-z]+\.', line):
+            elif not (re.fullmatch(r'The operation will free [0-9.]+ [A-Za-z]+\.', line)
+                      or line == 'Checking integrity... done (0 conflicting)'):
                 raise Refusal('unrecognized package plan output')
     if observed != set(requested) or totals != [len(observed), len(observed)]:
         raise Refusal('removal plan disagreement')
@@ -575,6 +577,7 @@ def prepare(args):
         command = bsd.qemu_command(image, port, work)
         command[0] = str(qemu)
         command[command.index('-serial') + 1] = 'none'
+        result['qemu']['argv'] = command  # Private receipt only; public evidence uses a digest/profile.
         process = custody.start(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         result['phase'] = 'boot'
         guest = Guest(custody, config)
@@ -717,6 +720,7 @@ def prepare(args):
         result['source_binding_unchanged'] = bool(result.get('binding') and sources)
         result['passed'] = bool(result.get('prepared') and joined and baseline and sources and time.monotonic() < custody.deadline)
         result['commands'] = custody.records
+        result['owned_child_waits'] = [{'pid': p.pid, 'program': Path(p.args[0]).name, 'exit': p.poll()} for p in custody.children]
         # Private evidence only. No live-VM handoff or public acceptance token.
         (work / 'receipt.json').write_text(json.dumps(result, indent=2) + '\n')
         for number, handler in handlers.items():

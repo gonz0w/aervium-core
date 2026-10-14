@@ -106,6 +106,14 @@ class InventoryTests(unittest.TestCase):
             with self.subTest(raw=raw[:80]), self.assertRaises(B.Refusal):
                 B.removal(raw, self.before, wanted)
 
+    def test_native_deinstallation_header_and_zero_conflicts_reconcile_exact_count(self):
+        native = DRY.replace(b'The following 3 package(s) will be affected (of 0 checked):',
+                             b'Checking integrity... done (0 conflicting)\nDeinstallation has been requested for the following 3 packages (of 0 packages in the universe):')
+        self.assertEqual(B.removal(native, self.before, ['expat', 'py312-setuptools', 'python312']), ['expat', 'py312-setuptools', 'python312'])
+        for raw in (native.replace(b'0 conflicting', b'1 conflicting'), native.replace(b'following 3 packages', b'following 4 packages')):
+            with self.subTest(raw=raw[:80]), self.assertRaises(B.Refusal):
+                B.removal(raw, self.before, ['expat', 'py312-setuptools', 'python312'])
+
     def test_after_cannot_hide_extra_removal_install_upgrade_or_metadata_change(self):
         removed = B.plan(self.before, self.expected)
         good = {n: p for n, p in self.before.items() if n not in removed}
