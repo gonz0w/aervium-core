@@ -43,8 +43,9 @@ library/package identities. No physical AMD64 performance claim is made.
 | 6 | Actual ldd includes vDSO rows. The filesystem set matches admission but this attempt is not a complete passing library/audit result. |
 | 7 | Tool removal leaves optional libexec absent. Actual shell regression covers absence, residue and symlink refusal; this attempt verifies libraries but does not run the final audit. |
 
-Every attempt retains its own signed source and private log/receipt hashes. Failed
-snapshots are discarded; the passing attempt is fresh. The initial failed portable
+Every attempt retains its own signed source and private log/receipt hashes. The
+passing attempt is fresh and its teardown is verified. Attempt 3 retains its
+recorded I/O uncertainty and recovery files; no passing join is inferred. The initial failed portable
 fixture is retained too: it attempted to replace text absent from the reverse
 rows, so its negative expectation was invalid. Corrected fixtures and all **31
 focused tests / 99 foundation tests** pass. Required PR CI is linked on the exact
