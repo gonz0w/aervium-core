@@ -564,3 +564,7 @@ seal code is cross-built and reviewed; its pure native shape tests are unexecute
 Actual filesystem/write/fsync/close/recovery/credential faults and five/30-second
 budgets need separately admitted native candidates. No installed helper/server/
 FD/VM or full LC/FC/PO/BK/RS/C/M/runtime claim.
+
+## Root process and route subsets
+
+[Core #255](https://github.com/gonz0w/aervium-core/issues/255) and [process evidence](../../testing/M2-catalog-root-processes.md) map LC05/07/09–12 through actual host exec/pipe/Wait/FIFO-fd3/signal and synthetic source/kernel/packet-route barriers. Mutated commands, pending methods, missing EOF/Wait, inherited writers, close uncertainty, copies/concurrent stop/join and terminal revival are covered. Literal native helper construction and one-attempt original-close are cross-reviewed only; child saved-ID/taint/SCM/FD/entry/driver, native PG and full named gates stay open.

@@ -621,3 +621,5 @@ sources, root/public inventory, descriptor/ACL/digest, exclusive seal and termin
 lifetime work at one security boundary. Portable faults/copy/GC/race and native
 source/cross evidence supply no executed native filesystem/credential/entry or
 process/driver/FD/same-VM/complete catalog acceptance.
+
+The [root process/fd-handoff batch](../testing/M2-catalog-root-processes.md), [Core #255](https://github.com/gonz0w/aervium-core/issues/255), combines fixed helper launch, original/duplicate handoff, actual Start/Wait/stdio, bounded private server diagnostics and terminal shared cleanup. Host faults/races and native cross/source review supply no installed entry, PostgreSQL library/source, full protocol/driver/same-VM or catalog/runtime admission.

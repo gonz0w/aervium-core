@@ -415,3 +415,5 @@ custody as private components. Portable faults and native source/cross review
 do not admit actual native filesystem/entry execution or create a held server/
 socket/parent/driver/VM. Runnable tool/process/FD/supervisor composition and exact
 binary/profile/native measurement gates remain separate.
+
+[Root process/fd-handoff components](../../testing/M2-catalog-root-processes.md), Core #255, add low-level fixed Owner/observer launch, actual owned process/stdio/route joins and bounded foreground supervision. No installed caller or actual PostgreSQL source/library/target/process and native entry/profile/measurement authority is supplied. Full worker/peer protocol, controller and same-VM composition remain open.

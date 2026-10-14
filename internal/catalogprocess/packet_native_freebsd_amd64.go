@@ -85,6 +85,7 @@ func packetMarkFD(fd int) error {
 type nativePacketPair struct {
 	originalFD                 [2]int
 	originalOwned              [2]bool
+	originalClose              [2]packetOriginalClose
 	mu                         sync.Mutex
 	original                   [2]*os.File
 	connections                [2]*net.UnixConn
@@ -198,7 +199,10 @@ func (p *nativePacketPair) closeOriginal(index int) error {
 		p.failed = true
 		return errCleanup
 	}
-	if p.original[index].Close() != nil {
+	// Relinquish the pending CLOSE obligation before the callback. A failed
+	// attempt keeps its reference/uncertainty but may never close a reused FD.
+	p.originalOwned[index] = false
+	if p.originalClose[index].run(p.original[index].Close) != nil {
 		p.failed = true
 		p.uncertain = true
 		return errCleanup
@@ -235,13 +239,15 @@ func (p *nativePacketPair) close() error {
 				}
 			}
 			if p.originalOwned[i] {
-				var e error
+				p.originalOwned[i] = false
+				var closeOriginal func() error
 				if p.original[i] != nil {
-					e = p.original[i].Close()
+					closeOriginal = p.original[i].Close
 				} else {
-					e = syscall.Close(p.originalFD[i])
+					fd := p.originalFD[i]
+					closeOriginal = func() error { return syscall.Close(fd) }
 				}
-				if e != nil {
+				if p.originalClose[i].run(closeOriginal) != nil {
 					p.uncertain = true
 					p.err = errCleanup
 				}

@@ -1,0 +1,104 @@
+{
+  "date": "2026-10-14",
+  "scope": "private root process/FD handoff/foreground supervision; real host child/pipe/Wait/FIFO-fd3/signal and synthetic authority seams, native source/cross only",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/255",
+  "merged_base": "0195a0408f14d2c654c4363b998c4a51e43f5957",
+  "implementation_source_commit": "6c195d8bc94ae025ba100f7d48e5dbdb9f87acc9",
+  "source_inventory": {
+    "internal/catalogprocess/packet_native_freebsd_amd64.go": "5ed20ebf3f026bb03927e1b0d33bc44a3f1c2706ef5b67a21436aa0151c08f01",
+    "internal/catalogprocess/packet_original.go": "e2437f584603b795922f5092734c78464a022e04001ce09ba0474a3c3af909f5",
+    "internal/catalogprocess/root_process.go": "252b15c707bbe9ee2a080f4560334bf48797b648a638c029d55f0365fc5f40f9",
+    "internal/catalogprocess/root_process_freebsd_amd64.go": "6f5fb210abfc7d57f6cfe7d3e0bf27326a619759bb1c86681200c0d86d9574fe",
+    "internal/catalogprocess/root_process_test.go": "cc2946ae80ae5f7b5b94167089df240601ba3ec65263d0a7239eb9f438933fd9",
+    "internal/catalogprocess/root_process_unsupported.go": "317035a930a7f1016c621be18717b30fb95fd68e251759fc93a271c8896eebe8"
+  },
+  "targeted_test_families": 16,
+  "worker_launcher_sources_queries_modules_builders_workflows_historical_evidence": "UNCHANGED",
+  "protected_prior_paths_unchanged": 329,
+  "protected_prior_paths_changed": [
+    "docs/testing/M2-catalog-native-packets.md",
+    "internal/catalogprocess/packet_native_freebsd_amd64.go"
+  ],
+  "packet_original_fix": "close attempt registered before callback; uncertain close/reference cached; never repeated in teardown or after descriptor reuse",
+  "new_native_entry_or_tool": null,
+  "native_executed": false,
+  "native_credential_scm_parent_fd_abi_saved_id_taint_profile": null,
+  "actual_pg_executable_library_source_admission_and_constructor": null,
+  "actual_controller_peer_protocol_driver_server_socket_target_vm_authority": null,
+  "synthetic_limits": "source/kernel/packet-route callbacks are host scheduling seams; actual host fd3 is FIFO, not native SEQPACKET/SCM_CREDS2; server is test child, not PostgreSQL; same-VM and descendant acceptance not claimed",
+  "audited_annotations": "two G204 lines for literal reviewed helper executable, exact peer enum, positive original deadline and pre-Start validation; existing fixed getent convention, no shell/caller path",
+  "checks": {
+    "focused-race-final.log": {
+      "status": "PASS",
+      "log_sha256": "3d9029a76c8129875ee32e5702ed0a1949cbf4ed2f0910e2d069c34407287293"
+    },
+    "static-final-candidate.log": {
+      "status": "PASS",
+      "log_sha256": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549"
+    },
+    "cross-final.log": {
+      "status": "PASS",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cross.log": {
+      "status": "PASS",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope": "FreeBSD/arm64 and OpenBSD/amd64 builds before final portable terminal/revalidation updates; final FreeBSD/amd64 artifact separately rebuilt"
+    },
+    "foundation-final.log": {
+      "status": "PASS",
+      "tests": 99,
+      "scope": "make check lint test secrets",
+      "log_sha256": "42a24c0dedac351df0a41fee06acae93a60df7c9cabaa45fdead4ec74ef15eb9"
+    },
+    "final_other_bsd_builds": {
+      "status": "PASS",
+      "targets": [
+        "freebsd/arm64",
+        "openbsd/amd64"
+      ],
+      "scope": "go build ./internal/catalogprocess on final six-source inventory; separate workspace GOCACHE; both exits zero before receipt/foundation invocation",
+      "native_executed": false
+    }
+  },
+  "failed_or_limited": [
+    {
+      "lane": "static-initial.log",
+      "result": "U1000 unused host fixture mutex removed",
+      "log_sha256": "cfd1d8ff512543b6e3ad8b03c8848f8feea892cadd0069f871f65c8e0bc5d9f2",
+      "source_limit": "initial source snapshot retained; later failed representations retained in diagnostic snippets; no native attempt/pass inferred"
+    },
+    {
+      "lane": "static-corrected.log",
+      "result": "G204 dynamic call representation of fixed helper path; use literal paths",
+      "log_sha256": "874d24cc4396bebe21d6fb00e3b1ebe6b59fb1d7eed3c3c0e4a9e7728448f1e9",
+      "source_limit": "initial source snapshot retained; later failed representations retained in diagnostic snippets; no native attempt/pass inferred"
+    },
+    {
+      "lane": "static-final.log",
+      "result": "G204 validated peer/deadline arguments; two narrowly audited fixed-command annotations, no shell/caller path",
+      "log_sha256": "8121fdc4bac951f9a280ac8599fbe363a09d6b44fcec2bc5560090fa25b28444",
+      "source_limit": "initial source snapshot retained; later failed representations retained in diagnostic snippets; no native attempt/pass inferred"
+    },
+    {
+      "lane": "foundation.log",
+      "result": "FAIL: dated receipt missing because initial protected-path assertion omitted the changed packet documentation; corrected inventory permits exactly that document and packet source; foundation-final PASS",
+      "log_sha256": "e831d568247c3eb1d71e658c0b7d970884425b6b4476f54dccdb9d5d304e973f"
+    },
+    {
+      "lane": "final other BSD build initial invocation",
+      "result": "default user cache write denied by sandbox; rerun with workspace GOCACHE PASS; no native execution"
+    }
+  ],
+  "aws": "DEFERRED",
+  "dedicated_amd64_performance": "DEFERRED",
+  "broader_gates": "OPEN",
+  "required_ci": "pending final PR candidate",
+  "unexecuted_test_artifact": {
+    "target": "freebsd/amd64",
+    "bytes": 7556345,
+    "sha256": "7d4576cf67171bb24c209c556f227f279895399dbf46242e07d788e98821c5a1",
+    "native_executed": false,
+    "native_reviewed_measurement_plan": null
+  }
+}

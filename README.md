@@ -445,3 +445,5 @@ records current artifacts, import/input boundaries and a proposed bounded adviso
 disposition under Core #76. The advisory, vendor metadata differences, unexecuted
 native/delegated paths and builder-upkeep gate remain visible. GitHub owns live
 review status; this record changes no interpreter pin or scanner policy.
+
+The [root process/fd-handoff batch](docs/testing/M2-catalog-root-processes.md) adds private fixed helper launch, owned process/pipe/route joins and bounded foreground supervision. Real host children and synthetic authority seams supply no native entry, PostgreSQL source admission or complete controller/fixture acceptance.
