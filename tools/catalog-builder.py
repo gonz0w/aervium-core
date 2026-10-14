@@ -101,6 +101,9 @@ def manifest(raw):
     def constant(_):
         raise Refusal('invalid manifest constant')
     result = json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
+    # pkg info --raw-format json-compact emits an array even for one fixed name.
+    if isinstance(result, list) and len(result) == 1:
+        result = result[0]
     if not isinstance(result, dict):
         raise Refusal('invalid manifest shape')
     return result
@@ -320,15 +323,17 @@ class Custody:
         self.deadline = time.monotonic() + seconds
         self.lock = threading.RLock()
         self.children, self.pending, self.terminal, self.uncertain = [], 0, False, False
+        self.aborted = False
         self.records = []
         LIVE.add(self)
         self.timer = threading.Timer(seconds, self.expire)
         self.timer.daemon = True
         self.timer.start()
 
-    def expire(self):
+    def expire(self, abort=True):
         with self.lock:
             self.terminal = True
+            self.aborted = self.aborted or abort
             children = list(self.children)
         for process in children:
             if process.poll() is None:
@@ -422,7 +427,7 @@ class Custody:
         return status, bytes(stdout), bytes(stderr)
 
     def close(self):
-        self.expire()
+        self.expire(abort=False)
         for process in self.children:
             try:
                 process.wait(timeout=15)
@@ -718,7 +723,8 @@ def prepare(args):
         result['baseline_unchanged'] = baseline
         sources = all(digest(ROOT / n) == sha for n, sha in result.get('binding', {}).get('sources', {}).items())
         result['source_binding_unchanged'] = bool(result.get('binding') and sources)
-        result['passed'] = bool(result.get('prepared') and joined and baseline and sources and time.monotonic() < custody.deadline)
+        result['aborted'] = custody.aborted
+        result['passed'] = bool(result.get('prepared') and joined and baseline and sources and not custody.aborted and time.monotonic() < custody.deadline)
         result['commands'] = custody.records
         result['owned_child_waits'] = [{'pid': p.pid, 'program': Path(p.args[0]).name, 'exit': p.poll()} for p in custody.children]
         # Private evidence only. No live-VM handoff or public acceptance token.

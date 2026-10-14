@@ -151,7 +151,8 @@ class InventoryTests(unittest.TestCase):
 
     def test_package_manifest_rejects_ambiguous_or_unbounded_structure(self):
         self.assertEqual(B.manifest(b'{"name":"icu","deps":{}}'), {'name': 'icu', 'deps': {}})
-        for raw in (b'{"name":"icu","name":"pkg"}', b'[]', b'{"x":NaN}',
+        self.assertEqual(B.manifest(b'[{"name":"icu","deps":{}}]'), {'name': 'icu', 'deps': {}})
+        for raw in (b'{"name":"icu","name":"pkg"}', b'[]', b'[{},{}]', b'{"x":NaN}',
                     b'{"x":', b'{"x":"' + b'x' * ((1 << 20) + 1) + b'"}'):
             with self.subTest(raw=raw[:60]), self.assertRaises(ValueError):
                 B.manifest(raw)
@@ -249,6 +250,16 @@ class ProcessTests(unittest.TestCase):
         c.run([sys.executable, '-c', 'print("PRIVATE_CANARY")'])
         self.assertNotIn('PRIVATE_CANARY', json.dumps(c.records))
         self.assertIn(b'PRIVATE_CANARY', (self.work / '000.stdout').read_bytes())
+
+    def test_cancellation_after_child_success_is_sticky_and_clean_stop_is_distinct(self):
+        c = self.custody()
+        c.run([sys.executable, '-c', 'pass'])
+        self.assertTrue(c.close())
+        self.assertFalse(c.aborted)
+        c.expire()
+        self.assertTrue(c.aborted)
+        self.assertTrue(c.close())
+        self.assertTrue(c.aborted)
 
     def test_pending_start_retains_custody_until_return_and_cannot_revive(self):
         import threading
