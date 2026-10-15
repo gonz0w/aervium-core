@@ -78,3 +78,7 @@ The [identity-state schema I01–I16 matrix](../milestones/M2-bootstrap-control-
 plans exact native relational and independent durable public lifecycle evidence
 under Core #207. All cases are unexecuted; isolated codecs, M1 receipts and
 merged design documents retain their original scope and do not qualify M2 runtime.
+
+The [packet root launch refusal and replacement](M2-native-packet-root-admission.md)
+retains a negative native observation with independent teardown. The exact new
+launcher review supplies no primitive or installed/catalog/runtime pass.

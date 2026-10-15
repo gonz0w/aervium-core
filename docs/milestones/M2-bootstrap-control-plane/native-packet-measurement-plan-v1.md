@@ -1,6 +1,6 @@
 # M2 native packet primitive measurement plan — v1
 
-Status: proposed exact candidate/experiment replacement review under Core #268, parent #110.
+Status: proposed explicit root launcher replacement review under Core #271, parent #110.
 Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
 Authority: admitted [LC implementation/native admission stages](catalog-installed-fixture-custody-v1.md),
 [packet source profile](catalog-native-packet-profile-v1.md), FC02/03/05/07/11/13/14
@@ -37,17 +37,25 @@ Execute only `TestNativePacketMeasurement` from the pinned FreeBSD/amd64 test
 binary, with exact arguments `-test.run=^TestNativePacketMeasurement$`,
 `-test.timeout=20s`, `--`, `aervium-native-packet-measurement-v1`. Normal native
 `go test` skips the experiment; broad/altered/extra argv cannot opt in. The literal
-base-env prefix supplies only PATH=/usr/bin:/bin, LANG=C, LC_ALL=C and Dir `/`
-before Go startup. Admit these exact three entries once each in any enumeration
-order: libc may rebuild their ordering. Reject every extra, duplicate, missing or
+base launcher is `/usr/sbin/chroot -u 0 -g 0 -G 0 /`, followed by
+`/usr/bin/env -i -C /` and only PATH=/usr/bin:/bin, LANG=C, LC_ALL=C before Go
+startup. It explicitly selects process UID/GID/supplementary group 0; it does not
+edit accounts/groups, install a service or claim filesystem confinement from
+chroot `/`. The unchanged kernel guard must still observe all real/effective/
+saved IDs 0, untainted state and exactly group 0. Do not inherit SSH login groups
+or add a fallback if selection/entry fails. Admit these exact three entries once
+each in any enumeration order: libc may rebuild their ordering. Reject every extra, duplicate, missing or
 changed entry without echoing its contents; root IDs and environment have separate
 redacted refusal messages. Test entry requires real/effective root, complete untainted
 kernel root credentials and exact 15.1-RELEASE-p5. A different patch/profile fails;
 change scope/candidate through a reviewed PR rather than weakening the check.
 
 One test process only. Anonymous AF_UNIX sockets, Go-created poll descriptors and
-three pipe canaries; no child/exec inside the harness, database connection, catalog
-helper, network listener, account/group mutation, installed service or product key.
+three pipe canaries; no child/exec or credential mutation inside the harness,
+database connection, catalog helper, network listener, account/group database
+mutation, installed service or product key.
+The fixed pre-harness base launcher alone selects process credentials, then execs
+the existing base env and exact binary; all remain under the original host bound.
 Original per-pair <=5-second contexts bound acquisition, I/O, cancellation and
 local cleanup; independent test-process 20-second and host command 30-second bounds
 are failure backstops. Trials are independent primitive experiments, not renewed
@@ -163,3 +171,26 @@ other guards, commands, cases and bounds. This new signed source/build/binary/pl
 requires maintainer review/merge before another native execution. The earlier
 candidate, failed experiment and private recovery evidence remain historical;
 there is no silent retry or changed-profile fallback.
+
+## Explicit root launcher replacement
+
+[Core #270](https://github.com/gonz0w/aervium-core/issues/270) ran the merged #269
+candidate on a fresh fully prepared p5 lease. UID/eUID, exact environment, Dir `/`
+and exact kernel guards passed; capture or the strict complete root credential
+profile then refused before all six cases. No raw credential fields were emitted.
+Independent complete teardown and unchanged inputs passed. This does not identify
+which unreported field or capture condition failed and supplies no primitive pass.
+
+[Core #271](https://github.com/gonz0w/aervium-core/issues/271) makes the pre-harness
+UID/GID/group selection explicit using the existing base chroot utility and
+numeric 0 arguments above. Official default-group and launcher sources supply a
+source-derived inherited-group failure condition and exact selection semantics;
+they are not measurements of the failed process. Root/taint/group checks and the
+independent one-group SCM_CREDS2 oracle are unchanged. The six cases, original
+30-second host/20-second test/five-second pair bounds and all BU checks remain.
+No account database is changed; there is no new launcher binary or native fallback.
+
+Although the compiled Go inputs and binary can remain identical, the changed
+host command/plan/test sources require a new signed source/build/pin review and
+maintainer merge before another fresh same-lease experiment. No guest probe,
+changed-candidate execution or silent retry occurs in this replacement PR.

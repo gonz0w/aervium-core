@@ -297,3 +297,9 @@ The batch composes both peers, bounded permits, real process joins and independe
 teardown with synthetic source/kernel/server/VM authority. No new installed native
 executable or native baseline is admitted; complete native/resource/runtime and
 release gates remain open. GitHub owns live status, priority and dependencies.
+
+The [root launch observation and replacement](../../testing/M2-native-packet-root-admission.md),
+Core #270/#271, retains a failed strict root credential entry after passing
+UID/environment/Dir/kernel guards. Explicit pre-harness process credential selection
+keeps the strict profile and all six unrun cases; exact replacement review precedes
+any fresh experiment. Installed/catalog/runtime gates remain open.

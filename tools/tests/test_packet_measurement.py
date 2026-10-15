@@ -106,6 +106,8 @@ class PacketCandidateTests(unittest.TestCase):
                 if script.startswith('exec'):
                     if mode == 'mutate': (outer.root / P.PLAN).write_bytes(b'changed')
                     if mode == 'timeout': raise ValueError('owned command expired')
+                    if mode == 'credential': return 1, b'', b'chroot: setgroups: synthetic refusal\n'
+                    if mode == 'native-exit': return 1, P.OUTPUT, b''
                     return 0, (P.OUTPUT if mode != 'output' else b'PASS\n'), (b'error' if mode == 'stderr' else b'')
                 return 0, b'', b''
         return Guest()
@@ -114,12 +116,21 @@ class PacketCandidateTests(unittest.TestCase):
         g = self.guest(); r = P.execute(g, self.artifact, self.pin)
         self.assertEqual(len(g.calls), 3); self.assertEqual(g.calls[0][1], self.artifact.read_bytes())
         self.assertIn('test ! -e ' + P.GUEST, g.calls[0][0]); self.assertEqual(g.calls[-1][2], 30)
-        self.assertEqual(g.calls[-1][0], 'exec /usr/bin/env -i -C / PATH=/usr/bin:/bin LANG=C LC_ALL=C ' + P.GUEST + ' ' + ' '.join(P.ARGS))
+        self.assertEqual(g.calls[-1][0], 'exec /usr/sbin/chroot -u 0 -g 0 -G 0 / /usr/bin/env -i -C / PATH=/usr/bin:/bin LANG=C LC_ALL=C ' + P.GUEST + ' ' + ' '.join(P.ARGS))
         self.assertTrue(r['local_measurement_pass']); self.assertFalse(r['native_catalog'])
 
     def test_output_hash_stderr_timeout_or_changed_sources_never_pass(self):
         for mode in ('hash', 'output', 'stderr', 'timeout', 'mutate'):
             with self.subTest(mode=mode), self.assertRaises(ValueError): P.execute(self.guest(mode), self.artifact, self.pin)
+
+    def test_credential_selection_and_native_exit_refuse_once_without_fallback(self):
+        for mode in ('credential', 'native-exit'):
+            g = self.guest(mode)
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                P.execute(g, self.artifact, self.pin)
+            self.assertEqual(len(g.calls), 3)
+            self.assertEqual(sum(script.startswith('exec ') for script, _, _ in g.calls), 1)
+            self.assertEqual(g.calls[-1][2], 30)
 
     def test_preboot_refusal_does_not_call_vm_factory(self):
         args = SimpleNamespace(private_output=self.root / 'private-attempt', mode='measure-packet',

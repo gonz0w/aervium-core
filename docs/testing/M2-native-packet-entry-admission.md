@@ -88,3 +88,11 @@ two-install catalog/schema/runtime/operator and release acceptance remain open.
 No new helper, module, workflow, service, database or live-system change is made.
 AWS comparison and dedicated AMD64 performance remain deferred. QEMU observations
 supply no physical performance evidence.
+
+## Subsequent native observation
+
+The merged corrected candidate was executed once under [Core #270](https://github.com/gonz0w/aervium-core/issues/270).
+Its exact environment guard passed before a later complete root credential
+refusal. The [new observation and launcher review](M2-native-packet-root-admission.md)
+retain that result and all six unrun cases. The build/failed observation above
+remain historical; the new launcher candidate has not executed.
