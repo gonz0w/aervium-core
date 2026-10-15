@@ -67,8 +67,15 @@ Host dispatch and all production sources remain unchanged.
 
 The [exact plan](../milestones/M2-bootstrap-control-plane/native-packet-measurement-plan-v1.md)
 requires a new complete signed source/build/binary/pin review before any rerun.
-The final evidence overlay records two fresh authenticated offline builds and
-focused/required checks. The historical failed pin remains addressable in
+The [replacement build receipt](M2-native-packet-environment-candidate-2026-10-15.json)
+records two identical fresh authenticated offline builds from signed source
+`649d17451c5bd38e2598537cddf84fd734640b26`: **7,915,026 bytes**, SHA-256
+`22bcd131975bd7dc7bbc5e83de8356d596ffdf0a07d58b5004c37585360b0fbc`. All 80 selected inputs and the new generated
+test main are bound. All 15,657 installed Go archive/tree files match before and
+after each build. Actual signed Git archive/fixed-pin/artifact validation passes;
+the executed historical pin refuses these changed inputs before native entry.
+Focused environment/dispatch race checks, all 109 foundation tests and FreeBSD
+vet/Staticcheck pass. Required final-head CI is linked separately in the PR. The historical failed pin remains addressable in
 [Core #266's canonical tree](https://github.com/gonz0w/aervium-core/blob/05f8cec1036b66c2c765962a76df2e108102b682/docs/milestones/M2-bootstrap-control-plane/native-packet-measurement-candidate-v1.json).
 No changed candidate executes while preparing this PR.
 

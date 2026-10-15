@@ -1,12 +1,12 @@
 {
   "schema": "aervium-native-packet-measurement-v1",
-  "source_commit": "bc7445a01aa39d32eb8f307ebc8e3109862b7959",
+  "source_commit": "649d17451c5bd38e2598537cddf84fd734640b26",
   "source_inventory": {
     ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
     "LICENSE": "8af2dac0e17eeb9bb69ef3394210598687028b89c80de34a4179e39d7cec8021",
     "docs/engineering/native-builder-upkeep-v1.md": "500523040d4747435d942bf85a7dd5b8787e0bc7ef71514d5645519203341084",
     "docs/milestones/M2-bootstrap-control-plane/catalog-native-packet-profile-v1.md": "8aac636c8dfcbe6e679ed284caa68be3d416972413637fdbc87b9fc849fa262d",
-    "docs/milestones/M2-bootstrap-control-plane/native-packet-measurement-plan-v1.md": "b7c2de9f6108b8103369dfbd0afd74d904d68050c36aba834fd1c572bd309c94",
+    "docs/milestones/M2-bootstrap-control-plane/native-packet-measurement-plan-v1.md": "1751c7333c2de3855e4a04a7e89a5bce44ff6060e20ec53164b9dc1f513f93e5",
     "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
     "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
     "internal/catalogbytes/bytes_test.go": "b79fc6a802a638393cbeb6bd03cbb654762d9fe774359e1ace1153bf12bffaf5",
@@ -38,8 +38,8 @@
     "internal/catalogprocess/packet_dialogue_test.go": "ddb6e835e7e05d7f8910852909195531bb8743008de234d5ae4cd4cf930e3a60",
     "internal/catalogprocess/packet_endpoint.go": "85e440fce70792c5479d7f07fbbf958de534d38378c6244818e79c614847171c",
     "internal/catalogprocess/packet_endpoint_test.go": "cab640f005f280ecead305e7d659483bf9199d9c1a4e3c16e9441e2d2a05165b",
-    "internal/catalogprocess/packet_measurement_freebsd_amd64_test.go": "60b27b58cd50eb92e5bc1944014b3e5a161de63cb57d7f02b577bd80ef727490",
-    "internal/catalogprocess/packet_measurement_gate_test.go": "18dc3e41fc0c8d3110805d8f3104a74a77de246ad1204831faa5cfcb15d7eae0",
+    "internal/catalogprocess/packet_measurement_freebsd_amd64_test.go": "1c9ff9a48fc1628a015c76aba7907cb989eb05eea43d2f1fa404cadc2133b37a",
+    "internal/catalogprocess/packet_measurement_gate_test.go": "d33469ebf1f53adbd8b525ece39cb45ca3ec72a83829fe2cf3f08a63d47e0dbc",
     "internal/catalogprocess/packet_native_freebsd_amd64.go": "5ed20ebf3f026bb03927e1b0d33bc44a3f1c2706ef5b67a21436aa0151c08f01",
     "internal/catalogprocess/packet_native_freebsd_amd64_test.go": "cd5868b31b2876471595a7c02adb54f758fac8c45e16838c9328b64ded401b32",
     "internal/catalogprocess/packet_original.go": "e2437f584603b795922f5092734c78464a022e04001ce09ba0474a3c3af909f5",
@@ -92,7 +92,7 @@
     "go_sha256": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1"
   },
   "generated": {
-    "testmain_sha256": "3b719180de184cfa02e1cd2ce026366b0465074364b3ae28e8a0f2a3c45e7b83"
+    "testmain_sha256": "f770d5f309836cb177dd0dae647831e6c3c3316d1cc41c2a02c142838d42e0ef"
   },
   "build_argv": [
     "test",
@@ -106,8 +106,8 @@
   "cgo_enabled": false,
   "artifact": {
     "name": "catalog-native-packet-measurement-freebsd-amd64.test",
-    "bytes": 7914521,
-    "sha256": "097ea8276ef11d086f763f1a4a3b31c93beeb41d2ee5dae1c6fced0479b7f106"
+    "bytes": 7915026,
+    "sha256": "22bcd131975bd7dc7bbc5e83de8356d596ffdf0a07d58b5004c37585360b0fbc"
   },
   "guest_argv": [
     "/var/tmp/aervium-catalog-preparation/catalog-native-packet-measurement-freebsd-amd64.test",
