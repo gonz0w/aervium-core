@@ -45,7 +45,7 @@ installed OS update signatures; the admitted preparation stage must still do tha
 
 ## Exact scope and review gate
 
-Only the measurement test's exact kernel release changes from p4 to p5. No packet
+The measurement test's exact kernel release changes from p4 to p5. No packet
 syscall, decoder, identity, FD accounting, root/env/argv/Dir gate, six-case expected
 output, per-pair/test/host deadline, preparation or teardown policy changes.
 The offline builder retains complete archive/tree authentication before/after
@@ -65,6 +65,33 @@ service, deployment or live-system change. Native observations remain absent;
 complete LC/FC/PO/BK/RS/C/M, two-install, schema/runtime/operator/release gates stay
 open. AWS comparison and dedicated AMD64 performance remain deferred. QEMU
 correctness observations cannot establish physical performance acceptance.
+
+## Host fixture repair and preserved failed candidate
+
+The [first required CI run](https://github.com/gonz0w/aervium-core/actions/runs/38793730184)
+on review head `d1bcf7bd30d2d699d1171d79fce5315656cfc33c` failed ordinary
+`TestFixtureBothPeersControllerOwnerObserverIntegration` with cleanup unconfirmed.
+The initial p5 source `af03f55e45d6db8c0b15db7098da18a203331035` produced
+7,904,019 bytes, SHA-256
+`0d6634285474edc20662214f0f45a8ae90e89e82d776e5a03380ae57678c584e`;
+its two reproducible offline builds did not establish a passing host suite or
+native admission. The original fixture passed 100 local repetitions, so that
+result does not erase the CI failure.
+
+Like the preceding controller repair, normal host fixture children can reply
+before the successful command write commits. The default arrival validator must
+continue rejecting such observations. A test-only hooks wrapper delays normal
+fixture stdout observation through the real client's write mutex, after its
+write outcome and commit or failure. It captures the sole retained client during
+the synchronous factory callback, before reader goroutines start. Real subprocess,
+read/write, deadlines, cancellation and cleanup still execute. No production
+client, observer, fixture or packet implementation changes.
+
+The deterministic delayed-write regression now covers controller and host fixture
+scheduling with both successful and failed writes. Existing unscheduled early-reply
+rejection remains covered. The corrected test sources are part of the complete
+replacement candidate inventory, requiring two new fresh offline builds and a
+new pin; the failed CI revision and first build hashes remain historical evidence.
 
 ## Reproduction and checks
 

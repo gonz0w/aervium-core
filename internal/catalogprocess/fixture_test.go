@@ -88,7 +88,9 @@ func observerFactoryTest(t *testing.T, mode string) hooks {
 }
 func fixtureHooksTest(t *testing.T) hostFixtureHooks {
 	t.Helper()
-	return hostFixtureHooks{synthetic: true, target: strings.Repeat("c", 64), identities: identitiesTest(), worker: func(_ context.Context, peer string) (hooks, error) { return factoryTest(t, "normal", peer), nil }, observer: func(_ context.Context, _ string, pid int64) (hooks, error) {
+	return hostFixtureHooks{synthetic: true, target: strings.Repeat("c", 64), identities: identitiesTest(), worker: func(_ context.Context, peer string) (hooks, error) {
+		return committedFixtureHooksTest(factoryTest(t, "normal", peer)), nil
+	}, observer: func(_ context.Context, _ string, pid int64) (hooks, error) {
 		if pid != 4321 {
 			t.Error("unbound worker PID")
 		}
@@ -250,7 +252,11 @@ func TestFixtureOpeningOrderAndSecondPeerFailure(t *testing.T) {
 					if p == "aervium_migrator" {
 						selected = "exit"
 					}
-					return factoryTest(t, selected, p), nil
+					h := factoryTest(t, selected, p)
+					if selected == "normal" {
+						h = committedFixtureHooksTest(h)
+					}
+					return h, nil
 				}
 			}
 			if mode == "before-worker" {
@@ -273,7 +279,7 @@ func TestFixtureOpeningOrderAndSecondPeerFailure(t *testing.T) {
 				f.h.worker = func(_ context.Context, p string) (hooks, error) {
 					close(entered)
 					<-release
-					return factoryTest(t, "normal", p), nil
+					return committedFixtureHooksTest(factoryTest(t, "normal", p)), nil
 				}
 				done := make(chan error, 1)
 				go func() { _, e := f.collect(f.ctx, "aervium_runtime"); done <- e }()
@@ -491,7 +497,7 @@ func TestFixtureGuestWaitCannotJoinHeldHostFactory(t *testing.T) {
 	h.worker = func(_ context.Context, p string) (hooks, error) {
 		close(entered)
 		<-release
-		return factoryTest(t, "normal", p), nil
+		return committedFixtureHooksTest(factoryTest(t, "normal", p)), nil
 	}
 	h.teardown = func() error {
 		<-guestReady
@@ -618,7 +624,7 @@ func manualOwnerTest(t *testing.T) (*hostFixture, *fixtureAttempt, *fixtureOwner
 	f.mu.Unlock()
 	a.watch(work, nil)
 	a.watch(f.ctx, nil)
-	a.worker, e = startFramedClient(work, factoryTest(t, "normal", a.peer))
+	a.worker, e = startFramedClient(work, committedFixtureHooksTest(factoryTest(t, "normal", a.peer)))
 	if e != nil {
 		t.Fatal(e)
 	}
