@@ -449,3 +449,5 @@ review status; this record changes no interpreter pin or scanner policy.
 The [root process/fd-handoff batch](docs/testing/M2-catalog-root-processes.md) adds private fixed helper launch, owned process/pipe/route joins and bounded foreground supervision. Real host children and synthetic authority seams supply no native entry, PostgreSQL source admission or complete controller/fixture acceptance.
 
 [Packet-backed root/Owner dialogue](docs/testing/M2-catalog-packet-dialogues.md) composes independent phase/transport and worker cleanup with distinct observer admission; installed callers and full native/controller/fixture gates remain open.
+
+[Two-peer root controller composition](docs/testing/M2-catalog-controller.md) combines source/seal/process/packet/observer components, four opening reservations and local terminal joins. Its constructor is host/synthetic only; installed/native PostgreSQL and same-VM qualification remain open.

@@ -1,0 +1,90 @@
+{
+  "date": "2026-10-14",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/259",
+  "merged_base": "08eb58a89d608f4e4a2002b080b871514c74be55",
+  "implementation_source_commit": "f034d389162e9c691e37cdc55bd42a80781a6d4f",
+  "source_inventory": {
+    "internal/catalogprocess/controller.go": "7374d9f4e9af0100773b2c4fac39c4d40b652783b58a86ec4d638df356df03c4",
+    "internal/catalogprocess/controller_test.go": "b3123af1399149b3cb3c950fd20e091a62fc2e5d88b28326977949b7a61719aa"
+  },
+  "scope": "explicit HOST/synthetic constructor; actual host server/helper/worker Start/Wait/stdio; parent-goroutine packet participants with synthetic credentials/source/target/OS seams",
+  "substantive_controller_test_families": 9,
+  "additional_host_probe": 1,
+  "fault_modes": 10,
+  "prior_tracked_paths_unchanged": 491,
+  "prior_tracked_paths_changed": [
+    "README.md",
+    "docs/compatibility/M2-installed-catalog-bindings.md",
+    "docs/milestones/M2-bootstrap-control-plane/TDD.md",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-test-design-v1.md",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md",
+    "docs/milestones/github-roadmap-index.md"
+  ],
+  "all_prior_code_queries_modules_builders_workflows_historical_evidence": "UNCHANGED",
+  "frozen_worker_binary_authority": "UNCHANGED",
+  "checks": {
+    "focused-race-final.log": {
+      "status": "PASS",
+      "log_sha256": "4716558bc4ec165d69496430424810ff740d69e2d071090ff995942fe77fa1de",
+      "scope": "nine substantive controller families plus host child probe, ten fault modes; 58.475s, final candidate; existing unchanged full local suite/fuzz not duplicated"
+    },
+    "static-final.log": {
+      "status": "PASS",
+      "log_sha256": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549"
+    },
+    "foundation-final.log": {
+      "status": "PASS",
+      "scope": "make check lint test secrets",
+      "tests": 99,
+      "log_sha256": "e3998fc3d5e3e781b1c7973baa4d5e296e5b1a549a29eaa3fdf42985c457c675"
+    }
+  },
+  "cross_builds": {
+    "status": "PASS",
+    "targets": [
+      "freebsd/amd64 test-c",
+      "freebsd/arm64 package build",
+      "openbsd/amd64 package build"
+    ],
+    "native_executed": false
+  },
+  "native_installed_entry_source_parent_scm_saved_id_taint_fd_profile": null,
+  "actual_pg_executable_library_constructor_server_socket_target": null,
+  "actual_observer_sql_driver_os_absence": null,
+  "native_dial_socket_admin_accounting": null,
+  "same_vm_preparation_ssh_key_transport_vm_supervisor": null,
+  "postmaster_descendant_absence": null,
+  "published_native_receipt": null,
+  "broader_gates": "OPEN",
+  "aws": "DEFERRED",
+  "dedicated_amd64_performance": "DEFERRED",
+  "required_ci": "pending final PR candidate",
+  "failed_or_limited": [
+    {
+      "lane": "focused-initial.log",
+      "result": "FAIL: short-circuit server stop skipped join on failure; host helper lacked testing argument separator; failed forced teardown assertion incorrectly required natural EOF. Fixed independent stop+join and actual callback-join assertion preserve EOF uncertainty.",
+      "log_sha256": "4e8adf1b6b7ba4e76d35500fc90ebe6dc804c819febfebfde8101d454b6f0162"
+    },
+    {
+      "lane": "focused-target-debug.log",
+      "result": "FAIL: source seal passed; helper flag handling rejected. Added required -- separator; no target parser relaxation.",
+      "log_sha256": "c07f182cce1c1b8a20f97ff8823410ae00ab1c2d3436eb8b6dcd7b87a2a17867"
+    },
+    {
+      "lane": "static-initial.log",
+      "result": "FAIL: G115 unchecked UID/GID and root PID conversions. Reuse bounded positive-ID conversion and widening PID comparison; no scanner suppression.",
+      "log_sha256": "f8d6504af636a6477978bd01572f298463d70d5a2da746038ef787ddc4dbed4e"
+    },
+    {
+      "lane": "initial source snapshot",
+      "result": "snapshot postdates the initial server cleanup/root-profile correction; retained failure logs are not claimed to bind the exact first failed source. Static-failed snapshot and final inventory are retained separately."
+    }
+  ],
+  "unexecuted_test_artifact": {
+    "target": "freebsd/amd64",
+    "bytes": 7874220,
+    "sha256": "8089facfecf0253e6c718b208e036d33477e042ea830818dad1a5cfd448a3547",
+    "native_executed": false,
+    "native_measurement_review": null
+  }
+}
