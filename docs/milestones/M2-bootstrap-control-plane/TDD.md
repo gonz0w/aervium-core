@@ -572,3 +572,7 @@ FD/VM or full LC/FC/PO/BK/RS/C/M/runtime claim.
 ### Packet-backed root/Owner integration subset
 
 [Core #257 component evidence](../../testing/M2-catalog-packet-dialogues.md) maps independent endpoint/phase and real host worker cleanup to FC/LC07–12 subsets. Detached credentials/guards/observer callbacks remain synthetic; native entry, full observer/slot/controller/fixture and release acceptance remain open.
+
+### Root controller local integration subset
+
+[Core #259](../../testing/M2-catalog-controller.md) composes both peers, source/target/process/packet/observer joins and four conservative opening reservations with real host children and synthetic native/target/OS seams. FC05–14/LC05–12 subsets retain all full native, actual dial, same-VM and release requirements.

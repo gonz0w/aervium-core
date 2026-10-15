@@ -625,3 +625,5 @@ process/driver/FD/same-VM/complete catalog acceptance.
 The [root process/fd-handoff batch](../testing/M2-catalog-root-processes.md), [Core #255](https://github.com/gonz0w/aervium-core/issues/255), combines fixed helper launch, original/duplicate handoff, actual Start/Wait/stdio, bounded private server diagnostics and terminal shared cleanup. Host faults/races and native cross/source review supply no installed entry, PostgreSQL library/source, full protocol/driver/same-VM or catalog/runtime admission.
 
 - [Core #257 — packet-backed root/Owner handshake](https://github.com/gonz0w/aervium-core/issues/257): bounded protocol/worker integration; [Git evidence](../testing/M2-catalog-packet-dialogues.md), native/controller/full fixture acceptance remains separate.
+
+- [Core #259 — two-peer root controller and terminal joins](https://github.com/gonz0w/aervium-core/issues/259): [component evidence](../testing/M2-catalog-controller.md); host/synthetic orchestration, no installed/native/host-VM acceptance closure.
