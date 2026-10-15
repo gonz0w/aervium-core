@@ -97,8 +97,18 @@ limits remain. All current source/audit/cleanup checks remain; no retry or new
 probe runs while preparing this review. Four earlier passes are retained under
 their exact old candidate, without transferring full qualification to the new one.
 
-The final evidence overlay records two authenticated fresh-cache builds, exact
-new source/build/pin validation, focused regressions and required checks. Maintainer
+The [replacement build receipt](M2-native-packet-record-candidate-2026-10-15.json)
+records signed source `c5b1ad3762fde7efef3889576feec2932497c920`, two identical fresh-cache
+full manifests and **7,925,033-byte** binaries, SHA-256
+`854e8672ecfddfcf2275473036c76381c928e3d6a1d2a2be7b5d6c0a079d452e`. All 80 selected inputs and the new generated test main
+are bound; all 15,657 installed Go files match the authenticated archive before
+and after each build. Only the two Go test files, source profile and exact plan
+change among bound sources. Actual signed source/archive/ancestry/fixed-pin/binary
+validation and historical-pin refusal pass. Focused packet/gate race checks,
+FreeBSD vet/Staticcheck and all 110 foundation tests/lint/repository/scanner checks
+pass. A first foundation run failed on prose flagged as a credential pattern;
+wording was corrected without scanner/allowlist changes and the failure is retained
+in the receipt. Required exact-head CI is linked separately in the PR. Maintainer
 review/merge of this exact replacement precedes any fresh native execution.
 
 ## Installed entry and remaining gates
