@@ -108,10 +108,10 @@ reproduce the complete replacement binary again before review.
 ## Reproduction and checks
 
 The [dated receipt](M2-native-packet-p5-candidate-2026-10-15.json) binds signed
-source `3d996b58cbc5f3fa5428c5566c6627e2cce8c1e1`, all 80 selected inputs and the
+source `bc7445a01aa39d32eb8f307ebc8e3109862b7959`, all 80 selected inputs and the
 new generated test main. Both fresh offline caches produce identical full
-manifests and the same **7,914,457-byte** artifact, SHA-256
-`b527b2a7435061f0b7fd773ecd10c97077de57341f1a79ea5e43bfbc4fe71b4f`.
+manifests and the same **7,914,521-byte** artifact, SHA-256
+`097ea8276ef11d086f763f1a4a3b31c93beeb41d2ee5dae1c6fced0479b7f106`.
 All 15,657 Go archive/tree files match before/after each build. Fixed-pin/source,
 actual signed Git archive and current artifact validation pass. The historical
 p4 pin rejects this changed tree before native entry, as required.
@@ -129,3 +129,9 @@ regressions pass. All host fixture tests pass five repetitions; the final added
 normal-child fault paths separately pass race checks. Final pinned FreeBSD vet
 and Staticcheck pass. The receipt distinguishes checks before and after repair;
 required final-head CI is still reported separately in the PR.
+
+After relocation, the exact isolated observer path passes ordinary/race tests,
+vet, Staticcheck, security/vulnerability checks and all three library cross-builds.
+Core focused fixture, controller delayed-write and production early-reply tests
+and FreeBSD vet also pass. These checks do not erase either failed required run;
+final required CI is recorded against its exact review head in the PR.

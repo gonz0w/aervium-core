@@ -1,6 +1,6 @@
 {
   "schema": "aervium-native-packet-measurement-v1",
-  "source_commit": "3d996b58cbc5f3fa5428c5566c6627e2cce8c1e1",
+  "source_commit": "bc7445a01aa39d32eb8f307ebc8e3109862b7959",
   "source_inventory": {
     ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
     "LICENSE": "8af2dac0e17eeb9bb69ef3394210598687028b89c80de34a4179e39d7cec8021",
@@ -14,13 +14,13 @@
     "internal/catalogprocess/client.go": "6d4ae8d45376fcd7c4a9dc35f4b7d6d2d11caa9744dbe1f38659908ef2c2c3da",
     "internal/catalogprocess/client_test.go": "cc40d81c7233babd7c3bd9fe5857f2e7d9811a85c04c2a5863d061b3dc14f5d0",
     "internal/catalogprocess/controller.go": "7374d9f4e9af0100773b2c4fac39c4d40b652783b58a86ec4d638df356df03c4",
-    "internal/catalogprocess/controller_schedule_test.go": "c58be78062576ea86905d9eb50d75c189f2166d429d57751e659be5c04ff8c77",
+    "internal/catalogprocess/controller_schedule_test.go": "7e3e11767a62c3857cf90415d225f2d67c7f3917ca34a67a0bf693ceee99d51a",
     "internal/catalogprocess/controller_test.go": "6153c7a4af25e789827aa792409c6c9447fd22d77f5c098a7baff9f895463b3b",
     "internal/catalogprocess/fixture.go": "fc17ae41d36b1b2d23e64b88ddd04a6a7afe891ffc6d8324c717953e41f8d1a9",
     "internal/catalogprocess/fixture_owner.go": "4139133392a5a1cd45cb12b9edae4f36c19dfa594ad4e2953df537d0a39eef8e",
     "internal/catalogprocess/fixture_protocol.go": "a1e25fc64651a0c212b51199c154b8219ab825da1b735aeeba0bce0ff42bd5ba",
     "internal/catalogprocess/fixture_protocol_test.go": "792fa8071a8c090738bc255c89eec5b3666e70d9d8ca67f64c1f6a7cb3f10ee7",
-    "internal/catalogprocess/fixture_test.go": "3284bc67fb123640c6af6629a502fe5ea8633b3084018f8a8de415581185931f",
+    "internal/catalogprocess/fixture_test.go": "3747aaea9865230e3c7862227766e3459694d444bc5f58b9995b96f8493d9f1c",
     "internal/catalogprocess/installed_bytes.go": "9c9f1b0c50e4dbb5726d7ea2625b502201b403f3804d8241ad673bdd064c1265",
     "internal/catalogprocess/installed_seed.go": "6500534aeedbc9d39f436cde00f803b65ed9b207d879a67eb063bfb87c52780e",
     "internal/catalogprocess/installed_sources.go": "3b01544daf6d1ae2822e10b2849fe6a5bd15e906d71691f2c407b73e24cb3fc9",
@@ -106,8 +106,8 @@
   "cgo_enabled": false,
   "artifact": {
     "name": "catalog-native-packet-measurement-freebsd-amd64.test",
-    "bytes": 7914457,
-    "sha256": "b527b2a7435061f0b7fd773ecd10c97077de57341f1a79ea5e43bfbc4fe71b4f"
+    "bytes": 7914521,
+    "sha256": "097ea8276ef11d086f763f1a4a3b31c93beeb41d2ee5dae1c6fced0479b7f106"
   },
   "guest_argv": [
     "/var/tmp/aervium-catalog-preparation/catalog-native-packet-measurement-freebsd-amd64.test",
