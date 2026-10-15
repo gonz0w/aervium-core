@@ -96,10 +96,10 @@ new pin; the failed CI revision and first build hashes remain historical evidenc
 ## Reproduction and checks
 
 The [dated receipt](M2-native-packet-p5-candidate-2026-10-15.json) binds signed
-source `af03f55e45d6db8c0b15db7098da18a203331035`, all 80 selected inputs and the
+source `3d996b58cbc5f3fa5428c5566c6627e2cce8c1e1`, all 80 selected inputs and the
 new generated test main. Both fresh offline caches produce identical full
-manifests and the same **7,904,019-byte** artifact, SHA-256
-`0d6634285474edc20662214f0f45a8ae90e89e82d776e5a03380ae57678c584e`.
+manifests and the same **7,914,457-byte** artifact, SHA-256
+`b527b2a7435061f0b7fd773ecd10c97077de57341f1a79ea5e43bfbc4fe71b4f`.
 All 15,657 Go archive/tree files match before/after each build. Fixed-pin/source,
 actual signed Git archive and current artifact validation pass. The historical
 p4 pin rejects this changed tree before native entry, as required.
@@ -110,3 +110,10 @@ race regression passes. FreeBSD/amd64 package vet and Staticcheck pass, includin
 native test sources; the fresh candidate builds compile without execution.
 Required final-head CI results belong in the PR. No native observation is supplied
 by any of these host/build checks, and no VM was booted.
+
+The affected package passes ordinary and race checks. Thirty repetitions of the
+deterministic controller/host-fixture delayed-write and unscheduled early-arrival
+regressions pass. All host fixture tests pass five repetitions; the final added
+normal-child fault paths separately pass race checks. Final pinned FreeBSD vet
+and Staticcheck pass. The receipt distinguishes checks before and after repair;
+required final-head CI is still reported separately in the PR.

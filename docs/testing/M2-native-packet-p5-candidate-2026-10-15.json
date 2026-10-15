@@ -2,12 +2,12 @@
   "date": "2026-10-15",
   "issue": "https://github.com/gonz0w/aervium-core/issues/265",
   "merged_base": "980cceaf5d30aa8953968dccbb14773c2c78a96c",
-  "implementation_source_commit": "af03f55e45d6db8c0b15db7098da18a203331035",
+  "implementation_source_commit": "3d996b58cbc5f3fa5428c5566c6627e2cce8c1e1",
   "kernel_profile": "15.1-RELEASE-p5",
   "artifact": {
     "name": "catalog-native-packet-measurement-freebsd-amd64.test",
-    "bytes": 7904019,
-    "sha256": "0d6634285474edc20662214f0f45a8ae90e89e82d776e5a03380ae57678c584e"
+    "bytes": 7914457,
+    "sha256": "b527b2a7435061f0b7fd773ecd10c97077de57341f1a79ea5e43bfbc4fe71b4f"
   },
   "source_count": 80,
   "source_inventory": {
@@ -23,13 +23,13 @@
     "internal/catalogprocess/client.go": "6d4ae8d45376fcd7c4a9dc35f4b7d6d2d11caa9744dbe1f38659908ef2c2c3da",
     "internal/catalogprocess/client_test.go": "cc40d81c7233babd7c3bd9fe5857f2e7d9811a85c04c2a5863d061b3dc14f5d0",
     "internal/catalogprocess/controller.go": "7374d9f4e9af0100773b2c4fac39c4d40b652783b58a86ec4d638df356df03c4",
-    "internal/catalogprocess/controller_schedule_test.go": "815b69e2427500f981af6d60fa0361ab7ff85895a8a85a596ca131fcad398cab",
+    "internal/catalogprocess/controller_schedule_test.go": "c58be78062576ea86905d9eb50d75c189f2166d429d57751e659be5c04ff8c77",
     "internal/catalogprocess/controller_test.go": "6153c7a4af25e789827aa792409c6c9447fd22d77f5c098a7baff9f895463b3b",
     "internal/catalogprocess/fixture.go": "fc17ae41d36b1b2d23e64b88ddd04a6a7afe891ffc6d8324c717953e41f8d1a9",
     "internal/catalogprocess/fixture_owner.go": "4139133392a5a1cd45cb12b9edae4f36c19dfa594ad4e2953df537d0a39eef8e",
     "internal/catalogprocess/fixture_protocol.go": "a1e25fc64651a0c212b51199c154b8219ab825da1b735aeeba0bce0ff42bd5ba",
     "internal/catalogprocess/fixture_protocol_test.go": "792fa8071a8c090738bc255c89eec5b3666e70d9d8ca67f64c1f6a7cb3f10ee7",
-    "internal/catalogprocess/fixture_test.go": "42c32e7901ef3de37b6af2434bc0e445e3db2d4170f4705ff4a52c1c5dd5ba1a",
+    "internal/catalogprocess/fixture_test.go": "3284bc67fb123640c6af6629a502fe5ea8633b3084018f8a8de415581185931f",
     "internal/catalogprocess/installed_bytes.go": "9c9f1b0c50e4dbb5726d7ea2625b502201b403f3804d8241ad673bdd064c1265",
     "internal/catalogprocess/installed_seed.go": "6500534aeedbc9d39f436cde00f803b65ed9b207d879a67eb063bfb87c52780e",
     "internal/catalogprocess/installed_sources.go": "3b01544daf6d1ae2822e10b2849fe6a5bd15e906d71691f2c407b73e24cb3fc9",
@@ -103,7 +103,7 @@
   "generated": {
     "testmain_sha256": "3b719180de184cfa02e1cd2ce026366b0465074364b3ae28e8a0f2a3c45e7b83"
   },
-  "complete_pin_sha256": "10cf6c2f64c9ded7efb3094adc3b567cdcc7830418d181569aa280ee454810d2",
+  "complete_pin_sha256": "5ba4c22694235f63900289e53121e10fb282a51e77d4c0ff3c0eddb3716c5a2a",
   "two_fresh_cache_full_manifests_and_binaries_equal": true,
   "signed_source_and_actual_git_archive_binding": "PASS",
   "old_pin_refuses_changed_tree": "PASS: expected packet candidate source mismatch before native entry",
@@ -220,7 +220,44 @@
     ],
     "qualification": "source expectations only; actual prepared kernel/binary/ABI not measured"
   },
-  "checks": {
+  "foundation_tests": 109,
+  "portable_dispatch_race_tests": 1,
+  "native_executed": false,
+  "VM_booted": false,
+  "native_result": null,
+  "installed_tool_authority": null,
+  "required_CI": "final exact-head run linked in PR; not inferred from build/host checks",
+  "remaining": [
+    "Maintainer review/merge of exact replacement source/build/binary/plan before execution",
+    "Current authenticated same-lease preparation/package audit before six-case native measurement",
+    "All installed catalog/two-install/LC/FC/PO/BK/RS/C/M/schema/runtime/operator/release gates",
+    "AWS comparison and dedicated AMD64 performance deferred"
+  ],
+  "superseded_p5_candidate": {
+    "implementation_source_commit": "af03f55e45d6db8c0b15db7098da18a203331035",
+    "review_head": "d1bcf7bd30d2d699d1171d79fce5315656cfc33c",
+    "artifact": {
+      "name": "catalog-native-packet-measurement-freebsd-amd64.test",
+      "bytes": 7904019,
+      "sha256": "0d6634285474edc20662214f0f45a8ae90e89e82d776e5a03380ae57678c584e"
+    },
+    "complete_pin_sha256": "10cf6c2f64c9ded7efb3094adc3b567cdcc7830418d181569aa280ee454810d2",
+    "two_fresh_cache_full_manifests_and_binaries_equal": true,
+    "native_executed": false,
+    "required_CI": {
+      "url": "https://github.com/gonz0w/aervium-core/actions/runs/38793730184",
+      "conclusion": "FAILURE",
+      "failure": "ordinary TestFixtureBothPeersControllerOwnerObserverIntegration: both-peer golden protected-role client cleanup unconfirmed",
+      "log_sha256": "e619dfd3838de0932ce7e9653c4de7ee754a2e3732e238ef9766ae97120b3c56"
+    },
+    "before_repair_fixture_100_repetitions": {
+      "status": "PASS",
+      "log_sha256": "77dda329d492860c2e43af192fc8cead9ee050397098a0c21172fe00532fd8b2",
+      "qualification": "does not erase CI failure"
+    }
+  },
+  "superseded_p5_pin_refuses_changed_tree": "PASS: expected packet candidate source mismatch before native entry",
+  "checks_before_host_fixture_repair": {
     "build-1.log": {
       "status": "PASS",
       "log_sha256": "fbc27676b0b1571292105dc886ed7b44dba0c4504a0b231abc12d2f8a65adf06"
@@ -246,17 +283,54 @@
       "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   },
-  "foundation_tests": 109,
-  "portable_dispatch_race_tests": 1,
-  "native_executed": false,
-  "VM_booted": false,
-  "native_result": null,
-  "installed_tool_authority": null,
-  "required_CI": "final exact-head run linked in PR; not inferred from build/host checks",
-  "remaining": [
-    "Maintainer review/merge of exact replacement source/build/binary/plan before execution",
-    "Current authenticated same-lease preparation/package audit before six-case native measurement",
-    "All installed catalog/two-install/LC/FC/PO/BK/RS/C/M/schema/runtime/operator/release gates",
-    "AWS comparison and dedicated AMD64 performance deferred"
-  ]
+  "checks": {
+    "build-3.log": {
+      "status": "PASS",
+      "log_sha256": "20d66b09c782994c35dca26ab4846238d8b93cdce3fda1b599cf1e514ed97f9f"
+    },
+    "build-4.log": {
+      "status": "PASS",
+      "log_sha256": "20d66b09c782994c35dca26ab4846238d8b93cdce3fda1b599cf1e514ed97f9f"
+    },
+    "foundation-after.log": {
+      "status": "PASS",
+      "log_sha256": "9baae7a23a51055522bd48cc816bbb55b81a78e43e898d8c02808e3abdbe77dc"
+    },
+    "fixture-after-focused.log": {
+      "status": "PASS",
+      "log_sha256": "43ac88ab903596da71ce5acebd42358cf927ab7057b86bc318700bfe188b7890"
+    },
+    "catalogprocess-after.log": {
+      "status": "PASS",
+      "log_sha256": "84d69eabd8be43b8e1a3b63d7db958c86a800236a15180f0de96a45406d5b88f"
+    },
+    "catalogprocess-after-race.log": {
+      "status": "PASS",
+      "log_sha256": "5877168b5fb9689133933c9276e661518195459bc6ea673d94d3a94aed83f015"
+    },
+    "fixture-final-repeat.log": {
+      "status": "PASS",
+      "log_sha256": "abe549c27a79cf6292b1999a9783385962411d953d8e19ba16278b7d61c25d0c"
+    },
+    "fixture-final-race.log": {
+      "status": "PASS",
+      "log_sha256": "4cc17edc0fe9aee261e97b2321f32aefd6f7c0d2952ba49507d03281511466a0"
+    },
+    "freebsd-vet-final.log": {
+      "status": "PASS",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "freebsd-staticcheck-final.log": {
+      "status": "PASS",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "host_fixture_repair": {
+    "scope": "test-only normal-child observation scheduling through actual client write mutex; production Arrival and early-reply refusal unchanged",
+    "deterministic_delayed_write_regression": "controller and host-fixture schedulers; successful and failed actual writes; 30 repetitions",
+    "final_fixture_ordinary_repetitions": 5,
+    "package_race": "PASS before final additional normal-child fault-path wiring; final changed fault paths separately race PASS",
+    "staticcheck": "SA2001 explicitly documented test-only synchronization barrier; final pinned FreeBSD check PASS",
+    "initial_direct_staticcheck_invocation": "refused implicit toolchain network lookup; rerun using repository pinned launcher"
+  }
 }
