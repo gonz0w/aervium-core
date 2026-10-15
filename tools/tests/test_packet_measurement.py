@@ -135,3 +135,11 @@ class PacketCandidateTests(unittest.TestCase):
         with patch.object(B, 'host_binding', return_value={'candidate': 'b' * 40, 'sources': {}}), patch.object(B, 'archives', side_effect=ValueError('no inputs')), patch.object(B, 'packet_module', side_effect=AssertionError('measurement enabled')):
             result = B.prepare(args)
         self.assertIsNone(result['packet_measurement']); self.assertFalse(result['guest_booted'])
+
+    def test_post_teardown_source_removal_retains_failed_status_instead_of_raising(self):
+        binding = {'sources': {'go.mod': P.digest(self.root / 'go.mod')}}
+        with patch.object(B, 'ROOT', self.root):
+            self.assertTrue(B.binding_unchanged(binding))
+            (self.root / 'go.mod').unlink()
+            self.assertFalse(B.binding_unchanged(binding))
+            self.assertFalse(B.binding_unchanged(None))

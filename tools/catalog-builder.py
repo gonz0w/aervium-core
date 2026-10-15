@@ -560,6 +560,17 @@ def host_binding(custody, signers):
                         'docs/engineering/native-builder-upkeep-v1.md')}}
 
 
+def binding_unchanged(binding):
+    if not isinstance(binding, dict) or not binding.get('sources'):
+        return False
+    try:
+        return all(digest(ROOT / name) == sha for name, sha in binding['sources'].items())
+    except (OSError, ValueError, TypeError):
+        # Removed/unreadable inputs fail closed AFTER custody.close, while still
+        # allowing failed private receipt/recovery evidence to be written.
+        return False
+
+
 def packet_module():
     spec = importlib.util.spec_from_file_location('catalog_packet_measurement', ROOT / 'tools/packet-measurement.py')
     module = importlib.util.module_from_spec(spec)
@@ -756,7 +767,7 @@ def prepare(args):
             except (OSError, ValueError):
                 baseline = False
         result['baseline_unchanged'] = baseline
-        sources = all(digest(ROOT / n) == sha for n, sha in result.get('binding', {}).get('sources', {}).items())
+        sources = binding_unchanged(result.get('binding'))
         result['source_binding_unchanged'] = bool(result.get('binding') and sources)
         result['aborted'] = custody.aborted
         result['passed'] = bool(result.get('prepared') and joined and baseline and sources and not custody.aborted and time.monotonic() < custody.deadline)
