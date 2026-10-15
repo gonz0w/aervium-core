@@ -457,3 +457,8 @@ The [root process/fd-handoff batch](docs/testing/M2-catalog-root-processes.md) a
 The [p5 packet replacement review](docs/testing/M2-native-packet-p5-candidate.md)
 refreshes the exact unexecuted candidate for current FreeBSD p5 and merged test
 inputs; maintainer source/build/binary/plan review precedes native measurement.
+
+The [packet entry refusal and corrected candidate review](docs/testing/M2-native-packet-entry-admission.md)
+retains the actual failed entry after clean same-lease preparation and verified
+teardown. The exact three-variable guard now accepts any enumeration order;
+review of the replacement binary precedes a fresh run. No primitive pass is claimed.

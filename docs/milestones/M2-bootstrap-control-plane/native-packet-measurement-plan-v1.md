@@ -1,6 +1,6 @@
 # M2 native packet primitive measurement plan — v1
 
-Status: proposed exact candidate/experiment replacement review under Core #265, parent #110.
+Status: proposed exact candidate/experiment replacement review under Core #268, parent #110.
 Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
 Authority: admitted [LC implementation/native admission stages](catalog-installed-fixture-custody-v1.md),
 [packet source profile](catalog-native-packet-profile-v1.md), FC02/03/05/07/11/13/14
@@ -38,7 +38,10 @@ binary, with exact arguments `-test.run=^TestNativePacketMeasurement$`,
 `-test.timeout=20s`, `--`, `aervium-native-packet-measurement-v1`. Normal native
 `go test` skips the experiment; broad/altered/extra argv cannot opt in. The literal
 base-env prefix supplies only PATH=/usr/bin:/bin, LANG=C, LC_ALL=C and Dir `/`
-before Go startup. Test entry requires real/effective root, complete untainted
+before Go startup. Admit these exact three entries once each in any enumeration
+order: libc may rebuild their ordering. Reject every extra, duplicate, missing or
+changed entry without echoing its contents; root IDs and environment have separate
+redacted refusal messages. Test entry requires real/effective root, complete untainted
 kernel root credentials and exact 15.1-RELEASE-p5. A different patch/profile fails;
 change scope/candidate through a reviewed PR rather than weakening the check.
 
@@ -144,3 +147,19 @@ reproduction. Source comparison supplies expectations, not native ABI proof.
 No VM or measurement is run while preparing this replacement. Maintainer merge
 of the exact replacement source/build/binary/plan precedes its bounded execution;
 all six cases and original execution/teardown limits above remain required.
+
+## Exact environment admission replacement
+
+[Core #267](https://github.com/gonz0w/aervium-core/issues/267) executed the prior
+admitted p5 candidate after fresh same-lease preparation and a zero-finding final
+audit. It exited 1 at the combined entry-profile guard before all six cases.
+Independent complete teardown and unchanged inputs were confirmed. That generic
+failure does not disclose UID or environment values; no primitive or corrected
+native result is inferred.
+
+[Core #268](https://github.com/gonz0w/aervium-core/issues/268) corrects the
+order-sensitive comparison while retaining the same exact entries/values and all
+other guards, commands, cases and bounds. This new signed source/build/binary/plan
+requires maintainer review/merge before another native execution. The earlier
+candidate, failed experiment and private recovery evidence remain historical;
+there is no silent retry or changed-profile fallback.

@@ -631,3 +631,5 @@ The [root process/fd-handoff batch](../testing/M2-catalog-root-processes.md), [C
 - [Core #261 — exact native packet measurement candidate/plan](https://github.com/gonz0w/aervium-core/issues/261): [Git evidence](../testing/M2-native-packet-measurement-candidate.md); source/build review precedes any new guest execution, actual result remains separate.
 
 - [Core #265 — p5 packet candidate replacement review](https://github.com/gonz0w/aervium-core/issues/265): [Git evidence](../testing/M2-native-packet-p5-candidate.md); exact replacement review precedes native execution, broader gates remain open.
+
+- [Core #267 — actual packet entry refusal](https://github.com/gonz0w/aervium-core/issues/267) and [Core #268 — corrected exact environment candidate](https://github.com/gonz0w/aervium-core/issues/268): [Git evidence](../testing/M2-native-packet-entry-admission.md); all six cases remain unexecuted and the replacement requires review before a fresh run.

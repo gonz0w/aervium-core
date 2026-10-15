@@ -9,7 +9,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"os"
-	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -27,8 +26,11 @@ func TestNativePacketMeasurement(t *testing.T) {
 	if !packetMeasurementRequested(os.Args) {
 		t.Skip("separately reviewed exact manual packet measurement only")
 	}
-	if os.Getuid() != 0 || os.Geteuid() != 0 || !slices.Equal(os.Environ(), []string{"PATH=/usr/bin:/bin", "LANG=C", "LC_ALL=C"}) {
-		t.Fatal("measurement entry profile")
+	if os.Getuid() != 0 || os.Geteuid() != 0 {
+		t.Fatal("measurement root IDs")
+	}
+	if !packetMeasurementEnvironment(os.Environ()) {
+		t.Fatal("measurement environment")
 	}
 	if cwd, e := os.Getwd(); e != nil || cwd != "/" {
 		t.Fatal("measurement directory")

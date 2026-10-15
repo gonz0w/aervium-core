@@ -1,0 +1,168 @@
+{
+  "schema": "aervium-native-packet-entry-observation-v1",
+  "date": "2026-10-15",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/267",
+  "correction_issue": "https://github.com/gonz0w/aervium-core/issues/268",
+  "source_review_PR": "https://github.com/gonz0w/aervium-core/pull/266",
+  "source_execution_head": "0268d2daa7e528be2b0f2b69039c2d792219494b",
+  "canonical_merge": "05f8cec1036b66c2c765962a76df2e108102b682",
+  "implementation_source": "bc7445a01aa39d32eb8f307ebc8e3109862b7959",
+  "canonical_tree_matches_reviewed_head": true,
+  "canonical_signature": "GitHub verified=true reason=valid; local GPG public key absent",
+  "reviewed_source_local_SSH_signature_and_DCO": "PASS",
+  "artifact": {
+    "name": "catalog-native-packet-measurement-freebsd-amd64.test",
+    "bytes": 7914521,
+    "sha256": "097ea8276ef11d086f763f1a4a3b31c93beeb41d2ee5dae1c6fced0479b7f106"
+  },
+  "pin_sha256": "d55b12c05eede0960603852d0c83eee486463c6ea7d3ffefaf4d008c582ce090",
+  "private_receipt_sha256": "828ad303096466067cc505278e6d86e65907d0d8713b9e7b6e75aa78ca02ec2c",
+  "explicit_human_execution_authorization": true,
+  "initial_automatic_review_rejection": {
+    "VM_started": false,
+    "scope": "earlier AMD64 deferral interpreted as QEMU execution; later explicit bounded authorization recorded"
+  },
+  "scope": "one exact single-process p5 packet experiment after same-lease preparation; native entry refused before all six primitive cases",
+  "overall_passed": false,
+  "native_binary_launched": true,
+  "native_entry_profile": "FAIL: combined root UID/eUID or ordered environment guard; values not emitted",
+  "native_entry_exit": 1,
+  "native_stdout": "--- FAIL: TestNativePacketMeasurement (0.01s)\n    packet_measurement_freebsd_amd64_test.go:31: measurement entry profile\nFAIL\n",
+  "native_stdout_sha256": "7a02d7339656b7f55eb8b55052b26083996d57a4aef5bfea81e2edce514f4dfb",
+  "native_stderr_bytes": 0,
+  "directory_kernel_and_credential_test_gates": "NOT_REACHED; preparation versions below are independent stage observations",
+  "primitive_cases": {
+    "ABI": "NOT_RUN",
+    "LIMITS": "NOT_RUN",
+    "TRUNCATION": "NOT_RUN",
+    "EMPTY_EOF": "NOT_RUN",
+    "RIGHTS": "NOT_RUN",
+    "CANCEL": "NOT_RUN"
+  },
+  "native_measurement_pass": false,
+  "installed_tool_admission": null,
+  "native_catalog": false,
+  "database_started": false,
+  "AWS_calls": false,
+  "dedicated_AMD64_performance": false,
+  "preparation_stage_observations": {
+    "qualification": "stages completed inside an overall failed composed attempt; no reusable/passing public preparation lease",
+    "guest_authentication_rotated": true,
+    "platform": [
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "FreeBSD:15:amd64"
+    ],
+    "initial_audit": {
+      "exit": 1,
+      "report_sha256": "3003bafd5398312c7eef02e24ee60aaac193f4deff97f3fd6db27a2182c4bae4",
+      "vuxml_sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+      "fetched_at": "2026-10-15T20:37:56Z",
+      "clean": false,
+      "artifact": {
+        "bytes": 10159543,
+        "sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+        "compressed_bytes": 2078802,
+        "compressed_sha256": "50227e5151cb1cca260c3d59330badc26315e151a3744dbc31a25648db199be3"
+      },
+      "findings": 3,
+      "affected_packages": 2,
+      "package_names": [
+        "python312-3.12.14",
+        "expat-2.8.4"
+      ],
+      "reported_CVEs": [
+        "CVE-2025-15366",
+        "CVE-2025-15367",
+        "CVE-2026-93990"
+      ]
+    },
+    "removed_unused_package_count": 18,
+    "removal_plan_sha256": "3d69bf74bcdfca88e3873810748959d997eb6c31e3b4743c486f131ead334a43",
+    "before_inventory_sha256": "2020b70ea4848933db06efcbdc30c86e5820806aa20bb07732b7ff2be12625c4",
+    "final_inventory_sha256": "651a41c1674e3c276708c66dd6bcca1e33a8a5470697b81501d804f0dadc73f2",
+    "final_package_count": 504,
+    "final_audit": {
+      "exit": 0,
+      "report_sha256": "09eca8d8397e343fc82fcb36382b19b7c57c6eed45fa1b2cd7dd20b0fa56e1f0",
+      "vuxml_sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+      "fetched_at": "2026-10-15T20:56:23Z",
+      "clean": true,
+      "artifact": {
+        "bytes": 10159543,
+        "sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+        "compressed_bytes": 2078802,
+        "compressed_sha256": "50227e5151cb1cca260c3d59330badc26315e151a3744dbc31a25648db199be3"
+      }
+    },
+    "runtime_archives": {
+      "postgresql18-client": {
+        "bytes": 3073297,
+        "sha256": "d17638d3cc605085c6f71d559f7afda4179c98c6fc686adc5b15e224224ca9ac"
+      },
+      "postgresql18-server": {
+        "bytes": 4700678,
+        "sha256": "664b48bc590e3450033c25955dd54ea9d2f7a0627d36e92bd319c6627c8dfa9e"
+      },
+      "icu": {
+        "bytes": 13629466,
+        "sha256": "1d2e5c46df697a1fbf1f7046baf11d3d88360e8a7dd106f6b1005bce12da69c6"
+      },
+      "libedit": {
+        "bytes": 158755,
+        "sha256": "41d73e88bf0e3ebc0ba6c7c44a3072864cf940e098401334ed88a78224351d2c"
+      }
+    },
+    "package_and_dependency_integrity": "completed by the admitted controller before entry",
+    "linked_libraries_sha256": "102cfc168472131e2122a66b30d32a6333b00c32c353b825d60e80f36ea423ae",
+    "QEMU": {
+      "executable_sha256": "25afcb2986e4a0f2c567de17273f55de3c99792b78a07c99e923bb62024c088f",
+      "version_stdout_sha256": "92870dbe490cd75464d5d6e0a53d0a65b3e57e0de79f32cc000dfe7a5f1694c0",
+      "argv_sha256": "985a2d83fc3b0e1a3f98e48f750fb4e1c673b135bf774bee9e50adbb2dc2e90d",
+      "profile": "TCG, 4 vCPUs, 4096 MiB, fresh snapshot of readonly baseline, loopback SSH, no shares/VNC"
+    },
+    "baseline_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788"
+  },
+  "cleanup_and_custody": {
+    "joined": true,
+    "owned_handle_waits_joined": true,
+    "command_IO_joined": true,
+    "baseline_unchanged": true,
+    "source_binding_unchanged": true,
+    "not_aborted": true,
+    "temporary_authentication_material_absent": true,
+    "reviewed_head_retained": true,
+    "tracked_worktree_clean": true,
+    "canonical_tree_matches": true,
+    "host_runtime_and_signer_authority_unchanged": true,
+    "fixed_pin_actual_archive_and_binary_match": true,
+    "QEMU_executable_unchanged": true,
+    "owned_loopback_SSH_listener_absent": true
+  },
+  "command_IO_records": 69,
+  "owned_child_waits_joined": true,
+  "owned_child_wait_count": 70,
+  "nonzero_command_status_counts": {
+    "1": 2,
+    "255": 13
+  },
+  "source_diagnosis": {
+    "qualification": "source-derived independent failure condition consistent with generic native refusal; actual UID/environment values were not emitted; no corrected native result",
+    "env_source": {
+      "url": "https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/usr.bin/env/env.c",
+      "sha256": "8671b251ad8a89e39396de0303e51326bc535a1ce5fe3723d24d0a79114e93ad"
+    },
+    "libc_source": {
+      "url": "https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/lib/libc/stdlib/getenv.c",
+      "sha256": "1c76aa0cfdabc1eb2ecea8cad3fd6470f1fca4dd29f63ca64749a37c2201ef71"
+    },
+    "finding": "env sets named variables through libc setenv; libc reconstructs environ by descending internal slot order, including reused slots; assignment order is not an enumeration guarantee"
+  },
+  "remaining": [
+    "Review corrected exact three-entry matcher and replacement source/build/binary/plan before a fresh future experiment",
+    "All six packet primitive observations remain absent",
+    "No installed entry/root credential/FD3/cross-process/PG/SQL/controller/two-install/schema/runtime/operator/release qualification",
+    "AWS comparison and dedicated AMD64 performance remain deferred"
+  ]
+}
