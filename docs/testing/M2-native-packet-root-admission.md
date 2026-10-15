@@ -83,8 +83,16 @@ Failure is terminal with no direct-env fallback, retry or extra guest probe.
 Host-only regressions cover the literal launch and refusal on credential-selection
 errors or nonzero native exit, including apparently canonical stdout. Each stops
 after one dispatch. These synthetic fixtures do not measure native credentials.
-The final evidence overlay records two fresh authenticated offline builds and
-focused/required checks. The changed host command/plan/source pin still requires
+The [replacement build receipt](M2-native-packet-root-candidate-2026-10-15.json)
+records signed source `cf558655777461b134520ce1c01b70aeb1b005cc`, two identical fresh-cache
+full manifests and **7,915,026-byte** binaries, SHA-256
+`22bcd131975bd7dc7bbc5e83de8356d596ffdf0a07d58b5004c37585360b0fbc`. All 80 selected inputs and generated test main
+are bound; all 15,657 installed Go files match the authenticated archive before
+and after each build. Only the host launcher, its host tests and this plan change
+among bound inputs; compiled Go/generated inputs and artifact bytes match the
+previous failed run. Actual signed Git archive/fixed-pin/artifact validation and
+previous-pin refusal pass. All 11 focused host tests and 110 foundation tests,
+lint, repository and secret checks pass. Required exact-head CI is linked in the PR. The changed host command/plan/source pin still requires
 maintainer review and merge before another fresh same-lease native experiment,
 even when the compiled Go source and reproduced binary bytes remain identical.
 

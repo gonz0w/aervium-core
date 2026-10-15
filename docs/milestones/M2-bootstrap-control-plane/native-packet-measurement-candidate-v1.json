@@ -1,12 +1,12 @@
 {
   "schema": "aervium-native-packet-measurement-v1",
-  "source_commit": "649d17451c5bd38e2598537cddf84fd734640b26",
+  "source_commit": "cf558655777461b134520ce1c01b70aeb1b005cc",
   "source_inventory": {
     ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
     "LICENSE": "8af2dac0e17eeb9bb69ef3394210598687028b89c80de34a4179e39d7cec8021",
     "docs/engineering/native-builder-upkeep-v1.md": "500523040d4747435d942bf85a7dd5b8787e0bc7ef71514d5645519203341084",
     "docs/milestones/M2-bootstrap-control-plane/catalog-native-packet-profile-v1.md": "8aac636c8dfcbe6e679ed284caa68be3d416972413637fdbc87b9fc849fa262d",
-    "docs/milestones/M2-bootstrap-control-plane/native-packet-measurement-plan-v1.md": "1751c7333c2de3855e4a04a7e89a5bce44ff6060e20ec53164b9dc1f513f93e5",
+    "docs/milestones/M2-bootstrap-control-plane/native-packet-measurement-plan-v1.md": "e70dd57132ef6d978935e4ef7b40cda6f2b440e9239322a973ab2eff8f654527",
     "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
     "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
     "internal/catalogbytes/bytes_test.go": "b79fc6a802a638393cbeb6bd03cbb654762d9fe774359e1ace1153bf12bffaf5",
@@ -80,8 +80,8 @@
     "tools/local-bsd-images.json": "21325cbab5f2acf195b0696a5fca171a03253a7342ddc3e9fc4c469d9746a3a4",
     "tools/local-bsd.py": "8f8d27292f48f795e70df94dd33115673ef5449ef4787683691f0cb40ce8507b",
     "tools/native-evidence.py": "c1608b6cd716bda37ff3f373112108f1c528eda888e79849ece6dc188bd9212a",
-    "tools/packet-measurement.py": "6cfeb145b9dbc7a9b9bd822fc20dc7863e28d30494923ac5d1ec887047817a0f",
-    "tools/tests/test_packet_measurement.py": "7baafb3f0c882295c9b00dd8b95e8248cc0e0e663dbfe7bca11d0bd9680d1b3d"
+    "tools/packet-measurement.py": "a70711430892187bf51c77d7acc71ddfb234f3c16d56aefa67614df728594cd9",
+    "tools/tests/test_packet_measurement.py": "ee9cca540ec5a5c7d457e6a80878927cfde23ce2a7039a249868463d96ed4384"
   },
   "toolchain": {
     "version": "go1.27.2",
