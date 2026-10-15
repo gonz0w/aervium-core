@@ -7,6 +7,12 @@ subscription-dependent dependency review SKIPPED. [Plan](../milestones/M2-bootst
 [fixed candidate](../milestones/M2-bootstrap-control-plane/native-packet-measurement-candidate-v1.json)
 and [dated evidence](M2-native-packet-measurement-candidate-2026-10-14.json).
 
+The p4 review below is historical. Its exact pin is retained at
+[Core #262's canonical tree](https://github.com/gonz0w/aervium-core/blob/fee5405/docs/milestones/M2-bootstrap-control-plane/native-packet-measurement-candidate-v1.json).
+The current fixed pin is the [p5 replacement candidate](M2-native-packet-p5-candidate.md)
+under Core #265, requiring its own exact review before execution. Neither has a
+native result in this repository.
+
 ## Review outcome
 
 Deliver an exact unexecuted binary and six-case experiment, paired with a bounded

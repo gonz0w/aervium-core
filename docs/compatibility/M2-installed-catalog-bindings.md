@@ -38,3 +38,5 @@ remain open; no new installed executable or native result is supplied.
 [Core #259 two-peer controller](../testing/M2-catalog-controller.md) adds private host/synthetic orchestration and local candidate suppression through source/server/helper/observer/packet/namespace joins. Native installed/tool/PG/socket/dial/OS/descendant and same-VM host predicates remain unqualified.
 
 [Core #261 primitive review candidate](../testing/M2-native-packet-measurement-candidate.md) binds an unexecuted test binary plus six-case plan/host refusal boundary. Actual packet observations, installed source/child/parent/FD3/groups/PG/target/SSH and complete native catalog admission remain open.
+
+[Core #265 p5 replacement](../testing/M2-native-packet-p5-candidate.md) updates the unexecuted exact kernel/build candidate for review. It supplies no native packet, installed catalog or release result.

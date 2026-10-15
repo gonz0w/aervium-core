@@ -1,6 +1,6 @@
 # M2 native packet primitive measurement plan — v1
 
-Status: proposed exact candidate/experiment review under Core #261, parent #110.
+Status: proposed exact candidate/experiment replacement review under Core #265, parent #110.
 Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
 Authority: admitted [LC implementation/native admission stages](catalog-installed-fixture-custody-v1.md),
 [packet source profile](catalog-native-packet-profile-v1.md), FC02/03/05/07/11/13/14
@@ -39,7 +39,7 @@ binary, with exact arguments `-test.run=^TestNativePacketMeasurement$`,
 `go test` skips the experiment; broad/altered/extra argv cannot opt in. The literal
 base-env prefix supplies only PATH=/usr/bin:/bin, LANG=C, LC_ALL=C and Dir `/`
 before Go startup. Test entry requires real/effective root, complete untainted
-kernel root credentials and exact 15.1-RELEASE-p4. A different patch/profile fails;
+kernel root credentials and exact 15.1-RELEASE-p5. A different patch/profile fails;
 change scope/candidate through a reviewed PR rather than weakening the check.
 
 One test process only. Anonymous AF_UNIX sockets, Go-created poll descriptors and
@@ -128,3 +128,19 @@ This is an explicit bounded experiment, not a new CI/native dispatch, service,
 paid automation or routine full-suite run. The subsequent execution issue/evidence
 must retain each actual failed/skipped/result and teardown; this review issue
 closes only its exact candidate/plan outcome on maintainer merge.
+
+## October 15 replacement review
+
+Core #262 admitted the original p4 candidate, whose exact pin and unexecuted
+build evidence remain at that reviewed revision. The October 14 FreeBSD p5
+notices change the current preparation target. This replacement requires exact
+p5, without a patch-range fallback or execution of the stale p4 profile. It also
+includes the current compiled controller fixtures from merged Core #264; their
+source/test-main/binary changes require a new independently reviewed pin.
+
+The [replacement review](../../testing/M2-native-packet-p5-candidate.md) records
+all six current advisories/errata, complete source-delta bounds and fresh offline
+reproduction. Source comparison supplies expectations, not native ABI proof.
+No VM or measurement is run while preparing this replacement. Maintainer merge
+of the exact replacement source/build/binary/plan precedes its bounded execution;
+all six cases and original execution/teardown limits above remain required.

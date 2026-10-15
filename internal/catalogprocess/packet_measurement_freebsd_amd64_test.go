@@ -34,7 +34,7 @@ func TestNativePacketMeasurement(t *testing.T) {
 		t.Fatal("measurement directory")
 	}
 	release, e := syscall.Sysctl("kern.osrelease")
-	if e != nil || release != "15.1-RELEASE-p4" {
+	if e != nil || release != "15.1-RELEASE-p5" {
 		t.Fatal("measurement kernel")
 	}
 	c, e := localidentity.CaptureCredentials()

@@ -86,9 +86,55 @@ func observerFactoryTest(t *testing.T, mode string) hooks {
 		return c, nil
 	})
 }
+
+// Host fixtures use the production Arrival through startFramedClient. Delay
+// their normal child's stdout observation until the real write returns and its
+// commit (or failure) completes. start registers exactly one client before the
+// synchronous command callback; capture it there before any reader can start.
+// This changes only test scheduling, never production early-arrival rejection.
+func committedFixtureHooksTest(h hooks) hooks {
+	command, pipe, read := h.command, h.pipe, h.read
+	var owner *client
+	var stdout *os.File
+	pipes := 0
+	h.command = func() (*exec.Cmd, error) {
+		roots.Lock()
+		if len(roots.held) == 1 {
+			for c := range roots.held {
+				owner = c
+			}
+		}
+		roots.Unlock()
+		if owner == nil {
+			return nil, errClient
+		}
+		return command()
+	}
+	h.pipe = func() (*os.File, *os.File, error) {
+		r, w, err := pipe()
+		if pipes == 1 {
+			stdout = r
+		}
+		pipes++
+		return r, w, err
+	}
+	h.read = func(f *os.File, b []byte) (int, error) {
+		n, err := read(f, b)
+		if f == stdout && n > 0 {
+			owner.writeMu.Lock()
+			//lint:ignore SA2001 This test-only barrier joins the real command write and commit before stdout observation.
+			owner.writeMu.Unlock()
+		}
+		return n, err
+	}
+	return h
+}
+
 func fixtureHooksTest(t *testing.T) hostFixtureHooks {
 	t.Helper()
-	return hostFixtureHooks{synthetic: true, target: strings.Repeat("c", 64), identities: identitiesTest(), worker: func(_ context.Context, peer string) (hooks, error) { return factoryTest(t, "normal", peer), nil }, observer: func(_ context.Context, _ string, pid int64) (hooks, error) {
+	return hostFixtureHooks{synthetic: true, target: strings.Repeat("c", 64), identities: identitiesTest(), worker: func(_ context.Context, peer string) (hooks, error) {
+		return committedFixtureHooksTest(factoryTest(t, "normal", peer)), nil
+	}, observer: func(_ context.Context, _ string, pid int64) (hooks, error) {
 		if pid != 4321 {
 			t.Error("unbound worker PID")
 		}
@@ -250,7 +296,11 @@ func TestFixtureOpeningOrderAndSecondPeerFailure(t *testing.T) {
 					if p == "aervium_migrator" {
 						selected = "exit"
 					}
-					return factoryTest(t, selected, p), nil
+					h := factoryTest(t, selected, p)
+					if selected == "normal" {
+						h = committedFixtureHooksTest(h)
+					}
+					return h, nil
 				}
 			}
 			if mode == "before-worker" {
@@ -273,7 +323,7 @@ func TestFixtureOpeningOrderAndSecondPeerFailure(t *testing.T) {
 				f.h.worker = func(_ context.Context, p string) (hooks, error) {
 					close(entered)
 					<-release
-					return factoryTest(t, "normal", p), nil
+					return committedFixtureHooksTest(factoryTest(t, "normal", p)), nil
 				}
 				done := make(chan error, 1)
 				go func() { _, e := f.collect(f.ctx, "aervium_runtime"); done <- e }()
@@ -491,7 +541,7 @@ func TestFixtureGuestWaitCannotJoinHeldHostFactory(t *testing.T) {
 	h.worker = func(_ context.Context, p string) (hooks, error) {
 		close(entered)
 		<-release
-		return factoryTest(t, "normal", p), nil
+		return committedFixtureHooksTest(factoryTest(t, "normal", p)), nil
 	}
 	h.teardown = func() error {
 		<-guestReady
@@ -618,7 +668,7 @@ func manualOwnerTest(t *testing.T) (*hostFixture, *fixtureAttempt, *fixtureOwner
 	f.mu.Unlock()
 	a.watch(work, nil)
 	a.watch(f.ctx, nil)
-	a.worker, e = startFramedClient(work, factoryTest(t, "normal", a.peer))
+	a.worker, e = startFramedClient(work, committedFixtureHooksTest(factoryTest(t, "normal", a.peer)))
 	if e != nil {
 		t.Fatal(e)
 	}
