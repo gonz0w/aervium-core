@@ -5,7 +5,6 @@ import (
 	"context"
 	"io"
 	"os"
-	"os/exec"
 	"sync"
 	"testing"
 	"time"
@@ -79,49 +78,6 @@ func controllerFramedClientTest(ctx context.Context, h hooks) (*client, error) {
 		return n, err
 	}
 	return start(ctx, h, arrival, false)
-}
-
-// Host fixtures use the production Arrival through startFramedClient. Delay
-// their normal child's stdout observation until the real write returns and its
-// commit (or failure) completes. start registers exactly one client before the
-// synchronous command callback; capture it there before any reader can start.
-// This changes only test scheduling, never production early-arrival rejection.
-func committedFixtureHooksTest(h hooks) hooks {
-	command, pipe, read := h.command, h.pipe, h.read
-	var owner *client
-	var stdout *os.File
-	pipes := 0
-	h.command = func() (*exec.Cmd, error) {
-		roots.Lock()
-		if len(roots.held) == 1 {
-			for c := range roots.held {
-				owner = c
-			}
-		}
-		roots.Unlock()
-		if owner == nil {
-			return nil, errClient
-		}
-		return command()
-	}
-	h.pipe = func() (*os.File, *os.File, error) {
-		r, w, err := pipe()
-		if pipes == 1 {
-			stdout = r
-		}
-		pipes++
-		return r, w, err
-	}
-	h.read = func(f *os.File, b []byte) (int, error) {
-		n, err := read(f, b)
-		if f == stdout && n > 0 {
-			owner.writeMu.Lock()
-			//lint:ignore SA2001 This test-only barrier joins the real command write and commit before stdout observation.
-			owner.writeMu.Unlock()
-		}
-		return n, err
-	}
-	return h
 }
 
 // A preceding failure can prevent the callback entirely. Do not turn a useful

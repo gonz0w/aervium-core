@@ -93,6 +93,18 @@ rejection remains covered. The corrected test sources are part of the complete
 replacement candidate inventory, requiring two new fresh offline builds and a
 new pin; the failed CI revision and first build hashes remain historical evidence.
 
+The [second required run](https://github.com/gonz0w/aervium-core/actions/runs/38795545930)
+on `2aea2bcf8c5819beaa3ccd87c2f6bf612d85ebfd` passed full ordinary/race,
+17 fuzz targets, BSD cross-builds and worker qualification, then failed the copied
+observer module's test compilation: `committedFixtureHooksTest` was defined in a
+controller file excluded from that module. Its source
+`3d996b58cbc5f3fa5428c5566c6627e2cce8c1e1` and reproducible 7,914,457-byte
+artifact (`b527b2a7435061f0b7fd773ecd10c97077de57341f1a79ea5e43bfbc4fe71b4f`)
+are superseded, unexecuted evidence. Move the unchanged helper into the already
+copied fixture test file; no builder allowlist, tool, production source, contract
+or scheduling policy changes. Recheck the exact isolated observer path and
+reproduce the complete replacement binary again before review.
+
 ## Reproduction and checks
 
 The [dated receipt](M2-native-packet-p5-candidate-2026-10-15.json) binds signed
