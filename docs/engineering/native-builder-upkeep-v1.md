@@ -201,3 +201,14 @@ has matching reviewed evidence; catalog-only guest preparation cannot close
 full native product/CLI/hosted/vendor provenance boundaries. Existing child
 inventory closures do not remove those boundaries. Keep issue/Project status,
 priority, phase and native dependencies synchronized manually.
+
+## Separately reviewed primitive measurement mode
+
+The bounded [packet measurement plan](../milestones/M2-bootstrap-control-plane/native-packet-measurement-plan-v1.md)
+adds an explicit `measure-packet` mode under Core #261. It requires separately
+reviewed exact signed source/build/binary/plan, current whole-package audit and
+the same actual BU lease through final VM/key/transport teardown. It executes only
+the pinned single-process root socket/FD harness; no catalog helper/database or
+installed entry is admitted. Standalone `prepare` remains non-executing and tears
+down as before. No stopped receipt/live-handoff, generic test dispatch or new
+service/workflow is authorized. Local observations cannot close full BU/native gates.

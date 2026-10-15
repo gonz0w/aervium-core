@@ -1,0 +1,328 @@
+// SPDX-License-Identifier: BSD-3-Clause
+//go:build freebsd && amd64
+
+package catalogprocess
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/gonz0w/aervium-core/internal/localidentity"
+)
+
+const packetMeasurementOutput = "{\"cases\":[\"ABI\",\"LIMITS\",\"TRUNCATION\",\"EMPTY_EOF\",\"RIGHTS\",\"CANCEL\"],\"kind\":\"packet_primitives\",\"version\":1}\nPASS\n"
+
+// Unexecuted candidate until its exact binary/source/plan is reviewed. This is
+// single-process primitive measurement, NOT installed child/parent/FD3/15–16
+// groups/fork/concurrent-exec, PG/SQL/controller/fixture or release qualification.
+func TestNativePacketMeasurement(t *testing.T) {
+	if !packetMeasurementRequested(os.Args) {
+		t.Skip("separately reviewed exact manual packet measurement only")
+	}
+	if os.Getuid() != 0 || os.Geteuid() != 0 || !slices.Equal(os.Environ(), []string{"PATH=/usr/bin:/bin", "LANG=C", "LC_ALL=C"}) {
+		t.Fatal("measurement entry profile")
+	}
+	if cwd, e := os.Getwd(); e != nil || cwd != "/" {
+		t.Fatal("measurement directory")
+	}
+	release, e := syscall.Sysctl("kern.osrelease")
+	if e != nil || release != "15.1-RELEASE-p4" {
+		t.Fatal("measurement kernel")
+	}
+	c, e := localidentity.CaptureCredentials()
+	if e != nil || !installedRootProfile(c) {
+		t.Fatal("measurement root credentials")
+	}
+	// Expected sender comes from independent actual kernel credential capture;
+	// raw ancillary is decoded below using syscall's native cmsg parser.
+	pid := os.Getpid()
+	if pid < 1 || pid > 2147483647 {
+		t.Fatal("measurement process")
+	}
+	identity := bridgeIdentity{pid: uint32(pid), groups: []uint32{0}}
+	cases := []struct {
+		name string
+		run  func(*testing.T, bridgeIdentity)
+	}{{"ABI", measurePacketABI}, {"LIMITS", measurePacketLimits}, {"TRUNCATION", measurePacketTruncation}, {"EMPTY_EOF", measurePacketEmptyEOF}, {"RIGHTS", measurePacketRights}, {"CANCEL", measurePacketCancel}}
+	ok := true
+	for _, c := range cases {
+		if !t.Run(c.name, func(t *testing.T) { c.run(t, identity) }) {
+			ok = false
+		}
+	}
+	if ok {
+		fmt.Print(strings.TrimSuffix(packetMeasurementOutput, "PASS\n"))
+	}
+}
+func measureFDFlags(fd int, command int) (uintptr, error) {
+	v, _, e := syscall.Syscall(syscall.SYS_FCNTL, uintptr(fd), uintptr(command), 0)
+	if e != 0 {
+		return 0, e
+	}
+	return v, nil
+}
+func measurePacketPair(t *testing.T, id bridgeIdentity) (*nativePacketPair, context.CancelFunc) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	t.Cleanup(cancel)
+	p, e := acquireNativePacketPair(ctx)
+
+	var fds []int
+	if p != nil {
+		if e == nil {
+			fds = append(fds, p.originalFD[0], p.originalFD[1])
+		}
+		t.Cleanup(func() {
+			_ = p.close()
+			for _, fd := range fds {
+				if _, e := measureFDFlags(fd, syscall.F_GETFD); e != syscall.EBADF {
+					t.Error("measurement known descriptor close unconfirmed")
+				}
+			}
+			nativePacketRoots.Lock()
+			held := len(nativePacketRoots.held)
+			nativePacketRoots.Unlock()
+			if held != 0 {
+				t.Error("measurement pair uncertainty retained")
+			}
+		})
+	}
+
+	if e != nil || p == nil {
+		t.Fatal("measurement pair acquisition")
+	}
+	for i := range p.endpoints {
+		if _, e = p.wrap(i, id); e != nil {
+			t.Fatal("measurement duplicate acquisition")
+		}
+		raw, e := p.connections[i].SyscallConn()
+		if e != nil {
+			t.Fatal("measurement duplicate handle")
+		}
+		if raw.Control(func(fd uintptr) {
+			if fd <= 2147483647 {
+				fds = append(fds, int(fd))
+			} else {
+				t.Error("measurement descriptor range")
+			}
+		}) != nil {
+			t.Fatal("measurement duplicate observation")
+		}
+	}
+	return p, cancel
+}
+func measureRawIdentity(t *testing.T, control []byte, want bridgeIdentity) {
+	t.Helper()
+	msgs, e := syscall.ParseSocketControlMessage(control)
+	if e != nil || len(msgs) != 1 {
+		t.Fatal("measurement native cmsg count/alignment")
+	}
+	m := msgs[0]
+	if m.Header.Level != syscall.SOL_SOCKET || m.Header.Type != 8 || len(m.Data) != 32 || m.Header.Len != uint32(syscall.CmsgLen(32)) {
+		t.Fatal("measurement native cmsg layout")
+	}
+	// Independent fixed root/one-group oracle, not credentialBody/packetAncillary.
+	wantWords := []uint32{0, want.pid, 0, 0, 0, 0, 1, 0}
+	for i, v := range wantWords {
+		if binary.LittleEndian.Uint32(m.Data[i*4:]) != v {
+			t.Fatal("measurement kernel credentials")
+		}
+	}
+	if len(control) < 16 || !bytes.Equal(control[12:16], []byte{0, 0, 0, 0}) {
+		t.Fatal("measurement header padding")
+	}
+	if tail := control[syscall.CmsgLen(32):]; !bytes.Equal(tail, make([]byte, len(tail))) {
+		t.Fatal("measurement tail padding")
+	}
+}
+func measurePacketABI(t *testing.T, id bridgeIdentity) {
+	p, _ := measurePacketPair(t, id)
+	for _, fd := range p.originalFD {
+		flags, e := measureFDFlags(fd, syscall.F_GETFD)
+		if e != nil || flags&syscall.FD_CLOEXEC == 0 {
+			t.Fatal("measurement original CLOEXEC")
+		}
+		flags, e = measureFDFlags(fd, syscall.F_GETFL)
+		if e != nil || flags&syscall.O_NONBLOCK == 0 {
+			t.Fatal("measurement original nonblocking")
+		}
+		v, e := syscall.GetsockoptInt(fd, 0, 3)
+		if e != nil || v != 1 {
+			t.Fatal("measurement persistent credentials")
+		}
+	}
+	for side := 0; side < 2; side++ {
+		sender := &nativePacketIO{p.connections[side]}
+		receiver := &nativePacketIO{p.connections[1-side]}
+		for packet := 0; packet < 3; packet++ {
+			b := []byte{byte(packet + 1)}
+			if n, e := sender.send(b); e != nil || n != 1 {
+				t.Fatal("measurement record send")
+			}
+			var data [1025]byte
+			var control [512]byte
+			n, on, flags, e := receiver.receive(data[:], control[:])
+			if e != nil || n != 1 || data[0] != b[0] || flags != syscall.MSG_EOR || on < 0 || on > len(control) {
+				t.Fatal("measurement record flags")
+			}
+			measureRawIdentity(t, control[:on], id)
+		}
+	}
+}
+func measurePacketLimits(t *testing.T, id bridgeIdentity) {
+	p, _ := measurePacketPair(t, id)
+	payload := bytes.Repeat([]byte{'x'}, 1024)
+	for j := 0; j < 8; j++ {
+		for side := 0; side < 2; side++ {
+			if p.endpoints[side].send(p.ctx, payload) != nil {
+				t.Fatal("measurement exact send cap")
+			}
+			got, e := p.endpoints[1-side].receive(p.ctx)
+			if e != nil || !bytes.Equal(got, payload) {
+				t.Fatal("measurement exact receive cap")
+			}
+		}
+	}
+	if p.endpoints[0].send(p.ctx, []byte{'x'}) == nil {
+		t.Fatal("measurement ninth packet admitted")
+	}
+}
+func measurePacketTruncation(t *testing.T, id bridgeIdentity) {
+	p, _ := measurePacketPair(t, id)
+	sender := &nativePacketIO{p.connections[0]}
+	receiver := &nativePacketIO{p.connections[1]}
+	if n, e := sender.send(bytes.Repeat([]byte{'x'}, 1026)); e != nil || n != 1026 {
+		t.Fatal("measurement truncation send")
+	}
+	var data [1025]byte
+	var control [512]byte
+	n, on, flags, e := receiver.receive(data[:], control[:])
+	if e != nil || n < 1 || n > len(data) || flags&syscall.MSG_TRUNC == 0 || on < 0 || on > len(control) {
+		t.Fatal("measurement truncation flags")
+	}
+	if n, e := sender.send(bytes.Repeat([]byte{'x'}, 1025)); e != nil || n != 1025 {
+		t.Fatal("measurement one-over send")
+	}
+	if _, e = p.endpoints[1].receive(p.ctx); e == nil {
+		t.Fatal("measurement one-over payload admitted")
+	}
+}
+func measurePacketEmptyEOF(t *testing.T, id bridgeIdentity) {
+	p, _ := measurePacketPair(t, id)
+	sender := &nativePacketIO{p.connections[0]}
+	receiver := &nativePacketIO{p.connections[1]}
+	if n, e := sender.send(nil); e != nil || n != 0 {
+		t.Fatal("measurement empty record send")
+	}
+	var data [1]byte
+	var control [512]byte
+	n, on, flags, e := receiver.receive(data[:], control[:])
+	if e != nil || n != 0 || flags != syscall.MSG_EOR || on <= 0 || on > len(control) {
+		t.Fatal("measurement empty record distinction")
+	}
+	measureRawIdentity(t, control[:on], id)
+	if sender.shutdownWrite() != nil {
+		t.Fatal("measurement write-half shutdown")
+	}
+	n, on, flags, e = receiver.receive(data[:], control[:])
+	if e != nil || n != 0 || on != 0 || flags != 0 {
+		t.Fatal("measurement shutdown EOF distinction")
+	}
+	q, _ := measurePacketPair(t, id)
+	other := &nativePacketIO{q.connections[0]}
+	if _, e = other.send(nil); e != nil {
+		t.Fatal("measurement empty rejection send")
+	}
+	if _, e = q.endpoints[1].receive(q.ctx); e == nil {
+		t.Fatal("measurement empty packet admitted")
+	}
+}
+func measurePacketRights(t *testing.T, id bridgeIdentity) {
+	p, _ := measurePacketPair(t, id)
+	var files []*os.File
+	var fds []int
+	for i := 0; i < 3; i++ {
+		r, w, e := os.Pipe()
+		if e != nil {
+			t.Fatal("measurement rights canary")
+		}
+		files = append(files, r, w)
+		fds = append(fds, int(r.Fd()))
+	}
+	t.Cleanup(func() {
+		for _, f := range files {
+			_ = f.Close()
+		}
+	})
+	marked, closed := 0, 0
+	p.endpoints[1].mark = func(fd int) error {
+		flags, e := measureFDFlags(fd, syscall.F_GETFD)
+		if e != nil || flags&syscall.FD_CLOEXEC == 0 {
+			t.Error("measurement atomic received CLOEXEC")
+		}
+		marked++
+		return packetMarkFD(fd)
+	}
+	p.endpoints[1].closeFD = func(fd int) error {
+		e := syscall.Close(fd)
+		closed++
+		if _, probe := measureFDFlags(fd, syscall.F_GETFD); probe != syscall.EBADF {
+			t.Error("measurement received close unconfirmed")
+		}
+		return e
+	}
+	raw, e := p.connections[0].SyscallConn()
+	if e != nil {
+		t.Fatal("measurement sender handle")
+	}
+	var sendErr error
+	e = raw.Write(func(fd uintptr) bool {
+		if fd > 2147483647 {
+			sendErr = errClient
+			return true
+		}
+		_, sendErr = syscall.SendmsgN(int(fd), []byte{'x'}, syscall.UnixRights(fds...), nil, syscall.MSG_EOR)
+		return sendErr != syscall.EAGAIN && sendErr != syscall.EWOULDBLOCK
+	})
+	if e != nil || sendErr != nil {
+		t.Fatal("measurement rights send")
+	}
+	if _, e = p.endpoints[1].receive(p.ctx); e == nil || marked != 3 || closed != 3 {
+		t.Fatal("measurement rights rejection/accounting")
+	}
+}
+
+type measurementReceiveProbe struct {
+	*nativePacketIO
+	entered chan struct{}
+}
+
+func (p *measurementReceiveProbe) receive(b, o []byte) (int, int, int, error) {
+	close(p.entered)
+	return p.nativePacketIO.receive(b, o)
+}
+func measurePacketCancel(t *testing.T, id bridgeIdentity) {
+	p, cancel := measurePacketPair(t, id)
+	entered := make(chan struct{})
+	p.endpoints[1].io = &measurementReceiveProbe{&nativePacketIO{p.connections[1]}, entered}
+	done := make(chan error, 1)
+	go func() { _, e := p.endpoints[1].receive(p.ctx); done <- e }()
+	<-entered
+	cancel()
+	// Actual receive method entry/return and close/watch joins, not proof of a
+	// particular sleeping kernel instruction or all process FD leak freedom.
+	if e := <-done; e == nil {
+		t.Fatal("measurement cancellation returned data")
+	}
+	if p.endpoints[1].close() == nil {
+		t.Fatal("measurement canceled endpoint revived")
+	}
+}

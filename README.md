@@ -451,3 +451,5 @@ The [root process/fd-handoff batch](docs/testing/M2-catalog-root-processes.md) a
 [Packet-backed root/Owner dialogue](docs/testing/M2-catalog-packet-dialogues.md) composes independent phase/transport and worker cleanup with distinct observer admission; installed callers and full native/controller/fixture gates remain open.
 
 [Two-peer root controller composition](docs/testing/M2-catalog-controller.md) combines source/seal/process/packet/observer components, four opening reservations and local terminal joins. Its constructor is host/synthetic only; installed/native PostgreSQL and same-VM qualification remain open.
+
+[Native packet primitive candidate](docs/testing/M2-native-packet-measurement-candidate.md) binds an unexecuted test binary and explicit six-case review plan; `measure-packet` is a later bounded same-lease experiment, with installed/native catalog gates still open.

@@ -36,3 +36,5 @@ remain open; no new installed executable or native result is supplied.
 [Core #257 packet-backed Owner/root integration](../testing/M2-catalog-packet-dialogues.md) covers independent local protocol/worker cleanup and observer admission comparisons. Host children and synthetic packet/guard/observer seams do not qualify installed entry, native credential/FD/parent/OS absence, full controller/server/target or same-VM custody.
 
 [Core #259 two-peer controller](../testing/M2-catalog-controller.md) adds private host/synthetic orchestration and local candidate suppression through source/server/helper/observer/packet/namespace joins. Native installed/tool/PG/socket/dial/OS/descendant and same-VM host predicates remain unqualified.
+
+[Core #261 primitive review candidate](../testing/M2-native-packet-measurement-candidate.md) binds an unexecuted test binary plus six-case plan/host refusal boundary. Actual packet observations, installed source/child/parent/FD3/groups/PG/target/SSH and complete native catalog admission remain open.

@@ -576,3 +576,7 @@ FD/VM or full LC/FC/PO/BK/RS/C/M/runtime claim.
 ### Root controller local integration subset
 
 [Core #259](../../testing/M2-catalog-controller.md) composes both peers, source/target/process/packet/observer joins and four conservative opening reservations with real host children and synthetic native/target/OS seams. FC05–14/LC05–12 subsets retain all full native, actual dial, same-VM and release requirements.
+
+### Native packet primitive measurement admission
+
+[Core #261 candidate/plan](../../testing/M2-native-packet-measurement-candidate.md) binds an opt-in exact test artifact and limited root/single-process ABI/bounds/empty/rights/cancel experiment under LC admission stage 2. Cross/build/host refusal checks are not native results; full child/parent/FD3/group/entry/PG/fixture gates remain open.
