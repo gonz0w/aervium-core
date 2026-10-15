@@ -139,7 +139,7 @@ func (r *controllerRouteTest) bind(ctx context.Context, p *os.Process) (*packetE
 						mode = "stderr"
 					}
 					o, e := startPacketOwner(w, func(work context.Context) (*client, error) {
-						cl, e := startFramedClient(work, factoryTest(r.t, mode, "aervium_"+r.peer))
+						cl, e := controllerFramedClientTest(work, factoryTest(r.t, mode, "aervium_"+r.peer))
 						r.child = cl
 						return cl, e
 					})
@@ -490,7 +490,7 @@ func TestControllerPendingAcquisitionRetainsCustody(t *testing.T) {
 	p, cancel := newControllerTest(t, f)
 	done := make(chan error, 1)
 	go func() { _, e := p.run(); done <- e }()
-	<-entered
+	awaitControllerCallbackTest(t, p, entered, release, done)
 	cancel()
 	runtime.GC()
 	select {
@@ -518,7 +518,7 @@ func TestControllerPendingTargetCloseAndCopiedFinish(t *testing.T) {
 	p, cancel := newControllerTest(t, f)
 	done := make(chan error, 1)
 	go func() { _, e := p.run(); done <- e }()
-	<-entered
+	awaitControllerCallbackTest(t, p, entered, release, done)
 	cancel()
 	runtime.GC()
 	copy := *p
@@ -569,7 +569,7 @@ func TestControllerNoNextPeerBeforeHelperWait(t *testing.T) {
 	defer cancel()
 	done := make(chan error, 1)
 	go func() { _, e := p.run(); done <- e }()
-	<-entered
+	awaitControllerCallbackTest(t, p, entered, release, done)
 	p.state.mu.Lock()
 	openings, next := p.state.openings, p.state.next
 	p.state.mu.Unlock()
@@ -601,7 +601,7 @@ func TestControllerPendingServerStopRetainsWaitAndNamespace(t *testing.T) {
 	p, cancel := newControllerTest(t, f)
 	done := make(chan error, 1)
 	go func() { _, e := p.run(); done <- e }()
-	<-entered
+	awaitControllerCallbackTest(t, p, entered, release, done)
 	cancel()
 	runtime.GC()
 	if f.closeCalls != 0 {
@@ -649,7 +649,7 @@ func TestControllerPendingHelperFactoryRetainsOwnedProcess(t *testing.T) {
 	p, cancel := newControllerTest(t, f)
 	done := make(chan error, 1)
 	go func() { _, e := p.run(); done <- e }()
-	<-entered
+	awaitControllerCallbackTest(t, p, entered, release, done)
 	cancel()
 	runtime.GC()
 	select {
