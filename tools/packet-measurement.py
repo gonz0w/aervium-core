@@ -216,7 +216,11 @@ def execute(guest, artifact, pin):
     status, out, err = guest.command('sha256 -q ' + GUEST)
     if status != 0 or err or out != (pin['artifact']['sha256'] + '\n').encode():
         raise ValueError('packet staged binary mismatch')
-    command = ('exec /usr/bin/env -i -C / PATH=/usr/bin:/bin LANG=C LC_ALL=C ' + GUEST + ' ' + ' '.join(ARGS))
+    # SSH root login can carry supplementary login groups. Select the exact
+    # existing measurement profile before exec; never relax the kernel guard.
+    # chroot / retains this filesystem root, not a claimed confinement boundary.
+    command = ('exec /usr/sbin/chroot -u 0 -g 0 -G 0 / '
+               '/usr/bin/env -i -C / PATH=/usr/bin:/bin LANG=C LC_ALL=C ' + GUEST + ' ' + ' '.join(ARGS))
     status, out, err = guest.command(command, seconds=30)
     if status != 0 or err or out != OUTPUT:
         raise ValueError('packet measurement output refused')

@@ -1,0 +1,181 @@
+{
+  "schema": "aervium-native-packet-observation-v1",
+  "date": "2026-10-15",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/270",
+  "source_review_PR": "https://github.com/gonz0w/aervium-core/pull/269",
+  "source_execution_head": "0542d5964e53f1b5647b325a98d47f96be65fc12",
+  "canonical_merge": "9aa45c4c7ee195061e4dfa286010227d6a657a7d",
+  "implementation_source": "649d17451c5bd38e2598537cddf84fd734640b26",
+  "canonical_tree_matches_reviewed_head": true,
+  "canonical_signature": "GitHub verified=true reason=valid; local GPG public key absent",
+  "reviewed_source_local_SSH_signature_and_DCO": "PASS",
+  "artifact": {
+    "name": "catalog-native-packet-measurement-freebsd-amd64.test",
+    "bytes": 7915026,
+    "sha256": "22bcd131975bd7dc7bbc5e83de8356d596ffdf0a07d58b5004c37585360b0fbc"
+  },
+  "pin_sha256": "a72fc0af05f4d6dcde6a388e0312e8298234e64fe4b488f72db57a0766474385",
+  "private_receipt_sha256": "6cf316e8871e893be95a5ea3cef53e858cbbc8ca45841a36a0bff04bd52711f9",
+  "scope": "one exact single-process p5 packet experiment after fresh same-lease preparation; no installed helper/catalog qualification",
+  "overall_passed": false,
+  "native_binary_launched": true,
+  "native_exit": 1,
+  "native_stdout": "--- FAIL: TestNativePacketMeasurement (0.01s)\n    packet_measurement_freebsd_amd64_test.go:44: measurement root credentials\nFAIL\n",
+  "native_stdout_sha256": "dc4e00013013a9296950152922151974f0da3888b5d365cf4ec4c86ea189d876",
+  "native_stderr_bytes": 0,
+  "primitive_cases": {
+    "ABI": "NOT_RUN",
+    "LIMITS": "NOT_RUN",
+    "TRUNCATION": "NOT_RUN",
+    "EMPTY_EOF": "NOT_RUN",
+    "RIGHTS": "NOT_RUN",
+    "CANCEL": "NOT_RUN"
+  },
+  "packet_measurement": null,
+  "installed_tool_admission": null,
+  "native_catalog": false,
+  "database_started": false,
+  "AWS_calls": false,
+  "dedicated_AMD64_performance": false,
+  "preparation_stage_observations": {
+    "qualification": "preparation stages completed in this terminated composed attempt; no live or reusable lease",
+    "guest_authentication_rotated": true,
+    "platform": [
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "FreeBSD:15:amd64"
+    ],
+    "initial_audit": {
+      "exit": 1,
+      "report_sha256": "8bf43459446f3e582fe2b53a3cbd035c3ed490b5d5071e45d97033fda2140b70",
+      "vuxml_sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+      "fetched_at": "2026-10-15T21:53:37Z",
+      "clean": false,
+      "artifact": {
+        "bytes": 10159543,
+        "sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+        "compressed_bytes": 2078802,
+        "compressed_sha256": "50227e5151cb1cca260c3d59330badc26315e151a3744dbc31a25648db199be3"
+      },
+      "findings": 3,
+      "affected_packages": 2,
+      "package_names": [
+        "python312-3.12.14",
+        "expat-2.8.4"
+      ],
+      "reported_CVEs": [
+        "CVE-2025-15366",
+        "CVE-2025-15367",
+        "CVE-2026-93990"
+      ]
+    },
+    "removed_unused_package_count": 18,
+    "removal_plan_sha256": "3d69bf74bcdfca88e3873810748959d997eb6c31e3b4743c486f131ead334a43",
+    "before_inventory_sha256": "2020b70ea4848933db06efcbdc30c86e5820806aa20bb07732b7ff2be12625c4",
+    "final_inventory_sha256": "651a41c1674e3c276708c66dd6bcca1e33a8a5470697b81501d804f0dadc73f2",
+    "final_package_count": 504,
+    "final_audit": {
+      "exit": 0,
+      "report_sha256": "6d6594fdbf9ec2fd7630d1f9403600b24ee7a9f7dd6e40512e2553422ae1e6a5",
+      "vuxml_sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+      "fetched_at": "2026-10-15T22:13:55Z",
+      "clean": true,
+      "artifact": {
+        "bytes": 10159543,
+        "sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+        "compressed_bytes": 2078802,
+        "compressed_sha256": "50227e5151cb1cca260c3d59330badc26315e151a3744dbc31a25648db199be3"
+      }
+    },
+    "runtime_archives": {
+      "postgresql18-client": {
+        "bytes": 3073297,
+        "sha256": "d17638d3cc605085c6f71d559f7afda4179c98c6fc686adc5b15e224224ca9ac"
+      },
+      "postgresql18-server": {
+        "bytes": 4700678,
+        "sha256": "664b48bc590e3450033c25955dd54ea9d2f7a0627d36e92bd319c6627c8dfa9e"
+      },
+      "icu": {
+        "bytes": 13629466,
+        "sha256": "1d2e5c46df697a1fbf1f7046baf11d3d88360e8a7dd106f6b1005bce12da69c6"
+      },
+      "libedit": {
+        "bytes": 158755,
+        "sha256": "41d73e88bf0e3ebc0ba6c7c44a3072864cf940e098401334ed88a78224351d2c"
+      }
+    },
+    "package_and_dependency_integrity": "completed by the admitted controller before entry",
+    "linked_libraries_sha256": "102cfc168472131e2122a66b30d32a6333b00c32c353b825d60e80f36ea423ae",
+    "QEMU": {
+      "executable_sha256": "25afcb2986e4a0f2c567de17273f55de3c99792b78a07c99e923bb62024c088f",
+      "version_stdout_sha256": "92870dbe490cd75464d5d6e0a53d0a65b3e57e0de79f32cc000dfe7a5f1694c0",
+      "argv_sha256": "c5549a2ca237404f8aff14082e2f1032b7fcb87fab2f248828adb926368b2910",
+      "profile": "TCG, 4 vCPUs, 4096 MiB, fresh snapshot of readonly baseline, loopback SSH, no shares/VNC"
+    },
+    "baseline_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788"
+  },
+  "cleanup_and_custody": {
+    "joined": true,
+    "owned_handle_waits_joined": true,
+    "command_IO_joined": true,
+    "baseline_unchanged": true,
+    "source_binding_unchanged": true,
+    "not_aborted": true,
+    "temporary_authentication_material_absent": true,
+    "reviewed_head_retained": true,
+    "tracked_worktree_clean": true,
+    "canonical_tree_matches": true,
+    "host_runtime_and_signer_authority_unchanged": true,
+    "fixed_pin_actual_archive_and_binary_match": true,
+    "QEMU_executable_unchanged": true,
+    "owned_loopback_SSH_listener_absent": true
+  },
+  "command_IO_records": 66,
+  "owned_child_waits_joined": true,
+  "owned_child_wait_count": 67,
+  "nonzero_command_status_counts": {
+    "1": 2,
+    "255": 10
+  },
+  "remaining": [
+    "Review explicit root launcher replacement and exact source/build/pin before a fresh experiment; all six packet cases remain absent",
+    "No installed entry/root credential/FD3/cross-process/PG/SQL/controller/two-install/schema/runtime/operator/release qualification",
+    "AWS comparison and dedicated AMD64 performance remain deferred"
+  ],
+  "correction_issue": "https://github.com/gonz0w/aervium-core/issues/271",
+  "native_entry_guards": {
+    "root_UID_eUID": "PASS",
+    "exact_environment": "PASS",
+    "directory": "PASS",
+    "exact_kernel": "PASS",
+    "complete_root_credentials": "FAIL: capture or strict profile; no raw fields emitted"
+  },
+  "source_review": {
+    "qualification": "source-derived inherited-group failure condition and explicit launcher semantics; failed process credential fields/capture condition were not emitted and remain unknown; no corrected native result",
+    "snapshot": "893c7c99b60dd500a1ad30de667713e2400de15a",
+    "files": {
+      "usr.sbin/chroot/chroot.c": {
+        "url": "https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/usr.sbin/chroot/chroot.c",
+        "sha256": "130c6fb2883c2d537a1e3102bf4927da4f879a3aac93345c6540a17111fe48a4"
+      },
+      "etc/group": {
+        "url": "https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/etc/group",
+        "sha256": "a76791033e18dcb526c30a6417bdb31ef774649f84e7f4ca0e745549cb15729c"
+      },
+      "sys/kern/kern_prot.c": {
+        "url": "https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/kern_prot.c",
+        "sha256": "e7003e0b897b8e0e3f241b65d492dbdbffb25df698e8129fee078d553a88a7f7"
+      },
+      "sys/kern/uipc_usrreq.c": {
+        "url": "https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/uipc_usrreq.c",
+        "sha256": "3fa665df34efc9c7ae25fd84134c577348eb70e02841aa223b9ae57e4b7f9fbd"
+      },
+      "sys/kern/kern_exec.c": {
+        "url": "https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/kern_exec.c",
+        "sha256": "30093418ce123155efd7b4e78dab611241f5b3b679b014067ae57973a0a8bec3"
+      }
+    }
+  }
+}

@@ -633,3 +633,5 @@ The [root process/fd-handoff batch](../testing/M2-catalog-root-processes.md), [C
 - [Core #265 — p5 packet candidate replacement review](https://github.com/gonz0w/aervium-core/issues/265): [Git evidence](../testing/M2-native-packet-p5-candidate.md); exact replacement review precedes native execution, broader gates remain open.
 
 - [Core #267 — actual packet entry refusal](https://github.com/gonz0w/aervium-core/issues/267) and [Core #268 — corrected exact environment candidate](https://github.com/gonz0w/aervium-core/issues/268): [Git evidence](../testing/M2-native-packet-entry-admission.md); all six cases remain unexecuted and the replacement requires review before a fresh run.
+
+- [Core #270 — actual root credential refusal](https://github.com/gonz0w/aervium-core/issues/270) and [Core #271 — explicit root launcher candidate](https://github.com/gonz0w/aervium-core/issues/271): [Git evidence](../testing/M2-native-packet-root-admission.md); all six primitive cases remain unrun, strict root/environment profile and full native/catalog gates remain required.

@@ -462,3 +462,8 @@ The [packet entry refusal and corrected candidate review](docs/testing/M2-native
 retains the actual failed entry after clean same-lease preparation and verified
 teardown. The exact three-variable guard now accepts any enumeration order;
 review of the replacement binary precedes a fresh run. No primitive pass is claimed.
+
+The [root credential refusal and explicit launcher review](docs/testing/M2-native-packet-root-admission.md)
+records the next actual failed entry after clean preparation and verified teardown.
+Earlier entry guards passed, but all six primitive cases remain unrun; the fixed
+root UID/GID/group launcher requires a new exact source/build/pin review.
