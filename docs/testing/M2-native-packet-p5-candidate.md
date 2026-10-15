@@ -135,3 +135,11 @@ vet, Staticcheck, security/vulnerability checks and all three library cross-buil
 Core focused fixture, controller delayed-write and production early-reply tests
 and FreeBSD vet also pass. These checks do not erase either failed required run;
 final required CI is recorded against its exact review head in the PR.
+
+## Subsequent scoped execution
+
+The [entry observation and correction review](M2-native-packet-entry-admission.md)
+records the later authorized use of this exact candidate: clean same-lease
+preparation, entry refusal before all six cases, and complete independent cleanup.
+The historical build/CI results above are unchanged; no primitive pass follows from
+them. A changed candidate requires separate exact review before another execution.

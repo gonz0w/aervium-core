@@ -40,3 +40,9 @@ remain open; no new installed executable or native result is supplied.
 [Core #261 primitive review candidate](../testing/M2-native-packet-measurement-candidate.md) binds an unexecuted test binary plus six-case plan/host refusal boundary. Actual packet observations, installed source/child/parent/FD3/groups/PG/target/SSH and complete native catalog admission remain open.
 
 [Core #265 p5 replacement](../testing/M2-native-packet-p5-candidate.md) updates the unexecuted exact kernel/build candidate for review. It supplies no native packet, installed catalog or release result.
+
+[Core #267/#268 entry evidence and correction](../testing/M2-native-packet-entry-admission.md)
+records successful preparation-stage observations inside an overall failed native
+attempt: entry refused before all six packet cases, with independent full cleanup.
+The corrected order-invariant exact environment matcher and new binary require
+review before a fresh run; installed/native catalog and release claims remain absent.
