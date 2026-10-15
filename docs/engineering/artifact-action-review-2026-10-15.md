@@ -48,3 +48,37 @@ owner-authored PR, replacing
 [its bot candidate](https://github.com/gonz0w/aervium-conformance/pull/136).
 Historical evidence keeps the versions it actually used. Roll back through a
 reviewed PR restoring the prior action pin; no state migration is involved.
+
+## Core CI controller-fixture repair
+
+The first owner-authored replacement at
+`27b03f0912138e33e1b84b9fd88b85823974f6ef` failed ordinary Go tests in
+[run 38743014216](https://github.com/gonz0w/aervium-core/actions/runs/38743014216).
+The artifact uploader had not executed. Controller success/fault fixtures could
+fail during their first peer, and the server-stop test then waited for a callback
+that the failed controller never invoked, causing the ten-minute package timeout.
+Repeated focused runs reproduced the earlier failure. Temporary stack diagnostics
+located rejection in the framed client's Arrival observer while a real command
+write had not yet committed; those diagnostics are not part of this change.
+
+The admitted [Arrival contract](../../internal/catalogworker/arrival.go) deliberately
+rejects responses observed before a successful write commit, even when a fast
+real child already read the command. Production code and that fail-closed rule
+are unchanged. The controller fixtures now explicitly schedule stdout observation
+after commit using a test-only Arrival wrapper and context-bounded gate. Real
+child bytes, subprocesses, framing, writes and cleanup remain in use; this timing
+seam cannot qualify native write/reply causality. Lifecycle callback waits also
+fail on controller completion/cancellation and release possible late callbacks
+before synchronous cleanup, instead of waiting indefinitely for unreachable entry.
+
+A deterministic regression holds an actual command-write return until the child
+has replied: successful commit permits the held observation; a failed write
+cannot authorize it. The existing production `TestFramedReplyBeforeWriteCommit`
+remains required and unchanged. Focused repetition/race results and final full CI
+are recorded in the PR, preserving the failed first run.
+
+The earlier native packet measurement pin retains its exact historical source
+and unexecuted artifact; it is not silently requalified by these test changes.
+The changed test inventory requires a freshly reproduced, reviewed pin before a
+later experiment from this new tree. No guest experiment or native result is
+claimed by this CI repair.
