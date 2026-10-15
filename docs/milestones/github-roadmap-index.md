@@ -627,3 +627,5 @@ The [root process/fd-handoff batch](../testing/M2-catalog-root-processes.md), [C
 - [Core #257 — packet-backed root/Owner handshake](https://github.com/gonz0w/aervium-core/issues/257): bounded protocol/worker integration; [Git evidence](../testing/M2-catalog-packet-dialogues.md), native/controller/full fixture acceptance remains separate.
 
 - [Core #259 — two-peer root controller and terminal joins](https://github.com/gonz0w/aervium-core/issues/259): [component evidence](../testing/M2-catalog-controller.md); host/synthetic orchestration, no installed/native/host-VM acceptance closure.
+
+- [Core #261 — exact native packet measurement candidate/plan](https://github.com/gonz0w/aervium-core/issues/261): [Git evidence](../testing/M2-native-packet-measurement-candidate.md); source/build review precedes any new guest execution, actual result remains separate.
