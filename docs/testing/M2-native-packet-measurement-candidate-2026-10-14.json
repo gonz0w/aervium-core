@@ -1,0 +1,133 @@
+{
+  "date": "2026-10-14",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/261",
+  "merged_base": "e3e60f897a303c5d3ab12e95e4dce8f8cb71502b",
+  "implementation_source_commit": "e2f9be07c69ee5feb209956244390d040e1b49d7",
+  "source_inventory": {
+    "internal/catalogprocess/packet_measurement_gate_test.go": "18dc3e41fc0c8d3110805d8f3104a74a77de246ad1204831faa5cfcb15d7eae0",
+    "internal/catalogprocess/packet_measurement_freebsd_amd64_test.go": "ea5b366214deef82657f56e66b4377e62382dceaf19717cf9df742393c527625",
+    "tools/catalog-builder.py": "b68a50dbaed62d87fb64531d980af9b5c29304610888a8832abe43a9966ce989",
+    "tools/packet-measurement.py": "6cfeb145b9dbc7a9b9bd822fc20dc7863e28d30494923ac5d1ec887047817a0f",
+    "tools/tests/test_packet_measurement.py": "7baafb3f0c882295c9b00dd8b95e8248cc0e0e663dbfe7bca11d0bd9680d1b3d"
+  },
+  "complete_candidate_pin_sha256": "0e36bbddd28880667b4723dd440d1bb12674e86a72e8f42a05a6f40e0634d0e3",
+  "complete_candidate_source_count": 79,
+  "artifact": {
+    "name": "catalog-native-packet-measurement-freebsd-amd64.test",
+    "bytes": 7876011,
+    "sha256": "8afb5a1176fcbb44855559f34540ae9ab4c8769c54488a7402bd0211c31b0788"
+  },
+  "toolchain": {
+    "version": "go1.27.2",
+    "host": "darwin/arm64",
+    "archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+    "verified_files": 15657,
+    "tree_sha256": "28e6d1c79359b737cfc7b735449342adf68e29db889bc8ce46ea9d24961992c9",
+    "go_sha256": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1"
+  },
+  "two_final_fresh_cache_builds_identical": true,
+  "earlier_two_builds": "PASS reproducible same binary from earlier signed host-stage source; superseded source inventory after failure-evidence safeguard; never executed",
+  "native_executed": false,
+  "native_result": null,
+  "native_installed_tool_authority": null,
+  "candidate_review_scope": "exact single-process root six-case primitive experiment only; maintainer review/merge precedes invocation",
+  "known_native_limits": [
+    "ordinary peer/saved IDs/taint/groups 15-16",
+    "fork/parent/death/reap/cross-process credentials",
+    "FD3/inherited/concurrent exec/global descriptor inventory",
+    "PG/database/observer SQL/OS absence/controller/target",
+    "collection SSH and full same-VM catalog/two-install/release acceptance"
+  ],
+  "host_measurement_refusal_tests": 10,
+  "portable_manual_dispatch_tests": 1,
+  "prior_tracked_paths_unchanged": 493,
+  "prior_tracked_paths_changed": [
+    "README.md",
+    "docs/compatibility/M2-installed-catalog-bindings.md",
+    "docs/engineering/native-builder-upkeep-v1.md",
+    "docs/milestones/M2-bootstrap-control-plane/TDD.md",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-test-design-v1.md",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md",
+    "docs/milestones/github-roadmap-index.md",
+    "tools/catalog-builder.py"
+  ],
+  "prior_product_go_workers_queries_modules_historical_testing_receipts": "ALL UNCHANGED",
+  "checks": {
+    "host-final-candidate.log": {
+      "status": "PASS",
+      "log_sha256": "4578817f81fd6e2904cbd1a839c1847ad56169edaa74a218539e5ccd768ce051"
+    },
+    "existing-builder-final.log": {
+      "status": "PASS",
+      "log_sha256": "d2b0136b6394b40e0e2407ded23a940d609f0590c5b06a078a7bebc41e01dcf3"
+    },
+    "gate-race-final.log": {
+      "status": "PASS",
+      "log_sha256": "769457453b8d2a129df0ebe2f54a85389883848248a8c0f40a9c2fbdd44ad712"
+    },
+    "static-final-candidate.log": {
+      "status": "PASS",
+      "log_sha256": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549"
+    },
+    "build-3.log": {
+      "status": "PASS",
+      "log_sha256": "887469c323b3e6dc79c3dd0f80b72d4c7d157bb4777f89ccbf007be432225635"
+    },
+    "build-4.log": {
+      "status": "PASS",
+      "log_sha256": "887469c323b3e6dc79c3dd0f80b72d4c7d157bb4777f89ccbf007be432225635"
+    },
+    "foundation-final.log": {
+      "status": "PASS",
+      "tests": 109,
+      "scope": "make check lint test secrets",
+      "log_sha256": "66a8a1a7df57153e0e7b29fa24ff9879881eb6abe5cb077bc9fa6799bfe3b84b"
+    },
+    "other_bsd_package_builds": {
+      "status": "PASS",
+      "targets": [
+        "freebsd/arm64",
+        "openbsd/amd64"
+      ],
+      "scope": "portable package builds; experiment test-only/native-selected file excluded on these targets",
+      "native_executed": false
+    }
+  },
+  "failed_or_limited": [
+    {
+      "lane": "host-initial.log",
+      "result": "FAIL: standalone fake args omitted packages path; corrected fixture, no native entry",
+      "log_sha256": "f0b9a0fa327717e86bf52edaaf1dd0d5cdd9ffff3721951e9277be585ef30f41"
+    },
+    {
+      "lane": "static-initial.log",
+      "result": "FAIL U1000 summary lived outside native test; moved into native test scope",
+      "log_sha256": "9dc1ebbe728910743bac64791c367286e18b2564ae03bd68f992ed2c35b230dc"
+    },
+    {
+      "lane": "static-corrected.log",
+      "result": "FAIL G101 public selector named Token; test-only dispatch/public-selector naming, no credential or scanner suppression",
+      "log_sha256": "32ce898357718d6b85102d5596494edd5314d7ea88f3230112b5c58eff985e78"
+    },
+    {
+      "lane": "prototype Go-list",
+      "result": "default module-cache write denied by sandbox; actual offline builder uses explicit GOMODCACHE and fresh GOCACHE; no native authority claimed"
+    },
+    {
+      "lane": "signed safeguard review",
+      "result": "removed/unreadable input could interrupt failure receipt after teardown; new bound-source helper returns false and preserves failed evidence, regression PASS; no native attempt"
+    },
+    {
+      "lane": "temporary evidence assembly",
+      "result": "source safeguard commit hook initially rejected missing local dated-receipt link; explicit unbound assembly file allowed completion, final receipt replaces it; no native result"
+    },
+    {
+      "lane": "source snapshot",
+      "result": "initial-source snapshot postdates some fixture corrections; logs retained without claiming exact original failed source binding; final two builds/source inventories exact"
+    }
+  ],
+  "broader_gates": "OPEN",
+  "aws": "DEFERRED",
+  "dedicated_amd64_performance": "DEFERRED",
+  "required_ci": "pending final PR candidate"
+}

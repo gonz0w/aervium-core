@@ -1,0 +1,130 @@
+# M2 native packet primitive measurement plan — v1
+
+Status: proposed exact candidate/experiment review under Core #261, parent #110.
+Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
+Authority: admitted [LC implementation/native admission stages](catalog-installed-fixture-custody-v1.md),
+[packet source profile](catalog-native-packet-profile-v1.md), FC02/03/05/07/11/13/14
+subsets and [BU upkeep](../../engineering/native-builder-upkeep-v1.md).
+Maintainer merge of this **exact source/build/binary/plan PR** admits only the
+bounded measurement below, after current builder/audit checks. No experiment
+runs while preparing this PR. A pin/template/signature alone cannot infer human
+review or authorize broader installed/native catalog work.
+
+## Candidate and independent authorities
+
+The fixed [candidate pin](native-packet-measurement-candidate-v1.json) binds the
+signed implementation source, complete selected local Go/test/embed input set,
+all host stage/plan sources, compiler archive/tree, generated test main, build flags,
+exact binary length/hash and exact invocation/output. The source commit precedes
+the pin/evidence documentation overlay; no binary embeds its own or a sibling's
+hash. The whole source commit and final review head retain SSH signatures/DCO.
+The host validates clean signed HEAD, source ancestry, actual Git archive bytes,
+current source hashes and the fixed Git-owned pin before VM boot. There is no
+caller expected-hash/plan/command override. All compiled local imports are the
+product module/standard library; no external runtime module or CGO.
+
+Build the test artifact offline using an already cached, SHA-256-authenticated
+Go 1.27.2 Darwin/arm64 archive. Compare every installed Go archive file (including assembler headers) and
+its exact inventory to that archive before/after build; record a compact full-tree
+digest plus compiler identity. Use a fresh cache, fixed FreeBSD/amd64 target,
+CGO disabled, trimpath/buildvcs false and empty linker build ID. The candidate
+builder performs **no VM/guest execution**. Building again must reproduce the
+binary before execution admission; failed or different builds remain evidence.
+
+## Exact entry and scope
+
+Execute only `TestNativePacketMeasurement` from the pinned FreeBSD/amd64 test
+binary, with exact arguments `-test.run=^TestNativePacketMeasurement$`,
+`-test.timeout=20s`, `--`, `aervium-native-packet-measurement-v1`. Normal native
+`go test` skips the experiment; broad/altered/extra argv cannot opt in. The literal
+base-env prefix supplies only PATH=/usr/bin:/bin, LANG=C, LC_ALL=C and Dir `/`
+before Go startup. Test entry requires real/effective root, complete untainted
+kernel root credentials and exact 15.1-RELEASE-p4. A different patch/profile fails;
+change scope/candidate through a reviewed PR rather than weakening the check.
+
+One test process only. Anonymous AF_UNIX sockets, Go-created poll descriptors and
+three pipe canaries; no child/exec inside the harness, database connection, catalog
+helper, network listener, account/group mutation, installed service or product key.
+Original per-pair <=5-second contexts bound acquisition, I/O, cancellation and
+local cleanup; independent test-process 20-second and host command 30-second bounds
+are failure backstops. Trials are independent primitive experiments, not renewed
+worker/fixture budgets or extra database attempts. Maximum two simultaneous pairs;
+1025 payload/512 ancillary scratch, eight 1024-byte records each direction,
+1026-byte truncation probe and exactly three SCM_RIGHTS canaries. No flood loop.
+
+| Case | Observable passing primitive; mismatch is failure |
+| --- | --- |
+| ABI | Both actual original sockets are CLOEXEC/nonblocking with persistent credentials read back. Three actual records each direction, EOR and independent native cmsg layout/padding/root-PID/one-group oracle. Production native I/O must preserve/normalize only its reviewed requested CLOEXEC flag. |
+| LIMITS | Eight actual 1024-byte records each direction pass; ninth send is terminal. This measures selected packet/count/8192-byte inequality, not every canonical-message or allocation/resource gate. |
+| TRUNCATION | A 1026-byte record sets TRUNC in the 1025-byte receive probe; 1025-byte endpoint payload rejects. Preserve unexpected lengths/flags as profile failure. |
+| EMPTY_EOF | Actual zero-length record has EOR plus credentials and differs from write-half shutdown's zero payload/control/normalized flags. Endpoint rejects an actual empty record. A kernel mismatch invalidates this source-derived hypothesis; do not silently add a compatibility fallback. |
+| RIGHTS | Three actual received pipe descriptors are kernel-CLOEXEC **before** the explicit marker, then marked/closed once and immediately observed EBADF; payload always rejects. This is not truncation/flood/concurrent-exec leak qualification. |
+| CANCEL | Actual native receive method enters, original context cancels, actual receive returns, and close/watch/known descriptor obligations join. A barrier does not prove a particular sleeping kernel instruction. |
+
+Actual expected sender identity comes from current kernel capture, independently
+of ancillary byte decoding. The raw cmsg oracle uses syscall's native parser and
+fixed root one-group words rather than the production ancillary decoder. No payload
+assertion supplies authority. Known originals/duplicates and received canaries
+have immediate EBADF closure probes; descriptor reuse or uncertain close fails.
+This does not claim global FD-inventory/history, arbitrary hidden descendants or
+concurrent-exec leak freedom. Uncertainty remains rooted for outer teardown.
+
+## Same-lease host stage and terminal predicate
+
+New explicit `catalog-builder.py measure-packet` reuses the concrete BU custody
+from before QEMU acquisition through teardown. Standalone `prepare` still performs
+no experiment and always tears down. Inputs are the existing reviewed readonly
+baseline/archive set and private allowed-signers authority, plus the artifact
+whose expected bytes come only from the committed pin. No download/build/install
+or new guest Go/Python interpreter is added at execution.
+
+On one fresh owned QEMU TCG snapshot, perform the full existing package/removal/
+authenticated patch/reboot/runtime/library/current-audit preparation first. A
+stopped prior preparation receipt cannot transfer its VM lease. Only then upload
+the exact binary into the root-only existing preparation namespace with noclobber,
+no symlink/overwrite/retry, chmod 0555 and hash readback. Execute the fixed literal
+entry once. Require its exact six-case canonical summary plus testing `PASS` and
+zero exit/empty stderr; PASS-only/skipped/extra/partial/error output fails.
+
+The host source/binary/pin/HEAD must remain unchanged through final checks. Retain
+actual QEMU/SSH handles, command stdin/stdout/stderr/Wait and original BU deadline.
+Only after actual VM/transport/key/reader/writer/timer joins, unchanged immutable
+baseline and all source checks may overall `passed` become true. An inner
+`local_measurement_pass` in failed **private** evidence does not publish success.
+Timeout, nonzero exit, unsupported kernel, audit finding, unknown rights/FD/EOF or
+changed input retains failure/private recovery files and suppresses publication.
+No forced close/death/elapsed time substitutes for callbacks; no partial resume.
+The existing package/advisory disposition under #76 remains independently open.
+
+## Not admitted by these observations
+
+No ordinary non-root/saved-ID/taint/group-15/16 behavior, cross-process credentials,
+same-UID fork, live launching parent/reap/death route, inherited FD3/CLOEXEC-before-
+worker/concurrent exec, installed controller/Owner/observer source/entry, target/
+PostgreSQL/SQL/observer OS absence, SSH collection forced command or full host
+qualification is supplied. The preparation SSH policy is not relabeled collection
+SSH admission. No catalog fixture or two-install role/OID result. Actual source,
+package/kernel/profile provenance remains required for each later measurement and
+collection candidate. Complete LC/FC/PO/BK/RS/C/M/resource/schema/runtime/operator/
+public/browser/performance/release gates stay open. AWS comparison and dedicated
+AMD64 performance remain deferred; TCG supplies no physical performance evidence.
+
+## Review and later manual commands
+
+The candidate builder needs a fresh private output and the existing verified Go
+archive. After the PR's candidate and plan are reviewed/merged, use the pinned
+artifact with the existing isolated Python/runtime and fresh private attempt:
+
+```sh
+.tools/venv/bin/python3 -I tools/catalog-builder.py measure-packet \
+  --measurement-artifact /path/to/pinned/catalog-native-packet-measurement-freebsd-amd64.test \
+  --images /path/to/reviewed/local-bsd/freebsd \
+  --packages /path/to/admitted/runtime-archives \
+  --allowed-signers /path/to/owner/allowed-signers \
+  --private-output /path/to/new/private-attempt
+```
+
+This is an explicit bounded experiment, not a new CI/native dispatch, service,
+paid automation or routine full-suite run. The subsequent execution issue/evidence
+must retain each actual failed/skipped/result and teardown; this review issue
+closes only its exact candidate/plan outcome on maintainer merge.

@@ -560,6 +560,24 @@ def host_binding(custody, signers):
                         'docs/engineering/native-builder-upkeep-v1.md')}}
 
 
+def binding_unchanged(binding):
+    if not isinstance(binding, dict) or not binding.get('sources'):
+        return False
+    try:
+        return all(digest(ROOT / name) == sha for name, sha in binding['sources'].items())
+    except (OSError, ValueError, TypeError):
+        # Removed/unreadable inputs fail closed AFTER custody.close, while still
+        # allowing failed private receipt/recovery evidence to be written.
+        return False
+
+
+def packet_module():
+    spec = importlib.util.spec_from_file_location('catalog_packet_measurement', ROOT / 'tools/packet-measurement.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def prepare(args):
     os.umask(0o077)
     work = args.private_output
@@ -575,10 +593,17 @@ def prepare(args):
             handlers[number] = signal.signal(number, interrupted)
     result = {'schema': 'aervium-catalog-preparation-v1', 'passed': False, 'phase': 'inputs',
               'native_catalog': False, 'AWS_calls': False, 'installed_helper_admission': None,
-              'guest_booted': False, 'package_mutation_started': False}
+              'guest_booted': False, 'package_mutation_started': False,
+              'packet_measurement': None}
     image, bsd = None, None
     try:
         result['binding'] = host_binding(custody, args.allowed_signers)
+        packet = None
+        if getattr(args, 'mode', 'prepare') == 'measure-packet':
+            packet = packet_module()
+            pin = packet.load(args.measurement_artifact, custody)
+            result['binding']['sources'].update(pin['source_inventory'])
+            result['binding']['sources'][packet.PIN] = digest(ROOT / packet.PIN)
         expected = expected_runtime()
         files = archives(args.packages, expected)
         bsd = fixed_module()
@@ -711,6 +736,10 @@ def prepare(args):
         result['after_audit'] = guest.audit(final=True)
         result['final_inventory_sha256'] = hashlib.sha256(json.dumps(after, sort_keys=True).encode()).hexdigest()
         result['final_package_count'] = len(after)
+        if packet is not None:
+            result['phase'] = 'packet-measurement'
+            result['packet_measurement'] = packet.execute(guest, args.measurement_artifact, pin)
+            packet.validate(pin, args.measurement_artifact)
         if custody.run(['git', '-C', str(ROOT), 'status', '--porcelain', '--untracked-files=no'])[1]:
             raise Refusal('candidate changed during preparation')
         if custody.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'])[1].decode().strip() != result['binding']['candidate']:
@@ -738,7 +767,7 @@ def prepare(args):
             except (OSError, ValueError):
                 baseline = False
         result['baseline_unchanged'] = baseline
-        sources = all(digest(ROOT / n) == sha for n, sha in result.get('binding', {}).get('sources', {}).items())
+        sources = binding_unchanged(result.get('binding'))
         result['source_binding_unchanged'] = bool(result.get('binding') and sources)
         result['aborted'] = custody.aborted
         result['passed'] = bool(result.get('prepared') and joined and baseline and sources and not custody.aborted and time.monotonic() < custody.deadline)
@@ -753,19 +782,25 @@ def prepare(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=('prepare',))
+    parser.add_argument('mode', choices=('prepare', 'measure-packet'))
+    parser.add_argument('--measurement-artifact', type=Path)
     parser.add_argument('--images', type=Path, required=True)
     parser.add_argument('--packages', type=Path, required=True)
     parser.add_argument('--private-output', type=Path, required=True)
     parser.add_argument('--allowed-signers', type=Path, required=True)
     args = parser.parse_args()
+    if (args.mode == 'measure-packet') != (args.measurement_artifact is not None):
+        parser.error('measurement artifact is required only for explicit measure-packet mode')
     try:
         result = prepare(args)
     except (OSError, ValueError, subprocess.SubprocessError):
         raise SystemExit('Catalog preparation refused before entry; no passing receipt.')
     if not result['passed']:
         raise SystemExit('Catalog preparation failed; private evidence retained, no native catalog admission.')
-    print('Disposable catalog preparation passed after teardown; no installed helper or product acceptance.')
+    if args.mode == 'prepare':
+        print('Disposable catalog preparation passed after teardown; no installed helper or product acceptance.')
+    else:
+        print('Selected packet primitives passed after teardown; no installed helper or product acceptance.')
 
 
 if __name__ == '__main__':
