@@ -237,6 +237,50 @@ func TestPacketEndpointStickyRejects(t *testing.T) {
 		})
 	}
 }
+
+// These independent provider observations exercise existing rejection rules;
+// they do not establish actual kernel short-read or empty-control semantics.
+func TestPacketEndpointFragmentsAndControlOnlyNeverReadTail(t *testing.T) {
+	for _, mode := range []string{"incomplete", "oversized-prefix", "control-only"} {
+		t.Run(mode, func(t *testing.T) {
+			ctx, _ := packetContextTest(t)
+			prefix := validRecordTest(4)
+			prefix.flags = 0
+			switch mode {
+			case "oversized-prefix":
+				prefix.data = bytes.Repeat([]byte{'x'}, 1025)
+			case "control-only":
+				prefix.data = nil
+			}
+			tail := packetRecordTest{data: []byte{'x'}, flags: packetEOR}
+			raw := &packetIOTest{records: []packetRecordTest{prefix, tail}}
+			p := ownPacketTest(t, ctx, raw)
+			for i := 0; i < 2; i++ {
+				if b, e := p.receive(ctx); b != nil || e == nil || e == io.EOF {
+					t.Fatal("partial/control-only input accepted or became clean EOF")
+				}
+			}
+			raw.mu.Lock()
+			remaining := len(raw.records)
+			raw.mu.Unlock()
+			p.mu.Lock()
+			readEOF, failed, counts := p.readEOF, p.failed, p.counts
+			p.mu.Unlock()
+			if remaining != 1 || readEOF || !failed || counts != [2]int{} {
+				t.Fatal("rejected prefix drained tail or acquired acceptance/EOF state")
+			}
+			if p.send(ctx, []byte{'x'}) == nil || p.close() == nil {
+				t.Fatal("rejected route revived")
+			}
+			select {
+			case <-raw.closed:
+			default:
+				t.Fatal("rejected route not closed")
+			}
+		})
+	}
+}
+
 func TestPacketEndpointCallerCancelAndRetainedJoin(t *testing.T) {
 	ctx, _ := packetContextTest(t)
 	query, cancel := context.WithCancel(ctx)

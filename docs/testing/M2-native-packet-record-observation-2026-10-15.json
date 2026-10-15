@@ -1,0 +1,194 @@
+{
+  "schema": "aervium-native-packet-observation-v1",
+  "date": "2026-10-15",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/273",
+  "source_review_PR": "https://github.com/gonz0w/aervium-core/pull/272",
+  "source_execution_head": "765d7824f5e7dfe535ff3ff83fde687cc7595c53",
+  "canonical_merge": "f2633c9cdb2e05bba5a5fbf8272adb984ef0b5e4",
+  "implementation_source": "cf558655777461b134520ce1c01b70aeb1b005cc",
+  "canonical_tree_matches_reviewed_head": true,
+  "canonical_signature": "GitHub verified=true reason=valid; local GPG public key absent",
+  "reviewed_source_local_SSH_signature_and_DCO": "PASS",
+  "artifact": {
+    "name": "catalog-native-packet-measurement-freebsd-amd64.test",
+    "bytes": 7915026,
+    "sha256": "22bcd131975bd7dc7bbc5e83de8356d596ffdf0a07d58b5004c37585360b0fbc"
+  },
+  "pin_sha256": "d8ddd4bab8befe3660e2f835153523eb89219ca38bd1b453f9428aa270bd4c67",
+  "private_receipt_sha256": "f3851f4f7de23fc83e786a041cf18a9ee077c778f3620f9892fb9eff9b01ee14",
+  "scope": "one exact single-process p5 packet experiment after fresh same-lease preparation; no installed helper/catalog qualification",
+  "overall_passed": false,
+  "native_binary_launched": true,
+  "native_exit": 1,
+  "native_stdout": "--- FAIL: TestNativePacketMeasurement (0.07s)\n    --- FAIL: TestNativePacketMeasurement/TRUNCATION (0.01s)\n        packet_measurement_freebsd_amd64_test.go:211: measurement truncation flags\n    --- FAIL: TestNativePacketMeasurement/EMPTY_EOF (0.00s)\n        packet_measurement_freebsd_amd64_test.go:231: measurement empty record distinction\nFAIL\n",
+  "native_stdout_sha256": "e224e6614766239d3bea3f123f8be4ca3205fa4106208bc6fe481a2ca74e7ae2",
+  "native_stderr_bytes": 0,
+  "primitive_cases": {
+    "ABI": "PASS: completed quiet subtest without reported failure",
+    "LIMITS": "PASS: completed quiet subtest without reported failure",
+    "TRUNCATION": "FAIL",
+    "EMPTY_EOF": "FAIL",
+    "RIGHTS": "PASS: completed quiet subtest without reported failure",
+    "CANCEL": "PASS: completed quiet subtest without reported failure"
+  },
+  "packet_measurement": null,
+  "installed_tool_admission": null,
+  "native_catalog": false,
+  "database_started": false,
+  "AWS_calls": false,
+  "dedicated_AMD64_performance": false,
+  "preparation_stage_observations": {
+    "qualification": "preparation stages completed in this terminated composed attempt; no live or reusable lease",
+    "guest_authentication_rotated": true,
+    "platform": [
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "FreeBSD:15:amd64"
+    ],
+    "initial_audit": {
+      "exit": 1,
+      "report_sha256": "5c31ca9cae89f9e420a918c6fcad6c9ca98625bb7e8c841fe449c2474d02620e",
+      "vuxml_sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+      "fetched_at": "2026-10-15T23:01:36Z",
+      "clean": false,
+      "artifact": {
+        "bytes": 10159543,
+        "sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+        "compressed_bytes": 2078802,
+        "compressed_sha256": "50227e5151cb1cca260c3d59330badc26315e151a3744dbc31a25648db199be3"
+      },
+      "findings": 3,
+      "affected_packages": 2,
+      "package_names": [
+        "python312-3.12.14",
+        "expat-2.8.4"
+      ],
+      "reported_CVEs": [
+        "CVE-2025-15366",
+        "CVE-2025-15367",
+        "CVE-2026-93990"
+      ]
+    },
+    "removed_unused_package_count": 18,
+    "removal_plan_sha256": "3d69bf74bcdfca88e3873810748959d997eb6c31e3b4743c486f131ead334a43",
+    "before_inventory_sha256": "2020b70ea4848933db06efcbdc30c86e5820806aa20bb07732b7ff2be12625c4",
+    "final_inventory_sha256": "651a41c1674e3c276708c66dd6bcca1e33a8a5470697b81501d804f0dadc73f2",
+    "final_package_count": 504,
+    "final_audit": {
+      "exit": 0,
+      "report_sha256": "c348a29aae4c6e1eb3a7c8be25311163ddbb7024f022582cff5671c16bbe7483",
+      "vuxml_sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+      "fetched_at": "2026-10-15T23:20:54Z",
+      "clean": true,
+      "artifact": {
+        "bytes": 10159543,
+        "sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+        "compressed_bytes": 2078802,
+        "compressed_sha256": "50227e5151cb1cca260c3d59330badc26315e151a3744dbc31a25648db199be3"
+      }
+    },
+    "runtime_archives": {
+      "postgresql18-client": {
+        "bytes": 3073297,
+        "sha256": "d17638d3cc605085c6f71d559f7afda4179c98c6fc686adc5b15e224224ca9ac"
+      },
+      "postgresql18-server": {
+        "bytes": 4700678,
+        "sha256": "664b48bc590e3450033c25955dd54ea9d2f7a0627d36e92bd319c6627c8dfa9e"
+      },
+      "icu": {
+        "bytes": 13629466,
+        "sha256": "1d2e5c46df697a1fbf1f7046baf11d3d88360e8a7dd106f6b1005bce12da69c6"
+      },
+      "libedit": {
+        "bytes": 158755,
+        "sha256": "41d73e88bf0e3ebc0ba6c7c44a3072864cf940e098401334ed88a78224351d2c"
+      }
+    },
+    "package_and_dependency_integrity": "completed by the admitted controller before entry",
+    "linked_libraries_sha256": "102cfc168472131e2122a66b30d32a6333b00c32c353b825d60e80f36ea423ae",
+    "QEMU": {
+      "executable_sha256": "25afcb2986e4a0f2c567de17273f55de3c99792b78a07c99e923bb62024c088f",
+      "version_stdout_sha256": "92870dbe490cd75464d5d6e0a53d0a65b3e57e0de79f32cc000dfe7a5f1694c0",
+      "argv_sha256": "77605d21fe2e8ae72f41d049dd7d2fc498dcb28e22dc4588a47f5510ced893bc",
+      "profile": "TCG, 4 vCPUs, 4096 MiB, fresh snapshot of readonly baseline, loopback SSH, no shares/VNC"
+    },
+    "baseline_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788"
+  },
+  "cleanup_and_custody": {
+    "joined": true,
+    "owned_handle_waits_joined": true,
+    "command_IO_joined": true,
+    "baseline_unchanged": true,
+    "source_binding_unchanged": true,
+    "not_aborted": true,
+    "temporary_authentication_material_absent": true,
+    "reviewed_head_retained": true,
+    "tracked_worktree_clean": true,
+    "canonical_tree_matches": true,
+    "host_runtime_and_signer_authority_unchanged": true,
+    "fixed_pin_actual_archive_and_binary_match": true,
+    "QEMU_executable_unchanged": true,
+    "owned_loopback_SSH_listener_absent": true
+  },
+  "command_IO_records": 69,
+  "owned_child_waits_joined": true,
+  "owned_child_wait_count": 70,
+  "nonzero_command_status_counts": {
+    "1": 2,
+    "255": 13
+  },
+  "remaining": [
+    "Review corrected record-semantics source/profile/plan/build/pin before any replacement execution",
+    "Aggregate six-case profile remains failed; two later endpoint/EOF portions were not reached",
+    "All installed LC03/04 entry/private-account-file/cross-process/FD3/PG/SQL/two-install/catalog/schema/runtime/operator/release gates",
+    "AWS comparison and dedicated AMD64 performance deferred"
+  ],
+  "correction_issue": "https://github.com/gonz0w/aervium-core/issues/274",
+  "all_six_subtests_attempted": true,
+  "case_evidence_rule": "The unchanged reviewed parent runs each named subtest without breaking on failure. Its normal terminal FAIL output names only TRUNCATION and EMPTY_EOF. Other four completed without reported failure; no canonical six-case success summary or aggregate pass.",
+  "failed_case_boundaries": {
+    "TRUNCATION": {
+      "failure": "first raw receive profile predicate; actual tuple not emitted",
+      "one_over_endpoint_rejection": "NOT_RUN after Fatal"
+    },
+    "EMPTY_EOF": {
+      "failure": "first raw empty receive profile predicate; actual tuple not emitted",
+      "raw_credential_oracle": "NOT_RUN after Fatal",
+      "shutdown_EOF": "NOT_RUN after Fatal",
+      "empty_endpoint_rejection": "NOT_RUN after Fatal"
+    }
+  },
+  "native_entry_guards": {
+    "exact_argv": "PASS",
+    "UID_eUID": "PASS",
+    "exact_environment": "PASS",
+    "directory": "PASS",
+    "exact_kernel": "PASS",
+    "complete_root_credentials": "PASS: unchanged kernel capture/root profile, no raw credential contents published"
+  },
+  "source_review": {
+    "qualification": "source-derived independent failure conditions consistent with the failed aggregate predicates; actual failed n/control/flags/error tuple was not emitted; corrected expected tuples are not measured results",
+    "snapshot": "893c7c99b60dd500a1ad30de667713e2400de15a",
+    "files": {
+      "sys/kern/uipc_usrreq.c": {
+        "url": "https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/uipc_usrreq.c",
+        "sha256": "3fa665df34efc9c7ae25fd84134c577348eb70e02841aa223b9ae57e4b7f9fbd"
+      },
+      "sys/kern/uipc_mbuf.c": {
+        "url": "https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/uipc_mbuf.c",
+        "sha256": "b7b068582e4b83ee64865f5a37c835114a43b50176145af7588fe796919f5861"
+      },
+      "sys/sys/mbuf.h": {
+        "url": "https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/sys/mbuf.h",
+        "sha256": "fea40fa6e59749b641946f65f864160a0d7b500b7924e9d7e75e029f75f208a2"
+      }
+    },
+    "findings": [
+      "seqpacket shares the stream receive method and omits PR_ATOMIC; short read retains the tail and sets EOR only on complete final data mbuf, with no MSG_TRUNC assignment on that path",
+      "zero input/lspace produces an empty data chain; persistent credentials can still enqueue a control-only message without a data EOR marker"
+    ],
+    "installed_entry_limit": "The measurement chroot launcher may perform named account/group lookup before numeric fallback; this is not LC03 private-account-file absence or installed controller entry proof."
+  }
+}

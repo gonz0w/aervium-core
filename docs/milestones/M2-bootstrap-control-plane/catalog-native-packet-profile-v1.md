@@ -1,6 +1,7 @@
 # M2 catalog native packet source profile — v1
 
-Status: source implementation/profile admitted by maintainer merge of
+Status: record-semantics refinement proposed under Core #274, parent #110.
+Original source implementation/profile admitted by maintainer merge of
 [Core PR #248](https://github.com/gonz0w/aervium-core/pull/248), 2026-10-14,
 canonical `d66d1f5d78be2981c4cdf340538dbe33a496ba09`, under
 [Core #247](https://github.com/gonz0w/aervium-core/issues/247), parent
@@ -9,8 +10,10 @@ Authority: admitted [fixture control](catalog-role-fixture-control-v1.md),
 [FC01–FC14](catalog-role-fixture-control-test-design-v1.md), PO/BK contracts and
 approved PRD/EDD/TDD. Requirements: M2-STATE-002, M2-UPGRADE-002, M2-OPS-002,
 M2-BUDGET-001. [Component evidence](../../testing/M2-catalog-native-packets.md).
-This document records source-derived expectations; no native kernel/FD/profile
-measurement, executable installation or launch admission is established here.
+The original review recorded source-derived expectations only. Core #273 later
+adds the exact partial observations linked below; its aggregate profile failed.
+This proposed refinement supplies no passing replacement, installed executable
+or collection-launch admission.
 
 ## Combined security boundary
 
@@ -46,7 +49,7 @@ byte/test component without a native acquisition fallback.
 | Credential body | 32–88 bytes; exact 28+4×count, no trailing body |
 | Cmsg credentials | CMSG_LEN 48–104; exactly one credential record; zero header/alignment padding in this proposed profile |
 | Receive scratch | 1025 payload bytes, 512 ancillary bytes; accepted record 1–1024 bytes and MSG_EOR 8 only after normalizing the preserved requested CLOEXEC input bit |
-| Truncation | MSG_TRUNC 16 or MSG_CTRUNC 32 rejects; ancillary truncation keeps uncertainty regardless of visible descriptor cleanup |
+| Short reads / truncation | The selected seqpacket path can retain a tail without MSG_TRUNC. Endpoint requires complete EOR within 1024 bytes and never reassembles. MSG_TRUNC 16 or MSG_CTRUNC 32 still rejects; ancillary truncation keeps uncertainty regardless of visible descriptor cleanup |
 | Rights | SCM_RIGHTS 1 always rejects; bounded fixed table <=124 identifiable descriptor slots; mark/read back CLOEXEC, close each once even after earlier invalid record |
 | Lifetime | <=eight packets and <=8192 bytes in each direction; independent counters, no reset at permit/query/half-close |
 | Deadline | original monotonic context <=five seconds; earlier caller deadline retained after operation return; <=18 bounded tightening watches (eight sends + eight receives + two half-close observations) |
@@ -63,10 +66,15 @@ FD values, partial rights integers, truncated control, impossible returned count
 or failed mark/close remain uncertain. No raw ancillary data, FD or peer inventory
 appears in ordinary errors, formatting or published receipts.
 
-Source-derived zero-payload distinction: MSG_EOR marks an empty record, which
-rejects. Zero payload, zero ancillary and zero flags with nil/EOF result indicate
-candidate write-half EOF. This interpretation remains **unqualified until actual
-native empty-record/shutdown measurements**; local synthetic tests do not admit it.
+The original empty-EOR/atomic-discard hypotheses failed their initial native
+predicates in [Core #273's actual observation](../../testing/M2-native-packet-record-semantics.md).
+No failed tuple was emitted; the aggregate measurement remains failed. The
+replacement source-derived expectation is a zero-payload **control-only** message
+without EOR, distinct from shutdown's zero payload/control/normalized flags.
+Only zero payload/control/flags with nil/EOF is candidate EOF; control-only or
+incomplete/oversized records remain terminal errors under unchanged endpoint
+rules. New exact raw probes must measure both portions before qualification;
+there is no fallback or endpoint fragment reassembly.
 
 ## Source review decisions
 
@@ -127,3 +135,19 @@ AWS comparison and dedicated AMD64 measured performance remain deferred.
 The proposed [installed custody and launch refinement](catalog-installed-fixture-custody-v1.md)
 under Core #249 defines the next manifest/target/bootstrap/fd-3 boundary. It is
 pending admission and does not add installed binary or measured ABI authority.
+
+## Proposed record-semantics refinement
+
+The [replacement review](../../testing/M2-native-packet-record-semantics.md),
+Core #274, re-reads immutable FreeBSD snapshot
+`893c7c99b60dd500a1ad30de667713e2400de15a`:
+[seqpacket send/receive](https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/uipc_usrreq.c)
+shares the stream method and has no PR_ATOMIC flag. A short read leaves a data
+tail and only the final mbuf supplies EOR; that path does not assign MSG_TRUNC.
+[Data-chain construction](https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/uipc_mbuf.c)
+returns an empty chain for zero data/leading space, while persistent credentials
+can still supply control. These explain independent failure conditions in the
+old predicates, not their unreported actual tuples. Complete-record, identity,
+size and terminal cleanup rules remain unchanged in production. Exact replacement
+source/build/binary/plan review precedes fresh measurement; the four earlier
+quiet subtest passes do not close the aggregate or installed/catalog gates.

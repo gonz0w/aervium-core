@@ -105,3 +105,11 @@ source/target/observer, two-install full LC/FC/PO/BK/RS/C/M/resource and schema/
 runtime/operator/public/browser/release acceptance remain open. AWS comparison
 and dedicated AMD64 performance remain deferred. No product API, dependency,
 workflow, live system or deployed service changes in this batch.
+
+## Subsequent admitted experiment
+
+Merged Core #272 was executed once under [Core #273](https://github.com/gonz0w/aervium-core/issues/273).
+All entry guards passed and all six subtests ran, with four quiet passes and two
+initial record-semantics failures. [The actual observation and replacement review](M2-native-packet-record-semantics.md)
+retain those limits. The historical root refusal above remains unchanged; the
+new record-semantics candidate has not executed.
