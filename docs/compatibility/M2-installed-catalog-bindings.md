@@ -4,7 +4,9 @@ Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001;
 [admitted LC contract](../milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md),
 [Test Design](../milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-test-design-v1.md),
 [component evidence](../testing/M2-catalog-installed-bindings.md).
-Live work: [Core #251](https://github.com/gonz0w/aervium-core/issues/251), parent #110.
+Comparison component: [Core #251](https://github.com/gonz0w/aervium-core/issues/251).
+Acceptance tracking: [Core #110](https://github.com/gonz0w/aervium-core/issues/110);
+GitHub owns live status and dependencies.
 
 | Boundary | Implemented comparison / evidence | Remaining acceptance |
 | --- | --- | --- |
@@ -46,3 +48,15 @@ records successful preparation-stage observations inside an overall failed nativ
 attempt: entry refused before all six packet cases, with independent full cleanup.
 The corrected order-invariant exact environment matcher and new binary require
 review before a fresh run; installed/native catalog and release claims remain absent.
+
+## Measured prerequisite — October 16
+
+| Boundary | Actual evidence | Remaining acceptance |
+| --- | --- | --- |
+| Root single-process packet primitives | [Core #281 dated qualification](../testing/M2-native-packet-qualification-2026-10-16.md): ABI/LIMITS/TRUNCATION/EMPTY_EOF/RIGHTS/CANCEL PASS on exact #280 candidate, fresh clean p5 preparation, per-pair/final-global cleanup and independent outer custody PASS | Installed tools/source/entry, ordinary non-root/saved-ID/taint/groups15/16, cross-process/FD3/parent/fork/concurrent exec, PG/SQL/observer/target, two-install/full catalog/runtime/release |
+
+This measured row qualifies only the admitted six root primitive cases. It does
+not turn earlier cross-builds or failed receipts into native acceptance. The
+measurement chroot lookup chain is not LC03 private-account-file absence or LC04
+restricted collection SSH/installed entry proof. Existing broader gates and AWS/
+dedicated AMD64 performance deferrals remain unchanged.

@@ -319,3 +319,8 @@ The [packet cleanup-scope observation/replacement](../../testing/M2-native-packe
 Core #278/#279, records fresh clean p5 preparation and complete case bodies,
 with two deferred registry failures. Exact unexecuted replacement review keeps
 pair-owned and final global cleanup checks; broader native/runtime gates stay open.
+
+The [October 16 native root packet qualification](../../testing/M2-native-packet-qualification-2026-10-16.md),
+Core #281, passes all six exact #280 candidate cases after fresh clean p5
+preparation and independent complete outer cleanup/input checks. Installed tools,
+entry/FD3/cross-process and full catalog/runtime/release gates remain open.
