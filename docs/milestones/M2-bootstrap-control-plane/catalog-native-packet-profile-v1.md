@@ -151,3 +151,15 @@ old predicates, not their unreported actual tuples. Complete-record, identity,
 size and terminal cleanup rules remain unchanged in production. Exact replacement
 source/build/binary/plan review precedes fresh measurement; the four earlier
 quiet subtest passes do not close the aggregate or installed/catalog gates.
+
+## Measurement cleanup-scope candidate
+
+Core #278's exact #275 candidate reached all six case bodies after fresh clean
+p5 preparation, but TRUNCATION/EMPTY_EOF failed a deferred whole-registry check
+while another pair awaited LIFO cleanup. The aggregate remains failed; no full
+native admission follows from body predicates alone. Core #279 refines only the
+harness: verify each pair's known-descriptor closure and own registry absence,
+then require global registry emptiness after all case cleanups, including Fatal
+paths. Production pair/endpoint/transport code, tuple/identity/flags/EOF rules and
+original bounds do not change. Exact replacement source/build/binary/plan review
+precedes any changed guest execution; native regression remains pending.

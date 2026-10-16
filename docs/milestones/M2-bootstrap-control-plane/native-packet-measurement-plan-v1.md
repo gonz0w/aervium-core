@@ -1,6 +1,6 @@
 # M2 native packet primitive measurement plan — v1
 
-Status: proposed record-semantics candidate replacement review under Core #274, parent #110.
+Status: proposed measurement cleanup-scope replacement review under Core #279, parent #110.
 Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
 Authority: admitted [LC implementation/native admission stages](catalog-installed-fixture-custody-v1.md),
 [packet source profile](catalog-native-packet-profile-v1.md), FC02/03/05/07/11/13/14
@@ -82,7 +82,12 @@ Actual expected sender identity comes from current kernel capture, independently
 of ancillary byte decoding. The raw cmsg oracle uses syscall's native parser and
 fixed root one-group words rather than the production ancillary decoder. No payload
 assertion supplies authority. Known originals/duplicates and received canaries
-have immediate EBADF closure probes; descriptor reuse or uncertain close fails.
+have immediate EBADF closure probes; descriptor reuse or uncertain close fails. Each pair
+cleanup requires all its known originals/duplicates absent and that exact pair
+absent from the retained registry. A case-level cleanup is registered before
+acquisition, so it runs after every pair cleanup (including Fatal paths) and
+requires the complete registry empty. Another live pair awaiting its LIFO cleanup
+is not attributed to the pair already closed; the final global gate is retained.
 This does not claim global FD-inventory/history, arbitrary hidden descendants or
 concurrent-exec leak freedom. Uncertainty remains rooted for outer teardown.
 
@@ -229,3 +234,22 @@ binary require signed exact source/build/pin review and maintainer merge before 
 future fresh experiment. No installed/catalog collection is admitted. In particular,
 the measurement base chroot lookup chain does not satisfy LC03/04's separate
 installed entry/private-account-file absence requirements.
+
+## Cleanup-scope replacement
+
+[Core #278](https://github.com/gonz0w/aervium-core/issues/278) ran the unchanged
+#275 candidate on a fresh fully prepared p5 lease after #277 recovery review.
+All six case bodies reached completion without raw predicate failures. The two
+multi-pair cases failed only at their deferred whole-registry assertion; exact
+output and outer teardown/input checks are retained in the dated observation.
+Aggregate qualification remains failed, not a six-case pass.
+
+[Core #279](https://github.com/gonz0w/aervium-core/issues/279) corrects cleanup
+attribution: each pair verifies its own release and known descriptors; a final
+case cleanup, registered first, requires the entire registry empty after every
+pair has joined. Go's LIFO cleanup ordering otherwise makes the second pair's
+cleanup see its still-live sibling. No cleanup failure is waived or unrooted.
+Both two-pair native cases remain the exact regression; the corrected binary has
+not executed. All case bodies, kernel/entry/profile predicates, no-reassembly/EOF
+rules, six names, two-pair cap and original deadlines remain unchanged. Exact
+signed source/build/pin review and maintainer merge precede another experiment.
