@@ -369,3 +369,25 @@ func TestInheritedPacketEarlyCloseCannotAuthorizeWorker(t *testing.T) {
 		t.Fatal("closed route authorized worker")
 	}
 }
+
+func TestInheritedPacketFinalCloseRetainsEndpointDeadline(t *testing.T) {
+	ctx, _ := packetContextTest(t)
+	raw := &packetIOTest{closed: make(chan struct{})}
+	p, e := inheritedTest(t, ctx, &inheritedHandleTest{raw: raw, closed: raw.closed}, nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	ep, e := p.bind(identitiesTest()[0])
+	if e != nil {
+		t.Fatal(e)
+	}
+	tight, cancel := context.WithTimeout(ctx, time.Second)
+	defer cancel()
+	if ep.bound(tight) != nil || ep.close() != nil {
+		t.Fatal("shortened endpoint setup")
+	}
+	<-tight.Done()
+	if p.close() == nil {
+		t.Fatal("final descriptor cleanup renewed endpoint deadline")
+	}
+}

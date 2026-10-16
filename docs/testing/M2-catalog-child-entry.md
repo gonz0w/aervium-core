@@ -45,6 +45,11 @@ A delayed nil, discarded reference or GC cannot substitute for those returns.
 The bootstrap retains failed state, and a successfully finished Owner/observer
 releases only after its final join. Tightened serialized deadlines preserve the
 original wall/monotonic correspondence and cannot renew the original <=5 seconds.
+A separate retained tightened watch survives protocol/endpoint completion until
+final bootstrap close; late final cleanup fails even after local protocol success.
+Inherited final close also checks the caller context and the endpoint's retained
+shortest deadline after all joins, rather than canceling its watch and assuming
+that cleanup finished in time.
 
 ## Verification and evidence boundary
 
@@ -57,6 +62,8 @@ exercise observer ordering/EOF, exact peer/target/identity/grammar/sequence/PID/
 time bounds, missing/duplicate/trailing/extra input, descriptor faults, partial
 acquisition, close uncertainty, canceled reads, copied handles and pending
 adoption/wrap/original close/guard/factory/observer through cancellation and GC.
+A regression waits for a shorter admitted deadline after successful observer
+completion and verifies that final bootstrap close still fails and retains state.
 
 Focused race tests and the full catalogprocess race lane cover these scheduling
 properties. Repository foundation checks and host/FreeBSD source analysis cover

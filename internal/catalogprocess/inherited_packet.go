@@ -24,6 +24,7 @@ type inheritedPacket struct{ state *inheritedPacketState }
 type inheritedPacketState struct {
 	mu, opMu                   sync.Mutex
 	ctx                        context.Context
+	parent                     context.Context
 	cancel                     context.CancelFunc
 	handle                     inheritedPacketHandle
 	ops                        inheritedPacketOps
@@ -58,7 +59,7 @@ func newInheritedPacket(ctx context.Context, ops inheritedPacketOps) (*inherited
 		return nil, errClient
 	}
 	work, cancel := context.WithCancel(ctx)
-	s := &inheritedPacketState{ctx: work, cancel: cancel, ops: ops, wallDone: make(chan struct{})}
+	s := &inheritedPacketState{ctx: work, parent: ctx, cancel: cancel, ops: ops, wallDone: make(chan struct{})}
 	p := &inheritedPacket{s}
 	inheritedPacketRoots.Lock()
 	inheritedPacketRoots.held[s] = struct{}{}
@@ -220,7 +221,16 @@ func (p *inheritedPacket) close() error {
 		}
 		s.mu.Lock()
 		failed := s.failed
+		deadline, _ := s.parent.Deadline()
 		s.mu.Unlock()
+		if s.endpoint != nil {
+			s.endpoint.mu.Lock()
+			if s.endpoint.deadline.Before(deadline) {
+				deadline = s.endpoint.deadline
+			}
+			s.endpoint.mu.Unlock()
+		}
+		failed = failed || !liveContext(s.parent) || !time.Now().Before(deadline)
 		if s.uncertain || failed {
 			s.closeErr = errCleanup
 		}

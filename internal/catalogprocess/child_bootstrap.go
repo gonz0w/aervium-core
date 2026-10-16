@@ -24,6 +24,8 @@ type childBootstrapState struct {
 	ctx                                context.Context
 	cancel                             context.CancelFunc
 	admitCancel                        context.CancelFunc
+	deadline                           time.Time
+	bound                              packetBoundWatch
 	endpoint                           *packetEndpoint
 	peer, target                       string
 	ids                                [2]bridgeIdentity
@@ -60,7 +62,7 @@ func newChildBootstrap(ctx context.Context, endpoint *packetEndpoint, peer, targ
 		ids[i].groups = slices.Clone(ids[i].groups)
 	}
 	work, cancel := context.WithCancel(ctx)
-	s := &childBootstrapState{ctx: work, cancel: cancel, endpoint: endpoint, peer: peer, target: target, ids: ids, guard: guard, wallDone: make(chan struct{})}
+	s := &childBootstrapState{ctx: work, cancel: cancel, endpoint: endpoint, peer: peer, target: target, ids: ids, guard: guard, wallDone: make(chan struct{}), deadline: d}
 	childBootstrapRoots.Lock()
 	childBootstrapRoots.held[s] = struct{}{}
 	childBootstrapRoots.Unlock()
@@ -70,7 +72,7 @@ func newChildBootstrap(ctx context.Context, endpoint *packetEndpoint, peer, targ
 func (s *childBootstrapState) live() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return !s.failed && !s.closing && liveContext(s.ctx)
+	return !s.failed && !s.closing && liveContext(s.ctx) && time.Now().Before(s.deadline)
 }
 func (s *childBootstrapState) fail() {
 	s.mu.Lock()
@@ -150,6 +152,16 @@ func (s *childBootstrapState) first(observer bool) ([]byte, bridgeBinding, conte
 		cancel()
 		return reject()
 	}
+	// Keep the tighter attempt wall after endpoint/dialogue completion. The
+	// operation context can be canceled on return, but final close is still
+	// part of this original attempt and must not regain the wider parent wall.
+	retained, stop := context.WithDeadline(s.ctx, tight)
+	done := make(chan struct{})
+	watch := context.AfterFunc(retained, func() { defer close(done); s.fail() })
+	s.mu.Lock()
+	s.deadline = tight
+	s.bound = packetBoundWatch{watch, done, stop}
+	s.mu.Unlock()
 	return data, b, work, cancel, pid, nil
 }
 
@@ -253,6 +265,13 @@ func (p *childBootstrap) close() error {
 		<-s.wallDone
 		s.opMu.Lock()
 		defer s.opMu.Unlock()
+		if s.bound.stop != nil {
+			if s.bound.stop() {
+				close(s.bound.done)
+			}
+			<-s.bound.done
+			s.bound.cancel()
+		}
 		ok := observed || finished
 		if s.owner != nil && s.owner.Finish(s.ctx, 0, false) != nil {
 			ok = false
@@ -264,7 +283,7 @@ func (p *childBootstrap) close() error {
 			ok = false
 		}
 		s.mu.Lock()
-		ok = ok && !s.failed
+		ok = ok && !s.failed && liveContext(s.ctx) && time.Now().Before(s.deadline)
 		s.mu.Unlock()
 		if s.admitCancel != nil {
 			s.admitCancel()

@@ -442,3 +442,24 @@ func TestChildBootstrapInheritedComposition(t *testing.T) {
 		})
 	}
 }
+
+func TestChildBootstrapTighterDeadlineSurvivesProtocolCompletion(t *testing.T) {
+	ctx, _ := packetContextTest(t)
+	ps, _ := dialoguePairTest(t, ctx)
+	s := bootstrapTest(t, ctx, ps[1], nil)
+	tight, cancel := context.WithTimeout(ctx, time.Second)
+	defer cancel()
+	if sendObserverAdmission(tight, ps[0], dialogueBindingTest(), 4321) != nil || s.observe(func(context.Context, int64) error { return nil }) != nil {
+		t.Fatal("observer setup")
+	}
+	<-tight.Done() // protocol/endpoint success cannot restore the wider original wall
+	if s.close() == nil {
+		t.Fatal("final close renewed the shortened attempt")
+	}
+	childBootstrapRoots.Lock()
+	_, held := childBootstrapRoots.held[s.state]
+	childBootstrapRoots.Unlock()
+	if !held {
+		t.Fatal("late final cleanup lost failure")
+	}
+}
