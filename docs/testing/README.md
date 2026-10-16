@@ -97,3 +97,8 @@ The [packet cleanup-scope batch](M2-native-packet-cleanup-scope.md) retains a fr
 fully prepared native attempt: four quiet passes, two body-completed cleanup
 failures and independent outer teardown. The exact unexecuted replacement keeps
 all descriptor, per-pair and final global-registry obligations.
+
+The [October 16 root packet qualification](M2-native-packet-qualification-2026-10-16.md)
+records the exact six-case native PASS plus independent outer cleanup and unchanged
+inputs. Earlier failed attempts remain historical; installed entry/FD3/cross-process,
+complete catalog/runtime and release acceptance remain separate.

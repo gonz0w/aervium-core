@@ -1,0 +1,197 @@
+{
+  "schema": "aervium-native-packet-observation-v1",
+  "date": "2026-10-16",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/281",
+  "source_review_PR": "https://github.com/gonz0w/aervium-core/pull/280",
+  "source_execution_head": "b49e21dcad0af955a8ed13ce645fe53f1b0ec3e4",
+  "canonical_merge": "423ac42a986dd7fa4d2a366e28d6fbe5d63e8667",
+  "implementation_source": "0a097f2082a0ca24bca9014531a3c854814adfaa",
+  "canonical_tree_matches_reviewed_head": true,
+  "canonical_signature": "GitHub verified=true reason=valid; local GPG public key absent",
+  "reviewed_source_local_SSH_signature_and_DCO": "PASS",
+  "artifact": {
+    "name": "catalog-native-packet-measurement-freebsd-amd64.test",
+    "bytes": 7929716,
+    "sha256": "3cf0d3544b04ca723960f52df92f606e3a6cb150b101c55f2269caba0b213b45"
+  },
+  "pin_sha256": "aac5cb5e05aee16365624bae27a1833e7a48ffb7ace5ee692966f4a036c9b917",
+  "private_receipt_sha256": "6e92cf32c81afe2000e0fda741cb4b7f5c070caf4b66acd84005ccc225757b21",
+  "scope": "one exact root single-process six-case correctness experiment after fresh same-lease preparation and independently confirmed outer teardown; no installed helper/catalog qualification",
+  "overall_passed": true,
+  "native_binary_launched": true,
+  "native_exit": 0,
+  "native_stdout": "{\"cases\":[\"ABI\",\"LIMITS\",\"TRUNCATION\",\"EMPTY_EOF\",\"RIGHTS\",\"CANCEL\"],\"kind\":\"packet_primitives\",\"version\":1}\nPASS\n",
+  "native_stdout_sha256": "63801410f27313243323ea611b2c9f667c6cd4b72495f3567ab252cd588c634e",
+  "native_stderr_bytes": 0,
+  "primitive_cases": {
+    "ABI": "PASS",
+    "LIMITS": "PASS",
+    "TRUNCATION": "PASS",
+    "EMPTY_EOF": "PASS",
+    "RIGHTS": "PASS",
+    "CANCEL": "PASS"
+  },
+  "packet_measurement": {
+    "scope": "single-process root packet primitives only",
+    "cases": [
+      "ABI",
+      "LIMITS",
+      "TRUNCATION",
+      "EMPTY_EOF",
+      "RIGHTS",
+      "CANCEL"
+    ],
+    "stdout_sha256": "63801410f27313243323ea611b2c9f667c6cd4b72495f3567ab252cd588c634e",
+    "artifact_sha256": "3cf0d3544b04ca723960f52df92f606e3a6cb150b101c55f2269caba0b213b45",
+    "local_measurement_pass": true,
+    "native_catalog": false,
+    "installed_tool_admission": null
+  },
+  "installed_tool_admission": null,
+  "native_catalog": false,
+  "database_started": false,
+  "AWS_calls": false,
+  "dedicated_AMD64_performance": false,
+  "preparation_stage_observations": {
+    "qualification": "preparation stages completed in this terminated composed attempt; no live or reusable lease",
+    "guest_authentication_rotated": true,
+    "platform": [
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "FreeBSD:15:amd64"
+    ],
+    "initial_audit": {
+      "exit": 1,
+      "report_sha256": "760369fddb494d74080a157c595006904863cde87e131d933f43e5418e21cee4",
+      "vuxml_sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+      "fetched_at": "2026-10-16T03:03:16Z",
+      "clean": false,
+      "artifact": {
+        "bytes": 10159543,
+        "sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+        "compressed_bytes": 2078802,
+        "compressed_sha256": "50227e5151cb1cca260c3d59330badc26315e151a3744dbc31a25648db199be3"
+      },
+      "findings": 3,
+      "affected_packages": 2,
+      "package_names": [
+        "python312-3.12.14",
+        "\nexpat-2.8.4"
+      ],
+      "reported_CVEs": [
+        "CVE-2025-15366",
+        "CVE-2025-15367",
+        "CVE-2026-93990"
+      ]
+    },
+    "removed_unused_package_count": 18,
+    "removal_plan_sha256": "3d69bf74bcdfca88e3873810748959d997eb6c31e3b4743c486f131ead334a43",
+    "before_inventory_sha256": "2020b70ea4848933db06efcbdc30c86e5820806aa20bb07732b7ff2be12625c4",
+    "final_inventory_sha256": "651a41c1674e3c276708c66dd6bcca1e33a8a5470697b81501d804f0dadc73f2",
+    "final_package_count": 504,
+    "final_audit": {
+      "exit": 0,
+      "report_sha256": "3b13b0089aec7e5b2543e9d4888c0ab82f65524e8c95738754ad3c5c37559e1f",
+      "vuxml_sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+      "fetched_at": "2026-10-16T03:25:07Z",
+      "clean": true,
+      "artifact": {
+        "bytes": 10159543,
+        "sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+        "compressed_bytes": 2078802,
+        "compressed_sha256": "50227e5151cb1cca260c3d59330badc26315e151a3744dbc31a25648db199be3"
+      }
+    },
+    "runtime_archives": {
+      "postgresql18-client": {
+        "bytes": 3073297,
+        "sha256": "d17638d3cc605085c6f71d559f7afda4179c98c6fc686adc5b15e224224ca9ac"
+      },
+      "postgresql18-server": {
+        "bytes": 4700678,
+        "sha256": "664b48bc590e3450033c25955dd54ea9d2f7a0627d36e92bd319c6627c8dfa9e"
+      },
+      "icu": {
+        "bytes": 13629466,
+        "sha256": "1d2e5c46df697a1fbf1f7046baf11d3d88360e8a7dd106f6b1005bce12da69c6"
+      },
+      "libedit": {
+        "bytes": 158755,
+        "sha256": "41d73e88bf0e3ebc0ba6c7c44a3072864cf940e098401334ed88a78224351d2c"
+      }
+    },
+    "package_and_dependency_integrity": "completed by the admitted controller before entry",
+    "linked_libraries_sha256": "102cfc168472131e2122a66b30d32a6333b00c32c353b825d60e80f36ea423ae",
+    "QEMU": {
+      "executable_sha256": "25afcb2986e4a0f2c567de17273f55de3c99792b78a07c99e923bb62024c088f",
+      "version_stdout_sha256": "92870dbe490cd75464d5d6e0a53d0a65b3e57e0de79f32cc000dfe7a5f1694c0",
+      "argv_sha256": "f1a4e6ef3f965eea020d139af8e16bb8d88c8296977e131009b839a63fd408a2",
+      "profile": "TCG, 4 vCPUs, 4096 MiB, fresh snapshot of readonly baseline, loopback SSH, no shares/VNC"
+    },
+    "baseline_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788"
+  },
+  "cleanup_and_custody": {
+    "joined": true,
+    "owned_handle_waits_joined": true,
+    "command_IO_joined": true,
+    "baseline_unchanged": true,
+    "source_binding_unchanged": true,
+    "not_aborted": true,
+    "temporary_authentication_material_absent": true,
+    "reviewed_head_retained": true,
+    "tracked_worktree_clean": true,
+    "canonical_tree_matches": true,
+    "host_runtime_and_signer_authority_unchanged": true,
+    "fixed_pin_actual_archive_and_binary_match": true,
+    "QEMU_executable_unchanged": true,
+    "owned_loopback_SSH_listener_absent": true
+  },
+  "command_IO_records": 71,
+  "owned_child_waits_joined": true,
+  "owned_child_wait_count": 72,
+  "nonzero_command_status_counts": {
+    "1": 1,
+    "255": 13
+  },
+  "remaining": [
+    "Installed tools and actual candidate/source/module/license/build/binary admission",
+    "Ordinary non-root/saved-ID/taint/group15/16, cross-process/fork/parent/reap/FD3/concurrent-exec and restricted SSH/installed-entry profile",
+    "LC03 private-account-file absence and LC04 installed entry are not proved by the measurement chroot lookup chain",
+    "Actual PostgreSQL/library/target/SQL/observer absence, two-install full LC/FC/PO/BK/RS/C/M/resource/catalog/schema/runtime/operator/public/browser/release qualification",
+    "AWS comparison and dedicated AMD64 performance remain deferred"
+  ],
+  "independent_positive_publication_checks": {
+    "joined": true,
+    "owned_handle_waits_joined": true,
+    "command_IO_joined": true,
+    "baseline_unchanged": true,
+    "source_binding_unchanged": true,
+    "not_aborted": true,
+    "temporary_authentication_material_absent": true,
+    "reviewed_head_retained": true,
+    "tracked_worktree_clean": true,
+    "canonical_tree_matches": true,
+    "host_runtime_and_signer_authority_unchanged": true,
+    "fixed_pin_actual_archive_and_binary_match": true,
+    "QEMU_executable_unchanged": true,
+    "owned_loopback_SSH_listener_absent": true,
+    "exact_single_native_summary": true,
+    "native_command_zero_exit_empty_stderr_joined": true,
+    "all_six_cases_recorded": true
+  },
+  "native_output_record": 68,
+  "observation_limits": [
+    "Exact canonical output plus zero native exit/empty stderr and complete positive publication predicates required; all met",
+    "Per-pair known-descriptor closure and own registry absence plus final case-level global registry emptiness passed",
+    "No raw ancillary values, process IDs, descriptor numbers, private inventory, transport endpoints or keys published",
+    "Fixed candidate pin remains its historical build-only statement; this separate observation records actual execution"
+  ],
+  "historical_evidence": [
+    "docs/testing/M2-native-packet-entry-admission.md",
+    "docs/testing/M2-native-packet-root-admission.md",
+    "docs/testing/M2-native-packet-record-semantics.md",
+    "docs/testing/M2-native-packet-preparation-observation-2026-10-16.md",
+    "docs/testing/M2-native-packet-cleanup-scope.md"
+  ]
+}

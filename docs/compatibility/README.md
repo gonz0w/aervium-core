@@ -26,3 +26,8 @@ The [packet cleanup observation](../testing/M2-native-packet-cleanup-scope.md)
 adds completed six-case body predicates under the #275 candidate, but two deferred
 registry assertions fail and aggregate qualification remains open. A corrected
 cleanup-scope binary requires exact review before execution; no installed claim.
+
+The [October 16 root packet qualification](../testing/M2-native-packet-qualification-2026-10-16.md)
+passes the six admitted single-process p5 cases, including all scoped cleanup and
+outer custody checks. The installed-catalog matrix records this measured
+prerequisite separately from still-open installed/runtime/release qualification.

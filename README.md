@@ -483,3 +483,8 @@ The [packet cleanup observation and correction](docs/testing/M2-native-packet-cl
 records complete fresh preparation and all six case bodies, with two deferred
 registry-check failures. The replacement verifies each pair and the final global
 registry at their proper cleanup scopes; exact candidate review precedes execution.
+
+The [October 16 root packet qualification](docs/testing/M2-native-packet-qualification-2026-10-16.md)
+passes all six admitted cases after fresh clean preparation, including pair-owned
+and final global cleanup. Independent outer teardown/input checks pass. This
+bounded primitive result leaves installed/catalog/runtime/release gates open.
