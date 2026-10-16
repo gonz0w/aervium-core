@@ -92,3 +92,8 @@ The [October 16 failed packet preparation](M2-native-packet-preparation-observat
 retains the exact admitted candidate, initial audit findings and SSH banner
 timeout before mutation/upload. All six replacement cases are NOT_RUN; independent
 teardown/input checks pass without qualifying native packet acceptance.
+
+The [packet cleanup-scope batch](M2-native-packet-cleanup-scope.md) retains a fresh
+fully prepared native attempt: four quiet passes, two body-completed cleanup
+failures and independent outer teardown. The exact unexecuted replacement keeps
+all descriptor, per-pair and final global-registry obligations.

@@ -478,3 +478,8 @@ The [October 16 packet preparation observation](docs/testing/M2-native-packet-pr
 records an SSH banner timeout before the reviewed replacement binary could run.
 No package mutation started; all six cases remain unrun in this attempt.
 Independent complete teardown and unchanged-input checks passed.
+
+The [packet cleanup observation and correction](docs/testing/M2-native-packet-cleanup-scope.md)
+records complete fresh preparation and all six case bodies, with two deferred
+registry-check failures. The replacement verifies each pair and the final global
+registry at their proper cleanup scopes; exact candidate review precedes execution.
