@@ -87,3 +87,8 @@ The [six-case packet observation and replacement](M2-native-packet-record-semant
 retains failed short-read/empty hypotheses beside four quiet passing subtests and
 independent teardown. Corrected source-derived probes remain unexecuted; aggregate
 profile and full installed/catalog/runtime acceptance stay open.
+
+The [October 16 failed packet preparation](M2-native-packet-preparation-observation-2026-10-16.md)
+retains the exact admitted candidate, initial audit findings and SSH banner
+timeout before mutation/upload. All six replacement cases are NOT_RUN; independent
+teardown/input checks pass without qualifying native packet acceptance.

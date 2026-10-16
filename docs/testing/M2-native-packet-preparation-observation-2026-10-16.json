@@ -1,0 +1,139 @@
+{
+  "schema": "aervium-native-packet-preparation-observation-v1",
+  "date": "2026-10-16",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/276",
+  "source_review_PR": "https://github.com/gonz0w/aervium-core/pull/275",
+  "source_execution_head": "feb797a12910d3bee59bbdf2e7f98f2314ae4304",
+  "canonical_merge": "0dc932c84c7c898438c6ac2f1a00dfcb8e80e5ed",
+  "implementation_source": "c5b1ad3762fde7efef3889576feec2932497c920",
+  "canonical_tree_matches_reviewed_head": true,
+  "canonical_signature": "GitHub API verified=true reason=valid",
+  "reviewed_head_local_SSH_signature": "PASS",
+  "artifact": {
+    "name": "catalog-native-packet-measurement-freebsd-amd64.test",
+    "bytes": 7925033,
+    "sha256": "854e8672ecfddfcf2275473036c76381c928e3d6a1d2a2be7b5d6c0a079d452e"
+  },
+  "two_reproduced_binaries_and_manifests_identical": true,
+  "pin_sha256": "3b48ea077e8be9bba3599134e53e5fa12819a0ec323aab66379ca844ee4db245",
+  "private_receipt_sha256": "907adb79ae0acc7c013731e6373013345b015dbfe274b3bee21e40659e937e2b",
+  "overall_passed": false,
+  "terminal_phase": "removal-plan",
+  "failure": {
+    "command_index": 23,
+    "source_operation": "unused-package deletion dry run, before mutation",
+    "SSH_exit": 255,
+    "stdout_bytes": 0,
+    "stderr": "Connection timed out during banner exchange\r\n",
+    "stderr_sha256": "43e873f5f8e4c56c4c01a355ca68b3472d19026fd42fbf89d8fe5da37628f3dc",
+    "configured_SSH_ConnectTimeout_seconds": 5,
+    "cause_beyond_banner_timeout": "UNDETERMINED; no guest probe or retry"
+  },
+  "native_binary_launched": false,
+  "primitive_cases": {
+    "ABI": "NOT_RUN",
+    "LIMITS": "NOT_RUN",
+    "TRUNCATION": "NOT_RUN",
+    "EMPTY_EOF": "NOT_RUN",
+    "RIGHTS": "NOT_RUN",
+    "CANCEL": "NOT_RUN"
+  },
+  "packet_measurement": null,
+  "preparation": {
+    "guest_booted": true,
+    "temporary_SSH_key_rotated": true,
+    "initial_inventory_sha256": "2020b70ea4848933db06efcbdc30c86e5820806aa20bb07732b7ff2be12625c4",
+    "initial_repository_provenance_sha256": "fe78bc4b50f1c20e3305bcf936516670f787598ef5bcdcf9a9cd6a9d48f0c56a",
+    "initial_package_file_integrity": "PASS; command 20 exit 0, empty stderr",
+    "initial_audit": {
+      "exit": 1,
+      "report_sha256": "40ef7cdd7d2a3e9604d322238b34c66d7b436f1896dbb861820b86255c33c648",
+      "vuxml_sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+      "fetched_at": "2026-10-16T00:20:37Z",
+      "clean": false,
+      "artifact": {
+        "bytes": 10159543,
+        "sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+        "compressed_bytes": 2078802,
+        "compressed_sha256": "50227e5151cb1cca260c3d59330badc26315e151a3744dbc31a25648db199be3"
+      },
+      "findings": 3,
+      "affected_packages": 2,
+      "package_names": [
+        "python312-3.12.14",
+        "\nexpat-2.8.4"
+      ],
+      "reported_CVEs": [
+        "CVE-2025-15366",
+        "CVE-2025-15367",
+        "CVE-2026-93990"
+      ]
+    },
+    "unused_removal_candidate_count": 18,
+    "removal_dry_run": "FAILED at SSH banner; no dry-run output or completed validation",
+    "package_mutation_started": false,
+    "completed_removal_count": 0,
+    "base_update_and_reboot": "NOT_RUN",
+    "matching_p5_kernel_running_userland": "NOT_OBSERVED in this attempt",
+    "runtime_guest_archive_manifest_dependency_library_and_residue_checks": "NOT_RUN",
+    "final_inventory": null,
+    "final_audit": null,
+    "host_runtime_archives_authenticated": {
+      "postgresql18-client": {
+        "bytes": 3073297,
+        "sha256": "d17638d3cc605085c6f71d559f7afda4179c98c6fc686adc5b15e224224ca9ac"
+      },
+      "postgresql18-server": {
+        "bytes": 4700678,
+        "sha256": "664b48bc590e3450033c25955dd54ea9d2f7a0627d36e92bd319c6627c8dfa9e"
+      },
+      "icu": {
+        "bytes": 13629466,
+        "sha256": "1d2e5c46df697a1fbf1f7046baf11d3d88360e8a7dd106f6b1005bce12da69c6"
+      },
+      "libedit": {
+        "bytes": 158755,
+        "sha256": "41d73e88bf0e3ebc0ba6c7c44a3072864cf940e098401334ed88a78224351d2c"
+      }
+    }
+  },
+  "QEMU": {
+    "executable_sha256": "25afcb2986e4a0f2c567de17273f55de3c99792b78a07c99e923bb62024c088f",
+    "version_stdout_sha256": "92870dbe490cd75464d5d6e0a53d0a65b3e57e0de79f32cc000dfe7a5f1694c0",
+    "argv_sha256": "c64e726dc48c482497cef21eed1374d8f7da3f21fa448c1842022a6ba8dc1b9a",
+    "profile": "TCG, 4 vCPUs, 4096 MiB, fresh snapshot of readonly baseline, loopback SSH, no shares/VNC"
+  },
+  "baseline_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788",
+  "cleanup_and_custody": {
+    "joined": true,
+    "owned_handle_waits_joined": true,
+    "command_IO_joined": true,
+    "baseline_unchanged": true,
+    "source_binding_unchanged": true,
+    "not_aborted": true,
+    "temporary_authentication_material_absent": true,
+    "reviewed_head_retained": true,
+    "tracked_worktree_clean": true,
+    "canonical_tree_matches": true,
+    "host_runtime_and_signer_authority_unchanged": true,
+    "fixed_pin_actual_archive_and_binary_match": true,
+    "QEMU_executable_unchanged": true,
+    "owned_loopback_SSH_listener_absent": true
+  },
+  "command_IO_records": 24,
+  "owned_child_wait_count": 25,
+  "owned_child_waits_joined": true,
+  "private_attempt_contents_after_cleanup": "numbered command streams and final receipt only",
+  "native_catalog": false,
+  "installed_tool_admission": null,
+  "database_started": false,
+  "AWS_calls": false,
+  "dedicated_AMD64_performance": false,
+  "remaining": [
+    "All six replacement primitive cases remain unrun; no aggregate native pass",
+    "A future unchanged-candidate attempt needs a fresh lease and complete preparation; no silent resume or changed-source/profile fallback",
+    "Installed LC03/04 private-account-file absence, entry, FD3 and cross-process qualification remain separate",
+    "Complete catalog, two-install, schema, runtime, operator, public, browser and release acceptance remains open",
+    "AWS comparison and dedicated AMD64 performance remain deferred"
+  ]
+}

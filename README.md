@@ -473,3 +473,8 @@ records all six attempted cases: ABI/limits/rights/cancel completed without repo
 failure; short-read and empty-record predicates failed. Aggregate qualification
 remains failed. Corrected bounded probes preserve strict endpoint rejection and
 require a new exact candidate review before execution.
+
+The [October 16 packet preparation observation](docs/testing/M2-native-packet-preparation-observation-2026-10-16.md)
+records an SSH banner timeout before the reviewed replacement binary could run.
+No package mutation started; all six cases remain unrun in this attempt.
+Independent complete teardown and unchanged-input checks passed.
