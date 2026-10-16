@@ -129,7 +129,7 @@ An exited process without its text vnode yields an empty path, which rejects.
 The native original/duplicate adapter and filesystem ABI remain separately scoped
 source components; these snapshots do not qualify the running p5 kernel.
 
-No installed controller/Owner/observer binary, fixed worker-launch constructor,
+The same review batch now adds the [fixed worker launch and local collection](M2-catalog-child-worker.md) under Core #289. No installed controller/Owner/observer binary,
 actual observer SQL/driver/OS-absence adapter, complete runtime FD inventory or
 entry syscall trace is delivered here. PostgreSQL executable/library/server/live
 socket custody, same-VM preparation/SSH/key/host supervision and exact build/module/

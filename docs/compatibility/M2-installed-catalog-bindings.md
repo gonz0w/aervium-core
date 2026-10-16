@@ -82,3 +82,13 @@ coverage. Actual installed executable, runtime FD inventory, parent/fork/reap/
 entry tracing, native source/credential/route/PG and full same-VM/catalog/runtime/
 release acceptance remain open. Observed metadata hashes are provisional until
 root authentication and never replace root's independent build/target authority.
+
+## Fixed child worker and local collection
+
+[Core #289 evidence](../testing/M2-catalog-child-worker.md) composes a fixed
+FreeBSD/amd64 worker constructor with authenticated child custody, guards around
+actual Start and the complete Session/role/packet/final-child join. Both-peer real
+host subprocess and synthetic source/kernel/packet faults cover scheduling and
+result suppression; no installed executable or new native result is supplied.
+Complete FD/entry observations, actual observer SQL/OS adapter, PG/server/socket,
+same-VM host supervision and full qualification remain open.
