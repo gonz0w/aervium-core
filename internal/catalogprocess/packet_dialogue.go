@@ -16,21 +16,23 @@ import (
 // side. There is no installed caller or exported credential/launch override.
 type packetDialogue struct{ state *packetDialogueState }
 type packetDialogueState struct {
-	bounds          []packetBoundWatch
-	deadline        time.Time
-	mu, opMu, runMu sync.Mutex
-	ctx             context.Context
-	cancel          context.CancelFunc
-	endpoint        *packetEndpoint
-	machine         *bridgeMachine
-	local           bridgeDirection
-	guard           func(context.Context, string) error
-	worker          *client
-	failed          bool
-	stop            func() bool
-	wallDone        chan struct{}
-	finishOnce      sync.Once
-	finishErr       error
+	bounds                        []packetBoundWatch
+	deadline                      time.Time
+	mu, opMu, runMu               sync.Mutex
+	ctx                           context.Context
+	cancel                        context.CancelFunc
+	endpoint                      *packetEndpoint
+	machine                       *bridgeMachine
+	local                         bridgeDirection
+	guard                         func(context.Context, string) error
+	worker                        *client
+	failed                        bool
+	initialAccepted, ownerStarted bool
+	finished                      bool
+	stop                          func() bool
+	wallDone                      chan struct{}
+	finishOnce                    sync.Once
+	finishErr                     error
 }
 
 var dialogueRoots = struct {
@@ -42,6 +44,13 @@ func (*packetDialogue) String() string     { return "[packet dialogue redacted]"
 func (p *packetDialogue) GoString() string { return p.String() }
 
 func newPacketDialogue(ctx context.Context, endpoint *packetEndpoint, local bridgeDirection, binding bridgeBinding, ids [2]bridgeIdentity, guard func(context.Context, string) error) (*packetDialogue, error) {
+	return makePacketDialogue(ctx, endpoint, local, binding, ids, guard, nil)
+}
+
+// Only the private first-admission bootstrap supplies first. The endpoint has
+// already authenticated and charged exactly that record; never reset/replay its
+// accounting or read a second admit before starting the worker.
+func makePacketDialogue(ctx context.Context, endpoint *packetEndpoint, local bridgeDirection, binding bridgeBinding, ids [2]bridgeIdentity, guard func(context.Context, string) error, first []byte) (*packetDialogue, error) {
 	if endpoint == nil || guard == nil || local > bridgeOwner {
 		return nil, errClient
 	}
@@ -50,14 +59,25 @@ func newPacketDialogue(ctx context.Context, endpoint *packetEndpoint, local brid
 		return nil, e
 	}
 	endpoint.mu.Lock()
-	valid := endpoint.identity.same(ids[1-local]) && endpoint.liveLocked() && !endpoint.readEOF && !endpoint.writeEOF && endpoint.counts == [2]int{} && !m.deadline.After(endpoint.deadline)
+	wantCounts, wantBytes := [2]int{}, [2]int{}
+	if first != nil {
+		if local != bridgeOwner {
+			endpoint.mu.Unlock()
+			return nil, errClient
+		}
+		wantCounts[0], wantBytes[0] = 1, len(first)
+	}
+	valid := endpoint.identity.same(ids[1-local]) && endpoint.liveLocked() && !endpoint.readEOF && !endpoint.writeEOF && endpoint.counts == wantCounts && endpoint.bytes == wantBytes && !m.deadline.After(endpoint.deadline)
 	endpoint.mu.Unlock()
 	if !valid {
 		return nil, errClient
 	}
+	if first != nil && m.accept(bridgeRoot, first, ids[0]) != nil {
+		return nil, errClient
+	}
 	work, cancel := context.WithCancel(ctx)
 	m.ctx = work
-	s := &packetDialogueState{ctx: work, cancel: cancel, endpoint: endpoint, machine: m, local: local, guard: guard, wallDone: make(chan struct{}), deadline: m.deadline}
+	s := &packetDialogueState{ctx: work, cancel: cancel, endpoint: endpoint, machine: m, local: local, guard: guard, wallDone: make(chan struct{}), deadline: m.deadline, initialAccepted: first != nil}
 	dialogueRoots.Lock()
 	if len(dialogueRoots.held) >= 2 {
 		dialogueRoots.Unlock()
@@ -238,6 +258,9 @@ func (p *packetDialogue) finish() error {
 			s.finishErr = errCleanup
 			return
 		}
+		s.mu.Lock()
+		s.finished = true
+		s.mu.Unlock()
 		s.cancel()
 		dialogueRoots.Lock()
 		delete(dialogueRoots.held, s)

@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: BSD-3-Clause
+//go:build !freebsd || !amd64
+
+package catalogprocess
+
+import "context"
+
+func adoptNativeInheritedPacket(context.Context) (*inheritedPacket, error) {
+	return nil, errClient
+}

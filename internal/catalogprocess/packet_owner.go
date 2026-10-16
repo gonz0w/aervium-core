@@ -37,7 +37,16 @@ func startPacketOwner(wire *packetDialogue, start func(context.Context) (*client
 	s := &packetOwnerState{wire: wire}
 	p := &packetOwner{state: s}
 	w := wire.state
-	if wire.receive(w.ctx) != nil {
+	w.mu.Lock()
+	started := w.ownerStarted
+	w.ownerStarted = true
+	accepted := w.initialAccepted
+	w.mu.Unlock()
+	if started {
+		w.fail()
+		return p, errClient
+	}
+	if !accepted && wire.receive(w.ctx) != nil {
 		return p, errClient
 	}
 	work, cancel, e := wire.effective(w.ctx)
