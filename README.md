@@ -467,3 +467,9 @@ The [root credential refusal and explicit launcher review](docs/testing/M2-nativ
 records the next actual failed entry after clean preparation and verified teardown.
 Earlier entry guards passed, but all six primitive cases remain unrun; the fixed
 root UID/GID/group launcher requires a new exact source/build/pin review.
+
+The [packet record-semantics observation and replacement](docs/testing/M2-native-packet-record-semantics.md)
+records all six attempted cases: ABI/limits/rights/cancel completed without reported
+failure; short-read and empty-record predicates failed. Aggregate qualification
+remains failed. Corrected bounded probes preserve strict endpoint rejection and
+require a new exact candidate review before execution.

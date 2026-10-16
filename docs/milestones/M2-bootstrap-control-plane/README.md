@@ -303,3 +303,9 @@ Core #270/#271, retains a failed strict root credential entry after passing
 UID/environment/Dir/kernel guards. Explicit pre-harness process credential selection
 keeps the strict profile and all six unrun cases; exact replacement review precedes
 any fresh experiment. Installed/catalog/runtime gates remain open.
+
+The [six-case packet observation and record-semantics replacement](../../testing/M2-native-packet-record-semantics.md),
+Core #273/#274, records passing entry and four quiet subtests but failed initial
+short-read/empty predicates. Aggregate and installed/catalog/runtime gates remain
+open. Revised bounded probes do not change production endpoint acceptance and
+require a new exact source/build/pin review before execution.

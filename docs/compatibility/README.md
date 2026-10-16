@@ -11,3 +11,8 @@ The [packet root launch refusal and replacement](../testing/M2-native-packet-roo
 records passing narrow entry guards followed by failed complete root credential
 admission. All six packet cases remain unrun; source/build/launcher review does
 not qualify installed catalog, runtime or release compatibility.
+
+The [packet record-semantics observation](../testing/M2-native-packet-record-semantics.md)
+retains four quiet subtest passes and two failures under one exact candidate;
+aggregate profile, later unrun EOF/rejection portions and installed/catalog gates
+remain unqualified. Source-derived replacement probes require exact review.

@@ -1,6 +1,6 @@
 # M2 native packet primitive measurement plan — v1
 
-Status: proposed explicit root launcher replacement review under Core #271, parent #110.
+Status: proposed record-semantics candidate replacement review under Core #274, parent #110.
 Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
 Authority: admitted [LC implementation/native admission stages](catalog-installed-fixture-custody-v1.md),
 [packet source profile](catalog-native-packet-profile-v1.md), FC02/03/05/07/11/13/14
@@ -61,16 +61,22 @@ local cleanup; independent test-process 20-second and host command 30-second bou
 are failure backstops. Trials are independent primitive experiments, not renewed
 worker/fixture budgets or extra database attempts. Maximum two simultaneous pairs;
 1025 payload/512 ancillary scratch, eight 1024-byte records each direction,
-1026-byte truncation probe and exactly three SCM_RIGHTS canaries. No flood loop.
+1026-byte short-read/tail probe, 1025-byte endpoint rejection, one-byte missing-EOR
+probe and exactly three SCM_RIGHTS canaries. No flood loop or endpoint reassembly.
 
 | Case | Observable passing primitive; mismatch is failure |
 | --- | --- |
 | ABI | Both actual original sockets are CLOEXEC/nonblocking with persistent credentials read back. Three actual records each direction, EOR and independent native cmsg layout/padding/root-PID/one-group oracle. Production native I/O must preserve/normalize only its reviewed requested CLOEXEC flag. |
 | LIMITS | Eight actual 1024-byte records each direction pass; ninth send is terminal. This measures selected packet/count/8192-byte inequality, not every canonical-message or allocation/resource gate. |
-| TRUNCATION | A 1026-byte record sets TRUNC in the 1025-byte receive probe; 1025-byte endpoint payload rejects. Preserve unexpected lengths/flags as profile failure. |
-| EMPTY_EOF | Actual zero-length record has EOR plus credentials and differs from write-half shutdown's zero payload/control/normalized flags. Endpoint rejects an actual empty record. A kernel mismatch invalidates this source-derived hypothesis; do not silently add a compatibility fallback. |
+| TRUNCATION | Raw 1026-byte send: first receive yields 1025 bytes, credentials and normalized flags 0; second yields the retained final byte, no control and EOR. No atomic-discard/MSG_TRUNC assumption. Endpoint rejects a complete 1025-byte record and a one-byte send without EOR, remains failed on another receive, and never reassembles. |
+| EMPTY_EOF | Raw zero-byte send yields credentials with zero payload/normalized flags; independent raw oracle validates the control. After write-half shutdown, raw receive yields zero payload/control/normalized flags. Endpoint rejects the control-only message as an error distinct from EOF and remains failed. A mismatch rejects; no empty/EOF fallback. |
 | RIGHTS | Three actual received pipe descriptors are kernel-CLOEXEC **before** the explicit marker, then marked/closed once and immediately observed EBADF; payload always rejects. This is not truncation/flood/concurrent-exec leak qualification. |
 | CANCEL | Actual native receive method enters, original context cancels, actual receive returns, and close/watch/known descriptor obligations join. A barrier does not prove a particular sleeping kernel instruction. |
+
+Changed raw-probe mismatches report only payload/control byte counts, normalized
+flags and error presence. No bytes, FD/PID, credential fields or error strings are
+printed. These exact tuples are source-derived replacement hypotheses until the
+new candidate is reviewed and measured; the prior failed guards emitted no tuple.
 
 Actual expected sender identity comes from current kernel capture, independently
 of ancillary byte decoding. The raw cmsg oracle uses syscall's native parser and
@@ -194,3 +200,32 @@ Although the compiled Go inputs and binary can remain identical, the changed
 host command/plan/test sources require a new signed source/build/pin review and
 maintainer merge before another fresh same-lease experiment. No guest probe,
 changed-candidate execution or silent retry occurs in this replacement PR.
+
+## Record-semantics replacement
+
+[Core #273](https://github.com/gonz0w/aervium-core/issues/273) executed merged
+Core #272's exact root launcher and candidate after fresh audited preparation.
+Every entry guard passed and all six subtests ran. ABI, LIMITS, RIGHTS and CANCEL
+completed without reported failure; TRUNCATION failed its first raw receive
+predicate and EMPTY_EOF failed its first empty receive predicate. Their actual
+tuples were not emitted. Later oversized/empty endpoint and shutdown checks after
+those Fatal calls were not run. The aggregate profile remains failed; independent
+complete cleanup/input checks passed. Earlier failed receipts remain historical.
+
+[Core #274](https://github.com/gonz0w/aervium-core/issues/274) replaces those two
+source-derived hypotheses with exact short-read/tail/control-only predicates
+above. FreeBSD's selected seqpacket path shares stream receive logic rather than
+atomic-discard semantics; zero data can leave credentials without a data EOR
+marker. The raw test alone drains one retained byte to observe it. Production
+endpoint acceptance/rejection is unchanged: complete EOR, credentials and 1–1024
+bytes required, no reassembly and no control-only-to-EOF fallback. Portable faults
+also confirm failed endpoints never consume a queued tail. Source diagnosis is
+not a native dump or passing replacement observation.
+
+The fixed root launcher, six case names, two-pair cap, original pair/test/host/BU
+bounds and all custody/audit/teardown gates remain. There is no extra guest probe
+or retry during this review. Updated test/profile/plan sources and a new reproduced
+binary require signed exact source/build/pin review and maintainer merge before a
+future fresh experiment. No installed/catalog collection is admitted. In particular,
+the measurement base chroot lookup chain does not satisfy LC03/04's separate
+installed entry/private-account-file absence requirements.

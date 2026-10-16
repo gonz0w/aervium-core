@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"syscall"
@@ -202,19 +203,59 @@ func measurePacketTruncation(t *testing.T, id bridgeIdentity) {
 	sender := &nativePacketIO{p.connections[0]}
 	receiver := &nativePacketIO{p.connections[1]}
 	if n, e := sender.send(bytes.Repeat([]byte{'x'}, 1026)); e != nil || n != 1026 {
-		t.Fatal("measurement truncation send")
+		t.Fatal("measurement short-read send")
 	}
 	var data [1025]byte
 	var control [512]byte
 	n, on, flags, e := receiver.receive(data[:], control[:])
-	if e != nil || n < 1 || n > len(data) || flags&syscall.MSG_TRUNC == 0 || on < 0 || on > len(control) {
-		t.Fatal("measurement truncation flags")
+	// Source-derived expectation: Unix seqpacket retains a short-read tail,
+	// without atomic discard/MSG_TRUNC; only the final part has EOR.
+	if e != nil || n != len(data) || flags != 0 || on <= 0 || on > len(control) {
+		t.Fatalf("measurement short-read prefix: n=%d control=%d flags=%d error=%t", n, on, flags, e != nil)
 	}
+	if !bytes.Equal(data[:], bytes.Repeat([]byte{'x'}, len(data))) {
+		t.Fatal("measurement short-read prefix bytes")
+	}
+	measureRawIdentity(t, control[:on], id)
+	var tail [1]byte
+	n, on, flags, e = receiver.receive(tail[:], control[:])
+	if e != nil || n != 1 || tail[0] != 'x' || on != 0 || flags != syscall.MSG_EOR {
+		t.Fatalf("measurement retained tail: n=%d control=%d flags=%d error=%t", n, on, flags, e != nil)
+	}
+	// Draining is confined to this raw observation. The endpoint never
+	// reassembles a partial record or accepts the oversized complete record.
 	if n, e := sender.send(bytes.Repeat([]byte{'x'}, 1025)); e != nil || n != 1025 {
 		t.Fatal("measurement one-over send")
 	}
-	if _, e = p.endpoints[1].receive(p.ctx); e == nil {
-		t.Fatal("measurement one-over payload admitted")
+	if _, e = p.endpoints[1].receive(p.ctx); e == nil || e == io.EOF {
+		t.Fatal("measurement one-over payload admitted or misclassified EOF")
+	}
+
+	q, _ := measurePacketPair(t, id)
+	raw, e := q.connections[0].SyscallConn()
+	if e != nil {
+		t.Fatal("measurement incomplete sender handle")
+	}
+	var sent int
+	var sendErr error
+	e = raw.Write(func(fd uintptr) bool {
+		if fd > 2147483647 {
+			sendErr = errClient
+			return true
+		}
+		// Deliberately omit EOR for a one-byte positive payload. Acceptance
+		// must require a complete record independently of the payload cap.
+		sent, sendErr = syscall.SendmsgN(int(fd), []byte{'x'}, nil, nil, 0)
+		return packetPollComplete(sent, 0, sendErr == syscall.EAGAIN || sendErr == syscall.EWOULDBLOCK)
+	})
+	if e != nil || sendErr != nil || sent != 1 {
+		t.Fatal("measurement incomplete record send")
+	}
+	if _, e = q.endpoints[1].receive(q.ctx); e == nil || e == io.EOF {
+		t.Fatal("measurement incomplete record admitted or misclassified EOF")
+	}
+	if _, e = q.endpoints[1].receive(q.ctx); e == nil || e == io.EOF {
+		t.Fatal("measurement incomplete record revived")
 	}
 }
 func measurePacketEmptyEOF(t *testing.T, id bridgeIdentity) {
@@ -227,8 +268,10 @@ func measurePacketEmptyEOF(t *testing.T, id bridgeIdentity) {
 	var data [1]byte
 	var control [512]byte
 	n, on, flags, e := receiver.receive(data[:], control[:])
-	if e != nil || n != 0 || flags != syscall.MSG_EOR || on <= 0 || on > len(control) {
-		t.Fatal("measurement empty record distinction")
+	// Zero input creates no data mbuf/EOR marker; persistent credentials
+	// still produce a control-only message. It must not become clean EOF.
+	if e != nil || n != 0 || flags != 0 || on <= 0 || on > len(control) {
+		t.Fatalf("measurement empty control: n=%d control=%d flags=%d error=%t", n, on, flags, e != nil)
 	}
 	measureRawIdentity(t, control[:on], id)
 	if sender.shutdownWrite() != nil {
@@ -236,15 +279,18 @@ func measurePacketEmptyEOF(t *testing.T, id bridgeIdentity) {
 	}
 	n, on, flags, e = receiver.receive(data[:], control[:])
 	if e != nil || n != 0 || on != 0 || flags != 0 {
-		t.Fatal("measurement shutdown EOF distinction")
+		t.Fatalf("measurement shutdown EOF: n=%d control=%d flags=%d error=%t", n, on, flags, e != nil)
 	}
 	q, _ := measurePacketPair(t, id)
 	other := &nativePacketIO{q.connections[0]}
 	if _, e = other.send(nil); e != nil {
 		t.Fatal("measurement empty rejection send")
 	}
-	if _, e = q.endpoints[1].receive(q.ctx); e == nil {
-		t.Fatal("measurement empty packet admitted")
+	if _, e = q.endpoints[1].receive(q.ctx); e == nil || e == io.EOF {
+		t.Fatal("measurement empty control admitted or misclassified EOF")
+	}
+	if _, e = q.endpoints[1].receive(q.ctx); e == nil || e == io.EOF {
+		t.Fatal("measurement empty control revived")
 	}
 }
 func measurePacketRights(t *testing.T, id bridgeIdentity) {
