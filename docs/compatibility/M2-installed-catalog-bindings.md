@@ -60,3 +60,13 @@ not turn earlier cross-builds or failed receipts into native acceptance. The
 measurement chroot lookup chain is not LC03 private-account-file absence or LC04
 restricted collection SSH/installed entry proof. Existing broader gates and AWS/
 dedicated AMD64 performance deferrals remain unchanged.
+
+## Private child descriptor/bootstrap component
+
+[Core #283/#284 delivery evidence](../testing/M2-catalog-child-entry.md) adds a
+retained fixed-fd3 FreeBSD/amd64 adapter and private first-admit bootstrap for the
+Owner/observer. Host worker, malformed-producer, cancellation/copy/GC and pending
+callback tests cover local composition; FreeBSD checks are source/cross-build
+only. Actual installed child entry/parent/source/kernel/FD inheritance, PG/live
+target and full same-VM/native/catalog/runtime/release admission remain open.
+No installed executable or new native result is supplied by this component.
