@@ -309,3 +309,8 @@ Core #273/#274, records passing entry and four quiet subtests but failed initial
 short-read/empty predicates. Aggregate and installed/catalog/runtime gates remain
 open. Revised bounded probes do not change production endpoint acceptance and
 require a new exact source/build/pin review before execution.
+
+The [October 16 failed preparation observation](../../testing/M2-native-packet-preparation-observation-2026-10-16.md),
+Core #276, retains the reviewed #275 candidate and an SSH banner timeout before
+mutation or binary execution. All six replacement cases remain NOT_RUN; independent
+teardown/input checks pass. Full native/catalog/runtime gates remain open.

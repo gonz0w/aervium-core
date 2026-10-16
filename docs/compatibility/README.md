@@ -16,3 +16,8 @@ The [packet record-semantics observation](../testing/M2-native-packet-record-sem
 retains four quiet subtest passes and two failures under one exact candidate;
 aggregate profile, later unrun EOF/rejection portions and installed/catalog gates
 remain unqualified. Source-derived replacement probes require exact review.
+
+The [October 16 preparation failure](../testing/M2-native-packet-preparation-observation-2026-10-16.md)
+stopped before packet binary upload or package mutation. Initial audit findings
+remain recorded; no final audit or replacement six-case result exists.
+Verified teardown supplies no aggregate or installed compatibility qualification.
