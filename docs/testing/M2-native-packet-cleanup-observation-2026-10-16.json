@@ -1,0 +1,162 @@
+{
+  "schema": "aervium-native-packet-observation-v1",
+  "date": "2026-10-16",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/278",
+  "source_review_PR": "https://github.com/gonz0w/aervium-core/pull/275",
+  "source_execution_head": "feb797a12910d3bee59bbdf2e7f98f2314ae4304",
+  "canonical_merge": "0dc932c84c7c898438c6ac2f1a00dfcb8e80e5ed",
+  "implementation_source": "c5b1ad3762fde7efef3889576feec2932497c920",
+  "canonical_tree_matches_reviewed_head": true,
+  "canonical_signature": "GitHub verified=true reason=valid; local GPG public key absent",
+  "reviewed_source_local_SSH_signature_and_DCO": "PASS",
+  "artifact": {
+    "name": "catalog-native-packet-measurement-freebsd-amd64.test",
+    "bytes": 7925033,
+    "sha256": "854e8672ecfddfcf2275473036c76381c928e3d6a1d2a2be7b5d6c0a079d452e"
+  },
+  "pin_sha256": "3b48ea077e8be9bba3599134e53e5fa12819a0ec323aab66379ca844ee4db245",
+  "private_receipt_sha256": "5f841d58b6d361d5793984f8913f76e8b6f9ac586084469f79e1f617c6a587df",
+  "scope": "one exact single-process p5 packet experiment after fresh same-lease preparation; no installed helper/catalog qualification",
+  "overall_passed": false,
+  "native_binary_launched": true,
+  "native_exit": 1,
+  "native_stdout": "--- FAIL: TestNativePacketMeasurement (0.07s)\n    --- FAIL: TestNativePacketMeasurement/TRUNCATION (0.01s)\n        packet_measurement_freebsd_amd64_test.go:97: measurement pair uncertainty retained\n    --- FAIL: TestNativePacketMeasurement/EMPTY_EOF (0.00s)\n        packet_measurement_freebsd_amd64_test.go:97: measurement pair uncertainty retained\nFAIL\n",
+  "native_stdout_sha256": "6a617c7bfe0043b0d5be46aba885cee5c6a286104de6bd482187dae1159c332c",
+  "native_stderr_bytes": 0,
+  "primitive_cases": {
+    "ABI": "PASS: quiet subtest completed without reported failure",
+    "LIMITS": "PASS: quiet subtest completed without reported failure",
+    "TRUNCATION": "CASE_BODY_COMPLETED; FAIL at deferred whole-registry cleanup assertion",
+    "EMPTY_EOF": "CASE_BODY_COMPLETED; FAIL at deferred whole-registry cleanup assertion",
+    "RIGHTS": "PASS: quiet subtest completed without reported failure",
+    "CANCEL": "PASS: quiet subtest completed without reported failure"
+  },
+  "packet_measurement": null,
+  "installed_tool_admission": null,
+  "native_catalog": false,
+  "database_started": false,
+  "AWS_calls": false,
+  "dedicated_AMD64_performance": false,
+  "preparation_stage_observations": {
+    "qualification": "preparation stages completed in this terminated composed attempt; no live or reusable lease",
+    "guest_authentication_rotated": true,
+    "platform": [
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "FreeBSD:15:amd64"
+    ],
+    "initial_audit": {
+      "exit": 1,
+      "report_sha256": "d10b92bb0eca64f41fb6f86029af5b134f3184679c88b587bd2550e589d8900e",
+      "vuxml_sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+      "fetched_at": "2026-10-16T02:04:09Z",
+      "clean": false,
+      "artifact": {
+        "bytes": 10159543,
+        "sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+        "compressed_bytes": 2078802,
+        "compressed_sha256": "50227e5151cb1cca260c3d59330badc26315e151a3744dbc31a25648db199be3"
+      },
+      "findings": 3,
+      "affected_packages": 2,
+      "package_names": [
+        "python312-3.12.14",
+        "\nexpat-2.8.4"
+      ],
+      "reported_CVEs": [
+        "CVE-2025-15366",
+        "CVE-2025-15367",
+        "CVE-2026-93990"
+      ]
+    },
+    "removed_unused_package_count": 18,
+    "removal_plan_sha256": "3d69bf74bcdfca88e3873810748959d997eb6c31e3b4743c486f131ead334a43",
+    "before_inventory_sha256": "2020b70ea4848933db06efcbdc30c86e5820806aa20bb07732b7ff2be12625c4",
+    "final_inventory_sha256": "651a41c1674e3c276708c66dd6bcca1e33a8a5470697b81501d804f0dadc73f2",
+    "final_package_count": 504,
+    "final_audit": {
+      "exit": 0,
+      "report_sha256": "c96516be53502ca8abcaf608632bbd06d562cda72034304ee83669550225c02d",
+      "vuxml_sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+      "fetched_at": "2026-10-16T02:18:27Z",
+      "clean": true,
+      "artifact": {
+        "bytes": 10159543,
+        "sha256": "820092e878a0feb3e018ed84c411f40885133f3836e8a9945fe531d01df00f3b",
+        "compressed_bytes": 2078802,
+        "compressed_sha256": "50227e5151cb1cca260c3d59330badc26315e151a3744dbc31a25648db199be3"
+      }
+    },
+    "runtime_archives": {
+      "postgresql18-client": {
+        "bytes": 3073297,
+        "sha256": "d17638d3cc605085c6f71d559f7afda4179c98c6fc686adc5b15e224224ca9ac"
+      },
+      "postgresql18-server": {
+        "bytes": 4700678,
+        "sha256": "664b48bc590e3450033c25955dd54ea9d2f7a0627d36e92bd319c6627c8dfa9e"
+      },
+      "icu": {
+        "bytes": 13629466,
+        "sha256": "1d2e5c46df697a1fbf1f7046baf11d3d88360e8a7dd106f6b1005bce12da69c6"
+      },
+      "libedit": {
+        "bytes": 158755,
+        "sha256": "41d73e88bf0e3ebc0ba6c7c44a3072864cf940e098401334ed88a78224351d2c"
+      }
+    },
+    "package_and_dependency_integrity": "completed by the admitted controller before entry",
+    "linked_libraries_sha256": "102cfc168472131e2122a66b30d32a6333b00c32c353b825d60e80f36ea423ae",
+    "QEMU": {
+      "executable_sha256": "25afcb2986e4a0f2c567de17273f55de3c99792b78a07c99e923bb62024c088f",
+      "version_stdout_sha256": "92870dbe490cd75464d5d6e0a53d0a65b3e57e0de79f32cc000dfe7a5f1694c0",
+      "argv_sha256": "c77096e2cc341f2c030de1c949913ae89edaec392183392a46d2a2e9656bd8b9",
+      "profile": "TCG, 4 vCPUs, 4096 MiB, fresh snapshot of readonly baseline, loopback SSH, no shares/VNC"
+    },
+    "baseline_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788"
+  },
+  "cleanup_and_custody": {
+    "joined": true,
+    "owned_handle_waits_joined": true,
+    "command_IO_joined": true,
+    "baseline_unchanged": true,
+    "source_binding_unchanged": true,
+    "not_aborted": true,
+    "temporary_authentication_material_absent": true,
+    "reviewed_head_retained": true,
+    "tracked_worktree_clean": true,
+    "canonical_tree_matches": true,
+    "host_runtime_and_signer_authority_unchanged": true,
+    "fixed_pin_actual_archive_and_binary_match": true,
+    "QEMU_executable_unchanged": true,
+    "owned_loopback_SSH_listener_absent": true
+  },
+  "command_IO_records": 66,
+  "owned_child_waits_joined": true,
+  "owned_child_wait_count": 67,
+  "nonzero_command_status_counts": {
+    "1": 2,
+    "255": 10
+  },
+  "remaining": [
+    "Aggregate profile remains failed; exact cleanup-scope replacement requires review before any changed execution",
+    "Installed LC03/04 account-file absence/entry, cross-process/FD3/group15/16/parent/reap/concurrent-exec, PG/SQL/controller/two-install/schema/runtime/operator/release remain open",
+    "AWS comparison and dedicated AMD64 performance remain deferred"
+  ],
+  "observation_limits": [
+    "All six case bodies completed without reported predicate failure; normal terminal failure lists only two deferred cleanup errors",
+    "Known-descriptor closure failure was not printed; no actual retained-pair identity/count fields were emitted",
+    "Body predicates do not qualify aggregate cleanup or corrected-candidate native execution",
+    "Go source and exact test cleanup order explain an independent false-positive condition; failed aggregate receipt remains failed"
+  ],
+  "recovery_review": {
+    "PR": "https://github.com/gonz0w/aervium-core/pull/277",
+    "canonical_merge": "d6617d0613fc6247daab06a879f316eb31c7826b",
+    "reviewed_head": "47695ecebab66cc18251277fdb16d855d3b2b5e5",
+    "equal_tree_and_verified_signatures": true,
+    "prior_attempt": "docs/testing/M2-native-packet-preparation-observation-2026-10-16.json",
+    "fresh_lease": true,
+    "changed_sources_or_deadlines_during_run": false
+  }
+}

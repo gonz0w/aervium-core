@@ -21,3 +21,8 @@ The [October 16 preparation failure](../testing/M2-native-packet-preparation-obs
 stopped before packet binary upload or package mutation. Initial audit findings
 remain recorded; no final audit or replacement six-case result exists.
 Verified teardown supplies no aggregate or installed compatibility qualification.
+
+The [packet cleanup observation](../testing/M2-native-packet-cleanup-scope.md)
+adds completed six-case body predicates under the #275 candidate, but two deferred
+registry assertions fail and aggregate qualification remains open. A corrected
+cleanup-scope binary requires exact review before execution; no installed claim.

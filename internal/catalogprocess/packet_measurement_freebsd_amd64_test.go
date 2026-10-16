@@ -57,7 +57,19 @@ func TestNativePacketMeasurement(t *testing.T) {
 	}{{"ABI", measurePacketABI}, {"LIMITS", measurePacketLimits}, {"TRUNCATION", measurePacketTruncation}, {"EMPTY_EOF", measurePacketEmptyEOF}, {"RIGHTS", measurePacketRights}, {"CANCEL", measurePacketCancel}}
 	ok := true
 	for _, c := range cases {
-		if !t.Run(c.name, func(t *testing.T) { c.run(t, identity) }) {
+		if !t.Run(c.name, func(t *testing.T) {
+			// Register first: this runs after every pair's LIFO cleanup, even
+			// when acquisition or a case predicate calls Fatal.
+			t.Cleanup(func() {
+				nativePacketRoots.Lock()
+				held := len(nativePacketRoots.held)
+				nativePacketRoots.Unlock()
+				if held != 0 {
+					t.Error("measurement case pair uncertainty retained")
+				}
+			})
+			c.run(t, identity)
+		}) {
 			ok = false
 		}
 	}
@@ -91,9 +103,11 @@ func measurePacketPair(t *testing.T, id bridgeIdentity) (*nativePacketPair, cont
 				}
 			}
 			nativePacketRoots.Lock()
-			held := len(nativePacketRoots.held)
+			_, held := nativePacketRoots.held[p]
 			nativePacketRoots.Unlock()
-			if held != 0 {
+			// Another pair may still await its own cleanup. Require this
+			// pair absent now; the case-level guard requires all absent last.
+			if held {
 				t.Error("measurement pair uncertainty retained")
 			}
 		})

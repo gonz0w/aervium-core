@@ -314,3 +314,8 @@ The [October 16 failed preparation observation](../../testing/M2-native-packet-p
 Core #276, retains the reviewed #275 candidate and an SSH banner timeout before
 mutation or binary execution. All six replacement cases remain NOT_RUN; independent
 teardown/input checks pass. Full native/catalog/runtime gates remain open.
+
+The [packet cleanup-scope observation/replacement](../../testing/M2-native-packet-cleanup-scope.md),
+Core #278/#279, records fresh clean p5 preparation and complete case bodies,
+with two deferred registry failures. Exact unexecuted replacement review keeps
+pair-owned and final global cleanup checks; broader native/runtime gates stay open.
