@@ -16,6 +16,8 @@ import (
 type childObserverOps struct {
 	dial   func(context.Context) (net.Conn, error)
 	driver func(context.Context, int64, net.Conn, io.Writer) error
+	guard  func(context.Context, string) error
+	close  func() error
 }
 type childObserverResult struct{ bytes []byte }
 
@@ -110,7 +112,7 @@ func (s *childObserver) fail() {
 	} // actual callback return is joined below
 }
 func (s *childObserver) guard(ctx context.Context, stage string) bool {
-	if !s.live() || !liveContext(ctx) || s.child.state.guard(ctx, stage) != nil || !s.live() || !liveContext(ctx) {
+	if !s.live() || !liveContext(ctx) || s.child.state.guard(ctx, stage) != nil || s.ops.guard != nil && s.ops.guard(ctx, stage) != nil || !s.live() || !liveContext(ctx) {
 		s.fail()
 		return false
 	}
@@ -218,6 +220,12 @@ func (s *childObserver) finish() error {
 	s.mu.Unlock()
 	s.endOutput()
 	if c != nil && c.Close() != nil {
+		s.fail()
+	}
+	if s.ops.guard != nil && s.ops.guard(s.ctx, "final-observer-transport") != nil {
+		s.fail()
+	}
+	if s.ops.close != nil && s.ops.close() != nil {
 		s.fail()
 	}
 	if s.stop() {

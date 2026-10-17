@@ -102,3 +102,12 @@ and pending/fault/shorter-deadline/source-close tests cover local result suppres
 The product module and frozen worker remain unchanged. Synthetic providers and
 unexecuted BSD library/test builds do not establish native socket/SQL/stdio/OS
 absence, installed entry/FD/binary or full catalog/runtime/release acceptance.
+
+## Fixed native observer socket and namespace component
+
+[Core #292 evidence](../testing/M2-catalog-observer-native-socket.md) adds a fixed
+FreeBSD/amd64 transport with retained O_PATH socket/namespace custody, cached
+listen peer comparison, post-stream guards and isolated native driver composition.
+Host faults/real-driver integration and unexecuted BSD source/build evidence do
+not qualify actual FS/ACL/peer/socket/SQL/server/ESRCH, complete runtime FD/stdio/
+entry, installed tools or full same-VM/catalog/runtime/release acceptance.
