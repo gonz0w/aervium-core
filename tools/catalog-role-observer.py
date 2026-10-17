@@ -12,10 +12,81 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "tools/qualification/catalog-role-observer"
+# Explicit source inventory: new inputs require reviewed builder/source receipts.
 CORE = (
     'LICENSE',
+    'docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-vectors-v1.json',
     'internal/catalogbytes/bytes.go',
     'internal/catalogbytes/bytes_test.go',
+    'internal/catalogprocess/arrival_test.go',
+    'internal/catalogprocess/child_bootstrap.go',
+    'internal/catalogprocess/child_bootstrap_test.go',
+    'internal/catalogprocess/child_custody.go',
+    'internal/catalogprocess/child_custody_freebsd_amd64.go',
+    'internal/catalogprocess/child_custody_test.go',
+    'internal/catalogprocess/child_custody_unsupported.go',
+    'internal/catalogprocess/child_entry.go',
+    'internal/catalogprocess/child_entry_freebsd_amd64.go',
+    'internal/catalogprocess/child_entry_freebsd_amd64_test.go',
+    'internal/catalogprocess/child_entry_unsupported.go',
+    'internal/catalogprocess/child_entry_unsupported_test.go',
+    'internal/catalogprocess/child_observer.go',
+    'internal/catalogprocess/child_observer_test.go',
+    'internal/catalogprocess/child_sources.go',
+    'internal/catalogprocess/child_sources_test.go',
+    'internal/catalogprocess/child_worker.go',
+    'internal/catalogprocess/child_worker_freebsd_amd64.go',
+    'internal/catalogprocess/child_worker_test.go',
+    'internal/catalogprocess/child_worker_unsupported.go',
+    'internal/catalogprocess/client.go',
+    'internal/catalogprocess/client_test.go',
+    'internal/catalogprocess/controller.go',
+    'internal/catalogprocess/controller_schedule_test.go',
+    'internal/catalogprocess/controller_test.go',
+    'internal/catalogprocess/fixture.go',
+    'internal/catalogprocess/fixture_owner.go',
+    'internal/catalogprocess/fixture_protocol.go',
+    'internal/catalogprocess/fixture_protocol_test.go',
+    'internal/catalogprocess/fixture_test.go',
+    'internal/catalogprocess/inherited_packet.go',
+    'internal/catalogprocess/inherited_packet_freebsd_amd64.go',
+    'internal/catalogprocess/inherited_packet_freebsd_amd64_test.go',
+    'internal/catalogprocess/inherited_packet_test.go',
+    'internal/catalogprocess/inherited_packet_unsupported.go',
+    'internal/catalogprocess/inherited_packet_unsupported_test.go',
+    'internal/catalogprocess/installed_bytes.go',
+    'internal/catalogprocess/installed_seed.go',
+    'internal/catalogprocess/installed_sources.go',
+    'internal/catalogprocess/installed_sources_freebsd_amd64.go',
+    'internal/catalogprocess/installed_sources_freebsd_amd64_test.go',
+    'internal/catalogprocess/installed_sources_test.go',
+    'internal/catalogprocess/installed_sources_unsupported.go',
+    'internal/catalogprocess/installed_sources_unsupported_test.go',
+    'internal/catalogprocess/installed_stream.go',
+    'internal/catalogprocess/installed_target.go',
+    'internal/catalogprocess/installed_test.go',
+    'internal/catalogprocess/observer.go',
+    'internal/catalogprocess/observer_admission.go',
+    'internal/catalogprocess/packet_ancillary.go',
+    'internal/catalogprocess/packet_ancillary_test.go',
+    'internal/catalogprocess/packet_dialogue.go',
+    'internal/catalogprocess/packet_dialogue_test.go',
+    'internal/catalogprocess/packet_endpoint.go',
+    'internal/catalogprocess/packet_endpoint_test.go',
+    'internal/catalogprocess/packet_measurement_freebsd_amd64_test.go',
+    'internal/catalogprocess/packet_measurement_gate_test.go',
+    'internal/catalogprocess/packet_native_freebsd_amd64.go',
+    'internal/catalogprocess/packet_native_freebsd_amd64_test.go',
+    'internal/catalogprocess/packet_original.go',
+    'internal/catalogprocess/packet_owner.go',
+    'internal/catalogprocess/root_process.go',
+    'internal/catalogprocess/root_process_freebsd_amd64.go',
+    'internal/catalogprocess/root_process_test.go',
+    'internal/catalogprocess/root_process_unsupported.go',
+    'internal/catalogroles/queries/r00.sql',
+    'internal/catalogroles/queries/r01.sql',
+    'internal/catalogroles/queries/r02.sql',
+    'internal/catalogroles/queries/r03.sql',
     'internal/catalogroles/query_text.go',
     'internal/catalogroles/roles.go',
     'internal/catalogroles/roles_test.go',
@@ -28,19 +99,14 @@ CORE = (
     'internal/catalogworker/frames.go',
     'internal/catalogworker/session.go',
     'internal/catalogworker/session_test.go',
-    'internal/catalogprocess/arrival_test.go',
-    'internal/catalogprocess/client.go',
-    'internal/catalogprocess/client_test.go',
-    'internal/catalogprocess/fixture.go',
-    'internal/catalogprocess/fixture_owner.go',
-    'internal/catalogprocess/fixture_protocol.go',
-    'internal/catalogprocess/fixture_protocol_test.go',
-    'internal/catalogprocess/fixture_test.go',
-    'internal/catalogprocess/observer.go',
-    'internal/catalogroles/queries/r00.sql',
-    'internal/catalogroles/queries/r01.sql',
-    'internal/catalogroles/queries/r02.sql',
-    'internal/catalogroles/queries/r03.sql',
+    'internal/durableconfig/config.go',
+    'internal/durableconfig/targets.go',
+    'internal/localidentity/capture.go',
+    'internal/localidentity/capture_freebsd_amd64.go',
+    'internal/localidentity/capture_unsupported.go',
+    'internal/localidentity/inventory.go',
+    'internal/localidentity/observations.go',
+    'internal/localidentity/policy.go',
 )
 
 
@@ -98,7 +164,7 @@ def graph(workspace, output):
     admission = json.loads((ROOT / "docs/milestones/M2-bootstrap-control-plane/dependency-source-receipt-2026-10-10.json").read_text())
     accepted = {m["path"]: m for m in admission["modules"]}
     modules = decode_stream(invoke(workspace, "list", "-m", "-json", "all", capture=True))
-    imported = decode_stream(invoke(workspace, "list", "-deps", "-json", "./internal/roleobserver", capture=True))
+    imported = decode_stream(invoke(workspace, "list", "-deps", "-json", "./internal/roleobserver", "./internal/catalogprocess", capture=True))
     runtime = {p["Module"]["Path"] for p in imported if p.get("Module") and not p["Module"].get("Main")}
     notices = []
     checked = []
@@ -145,24 +211,35 @@ def verify(workspace, output):
     invoke(workspace, "mod", "verify")
     checked = graph(workspace, output)
     shutil.copyfile(ROOT / "LICENSE", output / "LICENSE")
-    files = list((workspace / "internal/catalogprocess").glob("observer_driver_test.go")) + list((workspace / "internal/roleobserver").rglob("*.go"))
+    files = list((workspace / "internal/catalogprocess").glob("*.go")) + list((workspace / "internal/roleobserver").rglob("*.go"))
     result = subprocess.run([str(ROOT / ".tools/go/bin/gofmt"), "-l", *map(str, files)], check=True, text=True, capture_output=True)
     if result.stdout:
         raise ValueError("observer formatting mismatch")
-    invoke(workspace, "test", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild)")
-    invoke(workspace, "test", "-race", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild)", extra={"CGO_ENABLED": "1"})
+    invoke(workspace, "test", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild|TestChildObserver|TestChildPGX)")
+    invoke(workspace, "test", "-race", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild|TestChildObserver|TestChildPGX)", extra={"CGO_ENABLED": "1"})
     invoke(workspace, "vet", "./internal/roleobserver", "./internal/catalogprocess")
     for tool, args in (("staticcheck", ["./internal/roleobserver", "./internal/catalogprocess"]),
                        ("gosec", ["-quiet", "./internal/roleobserver", "./internal/catalogprocess"]),
-                       ("govulncheck", ["./internal/roleobserver"])):
+                       ("govulncheck", ["./internal/roleobserver", "./internal/catalogprocess"])):
         subprocess.run([str(ROOT / ".tools/bin" / tool), *args], cwd=workspace, env=environment(), check=True)
+    # Native adapters are selected separately from host analysis, never executed.
+    native = dict(environment(), GOOS="freebsd", GOARCH="amd64", CGO_ENABLED="0")
+    invoke(workspace, "vet", "./internal/catalogprocess", extra=native)
+    for tool in ("staticcheck", "gosec", "govulncheck"):
+        args = ["-quiet"] if tool == "gosec" else []
+        subprocess.run([str(ROOT / ".tools/bin" / tool), *args, "./internal/catalogprocess"], cwd=workspace, env=native, check=True)
     builds = []
     for goos, goarch in ((invoke(workspace, "env", "GOHOSTOS", capture=True).strip(), invoke(workspace, "env", "GOHOSTARCH", capture=True).strip()), ("freebsd", "amd64"), ("freebsd", "arm64")):
-        binary = output / ("catalog-role-observer-" + goos + "-" + goarch + ".a")
-        invoke(workspace, "build", "-trimpath", "-buildmode=archive", "-o", str(binary), "./internal/roleobserver", extra={"GOOS": goos, "GOARCH": goarch})
-        builds.append({"goos": goos, "goarch": goarch, "cgo_enabled": False, "sha256": digest(binary), "native_executed": False, "artifact_kind": "library archive; not an installed executable"})
+        for package in ("roleobserver", "catalogprocess"):
+            prefix = "catalog-role-observer" if package == "roleobserver" else "catalog-child-observer"
+            binary = output / (prefix + "-" + goos + "-" + goarch + ".a")
+            invoke(workspace, "build", "-trimpath", "-buildmode=archive", "-o", str(binary), "./internal/" + package, extra={"GOOS": goos, "GOARCH": goarch})
+            builds.append({"goos": goos, "goarch": goarch, "package": package, "artifact": binary.name, "cgo_enabled": False, "sha256": digest(binary), "native_executed": False, "artifact_kind": "library archive; not an installed executable"})
+    test_binary = output / "catalog-child-observer-freebsd-amd64.test"
+    invoke(workspace, "test", "-trimpath", "-c", "-o", str(test_binary), "./internal/catalogprocess", extra=native)
+    builds.append({"goos": "freebsd", "goarch": "amd64", "package": "catalogprocess", "artifact": test_binary.name, "cgo_enabled": False, "sha256": digest(test_binary), "native_executed": False, "artifact_kind": "test binary; cross-compiled only, no native dispatch"})
     (output / "builds.json").write_text(json.dumps(builds, indent=2) + "\n")
-    print(json.dumps({"qualification": "isolated observer library and host fixture integration; no native executable", "runtime_external_modules": checked["runtime_external_modules"], "cross_builds": builds}), flush=True)
+    print(json.dumps({"qualification": "isolated observer library and authenticated child host integration; no installed executable or native execution", "runtime_external_modules": checked["runtime_external_modules"], "cross_builds": builds}), flush=True)
 
 
 def main():

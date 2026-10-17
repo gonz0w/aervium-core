@@ -652,3 +652,5 @@ The related [fixed worker launch and complete local collection component #289](h
 travels with #286/#287 in Core PR #288. Its [Git evidence](../testing/M2-catalog-child-worker.md)
 records actual host subprocess/Start/final-join coverage and the remaining native
 FD/entry/observer/PG/host qualification boundary. GitHub owns its live status.
+
+- [Core #290 — authenticated one-shot child observer and isolated driver custody](https://github.com/gonz0w/aervium-core/issues/290): [Git evidence](../testing/M2-catalog-child-observer.md), actual host driver/connection/cleanup with synthetic target/SQL/parent/source providers; native installed socket/entry/FD/OS/same-VM/full gates remain separate.
