@@ -189,7 +189,7 @@ func (s *installedSourceState) open(p installedSourcePolicy) (*installedSourceRe
 		return nil, errInstalled
 	}
 	before, e := h.observe()
-	if e != nil || !s.policy(before, p) {
+	if e != nil || !installedSourceMatches(before, p) {
 		return nil, errInstalled
 	}
 	r.before = before
@@ -198,7 +198,7 @@ func (s *installedSourceState) open(p installedSourcePolicy) (*installedSourceRe
 	}
 	return r, nil
 }
-func (s *installedSourceState) policy(v installedFile, p installedSourcePolicy) bool {
+func installedSourceMatches(v installedFile, p installedSourcePolicy) bool {
 	w := p.row
 	if v.path != w.path || v.kind != w.kind || v.uid != w.uid || v.gid != w.gid || v.mode != w.mode || v.flags != 0 || v.device < 0 || v.inode < 1 || v.sha != "" {
 		return false
@@ -213,11 +213,18 @@ func (s *installedSourceState) policy(v installedFile, p installedSourcePolicy) 
 	return !p.pinnedStat || v.device == w.device && v.inode == w.inode
 }
 func (s *installedSourceState) read(r *installedSourceRecord, keep bool) ([]byte, error) {
-	if !s.live() || r.closed {
+	return readInstalledRecord(s.live, r, keep, false)
+}
+
+// observeOnly is restricted to provisional child bundle/seed/target reads.
+// Their observed hashes are never reviewed expectations; authenticated root
+// target binding and held source continuity remain independent obligations.
+func readInstalledRecord(live func() bool, r *installedSourceRecord, keep, observeOnly bool) ([]byte, error) {
+	if !live() || r.closed || observeOnly && (!keep || r.policy.row.sha != "" || (r.policy.row.path != childBundlePath && r.policy.row.path != childSeedPath && r.policy.row.path != childTargetPath)) {
 		return nil, errInstalled
 	}
 	v, e := r.held.observe()
-	if e != nil || v != r.before || !s.policy(v, r.policy) {
+	if e != nil || v != r.before || !installedSourceMatches(v, r.policy) {
 		return nil, errInstalled
 	}
 	if v.kind == "metadata" || v.kind == "directory" {
@@ -234,7 +241,7 @@ func (s *installedSourceState) read(r *installedSourceRecord, keep bool) ([]byte
 	var out []byte
 	var total int64
 	for {
-		if !s.live() {
+		if !live() {
 			return nil, errInstalled
 		}
 		count := min(int64(len(scratch)), r.policy.cap+1-total)
@@ -242,7 +249,7 @@ func (s *installedSourceState) read(r *installedSourceRecord, keep bool) ([]byte
 			return nil, errInstalled
 		}
 		n, e := r.held.readAt(scratch[:count], total)
-		if !s.live() || n < 0 || int64(n) > count || n == 0 && e == nil || e != nil && e != io.EOF {
+		if !live() || n < 0 || int64(n) > count || n == 0 && e == nil || e != nil && e != io.EOF {
 			return nil, errInstalled
 		}
 		total += int64(n)
@@ -257,11 +264,11 @@ func (s *installedSourceState) read(r *installedSourceRecord, keep bool) ([]byte
 			break
 		}
 	}
-	if total != v.bytes || hex.EncodeToString(h.Sum(nil)) != r.policy.row.sha {
+	if total != v.bytes || (!observeOnly || r.policy.row.sha != "") && hex.EncodeToString(h.Sum(nil)) != r.policy.row.sha {
 		return nil, errInstalled
 	}
 	after, e := r.held.observe()
-	if e != nil || after != v || !s.live() {
+	if e != nil || after != v || !live() {
 		return nil, errInstalled
 	}
 	return out, nil
@@ -361,7 +368,7 @@ func (s *installedSourceState) seal(b []byte, want installedTarget) error {
 		s.records = append(s.records, r)
 		if e == nil {
 			r.before, e = h.observe()
-			if e == nil && !s.policy(r.before, p) {
+			if e == nil && !installedSourceMatches(r.before, p) {
 				e = errInstalled
 			}
 		}

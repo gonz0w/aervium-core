@@ -27,7 +27,7 @@ type childBootstrapState struct {
 	deadline                           time.Time
 	bound                              packetBoundWatch
 	endpoint                           *packetEndpoint
-	peer, target                       string
+	peer, target, fixture              string
 	ids                                [2]bridgeIdentity
 	guard                              func(context.Context, string) error
 	wire                               *packetDialogue
@@ -48,6 +48,15 @@ func (*childBootstrap) String() string     { return "[child bootstrap redacted]"
 func (p *childBootstrap) GoString() string { return p.String() }
 
 func newChildBootstrap(ctx context.Context, endpoint *packetEndpoint, peer, target string, ids [2]bridgeIdentity, guard func(context.Context, string) error) (*childBootstrap, error) {
+	return newChildBootstrapFixture(ctx, endpoint, peer, target, "", ids, guard)
+}
+
+// Native child composition compares the held target's fixture after the root
+// packet authenticates it. The older component has no target file expectation.
+func newChildBootstrapFixture(ctx context.Context, endpoint *packetEndpoint, peer, target, fixture string, ids [2]bridgeIdentity, guard func(context.Context, string) error) (*childBootstrap, error) {
+	if fixture != "" && !fixedHex(fixture, 32) {
+		return nil, errClient
+	}
 	if !inheritedPacketContext(ctx) || endpoint == nil || guard == nil || (peer != "runtime" && peer != "migrator") || !fixedHex(target, 64) || !ids[0].valid() || !ids[1].valid() || ids[0].pid == ids[1].pid || ids[0].uid != 0 || ids[0].euid != 0 || ids[0].gid != 0 || ids[0].egid != 0 || !slices.Equal(ids[0].groups, []uint32{0}) || ids[1].uid == 0 {
 		return nil, errClient
 	}
@@ -62,7 +71,7 @@ func newChildBootstrap(ctx context.Context, endpoint *packetEndpoint, peer, targ
 		ids[i].groups = slices.Clone(ids[i].groups)
 	}
 	work, cancel := context.WithCancel(ctx)
-	s := &childBootstrapState{ctx: work, cancel: cancel, endpoint: endpoint, peer: peer, target: target, ids: ids, guard: guard, wallDone: make(chan struct{}), deadline: d}
+	s := &childBootstrapState{ctx: work, cancel: cancel, endpoint: endpoint, peer: peer, target: target, fixture: fixture, ids: ids, guard: guard, wallDone: make(chan struct{}), deadline: d}
 	childBootstrapRoots.Lock()
 	childBootstrapRoots.held[s] = struct{}{}
 	childBootstrapRoots.Unlock()
@@ -132,6 +141,9 @@ func (s *childBootstrapState) first(observer bool) ([]byte, bridgeBinding, conte
 	seq, ok := number(v, "seq")
 	ns, bounded := number(v, "deadline_unix_ns")
 	deadline, _ := s.ctx.Deadline()
+	if s.fixture != "" && b.fixture != s.fixture {
+		return reject()
+	}
 	if len(v) != keys || !b.valid() || v["kind"] != "admit" || v["peer"] != s.peer || v["target_sha256"] != s.target || !ok || seq != 0 || !bounded || ns <= 0 || ns > deadline.UnixNano() {
 		return reject()
 	}

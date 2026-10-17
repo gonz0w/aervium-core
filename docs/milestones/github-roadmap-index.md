@@ -645,3 +645,10 @@ The [root process/fd-handoff batch](../testing/M2-catalog-root-processes.md), [C
 - [Core #281 — corrected root packet primitive qualification](https://github.com/gonz0w/aervium-core/issues/281): [dated Git receipt](../testing/M2-native-packet-qualification-2026-10-16.md); all six exact #280 candidate cases and independent outer custody PASS after fresh clean preparation. Earlier failures retained; installed entry/FD3/cross-process/full catalog/runtime/release remain open.
 
 - [Core #283 — inherited child packet custody](https://github.com/gonz0w/aervium-core/issues/283) and [Core #284 — first-admit child bootstrap](https://github.com/gonz0w/aervium-core/issues/284): one related private component batch; [Git evidence](../testing/M2-catalog-child-entry.md). Host worker/scheduling and FreeBSD source/cross-build evidence leave concrete installed parent/source/entry, native inheritance/PG and full catalog/runtime/release gates open.
+
+- [Core #286 — retained child sources](https://github.com/gonz0w/aervium-core/issues/286) and [Core #287 — fixed entry/kernel parent binding](https://github.com/gonz0w/aervium-core/issues/287): one related private source/entry/bootstrap batch; [Git evidence](../testing/M2-catalog-child-admission.md). Host worker/fault/custody and FreeBSD source/cross-build checks leave installed binaries, complete FD/parent/native/PG/same-VM/catalog/runtime/release qualification open.
+
+The related [fixed worker launch and complete local collection component #289](https://github.com/gonz0w/aervium-core/issues/289)
+travels with #286/#287 in Core PR #288. Its [Git evidence](../testing/M2-catalog-child-worker.md)
+records actual host subprocess/Start/final-join coverage and the remaining native
+FD/entry/observer/PG/host qualification boundary. GitHub owns its live status.

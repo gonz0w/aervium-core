@@ -70,3 +70,25 @@ callback tests cover local composition; FreeBSD checks are source/cross-build
 only. Actual installed child entry/parent/source/kernel/FD inheritance, PG/live
 target and full same-VM/native/catalog/runtime/release admission remain open.
 No installed executable or new native result is supplied by this component.
+
+## Private child source/entry composition
+
+[Core #286/#287 evidence](../testing/M2-catalog-child-admission.md) adds thirteen
+held read-only child sources, exact launch/self-credential comparisons, fixed
+kernel self/getppid pathname capture and inherited-parent/target/fixture bootstrap
+composition. Real host worker tests and synthetic parent/kernel/ACL/source/packet
+faults qualify scheduling/cleanup only; native adapters are source/cross-build
+coverage. Actual installed executable, runtime FD inventory, parent/fork/reap/
+entry tracing, native source/credential/route/PG and full same-VM/catalog/runtime/
+release acceptance remain open. Observed metadata hashes are provisional until
+root authentication and never replace root's independent build/target authority.
+
+## Fixed child worker and local collection
+
+[Core #289 evidence](../testing/M2-catalog-child-worker.md) composes a fixed
+FreeBSD/amd64 worker constructor with authenticated child custody, guards around
+actual Start and the complete Session/role/packet/final-child join. Both-peer real
+host subprocess and synthetic source/kernel/packet faults cover scheduling and
+result suppression; no installed executable or new native result is supplied.
+Complete FD/entry observations, actual observer SQL/OS adapter, PG/server/socket,
+same-VM host supervision and full qualification remain open.

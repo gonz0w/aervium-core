@@ -29,12 +29,23 @@ func (installedSocketRecord) String() string     { return "[installed socket com
 func (v installedSocketRecord) GoString() string { return v.String() }
 
 func parseInstalledTarget(b []byte, want installedTarget, bundle installedBundle, seed installedSeed) (installedTarget, error) {
-	m, e := installedObject(b, installedTargetLimits)
-	if e != nil || !installedPinned(b, want.digest) || !fixedHex(want.fixture, 32) || !fixedHex(bundle.digest, 64) || !fixedHex(seed.digest, 64) || seed.bundle != bundle.digest || !installedKeys(m, "format", "version", "fixture_id", "launch_manifest_sha256", "seed_sha256", "server", "socket", "source_custody_sha256", "native_profile_sha256") || installedText(m["format"]) != "aervium-catalog-target" || !installedEquals(m["version"], 1) || !installedHashes(m, "launch_manifest_sha256", "seed_sha256", "source_custody_sha256", "native_profile_sha256") {
+	r, e := observeInstalledTarget(b, bundle, seed)
+	if e != nil || !fixedHex(want.fixture, 32) || !installedPinned(b, want.digest) || r != want {
 		return installedTarget{}, errInstalled
 	}
-	r := installedTarget{digest: want.digest, fixture: installedText(m["fixture_id"]), bundle: installedText(m["launch_manifest_sha256"]), seed: installedText(m["seed_sha256"]), custody: installedText(m["source_custody_sha256"]), profile: installedText(m["native_profile_sha256"])}
-	if r.fixture != want.fixture || r.bundle != bundle.digest || r.seed != seed.digest || r.profile != seed.profile {
+	return r, nil
+}
+
+// Syntax/linkage only. A child's observed target remains provisional until its
+// inherited authenticated parent admits that exact digest and fixture. This
+// never supplies root's independent server/socket/process expectations.
+func observeInstalledTarget(b []byte, bundle installedBundle, seed installedSeed) (installedTarget, error) {
+	m, e := installedObject(b, installedTargetLimits)
+	if e != nil || !fixedHex(bundle.digest, 64) || !fixedHex(seed.digest, 64) || seed.bundle != bundle.digest || !installedKeys(m, "format", "version", "fixture_id", "launch_manifest_sha256", "seed_sha256", "server", "socket", "source_custody_sha256", "native_profile_sha256") || installedText(m["format"]) != "aervium-catalog-target" || !installedEquals(m["version"], 1) || !installedHashes(m, "launch_manifest_sha256", "seed_sha256", "source_custody_sha256", "native_profile_sha256") {
+		return installedTarget{}, errInstalled
+	}
+	r := installedTarget{digest: installedHash(b), fixture: installedText(m["fixture_id"]), bundle: installedText(m["launch_manifest_sha256"]), seed: installedText(m["seed_sha256"]), custody: installedText(m["source_custody_sha256"]), profile: installedText(m["native_profile_sha256"])}
+	if !fixedHex(r.fixture, 32) || r.bundle != bundle.digest || r.seed != seed.digest || r.profile != seed.profile {
 		return installedTarget{}, errInstalled
 	}
 	server := installedMap(m["server"])
@@ -77,9 +88,6 @@ func parseInstalledTarget(b []byte, want installedTarget, bundle installedBundle
 		if !ok {
 			return installedTarget{}, errInstalled
 		}
-	}
-	if r != want {
-		return installedTarget{}, errInstalled
 	}
 	return r, nil
 }

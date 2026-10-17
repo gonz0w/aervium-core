@@ -1,0 +1,33 @@
+{
+  "kind": "source_review_only",
+  "native_executed": false,
+  "freebsd_revision": "893c7c99b60dd500a1ad30de667713e2400de15a",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/kern_proc.c",
+      "bytes": 90593,
+      "sha256": "ef39bde36aec2bd684e3e1a5202847b429fc51b1828c7e21f95f874b7e9ba0c9"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/kern_descrip.c",
+      "bytes": 131528,
+      "sha256": "cddec86bd4f6befd4a43088171e4ade44e9e5134d44442767b743936568bc04b",
+      "scope": "Descriptor source context only; no new FD inventory ABI implemented."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/893c7c99b60dd500a1ad30de667713e2400de15a/sys/sys/sysctl.h",
+      "bytes": 51236,
+      "sha256": "d8e174eb0465553611df915ab557df382d267ab0e6e4a293573ae17da68f1054"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/kern_prot.c",
+      "bytes": 77880,
+      "sha256": "e7003e0b897b8e0e3f241b65d492dbdbffb25df698e8129fee078d553a88a7f7"
+    }
+  ],
+  "notes": [
+    "No binary, installed entry/FD profile, parent resource handle or native qualification supplied.",
+    "Kernel pathname is a visibility-limited comparison for actual self/getppid, never a message-PID process reconstruction.",
+    "Actual runtime FD inventory, inherited route/source/kernel/parent matrix and exact candidate review remain required."
+  ]
+}
