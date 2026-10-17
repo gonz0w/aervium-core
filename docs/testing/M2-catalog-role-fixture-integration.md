@@ -131,3 +131,12 @@ checks and complete affected-package race verification accompany the correction.
 [Supplemental candidate receipt](M2-catalog-role-fixture-deadline-correction-2026-10-13.json)
 binds its changed sources and preserves the failed head/log. The original receipt,
 isolated observer/worker authority and native limitations remain unchanged.
+
+## Later authenticated child observer composition
+
+[Core #290](https://github.com/gonz0w/aervium-core/issues/290) adds the
+[child/driver lifetime and current source/build receipt](M2-catalog-child-observer.md)
+through the same isolated module. Its explicit Core source/import inventory
+expands, with external modules/notices and the frozen worker unchanged. It adds
+unexecuted composed-library/test artifacts, without converting this historical
+host fixture evidence into native socket/entry/SQL/OS or full acceptance.

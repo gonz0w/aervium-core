@@ -92,3 +92,13 @@ host subprocess and synthetic source/kernel/packet faults cover scheduling and
 result suppression; no installed executable or new native result is supplied.
 Complete FD/entry observations, actual observer SQL/OS adapter, PG/server/socket,
 same-VM host supervision and full qualification remain open.
+
+## Authenticated child observer and real isolated driver
+
+[Core #290 evidence](../testing/M2-catalog-child-observer.md) composes one-shot
+root admission/EOF, owned dial/connection/output/watch/child joins and the existing
+isolated pgx driver. Both peers against an independent fake PostgreSQL producer
+and pending/fault/shorter-deadline/source-close tests cover local result suppression.
+The product module and frozen worker remain unchanged. Synthetic providers and
+unexecuted BSD library/test builds do not establish native socket/SQL/stdio/OS
+absence, installed entry/FD/binary or full catalog/runtime/release acceptance.
