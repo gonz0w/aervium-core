@@ -1,0 +1,195 @@
+{
+  "schema": "aervium-native-fd-diagnostic-candidate-review-v1",
+  "date": "2026-10-18",
+  "repository": "gonz0w/aervium-core",
+  "issue": 297,
+  "parent": 110,
+  "scope": "fixed redacted failure diagnostics and exact replacement candidate; no claimed correction of unknown native cause",
+  "requirements": [
+    "M2-STATE-002",
+    "M2-UPGRADE-002",
+    "M2-OPS-002",
+    "M2-BUDGET-001"
+  ],
+  "base_commit": "9c375f56a6688c8b7ea6fca12a68cb18dd8500f9",
+  "source_commit": "c5ea88ad4279d63d49334ec9b9ae01f4f95961e5",
+  "source_signature_verified": true,
+  "DCO": true,
+  "candidate_pin": "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json",
+  "candidate_pin_sha256": "177d1eff03576f5daea0b2c76277970e66ee909090861ffa8aa9d75c8920566f",
+  "candidate_source_files": 113,
+  "candidate_artifact": {
+    "name": "catalog-native-fd-measurement-freebsd-amd64.test",
+    "bytes": 9229360,
+    "sha256": "889d4b1bd1b72a70ad79f6b20bf19eeb86280da9b0c1579bb07cd91b865390e4"
+  },
+  "candidate_target": "freebsd/amd64",
+  "candidate_cgo_enabled": false,
+  "candidate_external_runtime_modules": 0,
+  "native_executed": false,
+  "native_result": null,
+  "installed_tool_admission": null,
+  "replacement_native_cases": {
+    "SELF_TABLE": "NOT_RUN",
+    "STDIO_EXEC": "NOT_RUN",
+    "FD3_ADOPT": "NOT_RUN",
+    "WORKER_NO_LEAK": "NOT_RUN",
+    "CONCURRENT_EXEC": "NOT_RUN",
+    "EXTRA_REJECT": "NOT_RUN"
+  },
+  "reproducibility": {
+    "independent_fresh_caches": 2,
+    "complete_candidate_records_equal": true,
+    "binary_bytes_equal": true,
+    "both_compiler_trees_verified_before_and_after": true,
+    "generated": {
+      "testmain_sha256": "d9f9f80df1d6e38ce8686160fd81d82cf1784e8b0b105daf42acafd09085cd12"
+    },
+    "toolchain": {
+      "version": "go1.27.2",
+      "host": "darwin/arm64",
+      "archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+      "verified_files": 15657,
+      "tree_sha256": "28e6d1c79359b737cfc7b735449342adf68e29db889bc8ce46ea9d24961992c9",
+      "go_sha256": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1"
+    },
+    "build_argv": [
+      "test",
+      "-c",
+      "-trimpath",
+      "-buildvcs=false",
+      "-ldflags=-buildid=",
+      "./internal/catalogprocess"
+    ],
+    "build_environment": {
+      "PATH": "/usr/bin:/bin",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "GOOS": "freebsd",
+      "GOARCH": "amd64",
+      "GOAMD64": "v1",
+      "CGO_ENABLED": "0",
+      "GOTOOLCHAIN": "local",
+      "GOENV": "off",
+      "GOWORK": "off",
+      "GOFLAGS": "-mod=readonly -buildvcs=false",
+      "GOPROXY": "off",
+      "GOSUMDB": "off",
+      "GOMAXPROCS": "4"
+    }
+  },
+  "isolated_observer": {
+    "copied_inputs": 117,
+    "changed_inputs": [
+      "internal/catalogprocess/fd_measurement_exec_test.go",
+      "internal/catalogprocess/fd_measurement_freebsd_amd64_test.go",
+      "internal/catalogprocess/fd_measurement_gate_test.go"
+    ],
+    "runtime_external_modules": 4,
+    "selected_external_modules": 15,
+    "module_graph_unchanged": true,
+    "notices_sha256": "7be8a45713604c24c42d4384813866cf00a26352a5895941ab5cb009f4074102",
+    "notices_unchanged": true,
+    "frozen_worker_unchanged": true,
+    "six_production_archives_identical_to_prior_candidate": true,
+    "copied_source_manifest_sha256": "01d2885d151b170919a2e2dd507707000a0aaa2f5f62f4a5b35df92aad760678",
+    "effective_graph_sha256": "7563cc30223c9522ede08346f49383391d05732e985d4ae69e68b17bc503ad94",
+    "builds": [
+      {
+        "goos": "darwin",
+        "goarch": "arm64",
+        "package": "roleobserver",
+        "artifact": "catalog-role-observer-darwin-arm64.a",
+        "cgo_enabled": false,
+        "sha256": "1b76e71be8df28cdff3c042022db5e9eacaf58a20539c740033d2817941eca58",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "darwin",
+        "goarch": "arm64",
+        "package": "catalogprocess",
+        "artifact": "catalog-child-observer-darwin-arm64.a",
+        "cgo_enabled": false,
+        "sha256": "869517c8a246476f24c31f8d98808c82c6cf14c4ec4bd10946a9f42dd8444ba7",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "freebsd",
+        "goarch": "amd64",
+        "package": "roleobserver",
+        "artifact": "catalog-role-observer-freebsd-amd64.a",
+        "cgo_enabled": false,
+        "sha256": "8827e1d603bd01a91a54f27da098adfa3905c2e7f165f0718fda0d3c0f9b6a96",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "freebsd",
+        "goarch": "amd64",
+        "package": "catalogprocess",
+        "artifact": "catalog-child-observer-freebsd-amd64.a",
+        "cgo_enabled": false,
+        "sha256": "95019b99d19781f0d12213feefcaac3b08b5b863f4d3c3b81513a4c0fd716932",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "freebsd",
+        "goarch": "arm64",
+        "package": "roleobserver",
+        "artifact": "catalog-role-observer-freebsd-arm64.a",
+        "cgo_enabled": false,
+        "sha256": "070881e0fa5363179242f7824bdc6eff87a070dc1ea1b11efebd3b892950a88f",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "freebsd",
+        "goarch": "arm64",
+        "package": "catalogprocess",
+        "artifact": "catalog-child-observer-freebsd-arm64.a",
+        "cgo_enabled": false,
+        "sha256": "37a2af92f7cf98f2edb3c5aafd0fe29f87ec1806786cd4f1082ca9814ab241be",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "freebsd",
+        "goarch": "amd64",
+        "package": "catalogprocess",
+        "artifact": "catalog-child-observer-freebsd-amd64.test",
+        "cgo_enabled": false,
+        "sha256": "7e4fb48aa7f98567869cc0671585febdee4192788ee4aeaf7ccda3a51ac95a93",
+        "native_executed": false,
+        "artifact_kind": "test binary; cross-compiled only, no native dispatch"
+      }
+    ]
+  },
+  "local_checks": {
+    "repository_lint_foundation117_secrets": "PASS",
+    "focused_race_actual_host_children_and_redaction": "PASS",
+    "host_FreeBSD_vet_staticcheck": "PASS",
+    "isolated_host_race_static_security_vulnerability_and_native_analysis": "PASS",
+    "exact_native_binary_vulnerability_scan": "PASS"
+  },
+  "private_log_sha256": {
+    "local-foundation.log": "192b9b0c6a9a2bc6a9d20cc36bc867968561626ef0ad86d37bcc41035a3c4ad5",
+    "local-fd-race-final.log": "1ed62f2b0b3b8911d8552d7fa2ac8d58657eb00cab3595750df3424bf35570c2",
+    "local-host-vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "local-native-vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "local-host-staticcheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "local-native-staticcheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "replacement-build-1.log": "1dcbb7b3aeffc1bf23c308577914ae24431fbbe3798fcb87f4a36b8e6945e0dd",
+    "replacement-build-2.log": "1dcbb7b3aeffc1bf23c308577914ae24431fbbe3798fcb87f4a36b8e6945e0dd",
+    "replacement-isolated.log": "7fe08647edb43defa78daf909d9dc389c04d9c61be106772828d0c12c349b29c",
+    "replacement-binary-scan.log": "3016e51e4eac0d421674d2128bbbdefb2924b4646e0c14a1ab034977ad73fae5"
+  },
+  "prior_actual_observation": "docs/testing/M2-native-fd-observation-2026-10-18.json",
+  "prior_actual_overall_passed": false,
+  "no_second_native_attempt": true,
+  "broader_gates": "OPEN; installed entry/FD/account/source/PG/SQL/controller/two-install/catalog/runtime/operator/public/browser/release acceptance is separate",
+  "AWS_calls": false,
+  "dedicated_AMD64_performance": false
+}
