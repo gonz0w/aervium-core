@@ -1,7 +1,9 @@
 # M2 descriptor/exec primitive Test Design — v1
 
-Status: proposed with exact [measurement plan](native-fd-measurement-plan-v1.md),
-[Core #294](https://github.com/gonz0w/aervium-core/issues/294), parent #110.
+Status: replacement diagnostics proposed with exact
+[measurement plan](native-fd-measurement-plan-v1.md),
+[Core #297](https://github.com/gonz0w/aervium-core/issues/297), parent #110.
+Original #295 execution is retained separately under #296; replacement NOT_RUN.
 Authority: admitted [LC07/08/11/12](catalog-installed-fixture-custody-v1.md),
 [LC matrix](catalog-installed-fixture-custody-test-design-v1.md), FC02/03/07/11/13/14,
 approved PRD/EDD/TDD. Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002,
@@ -23,6 +25,16 @@ review from unexecuted native cases. No row infers installed/catalog admission.
 | FD11 CONCURRENT_EXEC | Both original/duplicate pairs held, four actual simultaneous stdio-only helpers, all exact layouts and clean joins. | Planned native race observation, not exhaustive interleaving/atomic CLOEXEC proof. |
 | FD12 EXTRA_REJECT | Deliberately inherited actual pipe and separate actual kqueue remain parseable but violate plain layout; exact rejection response, zero Wait and complete joins. | Planned native negative control; no repair, silent unknown/runtime allowance or native result before execution. |
 | FD13 final evidence | Exact signed candidate/pin/input/source stability; full preparation/audit and same concrete VM lease; real VM/transport/key/callback/pipe joins and unchanged base image after teardown. No inner pass publishes if outer failure. | Planned actual run; source/cross/host tests cannot fill this row. |
+
+FD04 additionally requires exact known self-test failure grammar to map only to
+fixed CHILD_* codes after nonzero Wait and actual reader joins. Independent
+hostile/unknown/private/truncated/multiple/oversized output produces only
+CHILD_UNCLASSIFIED; no raw text is formatted. Real host known/unknown nonzero
+children retain cleanup failure and the expected redacted code. Layout diagnostics
+preserve the same positive whitelist and negative controls, with no row/count/
+descriptor/PID/credential/path output. FD08's first October 18 actual observation
+failed with its generic parent message; its cause remains unknown. The revised
+diagnostic source/pin is a separate unexecuted candidate requiring review.
 
 Native failure stops later cases; preserve FAILED/NOT_RUN separately. Tests do not
 print native descriptor/PID/credential/path inventories or diagnostic error values.

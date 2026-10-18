@@ -79,3 +79,12 @@ root FD3/stdio/worker-like/concurrent/negative measurement source/build/host pla
 [FD01–FD13](catalog-fd-measurement-test-design-v1.md) separate portable/host/cross
 evidence from unexecuted native cases. No complete LC row, installed FD/entry/SSH
 trace or broader native/runtime gate closes from this candidate review.
+
+[Core #296 actual FD attempt](../../testing/M2-native-fd-observation-2026-10-18.md)
+records SELF_TABLE PASS, STDIO_EXEC FAIL with unknown child predicate and
+FD3_ADOPT/WORKER_NO_LEAK/CONCURRENT_EXEC/EXTRA_REJECT NOT_RUN. Actual outer VM/SSH/
+key/I/O/Wait and unchanged-input checks PASS; no full FD/LC lane is inferred.
+[Core #297 replacement](../../testing/M2-native-fd-diagnostic-candidate-2026-10-18.md)
+adds fixed redacted child failure classes and a separately reproduced exact
+candidate for review. All replacement native cases remain NOT_RUN; acceptance
+predicates, budgets, frozen worker and full installed/native gates remain unchanged.

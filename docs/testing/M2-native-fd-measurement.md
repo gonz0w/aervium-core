@@ -1,5 +1,12 @@
 # M2 descriptor inspection and exec candidate review
 
+This document retains the historical #294/#295 source/build checkpoint. Its
+[actual October 18 attempt](M2-native-fd-observation-2026-10-18.md) passes
+SELF_TABLE, fails STDIO_EXEC and leaves four later cases NOT_RUN, with independent
+outer cleanup PASS. The [replacement diagnostic candidate](M2-native-fd-diagnostic-candidate-2026-10-18.md)
+is separately signed/reproduced and unexecuted under Core #297. GitHub owns live
+status; neither candidate review supplies broader native acceptance.
+
 Review: [Core #294](https://github.com/gonz0w/aervium-core/issues/294), parent
 [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).
 Authority: approved PRD/EDD/TDD, [LC contract](../milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md),
@@ -95,7 +102,7 @@ LC/FC/PO/BK/RS/C/M/resource/catalog/runtime/public/operator/browser/release rema
 open. Historical packet failures and subscription-dependent skipped controls stay
 visible. AWS comparison and dedicated AMD64 performance remain deferred.
 
-The [fixed candidate pin](../milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
+The [original fixed candidate pin](https://github.com/gonz0w/aervium-core/blob/9c375f56a6688c8b7ea6fca12a68cb18dd8500f9/docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
 and [dated receipt](M2-native-fd-measurement-2026-10-18.json) bind signed source
 `703b95210133b48f58b364713c2d4d8a2a1e2c57`. Two independent fresh-cache offline
 builds produce the same 9,207,014-byte FreeBSD/amd64 binary, SHA-256
@@ -104,5 +111,6 @@ All 15,657 compiler/archive files are verified before and after both builds.
 Native binary vulnerability scan, portable/host fault and source/native analysis
 checks pass. The 117-input isolated observer manifest and seven unexecuted build
 artifacts retain the same four-runtime/fifteen-selected external module/notices
-graph and unchanged frozen worker. All six new native cases remain NOT_RUN;
-source-derived hypotheses and compiled artifacts do not replace execution.
+graph and unchanged frozen worker. At this source/build checkpoint all six native
+cases were NOT_RUN; the separate dated observation retains their actual partial
+failure. Source-derived hypotheses and compiled artifacts do not replace execution.

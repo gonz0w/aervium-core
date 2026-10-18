@@ -1,0 +1,166 @@
+{
+  "schema": "aervium-native-fd-observation-v1",
+  "date": "2026-10-18",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/296",
+  "source_review_PR": "https://github.com/gonz0w/aervium-core/pull/295",
+  "source_execution_head": "be69a9f62957d1bf68a0693cc773382062a016d9",
+  "canonical_merge": "9c375f56a6688c8b7ea6fca12a68cb18dd8500f9",
+  "implementation_source": "703b95210133b48f58b364713c2d4d8a2a1e2c57",
+  "canonical_tree_matches_reviewed_head": true,
+  "canonical_signature": "GitHub verified=true reason=valid; local retained review/source SSH verification PASS",
+  "reviewed_source_local_SSH_signature_and_DCO": "PASS",
+  "artifact": {
+    "name": "catalog-native-fd-measurement-freebsd-amd64.test",
+    "bytes": 9207014,
+    "sha256": "d4e1548e3389f0bd8f319f57bef156f661945d21ddd647a57e7574518ed35023"
+  },
+  "pin_sha256": "a5860f1bd590feade9b895a15d252017f5803175b65a32991a57c25c614efa13",
+  "private_receipt_sha256": "6067bfbf283a9f4d9a4b40cf4102cb9e75e8461794b4b83499bab93771cfe262",
+  "scope": "one exact reviewed root descriptor/stdio/exec attempt; partial failed observation, no overall native qualification",
+  "overall_passed": false,
+  "native_binary_launched": true,
+  "native_exit": 1,
+  "native_stdout_sha256": "d2750403f7517fee10dbdb13fbf52c7d675cd98db2bd352f7e7eda1721b9c658",
+  "native_stderr_bytes": 0,
+  "primitive_cases": {
+    "SELF_TABLE": "PASS",
+    "STDIO_EXEC": "FAIL",
+    "FD3_ADOPT": "NOT_RUN",
+    "WORKER_NO_LEAK": "NOT_RUN",
+    "CONCURRENT_EXEC": "NOT_RUN",
+    "EXTRA_REJECT": "NOT_RUN"
+  },
+  "fd_measurement": null,
+  "installed_tool_admission": null,
+  "native_catalog": false,
+  "database_started": false,
+  "AWS_calls": false,
+  "dedicated_AMD64_performance": false,
+  "preparation_stage_observations": {
+    "qualification": "Preparation stages completed before FD stage failure in this terminated composed attempt; no independently passing standalone preparation or live/reusable lease",
+    "guest_authentication_rotated": true,
+    "platform": [
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "FreeBSD:15:amd64"
+    ],
+    "initial_audit": {
+      "exit": 1,
+      "report_sha256": "b701815882f39f288c5109af4b81a8710ec63e13ecec5a4aa000390f15af2dd5",
+      "vuxml_sha256": "94b21e8c8920d2c2d4c9f37f4b1ae1eba44a33fd234ca9b4e76b7b3201c0f1be",
+      "fetched_at": "2026-10-18T15:14:49Z",
+      "clean": false,
+      "artifact": {
+        "bytes": 10175804,
+        "sha256": "94b21e8c8920d2c2d4c9f37f4b1ae1eba44a33fd234ca9b4e76b7b3201c0f1be",
+        "compressed_bytes": 2082001,
+        "compressed_sha256": "95c1f8f90b4edd885b52ee0d9339822dd0bb6dc38505a116f7948e873a19c220"
+      },
+      "findings": 3,
+      "affected_packages": 2,
+      "package_names": [
+        "python312-3.12.14",
+        "expat-2.8.4"
+      ],
+      "reported_CVEs": [
+        "CVE-2025-15366",
+        "CVE-2025-15367",
+        "CVE-2026-93990"
+      ]
+    },
+    "removed_unused_package_count": 18,
+    "removal_plan_sha256": "3d69bf74bcdfca88e3873810748959d997eb6c31e3b4743c486f131ead334a43",
+    "before_inventory_sha256": "2020b70ea4848933db06efcbdc30c86e5820806aa20bb07732b7ff2be12625c4",
+    "final_inventory_sha256": "651a41c1674e3c276708c66dd6bcca1e33a8a5470697b81501d804f0dadc73f2",
+    "final_package_count": 504,
+    "final_audit": {
+      "exit": 0,
+      "report_sha256": "4d44e5310b5e93d0d658fc93e9bb11fadf63cb5d88ce0101ce9b50157918db5b",
+      "vuxml_sha256": "94b21e8c8920d2c2d4c9f37f4b1ae1eba44a33fd234ca9b4e76b7b3201c0f1be",
+      "fetched_at": "2026-10-18T15:24:53Z",
+      "clean": true,
+      "artifact": {
+        "bytes": 10175804,
+        "sha256": "94b21e8c8920d2c2d4c9f37f4b1ae1eba44a33fd234ca9b4e76b7b3201c0f1be",
+        "compressed_bytes": 2082001,
+        "compressed_sha256": "95c1f8f90b4edd885b52ee0d9339822dd0bb6dc38505a116f7948e873a19c220"
+      }
+    },
+    "runtime_archives": {
+      "postgresql18-client": {
+        "bytes": 3073297,
+        "sha256": "d17638d3cc605085c6f71d559f7afda4179c98c6fc686adc5b15e224224ca9ac"
+      },
+      "postgresql18-server": {
+        "bytes": 4700678,
+        "sha256": "664b48bc590e3450033c25955dd54ea9d2f7a0627d36e92bd319c6627c8dfa9e"
+      },
+      "icu": {
+        "bytes": 13629466,
+        "sha256": "1d2e5c46df697a1fbf1f7046baf11d3d88360e8a7dd106f6b1005bce12da69c6"
+      },
+      "libedit": {
+        "bytes": 158755,
+        "sha256": "41d73e88bf0e3ebc0ba6c7c44a3072864cf940e098401334ed88a78224351d2c"
+      }
+    },
+    "package_and_dependency_integrity": "completed by the admitted controller before entry",
+    "linked_libraries_sha256": "102cfc168472131e2122a66b30d32a6333b00c32c353b825d60e80f36ea423ae",
+    "QEMU": {
+      "executable_sha256": "25afcb2986e4a0f2c567de17273f55de3c99792b78a07c99e923bb62024c088f",
+      "version_stdout_sha256": "92870dbe490cd75464d5d6e0a53d0a65b3e57e0de79f32cc000dfe7a5f1694c0",
+      "argv_sha256": "d5e357076f0762a38b15b752928af7b3803cc7d378632e82312c05fff91a4278",
+      "profile": "TCG, 4 vCPUs, 4096 MiB, fresh snapshot of readonly baseline, loopback SSH, no shares/VNC"
+    },
+    "baseline_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788"
+  },
+  "cleanup_and_custody": {
+    "joined": true,
+    "owned_handle_waits_joined": true,
+    "command_IO_joined": true,
+    "baseline_unchanged": true,
+    "source_binding_unchanged": true,
+    "not_aborted": true,
+    "temporary_authentication_material_absent": true,
+    "reviewed_head_retained": true,
+    "tracked_worktree_clean": true,
+    "canonical_tree_matches": true,
+    "host_runtime_and_signer_authority_unchanged": true,
+    "fixed_pin_actual_archive_and_binary_match": true,
+    "QEMU_executable_unchanged": true,
+    "independent_readonly_baseline_and_assets_unchanged": true,
+    "independent_runtime_archives_unchanged": true,
+    "owned_loopback_SSH_listener_absent": true
+  },
+  "command_IO_records": 64,
+  "owned_child_waits_joined": true,
+  "owned_child_wait_count": 65,
+  "nonzero_command_status_counts": {
+    "1": 2,
+    "255": 7
+  },
+  "remaining": [
+    "Root cause unknown; fixed redacted failure diagnostics and separately signed/reproduced replacement candidate proposed under Core297, unexecuted until maintainer review/merge",
+    "STDIO_EXEC qualification failed; FD3_ADOPT/WORKER_NO_LEAK/CONCURRENT_EXEC/EXTRA_REJECT NOT_RUN",
+    "No installed controller/Owner/observer/frozen-worker FD/entry/SSH/loader/account or complete parent/target authority",
+    "No PostgreSQL/library/socket/SQL/backend/OS/server-descendant/two-install/catalog/schema/runtime/operator/public/browser/release qualification",
+    "Detached kernel tables omit CLOEXEC and do not supply atomic history or retained ownership",
+    "AWS comparison and dedicated AMD64 performance remain deferred"
+  ],
+  "native_stdout_bytes": 187,
+  "native_failure_summary": "stdio actual exec/EOF/Wait/watch",
+  "failed_child_predicate": "UNKNOWN; original parent retained only a generic error",
+  "case_status_authority": "Exact failed subtest plus reviewed sequential t.Run stop-on-first-failure; earlier SELF_TABLE returned true including cleanup, later cases never entered. No passing aggregate summary.",
+  "source_inventory_files": 113,
+  "native_output_record": 63,
+  "native_success_predicates": {
+    "all_six_cases_recorded": false,
+    "native_command_zero_exit_empty_stderr_joined": false,
+    "exact_single_native_summary": false
+  },
+  "all_positive_publication_checks_pass": false,
+  "packet_measurement": null,
+  "raw_native_tables_inventories_or_keys_published": false,
+  "pin_at_execution": "https://github.com/gonz0w/aervium-core/blob/9c375f56a6688c8b7ea6fca12a68cb18dd8500f9/docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json"
+}
