@@ -35,9 +35,10 @@ func fdMeasurementChildDiagnostic(raw []byte) string {
 	// spawn error, descriptor, PID, path or credential becomes an error message.
 	switch string(m[1]) {
 	case "CHILD_LAYOUT_BOUNDS", "CHILD_LAYOUT_PSEUDO", "CHILD_LAYOUT_STDIO", "CHILD_LAYOUT_BRIDGE",
+		"CHILD_LAYOUT_TRACE", "CHILD_LAYOUT_TTY", "CHILD_LAYOUT_STDIO_DUPLICATE", "CHILD_LAYOUT_STDIO_TYPE", "CHILD_LAYOUT_STDIO_ACCESS",
 		"CHILD_LAYOUT_UNEXPECTED", "CHILD_LAYOUT_STDIO_MISSING", "CHILD_LAYOUT_PSEUDO_MISSING",
 		"CHILD_LAYOUT_KQUEUE_COUNT", "CHILD_LAYOUT_BRIDGE_MISSING", "CHILD_TABLE_CAPTURE",
-		"CHILD_FLAG_READBACK", "CHILD_CLOEXEC", "CHILD_TABLE_RECAPTURE", "CHILD_TABLE_CHANGED", "CHILD_BOUND":
+		"CHILD_FLAG_READBACK", "CHILD_CLOEXEC", "CHILD_TABLE_RECAPTURE", "CHILD_TABLE_CHANGED", "CHILD_BOUND", "CHILD_JAIL_STATUS":
 		return string(m[1]) // Exact closed-set constant only; no arbitrary text.
 	case "measurement child entry":
 		return "CHILD_ENTRY"
@@ -49,6 +50,8 @@ func fdMeasurementChildDiagnostic(raw []byte) string {
 		return "CHILD_POLLER"
 	case "explicit standard pipes":
 		return "CHILD_STDIO"
+	case "explicit standard pipe access":
+		return "CHILD_STDIO_ACCESS"
 	case "standard input and actual EOF":
 		return "CHILD_INPUT"
 	case "complete child descriptor policy/readback":
@@ -81,9 +84,16 @@ func TestFDMeasurementChildDiagnostics(t *testing.T) {
 		{"CHILD_LAYOUT_STDIO", "CHILD_LAYOUT_STDIO"},
 		{"CHILD_CLOEXEC", "CHILD_CLOEXEC"},
 		{"CHILD_TABLE_CHANGED", "CHILD_TABLE_CHANGED"},
+		{"CHILD_JAIL_STATUS", "CHILD_JAIL_STATUS"},
+		{"CHILD_LAYOUT_TRACE", "CHILD_LAYOUT_TRACE"},
+		{"CHILD_LAYOUT_TTY", "CHILD_LAYOUT_TTY"},
+		{"CHILD_LAYOUT_STDIO_ACCESS", "CHILD_LAYOUT_STDIO_ACCESS"},
+		{"CHILD_LAYOUT_STDIO_TYPE", "CHILD_LAYOUT_STDIO_TYPE"},
+		{"CHILD_LAYOUT_STDIO_DUPLICATE", "CHILD_LAYOUT_STDIO_DUPLICATE"},
 		{"measurement child entry", "CHILD_ENTRY"},
 		{"runtime poller initialization", "CHILD_POLLER"},
 		{"explicit standard pipes", "CHILD_STDIO"},
+		{"explicit standard pipe access", "CHILD_STDIO_ACCESS"},
 		{"standard input and actual EOF", "CHILD_INPUT"},
 	} {
 		if got := fdMeasurementChildDiagnostic([]byte(prefix + tc.reason + suffix)); got != tc.code {

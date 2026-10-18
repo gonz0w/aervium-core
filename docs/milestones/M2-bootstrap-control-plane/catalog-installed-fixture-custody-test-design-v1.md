@@ -88,3 +88,13 @@ key/I/O/Wait and unchanged-input checks PASS; no full FD/LC lane is inferred.
 adds fixed redacted child failure classes and a separately reproduced exact
 candidate for review. All replacement native cases remain NOT_RUN; acceptance
 predicates, budgets, frozen worker and full installed/native gates remain unchanged.
+
+[Core #299 diagnostic attempt](../../testing/M2-native-fd-diagnostic-observation-2026-10-18.md)
+records SELF_TABLE PASS, STDIO_EXEC CHILD_LAYOUT_PSEUDO and four later NOT_RUN,
+with independent actual outer cleanup and unchanged inputs PASS. The fixed class
+does not identify a raw pseudo row/path, prison status or pipe-access value.
+[Core #300 source-backed profile correction](../../testing/M2-native-fd-profile-candidate-2026-10-18.md)
+requires the exact four chroot pseudo rows with separate actual non-jailed kernel
+guards, strict duplex anonymous-pipe access and independent F_GETFL checks.
+Host faults/source/build evidence supply no measured new predicate; all corrected
+candidate native cases remain NOT_RUN until exact maintainer review/merge.

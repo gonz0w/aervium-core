@@ -3,9 +3,11 @@
 This document retains the historical #294/#295 source/build checkpoint. Its
 [actual October 18 attempt](M2-native-fd-observation-2026-10-18.md) passes
 SELF_TABLE, fails STDIO_EXEC and leaves four later cases NOT_RUN, with independent
-outer cleanup PASS. The [replacement diagnostic candidate](M2-native-fd-diagnostic-candidate-2026-10-18.md)
-is separately signed/reproduced and unexecuted under Core #297. GitHub owns live
-status; neither candidate review supplies broader native acceptance.
+outer cleanup PASS. The [diagnostic build checkpoint](M2-native-fd-diagnostic-candidate-2026-10-18.md)
+has its own [actual #299 observation](M2-native-fd-diagnostic-observation-2026-10-18.md).
+The [current #300 profile correction](M2-native-fd-profile-candidate-2026-10-18.md)
+is separately signed/reproduced and unexecuted. GitHub owns live status; no
+candidate review supplies broader native acceptance.
 
 Review: [Core #294](https://github.com/gonz0w/aervium-core/issues/294), parent
 [schema gate #110](https://github.com/gonz0w/aervium-core/issues/110).

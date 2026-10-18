@@ -1,9 +1,9 @@
 # M2 descriptor and exec primitive measurement plan — v1
 
-Status: replacement diagnostic source/build/binary/plan review under
-[Core #297](https://github.com/gonz0w/aervium-core/issues/297), parent #110.
-The earlier #294/#295 candidate has its own failed actual observation in #296;
-this replacement remains unexecuted until exact maintainer review/merge.
+Status: exact chroot/duplex-pipe profile correction review under
+[Core #300](https://github.com/gonz0w/aervium-core/issues/300), parent #110.
+Earlier #295 and #298 attempts retain their own partial failures in #296/#299.
+This corrected candidate remains unexecuted until exact maintainer review/merge.
 Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
 Authority: admitted [LC03/04/07/08/11/12](catalog-installed-fixture-custody-v1.md),
 [LC Test Design](catalog-installed-fixture-custody-test-design-v1.md),
@@ -86,7 +86,9 @@ PATH=/usr/bin:/bin, LANG=C, LC_ALL=C, then the fixed binary and:
 ```
 
 Require exact 15.1-RELEASE-p5, Dir `/`, real/effective/saved UID/GID 0, untainted
-state and precisely supplementary group 0. No PTY or login environment. The base
+state, precisely supplementary group 0 and a successful actual
+`security.jail.jailed` value of zero. Errors or any nonzero/unknown value refuse.
+No PTY or login environment. The base
 prefix selects root credentials but chroot `/` is not filesystem confinement or
 an installed LC03/04 private-password-file-absence/SSH-entry trace qualification.
 Do not change accounts/groups. Ordinary native `go test` skips the manual root
@@ -104,10 +106,13 @@ must return. Pending callback, timeout, unexpected exit, output or inherited wri
 cannot turn into success from a killed main process or late nil result.
 
 The measurement helper initializes its actual Go poller before layout inspection.
-Its proposed layout is exactly three pipe stdio descriptors with correct access,
-cwd/root/text pseudo-vnodes, exactly one runtime kqueue and, only in adopt/worker,
+Its proposed layout is exactly three anonymous-pipe stdio descriptors with
+FreeBSD FREAD|FWRITE access bits (3), cwd/root/chroot-jdir/text pseudo-vnodes,
+exactly one runtime kqueue and, only in adopt/worker,
 the actual held inherited packet duplicate. No extra pipe/socket/vnode/kqueue or
-trace/TTY/jail pseudo-vnode is excused. The kqueue must read back CLOEXEC; inherited
+trace/TTY/duplicate/unexpected pseudo-vnode is excused. The chroot-jdir row is
+required only with independent actual non-jailed guards; it supplies no prison,
+path, namespace or confinement authority. The kqueue must read back CLOEXEC; inherited
 stdio has CLOEXEC clear. This **test-helper** whitelist does not describe installed
 controller/Owner/observer/frozen-worker source/stdio/Go runtime phases. Full entry
 syscall/loader traces and production descriptor attribution stay separate.
@@ -116,8 +121,8 @@ syscall/loader traces and production descriptor attribution stay separate.
 
 | Case | Observable primitive, with no inferred broader qualification |
 | --- | --- |
-| SELF_TABLE | One bounded real self snapshot recognizes held known pipe descriptors against independent Fstat and CLOEXEC readback. Actual pipe closes and a subsequent capture join. No all-process inventory or arbitrary descriptor ownership claim. |
-| STDIO_EXEC | Real owned exec has only admitted helper layout, exact env/Dir, actual pipe stdin marker+EOF, bounded stdout marker, empty stderr, zero Wait and joined readers/watch/closes. |
+| SELF_TABLE | One bounded real self snapshot recognizes held known pipe descriptors with exact translated duplex access against independent Fstat, F_GETFL O_RDWR and CLOEXEC readback. Actual pipe closes and a subsequent capture join. No all-process inventory or arbitrary descriptor ownership claim. |
+| STDIO_EXEC | Real owned exec has only admitted helper layout plus independent Fstat/F_GETFL O_RDWR checks for all stdio, exact env/Dir, actual pipe stdin marker+EOF, bounded stdout marker, empty stderr, zero Wait and joined readers/watch/closes. |
 | FD3_ADOPT | One original anonymous credential seqpacket is the sole ExtraFile at fd 3. The child observes the initial deliberately clear CLOEXEC, executes production adoption/mark/wrap/original-close, retains the actual duplicate, exchanges one root-kernel-credential packet and shutdown EOF in each direction, then joins both sides. Expected parent is actual getppid; child PID comes only from actual Start. |
 | WORKER_NO_LEAK | While the production duplicate remains held, that helper starts a separate plain worker-like **test** process with explicit stdio and no ExtraFiles/credential override. Its complete layout must exclude the bridge; afterward duplicate guards, packet exchange, EOF and all parent/child joins still pass. Not a new frozen-worker or installed Owner result. |
 | CONCURRENT_EXEC | Keep both anonymous originals, FileConn duplicates and a read-only held self-executable source canary while four real plain test helpers exec concurrently. Every helper requires the complete layout and joins. No source/bridge/other helpers' pipes may leak; source-derived kqueue/CLOEXEC timing is still not an atomic inheritance history. |
@@ -134,26 +139,69 @@ opening attempts or as renewed collection budgets. Every case's final cleanup
 requires packet/pair/inherited registries empty after its own LIFO resource joins,
 including Fatal paths. Unknown close/descendant/inheritance remains failed.
 
+## Source-derived chroot and anonymous-pipe corrections
+
+Immutable FreeBSD source `893c7c99b60dd500a1ad30de667713e2400de15a`
+shows [pwd_chroot](https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/kern_descrip.c#L4283)
+initializing pwd_jdir when absent. The FD exporter emits that field independently
+of credential prison status. The fixed chroot `/` launcher therefore requires
+exactly four pseudo rows: cwd/root/chroot-jdir/text (-1/-2/-3/-5). Missing,
+duplicate, trace (-4), TTY (-6) and unknown rows still reject. Row -3 is not proof
+that the process is jailed, nor does accepting it prove its pathname or confinement.
+
+The independent [kernel status handler](https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/kern_jail.c#L4769)
+returns the calling credential's actual jailed state. At entry and before/after
+**every measurement table capture**, require a successful zero from the literal
+`security.jail.jailed`. Go's bounded name-to-MIB lookup and exact four-byte
+SysctlUint32 read reject error/size mismatch; any nonzero uint32 rejects, including
+unknown values. Native callers fix both status and capture functions; host fault
+callbacks are explicitly synthetic. Invalid/unbounded/canceled contexts cannot
+enter callbacks. Pending status/capture callbacks must return before cancellation
+rejects the whole table; a late zero/nil cannot revive it. Do not retry, cache a
+status, renew the original context or infer atomic namespace history. The existing
+FD export remains one fixed self-only sysctl, with no sizing/retry/fallback.
+
+[Anonymous-pipe creation](https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/sys_pipe.c#L502)
+initializes both endpoints with FREAD|FWRITE. The translated kinfo access value is
+3; independent F_GETFL's O_ACCMODE value is O_RDWR (2). For every stdio row require
+anonymous-pipe type and exact access 3, permitting only the existing NONBLOCK bit
+to vary. Reject one-way/missing/append/other flags. Actual held pipes and inherited
+stdio additionally require Fstat's pipe type and independent F_GETFL O_RDWR; retain
+the separate CLOEXEC readbacks. Protocol stdin/stdout/stderr wiring and marker/EOF
+checks do not establish kernel read-only/write-only permissions.
+
+The #298 observation reports CHILD_LAYOUT_PSEUDO, without a raw row/path or prison
+value. The chroot explanation and separate duplex correction are source-derived;
+new actual status/access validation is unexecuted. No changed binary or extra
+guest probe runs with the failed observation. Source hashes, exact new pin and two
+fresh-cache builds accompany one review batch before replacement execution.
+
 ## Fixed child-failure diagnostics
 
 The October 18 first execution failed STDIO_EXEC with only its fixed generic
 parent message; the actual child predicate remains unknown. Its separate dated
 receipt preserves SELF_TABLE PASS, STDIO_EXEC FAIL and four later NOT_RUN cases.
-The replacement candidate adds diagnostics without relaxing any acceptance.
+The #298 candidate added fixed diagnostics without changing acceptance. The
+current replacement keeps those diagnostics and proposes only the strict profile
+corrections and independent guards specified above.
 After a nonzero actual child Wait and reader joins, inspect at most 256 captured
 stdout bytes for exactly one known self-test failure grammar. Only an exact
 reviewed literal maps to a fixed CHILD_* code. Capture/recapture, layout bounds/
 pseudo/stdio/bridge/unexpected/missing/kqueue-count, flag readback/CLOEXEC, changed
 snapshot and expired original bound remain distinct failures. Other existing
 child entry/poller/input/adoption/packet/worker/join/output predicates map to fixed
-classes. Unknown, malformed, multiple, private, partial or oversized output maps
+classes. Guarded-table jailed-status rejection has its own fixed code; entry
+still fails its fixed profile check. Trace/TTY and
+stdio type/access/duplicate predicates remain distinct. Unknown, malformed,
+multiple, private, partial or oversized output maps
 only to CHILD_UNCLASSIFIED. Never print raw captured text or spawn/kernel errors.
 
 These codes are diagnostic evidence after failure, never an output acceptance,
 ownership, CLOEXEC or process/descendant-absence oracle. Zero-exit wrong/partial
 output, stderr, timeout, reader/close/watch uncertainty and failed Wait still
-reject. No whitelist row, native syscall, environment, invocation, budget or
-success summary changes. Portable hostile-output and real host failed-child
+reject. Beyond the explicit source-derived pseudo/access correction and
+read-only status/F_GETFL checks above, no runtime/extra-descriptor policy,
+environment, invocation, budget or success summary changes. Portable hostile-output and real host failed-child
 regressions must pass. A new signed source/archive/pin and two fresh reproducible
 builds require review/merge before the replacement runs; no guest diagnostic
 probe or second attempt accompanies the failed observation.

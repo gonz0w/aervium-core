@@ -68,16 +68,27 @@ func fdMeasurementRoot() bool {
 	if release, e := syscall.Sysctl("kern.osrelease"); e != nil || release != "15.1-RELEASE-p5" {
 		return false
 	}
+	if !fdMeasurementUnjailed(fdMeasurementJailStatus) {
+		return false
+	}
 	c, e := localidentity.CaptureCredentials()
 	return e == nil && installedRootProfile(c)
 }
 func fdMeasurementChildArgs(stage string) []string {
 	return []string{fdMeasurementChildRun, "-test.timeout=4s", "--", fdMeasurementChildSelector, stage}
 }
+func fdMeasurementJailStatus() (uint32, error) {
+	// Fixed read-only calling-credential status, not a pseudo vnode or PID.
+	// Go's bounded four-byte result rejects errors and non-four-byte replies.
+	return syscall.SysctlUint32("security.jail.jailed")
+}
+func fdMeasurementReadTable(ctx context.Context) (fdTable, string) {
+	return fdMeasurementGuardedTable(ctx, fdMeasurementJailStatus, captureNativeFDTable)
+}
 func fdMeasurementSnapshotDiagnostic(ctx context.Context, extra int32) string {
-	v, e := captureNativeFDTable(ctx)
-	if e != nil {
-		return "CHILD_TABLE_CAPTURE"
+	v, why := fdMeasurementReadTable(ctx)
+	if why != "" {
+		return why
 	}
 	if reason := fdMeasurementLayoutDiagnostic(v, extra); reason != "" {
 		return reason
@@ -96,9 +107,12 @@ func fdMeasurementSnapshotDiagnostic(ctx context.Context, extra int32) string {
 			return "CHILD_CLOEXEC"
 		}
 	}
-	w, e := captureNativeFDTable(ctx)
-	if e != nil {
-		return "CHILD_TABLE_RECAPTURE"
+	w, why := fdMeasurementReadTable(ctx)
+	if why != "" {
+		if why == "CHILD_TABLE_CAPTURE" {
+			return "CHILD_TABLE_RECAPTURE"
+		}
+		return why
 	}
 	if w != v {
 		return "CHILD_TABLE_CHANGED"
@@ -190,18 +204,27 @@ func TestNativeFDMeasurementChild(t *testing.T) {
 		if syscall.Fstat(fd, &st) != nil || st.Mode&syscall.S_IFMT != syscall.S_IFIFO {
 			t.Fatal("explicit standard pipes")
 		}
+		// Independent native access-mode oracle; kinfo's translated flags
+		// and the actual standard stream protocol are separate observations.
+		flags, e := measureFDFlags(fd, syscall.F_GETFL)
+		if e != nil || flags&syscall.O_ACCMODE != syscall.O_RDWR {
+			t.Fatal("explicit standard pipe access")
+		}
 	}
 	b, e := io.ReadAll(io.LimitReader(os.Stdin, 32))
 	if e != nil || string(b) != fdProbeInput {
 		t.Fatal("standard input and actual EOF")
 	}
 	if stage == "reject-pipe" || stage == "reject-kqueue" {
-		v, e := captureNativeFDTable(ctx)
+		v, why := fdMeasurementReadTable(ctx)
+		if why != "" {
+			t.Fatal(why)
+		}
 		kind := int32(3)
 		if stage == "reject-kqueue" {
 			kind = 5
 		}
-		if e != nil || !fdMeasurementExtraRejected(v, kind) {
+		if !fdMeasurementExtraRejected(v, kind) {
 			t.Fatal("deliberate extra descriptor accepted")
 		}
 		if n, e := os.Stdout.WriteString("fd-probe-rejected\n"); e != nil || n != 18 {
@@ -259,14 +282,14 @@ func measureFDSelf(t *testing.T) {
 			}
 		}
 	})
-	v, e := captureNativeFDTable(ctx)
-	if e != nil {
-		t.Fatal("bounded kernel descriptor ABI")
+	v, why := fdMeasurementReadTable(ctx)
+	if why != "" {
+		t.Fatal("bounded kernel descriptor ABI", why)
 	}
 	for _, f := range []*os.File{r, w} {
 		found := false
 		for _, row := range v.rows[:v.n] {
-			if row.fd == int32(f.Fd()) && row.kind == 3 {
+			if row.fd == int32(f.Fd()) && row.kind == 3 && row.flags&^0x20 == 3 {
 				found = true
 			}
 		}
@@ -278,14 +301,18 @@ func measureFDSelf(t *testing.T) {
 		if e != nil || flags&syscall.FD_CLOEXEC == 0 {
 			t.Fatal("known pipe CLOEXEC")
 		}
+		access, e := measureFDFlags(int(f.Fd()), syscall.F_GETFL)
+		if e != nil || access&syscall.O_ACCMODE != syscall.O_RDWR {
+			t.Fatal("independent known pipe access")
+		}
 	}
 	closed = true
 	re, we := r.Close(), w.Close()
 	if re != nil || we != nil {
 		t.Fatal("actual known pipe close")
 	}
-	if _, e = captureNativeFDTable(ctx); e != nil {
-		t.Fatal("post-close bounded observation")
+	if _, why := fdMeasurementReadTable(ctx); why != "" {
+		t.Fatal("post-close bounded observation", why)
 	}
 }
 func measureFDStdio(t *testing.T) {

@@ -1,18 +1,25 @@
 # M2 redacted descriptor child diagnostic candidate — October 18
 
+Historical #297/#298 source/build checkpoint. The
+[actual diagnostic observation](M2-native-fd-diagnostic-observation-2026-10-18.md)
+retains SELF_TABLE PASS / STDIO_EXEC CHILD_LAYOUT_PSEUDO / four NOT_RUN and
+independent outer cleanup PASS. The
+[current profile correction](M2-native-fd-profile-candidate-2026-10-18.md) is a
+separate unexecuted candidate. Original structured build evidence is unchanged.
+
 Review [Core #297](https://github.com/gonz0w/aervium-core/issues/297), parent
 [#110](https://github.com/gonz0w/aervium-core/issues/110). Requirements
 M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001. The
 [failed actual observation](M2-native-fd-observation-2026-10-18.md) cannot identify
 STDIO_EXEC's child predicate. This batch preserves that failure and proposes one
-replacement candidate with fixed redacted diagnostics. **No replacement native
-case has run, and no native cause is claimed fixed.**
+replacement candidate with fixed redacted diagnostics. **At that source/build checkpoint no replacement
+native case had run, and no native cause was claimed fixed.**
 
 Authority: [exact revised plan](../milestones/M2-bootstrap-control-plane/native-fd-measurement-plan-v1.md),
 [FD01–FD13 Test Design](../milestones/M2-bootstrap-control-plane/catalog-fd-measurement-test-design-v1.md),
 admitted LC/FC/BU and approved PRD/EDD/TDD. The
 [structured build receipt](M2-native-fd-diagnostic-candidate-2026-10-18.json)
-and [fixed replacement pin](../milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
+and [original diagnostic pin](https://github.com/gonz0w/aervium-core/blob/e67718ce301fefb7260fb62cf30d284942139229/docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
 bind exact source, archive, toolchain, reproducibility and binary evidence.
 
 ## Diagnostic boundary and preserved acceptance
@@ -57,8 +64,9 @@ reconciles 117 copied inputs, four runtime/fifteen selected external modules,
 unchanged notices/frozen worker and seven unexecuted build artifacts. Required CI
 and the maintainer decision belong to the linked PR.
 
-All six replacement cases remain **NOT_RUN**, including SELF_TABLE; the prior
-candidate's partial result does not qualify new bytes. The pin retains
+At this source/build checkpoint all six replacement cases were **NOT_RUN**,
+including SELF_TABLE; the separate dated receipt records their actual partial
+failure. Earlier candidate results do not qualify new bytes. The build pin retains
 `native_executed: false`, `native_result: null`, `installed_tool_admission: null`.
 Exact source/build/pin/plan review and maintainer merge precede any fresh native
 attempt with complete same-lease upkeep and independent terminal teardown.

@@ -1,9 +1,9 @@
 # M2 descriptor/exec primitive Test Design — v1
 
-Status: replacement diagnostics proposed with exact
+Status: chroot/duplex profile correction proposed with exact
 [measurement plan](native-fd-measurement-plan-v1.md),
-[Core #297](https://github.com/gonz0w/aervium-core/issues/297), parent #110.
-Original #295 execution is retained separately under #296; replacement NOT_RUN.
+[Core #300](https://github.com/gonz0w/aervium-core/issues/300), parent #110.
+Original #295/#298 executions remain separate under #296/#299; replacement NOT_RUN.
 Authority: admitted [LC07/08/11/12](catalog-installed-fixture-custody-v1.md),
 [LC matrix](catalog-installed-fixture-custody-test-design-v1.md), FC02/03/07/11/13/14,
 approved PRD/EDD/TDD. Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002,
@@ -14,12 +14,12 @@ review from unexecuted native cases. No row infers installed/catalog admission.
 | --- | --- | --- |
 | FD01 ABI and limits | Literal independently encoded packed headers/status/path; exactly 64 real + six pseudo rows, 1392-byte full records/97440 aggregate; wrong count, 65th real, duplicate/pseudo-after-real/order, bad type/flags/status, NUL/packing/padding, truncation/oversize reject with whole zero result. | Portable bytes, not kernel ABI proof. No raw path/address is retained/formatted. |
 | FD02 acquisition | Exactly one actual callback with 98304 scratch; partial error/impossible count/nil/unbounded/canceled context refuse; pending callback through cancellation/GC cannot return until explicitly released, then late success rejects. | Host scheduling, not interruptibility of a native sysctl. No acquired FD or ownership token. |
-| FD03 gates/profile | Exact root/child argv only, no broad selectors, changed/additional arguments or stage; independent positive helper layout and extra pipe/socket/vnode/kqueue/trace/TTY/jail/missing/incorrect stdio cases reject. | Portable shape, not installed entry/Go descriptor whitelist. |
+| FD03 gates/profile | Exact root/child argv only, no broad selectors, changed/additional arguments or stage; independent exact cwd/root/chroot-jdir/text layout and duplex stdio bits (3, optional NONBLOCK); extra/duplicate/missing/trace/TTY/type/one-way/append/unknown stdio flags reject. Independent actual jailed-status zero is mandatory, never inferred from -3. | Portable shape, not installed entry/Go descriptor whitelist. |
 | FD04 owned exec | Actual host self child, fixed explicit pipes/env/Dir, stdin marker+clean EOF, bounded exact stdout/zero stderr, actual zero Wait/reader/watch/close joins. Nonzero, stderr, overflow, wrong output, cancellation and pending real callback with late nil fail. | Real host subprocesses; no FreeBSD ABI, credentials, FD inheritance or native receipt. |
 | FD05 signed candidate | Clean signed source before compiler; complete actual local graph, no external product module, fixed source paths/caps, actual signed archive bytes, source ancestry/signature, exact compiler/archive tree, generated test main, offline reproducible fresh-cache build. | Host source/build authority only. Independent hostile binary/source/alias/escape/changed archive/missing/duplicate member and compiler/testmain/profile tests refuse. |
 | FD06 host-stage entry | Pin refuses before VM acquisition; prepare never enters FD stage; fixed noclobber staging/hash/root command, original 30-second bound, exact six-case output. Hash/PASS-only/stderr/timeout/nonzero/source mutation rejects without retry. | Synthetic guest/real host composition only. Common BU teardown remains independently mandatory. |
-| FD07 SELF_TABLE | Actual self-only kernel table plus independent held File Fstat/type/CLOEXEC, real closes and subsequent snapshot. | Planned native root primitive, no all-process/atomic snapshot authority. |
-| FD08 STDIO_EXEC | Actual self test child has exact helper layout after poller initialization, pipe type/access, stdio CLOEXEC clear, source-expected runtime kqueue CLOEXEC set, two equal bounded snapshots, actual stream/Wait/watch joins. | Planned native test helper only; table lacks CLOEXEC and cannot bind lifetime or whole entry history. |
+| FD07 SELF_TABLE | Actual non-jailed-guarded self table and exact duplex access bits plus independent held File Fstat/F_GETFL O_RDWR/CLOEXEC, real closes and guarded subsequent snapshot. | Planned native root primitive, no all-process/atomic snapshot authority. |
+| FD08 STDIO_EXEC | Actual self test child has exact helper layout after poller initialization, anonymous pipe type/duplex access plus independent F_GETFL O_RDWR, exact four chroot pseudo rows with actual non-jailed guards, stdio CLOEXEC clear, source-expected runtime kqueue CLOEXEC set, two equal bounded snapshots, actual stream/Wait/watch joins. | Planned native test helper only; table lacks CLOEXEC and cannot bind lifetime or whole entry history. |
 | FD09 FD3_ADOPT | Kernel actual parent and real recorded Start child; one inherited original 3, production mark/inspect/wrap, original close before further application opens, held duplicate flags/layout, actual credential packet/half-close/EOF and both-side joins. | Planned root cross-process primitive, not non-root installed parent/target/source or ordinary account proof. |
 | FD10 WORKER_NO_LEAK | FD09 route stays held while nested worker-like test execs stdio-only; grandchild full layout excludes bridge/other descriptors; parent route rechecks and all joins complete. | Planned native inheritance subset; frozen worker binary is unchanged and unexecuted. |
 | FD11 CONCURRENT_EXEC | Both original/duplicate pairs held, four actual simultaneous stdio-only helpers, all exact layouts and clean joins. | Planned native race observation, not exhaustive interleaving/atomic CLOEXEC proof. |
@@ -31,10 +31,22 @@ fixed CHILD_* codes after nonzero Wait and actual reader joins. Independent
 hostile/unknown/private/truncated/multiple/oversized output produces only
 CHILD_UNCLASSIFIED; no raw text is formatted. Real host known/unknown nonzero
 children retain cleanup failure and the expected redacted code. Layout diagnostics
-preserve the same positive whitelist and negative controls, with no row/count/
-descriptor/PID/credential/path output. FD08's first October 18 actual observation
-failed with its generic parent message; its cause remains unknown. The revised
-diagnostic source/pin is a separate unexecuted candidate requiring review.
+preserved the #298 whitelist and negative controls without row/count/descriptor/
+PID/credential/path output. That actual #299 attempt records CHILD_LAYOUT_PSEUDO;
+no specific raw row, path, prison state or access value is inferred. The new
+source-derived chroot/duplex profile and independent guards are a separate
+unexecuted candidate requiring review.
+
+FD03 additionally requires synthetic guarded-capture faults: jailed=1/unknown,
+error-with-zero, changed post-capture status, missing callbacks, capture error and
+invalid/unbounded/canceled contexts return whole zero without inappropriate later
+callbacks. Initial status/table/final status callbacks blocked through cancellation
+must actually return before a late zero/nil rejects. Exactly one table read and
+two actual status reads on success; no retry or context renewal. These host models
+supply no measured kernel prison state. Every native measurement capture fixes the
+literal kernel status reader and actual self provider. Trace and TTY remain fixed
+redacted rejection classes. Public evidence cannot infer which raw pseudo row or
+access value caused the historical CHILD_LAYOUT_PSEUDO result.
 
 Native failure stops later cases; preserve FAILED/NOT_RUN separately. Tests do not
 print native descriptor/PID/credential/path inventories or diagnostic error values.
