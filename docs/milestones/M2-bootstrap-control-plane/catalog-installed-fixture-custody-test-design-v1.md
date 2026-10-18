@@ -72,3 +72,10 @@ by these component checks.
 [Core #259 controller subsets](../../testing/M2-catalog-controller.md) cover real host child/worker/Wait plus synthetic source/kernel/packet/target/OS orchestration across both peers, reserved openings, helper joins before next peer and server/namespace terminal callbacks. Exact native installed entry, actual dial/socket/accounting, descendant and same-VM/SSH/key teardown remain planned; no complete LC row closes.
 
 [Core #261 plan/candidate](../../testing/M2-native-packet-measurement-candidate.md) proposes only root single-process packet ABI/limits/truncation/empty/identifiable-rights/cancel observations with exact manual dispatch and teardown. Native rows remain planned until actual reviewed execution; group 15/16, child/parent/FD3/fork/concurrent-exec/full fixture acceptance are not filled by this scope.
+
+[Core #294 descriptor/exec candidate](../../testing/M2-native-fd-measurement.md)
+adds a bounded self-table primitive, actual host subprocess fault joins and exact
+root FD3/stdio/worker-like/concurrent/negative measurement source/build/host plan.
+[FD01–FD13](catalog-fd-measurement-test-design-v1.md) separate portable/host/cross
+evidence from unexecuted native cases. No complete LC row, installed FD/entry/SSH
+trace or broader native/runtime gate closes from this candidate review.

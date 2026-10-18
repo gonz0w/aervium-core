@@ -43,6 +43,14 @@ CORE = (
     'internal/catalogprocess/controller.go',
     'internal/catalogprocess/controller_schedule_test.go',
     'internal/catalogprocess/controller_test.go',
+    'internal/catalogprocess/fd_measurement_exec_test.go',
+    'internal/catalogprocess/fd_measurement_freebsd_amd64_test.go',
+    'internal/catalogprocess/fd_measurement_gate_test.go',
+    'internal/catalogprocess/fd_table.go',
+    'internal/catalogprocess/fd_table_freebsd_amd64.go',
+    'internal/catalogprocess/fd_table_test.go',
+    'internal/catalogprocess/fd_table_unsupported.go',
+    'internal/catalogprocess/fd_table_unsupported_test.go',
     'internal/catalogprocess/fixture.go',
     'internal/catalogprocess/fixture_owner.go',
     'internal/catalogprocess/fixture_protocol.go',
@@ -221,8 +229,8 @@ def verify(workspace, output):
     result = subprocess.run([str(ROOT / ".tools/go/bin/gofmt"), "-l", *map(str, files)], check=True, text=True, capture_output=True)
     if result.stdout:
         raise ValueError("observer formatting mismatch")
-    invoke(workspace, "test", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild|TestChildObserver|TestChildPGX|TestObserverSocket)")
-    invoke(workspace, "test", "-race", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild|TestChildObserver|TestChildPGX|TestObserverSocket)", extra={"CGO_ENABLED": "1"})
+    invoke(workspace, "test", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild|TestChildObserver|TestChildPGX|TestObserverSocket|TestFDTable|TestFDMeasurement)")
+    invoke(workspace, "test", "-race", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild|TestChildObserver|TestChildPGX|TestObserverSocket|TestFDTable|TestFDMeasurement)", extra={"CGO_ENABLED": "1"})
     invoke(workspace, "vet", "./internal/roleobserver", "./internal/catalogprocess")
     for tool, args in (("staticcheck", ["./internal/roleobserver", "./internal/catalogprocess"]),
                        ("gosec", ["-quiet", "./internal/roleobserver", "./internal/catalogprocess"]),

@@ -1,0 +1,169 @@
+# M2 descriptor and exec primitive measurement plan — v1
+
+Status: proposed exact source/build/binary/plan review under
+[Core #294](https://github.com/gonz0w/aervium-core/issues/294), parent #110.
+Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
+Authority: admitted [LC03/04/07/08/11/12](catalog-installed-fixture-custody-v1.md),
+[LC Test Design](catalog-installed-fixture-custody-test-design-v1.md),
+[packet profile](catalog-native-packet-profile-v1.md),
+[BU upkeep](../../engineering/native-builder-upkeep-v1.md) and approved PRD/EDD/TDD.
+This is one kernel/descriptor security review with its implementation, faults,
+host-stage integration and build evidence. Maintainer merge admits only this
+exact bounded measurement after fresh preparation; no experiment runs in the PR.
+Signatures, pins and synthetic passing cases do not infer human approval.
+
+## Independent source and build authority
+
+`tools/fd-measurement.py` is a build-only command unless called by the explicit
+`catalog-builder.py measure-fd` stage. It reuses existing compiler/source/archive
+primitives from `packet-measurement.py`, without changing the older packet pin,
+dispatch or historical observations. Its new fixed Git-owned pin is
+`native-fd-measurement-candidate-v1.json` in this directory. There is no expected
+hash, command, plan, PID or profile override. The pin is a documentation overlay
+after its clean signed source commit; no self/sibling binary digest is embedded.
+
+Before invoking Go, authenticate the cached Go 1.27.2 Darwin/arm64 archive against
+the repository pin and compare every installed compiler/archive file and inventory.
+Build offline in a new exclusive private directory with a fresh cache, GOPROXY/
+GOSUMDB off, CGO disabled, FreeBSD/amd64, trimpath, buildvcs false and empty linker
+build ID. Use a fixed environment (AMD64 v1, locale C, no ambient Go flags/experiments/search path),
+verified GOROOT and exclusive private cache/temp/GOPATH directories. Inventory
+all actual selected local Go/test/embed/assembly inputs plus fixed builder/plan/test sources, <=512 files and <=8 MiB combined. External product
+modules reject. Bind generated test-main bytes, exact build arguments, toolchain
+tree and binary size/hash; verify source Git archive bytes and compiler again
+after build. Reproduce in a second fresh cache before execution admission.
+
+The host checks clean signed final HEAD, explicitly verifies the pinned source
+commit with the owner-restricted allowed-signers authority, proves ancestry and
+compares actual Git archive bytes to every source hash before acquiring a VM.
+Both source and final evidence commits retain verified signatures/DCO. Pin and
+source inputs remain bound through independent terminal cleanup. The isolated
+observer builder also compiles the new primitive/tests and retains its own
+unchanged module/license boundary; its separate test binary is **not** this pin.
+
+## Fixed kernel snapshot and evidence limitations
+
+The private `captureNativeFDTable` queries only `os.Getpid()` with numeric
+CTL_KERN=1, KERN_PROC=14, KERN_PROC_FILEDESC=33. One synchronous sysctl uses
+98304 bytes of fixed storage, with no length query, retry, parsed-PID lookup,
+external procstat/libc subprocess or early cancellation return. Error, ENOMEM,
+truncation, malformed shape, canceled/expired context or late result rejects the
+entire snapshot. Acquisition owns no new descriptor. Context must be live with
+an existing bound <=5 seconds before the call; actual return must still join.
+
+The source-derived FreeBSD/amd64 packed kinfo_file layout has full size 1392,
+path offset 368, minimum packed size 376 and eight-byte alignment. Inspect only
+size/type/FD/flags/KF_ATTR_VALID plus path termination/packing. Retain <=64 strictly
+ascending unique real descriptors and <=six unique negative pseudo-vnodes before
+the real table; reject unknown/obsolete types, invalid attributes, extra rows,
+bad padding/length, duplicate/reordered descriptors or unbounded input. A maximal
+70-full-record table is 97440 bytes. Paths, socket addresses, capability rights,
+kernel pointers, file offsets and raw records are never retained or printed.
+`pwd.db`, privileged password databases and ordinary account contents are not
+opened by this observation primitive.
+
+**kf_flags does not include FD_CLOEXEC.** A table row cannot establish retained
+file/connection ownership, exact executed bytes, descriptor lifetime or atomic
+entry/close-on-exec proof. The kernel walks descriptors while dropping/reacquiring
+locks; consecutive equal snapshots are observations, not an atomic history.
+Never adopt, close or signal anything from returned FD/PID integers. Read-only
+F_GETFD diagnostics on the source-expected runtime kqueue remain non-authoritative;
+actual held Files/RawConn and their recorded closure provide separate local
+ownership. A missing/reused/changed value fails the probe; no repair or fallback.
+
+## Exact root test entry and helper profile
+
+Only the pinned test binary is uploaded, noclobber, into the existing root-only
+preparation namespace as `catalog-native-fd-measurement-freebsd-amd64.test`, mode
+0555, then hash-read back. Execute exactly the already reviewed base prefix
+`/usr/sbin/chroot -u 0 -g 0 -G 0 / /usr/bin/env -i -C /`, the three literal entries
+PATH=/usr/bin:/bin, LANG=C, LC_ALL=C, then the fixed binary and:
+
+```text
+-test.run=^TestNativeFDMeasurement$ -test.timeout=25s -- aervium-native-fd-measurement-v1
+```
+
+Require exact 15.1-RELEASE-p5, Dir `/`, real/effective/saved UID/GID 0, untainted
+state and precisely supplementary group 0. No PTY or login environment. The base
+prefix selects root credentials but chroot `/` is not filesystem confinement or
+an installed LC03/04 private-password-file-absence/SSH-entry trace qualification.
+Do not change accounts/groups. Ordinary native `go test` skips the manual root
+and child probes; existing host-style exec regressions are distinct tests.
+
+Each real helper execs **the same actual self test binary**, exact child test
+selector, four-second test backstop, fixed token and one of plain/adopt/worker/
+reject-pipe/reject-kqueue. No shell, credential override, alternate binary, API or worker replacement.
+The parent retains explicit three pipe pairs, actual Start/process/one Wait,
+bounded stdout, zero stderr, clean EOF, original context and cancellation watch.
+Close child copies after Start; close stdin after the fixed nine-byte marker.
+Read <=257 stdout bytes (256 accepted maximum plus one overflow discriminator)
+and <=one stderr byte (any byte fails). All actual readers/watch/close/Wait calls
+must return. Pending callback, timeout, unexpected exit, output or inherited writer
+cannot turn into success from a killed main process or late nil result.
+
+The measurement helper initializes its actual Go poller before layout inspection.
+Its proposed layout is exactly three pipe stdio descriptors with correct access,
+cwd/root/text pseudo-vnodes, exactly one runtime kqueue and, only in adopt/worker,
+the actual held inherited packet duplicate. No extra pipe/socket/vnode/kqueue or
+trace/TTY/jail pseudo-vnode is excused. The kqueue must read back CLOEXEC; inherited
+stdio has CLOEXEC clear. This **test-helper** whitelist does not describe installed
+controller/Owner/observer/frozen-worker source/stdio/Go runtime phases. Full entry
+syscall/loader traces and production descriptor attribution stay separate.
+
+## Cases and original bounds
+
+| Case | Observable primitive, with no inferred broader qualification |
+| --- | --- |
+| SELF_TABLE | One bounded real self snapshot recognizes held known pipe descriptors against independent Fstat and CLOEXEC readback. Actual pipe closes and a subsequent capture join. No all-process inventory or arbitrary descriptor ownership claim. |
+| STDIO_EXEC | Real owned exec has only admitted helper layout, exact env/Dir, actual pipe stdin marker+EOF, bounded stdout marker, empty stderr, zero Wait and joined readers/watch/closes. |
+| FD3_ADOPT | One original anonymous credential seqpacket is the sole ExtraFile at fd 3. The child observes the initial deliberately clear CLOEXEC, executes production adoption/mark/wrap/original-close, retains the actual duplicate, exchanges one root-kernel-credential packet and shutdown EOF in each direction, then joins both sides. Expected parent is actual getppid; child PID comes only from actual Start. |
+| WORKER_NO_LEAK | While the production duplicate remains held, that helper starts a separate plain worker-like **test** process with explicit stdio and no ExtraFiles/credential override. Its complete layout must exclude the bridge; afterward duplicate guards, packet exchange, EOF and all parent/child joins still pass. Not a new frozen-worker or installed Owner result. |
+| CONCURRENT_EXEC | Keep both anonymous originals, FileConn duplicates and a read-only held self-executable source canary while four real plain test helpers exec concurrently. Every helper requires the complete layout and joins. No source/bridge/other helpers' pipes may leak; source-derived kqueue/CLOEXEC timing is still not an atomic inheritance history. |
+| EXTRA_REJECT | Pass one unexpected real pipe, then one unexpected real kqueue, in separate deliberate negative execs. The full parser must succeed; removing exactly the known extra row must restore the positive layout while the complete plain-helper whitelist rejects. An inherited kqueue is not silently classified as its own initialized runtime kqueue. Exact rejection output and all process/pipe/close joins required. |
+
+Each case starts one original <=5-second context **before** acquisition/exec and
+does not renew it for nested/concurrent children, I/O or cleanup. Child local
+3.5-second bounds tighten work, never replace the retained parent wall. The
+25-second test and 30-second owned host command are failure backstops; expiry
+does not prove callbacks joined. No DB connections, catalog collection, server,
+network listener, installed service or product key. At most one anonymous pair,
+four concurrent plain children; independent cases cannot be counted as FC database
+opening attempts or as renewed collection budgets. Every case's final cleanup
+requires packet/pair/inherited registries empty after its own LIFO resource joins,
+including Fatal paths. Unknown close/descendant/inheritance remains failed.
+
+## Same-lease upkeep, publication and recovery
+
+The explicit `catalog-builder.py measure-fd` stage loads only the new fixed pin.
+Standalone prepare and measure-packet keep their distinct dispatch/result fields;
+there is no automatic experiment, Actions workflow, service or paid automation.
+Use one fresh owned QEMU TCG snapshot, complete existing authenticated package/
+removal/patch/reboot/runtime/library/current-audit preparation and retain the same
+concrete VM/transport/key lease through staging, this command and terminal teardown.
+A stopped prior receipt cannot hand off; no partial resume, overwrite or retry.
+
+Require exactly all six canonical names/kind/version plus `PASS`, zero exit and
+empty stderr. PASS-only, skipped/partial/extra output, changed sources/binary,
+wrong patch/entry, parser/type/flag/close mismatch or failed current audit rejects.
+Do not publish raw tables, FD/PID/credential/path inventories, raw spawn errors,
+private stdout/stderr, credential-bearing captures or keys. Public receipts bind
+only candidate/tool/source/profile hashes, case statuses and independent joins.
+
+Only after actual owned VM/SSH/key/process/pipe/reader/writer/watch joins, unchanged
+immutable baseline and unchanged signed source/pin inputs may overall `passed`
+be true. Inner `local_measurement_pass` is private provisional evidence and never
+overrides failed outer teardown. Main-child exit/kill does not prove descendants
+gone; failed execution requires independently confirmed disposable VM teardown.
+Host callbacks remain held until their own actual return even after guest death.
+Failure retains private recovery records and named NOT_RUN/failed lanes.
+
+The exact candidate's signed source/build/pin/plan PR must be reviewed/merged
+before any fresh execution. A source, plan, toolchain, binary or invocation change
+requires a new reviewed candidate. The later actual result belongs in a separate
+execution issue/receipt; historical packet failures and skipped controls remain.
+No complete ordinary-account/saved-ID/taint/15–16-group/fork/parent-death/reap,
+installed source/SSH/loader/stdio/runtime FD trace, server/PG/library/SQL/backend/
+OS-ESRCH, same-VM full fixture, two-install/different-OID or full LC/FC/PO/BK/RS/C/M/
+resource/schema/runtime/operator/public/browser/release gate closes here. AWS
+comparison and dedicated AMD64 performance remain fully deferred; TCG supplies
+no physical performance evidence.
