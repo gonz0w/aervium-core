@@ -141,21 +141,28 @@ func fdMeasurementLayoutDiagnostic(v fdTable, extra int32) string {
 	return ""
 }
 
-// A negative control must isolate the deliberate extra fd 3: removing exactly
+// A negative control must isolate the deliberate owned extra descriptor: removing exactly
 // that row must restore the positive layout. Other policy failures cannot pass.
-func fdMeasurementExtraRejected(v fdTable, kind int32) bool {
-	if v.n < 1 || v.n > len(v.rows) || fdMeasurementLayout(v, -1) {
+func fdMeasurementExtraRejected(v fdTable, ownedFD, kind int32) bool {
+	if ownedFD < 3 || kind != 3 && kind != 5 || v.n < 1 || v.n > len(v.rows) || fdMeasurementLayout(v, -1) {
 		return false
 	}
+	found, matches := -1, 0
 	for i, row := range v.rows[:v.n] {
-		if row.fd == 3 && row.kind == kind {
-			copy(v.rows[i:], v.rows[i+1:v.n])
-			v.n--
-			v.rows[v.n] = fdTableEntry{}
-			return fdMeasurementLayout(v, -1)
+		if row.fd == ownedFD {
+			matches++
+			if row.kind == kind {
+				found = i
+			}
 		}
 	}
-	return false
+	if matches != 1 || found < 0 {
+		return false
+	}
+	copy(v.rows[found:], v.rows[found+1:v.n])
+	v.n--
+	v.rows[v.n] = fdTableEntry{}
+	return fdMeasurementLayout(v, -1)
 }
 func TestFDMeasurementExactGates(t *testing.T) {
 	good := []string{"binary", fdMeasurementRun, "-test.timeout=25s", "--", fdMeasurementSelector}
@@ -295,11 +302,11 @@ func TestFDMeasurementLayoutRejectsLeaks(t *testing.T) {
 		bad.rows[bad.n] = bad.rows[7]
 		bad.rows[7] = fdTableEntry{3, kind, 1}
 		bad.n++
-		if !fdMeasurementExtraRejected(bad, kind) || fdMeasurementExtraRejected(bad, 2) {
+		if !fdMeasurementExtraRejected(bad, 3, kind) || fdMeasurementExtraRejected(bad, 3, 2) {
 			t.Fatal("negative control is not isolated")
 		}
 		bad.rows[4].kind = 1
-		if fdMeasurementExtraRejected(bad, kind) {
+		if fdMeasurementExtraRejected(bad, 3, kind) {
 			t.Fatal("unrelated stdio fault cannot satisfy the extra-descriptor control")
 		}
 	}
@@ -415,5 +422,52 @@ func TestFDMeasurementJailGuardPendingCancel(t *testing.T) {
 				t.Fatal("canceled guard entered later callback or retried")
 			}
 		})
+	}
+}
+
+func TestFDMeasurementOwnedNegativeCanary(t *testing.T) {
+	// Runtime kqueue remains fd3; the child-owned queue deliberately uses fd7.
+	// The held syscall result, never a snapshot lookup, selects the canary.
+	v := fdTable{n: 9}
+	copy(v.rows[:], []fdTableEntry{{-5, 1, 1}, {-1, 1, 1}, {-2, 1, 1}, {-3, 1, 1}, {0, 3, 3}, {1, 3, 3}, {2, 3, 3}, {3, 5, 3}, {7, 5, 3}})
+	if !fdMeasurementExtraRejected(v, 7, 5) || fdMeasurementLayout(v, -1) {
+		t.Fatal("owned child queue did not isolate the negative control")
+	}
+	for _, fd := range []int32{-1, 0, 1, 2, 4, 6, 2147483647} {
+		if fdMeasurementExtraRejected(v, fd, 5) {
+			t.Fatal("missing/unowned/stdio canary accepted")
+		}
+	}
+	for _, kind := range []int32{0, 1, 2, 3, 4, 6} {
+		if fdMeasurementExtraRejected(v, 7, kind) {
+			t.Fatal("wrong owned kernel type accepted")
+		}
+	}
+	for _, mutate := range []func(*fdTable){
+		func(b *fdTable) { b.rows[b.n] = b.rows[8]; b.n++ },
+		func(b *fdTable) { b.rows[7].fd = 7 },
+		func(b *fdTable) { b.rows[8].kind = 3 },
+		func(b *fdTable) { b.rows[b.n] = fdTableEntry{9, 3, 3}; b.n++ },
+		func(b *fdTable) { b.rows[b.n] = fdTableEntry{9, 5, 3}; b.n++ },
+		func(b *fdTable) { b.rows[0].fd = -4 },
+		func(b *fdTable) { b.rows[0].fd = -6 },
+		func(b *fdTable) { b.rows[1] = b.rows[0] },
+		func(b *fdTable) { b.rows[4].flags = 1 },
+		func(b *fdTable) { b.rows[5].kind = 1 },
+		func(b *fdTable) { b.n = 71 },
+	} {
+		bad := v
+		mutate(&bad)
+		if fdMeasurementExtraRejected(bad, 7, 5) {
+			t.Fatal("unrelated/duplicate/missing positive layout fault satisfied negative control")
+		}
+	}
+	// Independent inherited pipe control still requires exactly fd3, with the
+	// initialized runtime queue elsewhere. This is not kqueue inheritance proof.
+	pipe := v
+	pipe.rows[7] = fdTableEntry{3, 3, 3}
+	pipe.rows[8] = fdTableEntry{7, 5, 3}
+	if !fdMeasurementExtraRejected(pipe, 3, 3) || fdMeasurementExtraRejected(pipe, 7, 3) {
+		t.Fatal("separate inherited pipe negative control changed")
 	}
 }

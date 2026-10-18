@@ -1,9 +1,9 @@
 # M2 descriptor/exec primitive Test Design — v1
 
-Status: chroot/duplex profile correction proposed with exact
-[measurement plan](native-fd-measurement-plan-v1.md),
-[Core #300](https://github.com/gonz0w/aervium-core/issues/300), parent #110.
-Original #295/#298 executions remain separate under #296/#299; replacement NOT_RUN.
+Status: owned child-local kqueue and bounded parent diagnostics correction under
+[Core #302](https://github.com/gonz0w/aervium-core/issues/302), parent #110.
+The #300/#301 candidate's October 18 attempt failed EXTRA_REJECT. Its failed
+receipt remains unchanged; this source correction has no native execution result.
 Authority: admitted [LC07/08/11/12](catalog-installed-fixture-custody-v1.md),
 [LC matrix](catalog-installed-fixture-custody-test-design-v1.md), FC02/03/07/11/13/14,
 approved PRD/EDD/TDD. Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002,
@@ -23,7 +23,7 @@ review from unexecuted native cases. No row infers installed/catalog admission.
 | FD09 FD3_ADOPT | Kernel actual parent and real recorded Start child; one inherited original 3, production mark/inspect/wrap, original close before further application opens, held duplicate flags/layout, actual credential packet/half-close/EOF and both-side joins. | Planned root cross-process primitive, not non-root installed parent/target/source or ordinary account proof. |
 | FD10 WORKER_NO_LEAK | FD09 route stays held while nested worker-like test execs stdio-only; grandchild full layout excludes bridge/other descriptors; parent route rechecks and all joins complete. | Planned native inheritance subset; frozen worker binary is unchanged and unexecuted. |
 | FD11 CONCURRENT_EXEC | Both original/duplicate pairs held, four actual simultaneous stdio-only helpers, all exact layouts and clean joins. | Planned native race observation, not exhaustive interleaving/atomic CLOEXEC proof. |
-| FD12 EXTRA_REJECT | Deliberately inherited actual pipe and separate actual kqueue remain parseable but violate plain layout; exact rejection response, zero Wait and complete joins. | Planned native negative control; no repair, silent unknown/runtime allowance or native result before execution. |
+| FD12 EXTRA_REJECT | Deliberately inherited actual pipe at fd3 and a separate child-created/held kqueue at its actual owned fd >=3 remain parseable but violate plain layout; remove exactly one known fd/type row to restore the complete positive layout, never assume the queue is inherited. Exact rejection response, zero Wait and complete joins. | Planned native negative control; no repair, silent unknown/runtime allowance or native result before execution. |
 | FD13 final evidence | Exact signed candidate/pin/input/source stability; full preparation/audit and same concrete VM lease; real VM/transport/key/callback/pipe joins and unchanged base image after teardown. No inner pass publishes if outer failure. | Planned actual run; source/cross/host tests cannot fill this row. |
 
 FD04 additionally requires exact known self-test failure grammar to map only to
@@ -36,6 +36,27 @@ PID/credential/path output. That actual #299 attempt records CHILD_LAYOUT_PSEUDO
 no specific raw row, path, prison state or access value is inferred. The new
 source-derived chroot/duplex profile and independent guards are a separate
 unexecuted candidate requiring review.
+
+FD04 now retains the first observed fixed parent operation class, all later fixed
+failure classes and an independently closed child diagnostic. A later close must
+not overwrite a child/Wait diagnostic, and an earlier close remains primary if
+Wait also fails. Record independent pipe/deadline/Start (EBADF only when actually
+matched)/input/callback/Wait/state/stdout-read/bound/mismatch/stderr-read/presence/
+context and owned-close/kill classes. No raw operation errors or child text escape.
+Per-call portable seams inject failure only; real operations/closes/readers still
+join. The exact native entry fixes zero seams. Actual failed-Start, real child
+failure plus late close fault, early close plus later child failure, stream bounds,
+read/deadline faults and cancellation regressions remain host-only observations.
+
+FD12 keeps the existing positive/production layout unchanged. After exact child
+exec and actual poller initialization, the kqueue control creates/holds its own
+ordinary syscall.Kqueue, checks its bounded owned fd, actual flag/access readback,
+and two equal jailed-guarded table observations before rejection output. Exactly
+one row must match that known fd and kernel type 5; removing only it must restore
+the complete positive predicate. Missing/duplicate/wrong-type canaries, extra
+queues/pipes, pseudo/stdio faults and invalid bounds cannot satisfy the control.
+The inherited pipe remains its own fd3 control. No kqueuex/CPONFORK, arbitrary
+snapshot-derived adoption, production whitelist expansion or native acceptance.
 
 FD03 additionally requires synthetic guarded-capture faults: jailed=1/unknown,
 error-with-zero, changed post-capture status, missing callbacks, capture error and
