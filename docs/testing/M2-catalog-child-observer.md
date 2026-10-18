@@ -102,3 +102,11 @@ closes. The isolated driver/module boundary warrants this separate review batch;
 it does not admit the future installed socket/entry boundary. AWS comparison and
 dedicated AMD64 performance remain deferred. No new runtime dependency, workflow,
 installed service, deployment or live-system change.
+
+## Subsequent fixed native provider composition
+
+[Core #292](https://github.com/gonz0w/aervium-core/issues/292) adds the
+[fixed socket/namespace source and transport component](M2-catalog-observer-native-socket.md)
+and private isolated native driver composition. It preserves this historical
+host-result boundary: cached listen credentials and unexecuted sources/archives
+supply no actual native socket/SQL/FD/stdio/process/OS or full acceptance.

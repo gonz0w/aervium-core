@@ -122,13 +122,17 @@ func sourceACLAdmit(a sourceACL, profile int) bool {
 			if i == 1 {
 				allowed |= 0x8 | 0x1
 			} // frozen target namespace
+		case 6:
+			if i == 1 {
+				allowed |= 0x39
+			} // socket group: read/write/append/execute, no ACL/owner/attribute mutation
 		default:
 			return false
 		}
 		if e.perm & ^allowed != 0 {
 			return false
 		}
-		if profile == 4 && i == 1 && e.perm&0x8 == 0 || profile == 5 && i == 1 && e.perm&0x9 != 0x9 {
+		if profile == 4 && i == 1 && e.perm&0x8 == 0 || profile == 5 && i == 1 && e.perm&0x9 != 0x9 || profile == 6 && i == 1 && e.perm&0x39 != 0x39 {
 			return false
 		}
 	}
@@ -175,6 +179,11 @@ func (h *nativeInstalledSource) inspect(n *nativeSourceNode) bool {
 	} else if s.Mode&syscall.S_IFMT != syscall.S_IFDIR || s.Uid != 0 || s.Gid != 0 || s.Mode&07022 != 0 {
 		return false
 	}
+	return sourceInspectFS(n, profile)
+}
+
+// Shared exact filesystem/ACL inspection; callers select their own leaf/ancestor policies.
+func sourceInspectFS(n *nativeSourceNode, profile int) bool {
 	if syscall.Fstatfs(n.fd, &n.fs) != nil || n.fs.Version != 0x20140518 || n.fs.Flags&0x1000 == 0 || n.fs.Flags&0x20 != 0 {
 		return false
 	}
