@@ -94,3 +94,15 @@ backend-to-OS/ESRCH, host/VM/key supervision, two installs/different OIDs and fu
 LC/FC/PO/BK/RS/C/M/resource/catalog/runtime/public/operator/browser/release remain
 open. Historical packet failures and subscription-dependent skipped controls stay
 visible. AWS comparison and dedicated AMD64 performance remain deferred.
+
+The [fixed candidate pin](../milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
+and [dated receipt](M2-native-fd-measurement-2026-10-18.json) bind signed source
+`703b95210133b48f58b364713c2d4d8a2a1e2c57`. Two independent fresh-cache offline
+builds produce the same 9,207,014-byte FreeBSD/amd64 binary, SHA-256
+`d4e1548e3389f0bd8f319f57bef156f661945d21ddd647a57e7574518ed35023`.
+All 15,657 compiler/archive files are verified before and after both builds.
+Native binary vulnerability scan, portable/host fault and source/native analysis
+checks pass. The 117-input isolated observer manifest and seven unexecuted build
+artifacts retain the same four-runtime/fifteen-selected external module/notices
+graph and unchanged frozen worker. All six new native cases remain NOT_RUN;
+source-derived hypotheses and compiled artifacts do not replace execution.
