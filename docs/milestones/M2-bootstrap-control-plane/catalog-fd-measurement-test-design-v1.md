@@ -1,0 +1,34 @@
+# M2 descriptor/exec primitive Test Design — v1
+
+Status: proposed with exact [measurement plan](native-fd-measurement-plan-v1.md),
+[Core #294](https://github.com/gonz0w/aervium-core/issues/294), parent #110.
+Authority: admitted [LC07/08/11/12](catalog-installed-fixture-custody-v1.md),
+[LC matrix](catalog-installed-fixture-custody-test-design-v1.md), FC02/03/07/11/13/14,
+approved PRD/EDD/TDD. Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002,
+M2-BUDGET-001. This matrix separates passing portable/host tests and source/build
+review from unexecuted native cases. No row infers installed/catalog admission.
+
+| Lane | Independent oracle / required fault | Evidence boundary |
+| --- | --- | --- |
+| FD01 ABI and limits | Literal independently encoded packed headers/status/path; exactly 64 real + six pseudo rows, 1392-byte full records/97440 aggregate; wrong count, 65th real, duplicate/pseudo-after-real/order, bad type/flags/status, NUL/packing/padding, truncation/oversize reject with whole zero result. | Portable bytes, not kernel ABI proof. No raw path/address is retained/formatted. |
+| FD02 acquisition | Exactly one actual callback with 98304 scratch; partial error/impossible count/nil/unbounded/canceled context refuse; pending callback through cancellation/GC cannot return until explicitly released, then late success rejects. | Host scheduling, not interruptibility of a native sysctl. No acquired FD or ownership token. |
+| FD03 gates/profile | Exact root/child argv only, no broad selectors, changed/additional arguments or stage; independent positive helper layout and extra pipe/socket/vnode/kqueue/trace/TTY/jail/missing/incorrect stdio cases reject. | Portable shape, not installed entry/Go descriptor whitelist. |
+| FD04 owned exec | Actual host self child, fixed explicit pipes/env/Dir, stdin marker+clean EOF, bounded exact stdout/zero stderr, actual zero Wait/reader/watch/close joins. Nonzero, stderr, overflow, wrong output, cancellation and pending real callback with late nil fail. | Real host subprocesses; no FreeBSD ABI, credentials, FD inheritance or native receipt. |
+| FD05 signed candidate | Clean signed source before compiler; complete actual local graph, no external product module, fixed source paths/caps, actual signed archive bytes, source ancestry/signature, exact compiler/archive tree, generated test main, offline reproducible fresh-cache build. | Host source/build authority only. Independent hostile binary/source/alias/escape/changed archive/missing/duplicate member and compiler/testmain/profile tests refuse. |
+| FD06 host-stage entry | Pin refuses before VM acquisition; prepare never enters FD stage; fixed noclobber staging/hash/root command, original 30-second bound, exact six-case output. Hash/PASS-only/stderr/timeout/nonzero/source mutation rejects without retry. | Synthetic guest/real host composition only. Common BU teardown remains independently mandatory. |
+| FD07 SELF_TABLE | Actual self-only kernel table plus independent held File Fstat/type/CLOEXEC, real closes and subsequent snapshot. | Planned native root primitive, no all-process/atomic snapshot authority. |
+| FD08 STDIO_EXEC | Actual self test child has exact helper layout after poller initialization, pipe type/access, stdio CLOEXEC clear, source-expected runtime kqueue CLOEXEC set, two equal bounded snapshots, actual stream/Wait/watch joins. | Planned native test helper only; table lacks CLOEXEC and cannot bind lifetime or whole entry history. |
+| FD09 FD3_ADOPT | Kernel actual parent and real recorded Start child; one inherited original 3, production mark/inspect/wrap, original close before further application opens, held duplicate flags/layout, actual credential packet/half-close/EOF and both-side joins. | Planned root cross-process primitive, not non-root installed parent/target/source or ordinary account proof. |
+| FD10 WORKER_NO_LEAK | FD09 route stays held while nested worker-like test execs stdio-only; grandchild full layout excludes bridge/other descriptors; parent route rechecks and all joins complete. | Planned native inheritance subset; frozen worker binary is unchanged and unexecuted. |
+| FD11 CONCURRENT_EXEC | Both original/duplicate pairs held, four actual simultaneous stdio-only helpers, all exact layouts and clean joins. | Planned native race observation, not exhaustive interleaving/atomic CLOEXEC proof. |
+| FD12 EXTRA_REJECT | Deliberately inherited actual pipe and separate actual kqueue remain parseable but violate plain layout; exact rejection response, zero Wait and complete joins. | Planned native negative control; no repair, silent unknown/runtime allowance or native result before execution. |
+| FD13 final evidence | Exact signed candidate/pin/input/source stability; full preparation/audit and same concrete VM lease; real VM/transport/key/callback/pipe joins and unchanged base image after teardown. No inner pass publishes if outer failure. | Planned actual run; source/cross/host tests cannot fill this row. |
+
+Native failure stops later cases; preserve FAILED/NOT_RUN separately. Tests do not
+print native descriptor/PID/credential/path inventories or diagnostic error values.
+Self-table/kqueue flag readback is observational and never causes adopt/close/
+signal from a detached number. All explicit close attempts are single; uncertain
+close/reuse fails rather than retrying a possibly replaced object. No case extends
+its original budget, releases pending callbacks from elapsed time or equates Wait
+with pipe EOF/descendant absence. Full installed FD/entry/loader/SSH/account/source/
+server/SQL/two-install/complete catalog/runtime/release matrices remain open.

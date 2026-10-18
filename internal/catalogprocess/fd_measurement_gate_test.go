@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package catalogprocess
+
+import (
+	"slices"
+	"testing"
+)
+
+const fdMeasurementRun = "-test.run=^TestNativeFDMeasurement$"
+const fdMeasurementSelector = "aervium-native-fd-measurement-v1"
+const fdMeasurementChildRun = "-test.run=^TestNativeFDMeasurementChild$"
+const fdMeasurementChildSelector = "aervium-native-fd-child-v1"
+
+func fdMeasurementRequested(args []string) bool {
+	return len(args) == 5 && args[1] == fdMeasurementRun && args[2] == "-test.timeout=25s" && args[3] == "--" && args[4] == fdMeasurementSelector
+}
+func fdMeasurementChildRequested(args []string) string {
+	if len(args) != 6 || args[1] != fdMeasurementChildRun || args[2] != "-test.timeout=4s" || args[3] != "--" || args[4] != fdMeasurementChildSelector {
+		return ""
+	}
+	switch args[5] {
+	case "plain", "adopt", "worker", "reject-pipe", "reject-kqueue":
+		return args[5]
+	}
+	return ""
+}
+
+// This whitelist belongs ONLY to the exact measurement helper after forcing
+// its own runtime poller initialization. It is NOT an installed tool profile.
+// Returned FD integers provide no ownership/CLOEXEC/atomicity authority.
+func fdMeasurementLayout(v fdTable, extra int32) bool {
+	if v.n < 7 || v.n > len(v.rows) || extra < -1 || extra >= 0 && extra < 3 {
+		return false
+	}
+	stdio, pseudo, kqueue, found := uint8(0), uint8(0), 0, extra == -1
+	for _, r := range v.rows[:v.n] {
+		switch {
+		case r.fd < 0:
+			if r.kind != 1 || (r.fd != -1 && r.fd != -2 && r.fd != -5) {
+				return false
+			}
+			bit := uint8(1 << uint(-r.fd-1))
+			if pseudo&bit != 0 {
+				return false
+			}
+			pseudo |= bit
+		case r.fd < 3:
+			want := int32(2)
+			if r.fd == 0 {
+				want = 1
+			}
+			bit := uint8(1 << uint(r.fd))
+			if stdio&bit != 0 || r.kind != 3 || r.flags&^0x20 != want {
+				return false
+			}
+			stdio |= bit
+		case r.fd == extra:
+			if found || r.kind != 2 {
+				return false
+			}
+			found = true
+		case r.kind == 5:
+			kqueue++
+		default:
+			return false
+		}
+	}
+	return stdio == 7 && pseudo == 19 && kqueue == 1 && found
+}
+
+// A negative control must isolate the deliberate extra fd 3: removing exactly
+// that row must restore the positive layout. Other policy failures cannot pass.
+func fdMeasurementExtraRejected(v fdTable, kind int32) bool {
+	if v.n < 1 || v.n > len(v.rows) || fdMeasurementLayout(v, -1) {
+		return false
+	}
+	for i, row := range v.rows[:v.n] {
+		if row.fd == 3 && row.kind == kind {
+			copy(v.rows[i:], v.rows[i+1:v.n])
+			v.n--
+			v.rows[v.n] = fdTableEntry{}
+			return fdMeasurementLayout(v, -1)
+		}
+	}
+	return false
+}
+func TestFDMeasurementExactGates(t *testing.T) {
+	good := []string{"binary", fdMeasurementRun, "-test.timeout=25s", "--", fdMeasurementSelector}
+	if !fdMeasurementRequested(good) {
+		t.Fatal("measurement exact gate")
+	}
+	for i := 1; i < len(good); i++ {
+		b := slices.Clone(good)
+		b[i] += "x"
+		if fdMeasurementRequested(b) {
+			t.Fatal("altered gate")
+		}
+	}
+	for _, b := range [][]string{nil, good[:4], append(slices.Clone(good), "extra"), {"binary", "-test.run=.", "-test.timeout=25s", "--", fdMeasurementSelector}} {
+		if fdMeasurementRequested(b) {
+			t.Fatal("broad gate")
+		}
+	}
+	for _, stage := range []string{"plain", "adopt", "worker", "reject-pipe", "reject-kqueue"} {
+		g := []string{"binary", fdMeasurementChildRun, "-test.timeout=4s", "--", fdMeasurementChildSelector, stage}
+		if fdMeasurementChildRequested(g) != stage {
+			t.Fatal("child gate")
+		}
+		for i := 1; i < len(g); i++ {
+			b := slices.Clone(g)
+			b[i] += "x"
+			if fdMeasurementChildRequested(b) != "" {
+				t.Fatal("altered child gate")
+			}
+		}
+	}
+	if fdMeasurementChildRequested(nil) != "" {
+		t.Fatal("empty child gate")
+	}
+}
+func TestFDMeasurementLayoutRejectsLeaks(t *testing.T) {
+	var b []byte
+	for _, fd := range []int32{-5, -1, -2} {
+		b = append(b, fdTableVector(fd, 1, 1, "")...)
+	}
+	for fd := int32(0); fd < 3; fd++ {
+		flags := int32(2)
+		if fd == 0 {
+			flags = 1
+		}
+		b = append(b, fdTableVector(fd, 3, flags|0x20, "")...)
+	}
+	b = append(b, fdTableVector(3, 5, 3, "")...)
+	v, e := parseFDTable(b)
+	if e != nil || !fdMeasurementLayout(v, -1) {
+		t.Fatal("independent plain layout")
+	}
+	with := v
+	with.rows[with.n] = fdTableEntry{4, 2, 3}
+	with.n++
+	if !fdMeasurementLayout(with, 4) || fdMeasurementLayout(with, -1) || fdMeasurementLayout(v, 4) {
+		t.Fatal("only exact recorded bridge")
+	}
+	for _, leak := range []fdTableEntry{{4, 3, 1}, {4, 5, 3}, {4, 1, 1}, {-4, 1, 3}, {-3, 1, 1}, {-6, 1, 3}} {
+		bad := v
+		bad.rows[bad.n] = leak
+		bad.n++
+		if fdMeasurementLayout(bad, -1) {
+			t.Fatal("unaccounted descriptor or pseudo-vnode")
+		}
+	}
+	for i := 0; i < v.n; i++ {
+		bad := v
+		bad.rows[i].kind = 255
+		if fdMeasurementLayout(bad, -1) {
+			t.Fatal("type confusion")
+		}
+	}
+	bad := v
+	bad.rows[3].flags = 2
+	if fdMeasurementLayout(bad, -1) {
+		t.Fatal("stdin access")
+	}
+	bad = v
+	bad.n = 71
+	if fdMeasurementLayout(bad, -1) {
+		t.Fatal("count")
+	}
+	if fdMeasurementLayout(v, 0) || fdMeasurementLayout(v, -2) {
+		t.Fatal("extra descriptor bound")
+	}
+	// Move the known runtime kqueue so fd 3 can be the deliberate canary.
+	v.rows[6].fd = 4
+	for _, kind := range []int32{3, 5} {
+		bad := v
+		bad.rows[bad.n] = bad.rows[6]
+		bad.rows[6] = fdTableEntry{3, kind, 1}
+		bad.n++
+		if !fdMeasurementExtraRejected(bad, kind) || fdMeasurementExtraRejected(bad, 2) {
+			t.Fatal("negative control is not isolated")
+		}
+		bad.rows[3].kind = 1
+		if fdMeasurementExtraRejected(bad, kind) {
+			t.Fatal("unrelated stdio fault cannot satisfy the extra-descriptor control")
+		}
+	}
+}

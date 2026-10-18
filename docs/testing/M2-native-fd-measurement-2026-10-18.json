@@ -1,0 +1,670 @@
+{
+  "schema": "aervium-native-fd-candidate-review-v1",
+  "date": "2026-10-18",
+  "repository": "gonz0w/aervium-core",
+  "issue": 294,
+  "parent": 110,
+  "scope": "private bounded self-table primitive and exact unexecuted root FD/stdio/exec candidate; source/build/host stage review only",
+  "requirements": [
+    "M2-STATE-002",
+    "M2-UPGRADE-002",
+    "M2-OPS-002",
+    "M2-BUDGET-001"
+  ],
+  "base_commit": "70943f6d29ec38a812517b0b51d15bec1841032f",
+  "source_commit": "703b95210133b48f58b364713c2d4d8a2a1e2c57",
+  "source_signature_verified": true,
+  "DCO": true,
+  "candidate_pin": "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json",
+  "candidate_pin_sha256": "a5860f1bd590feade9b895a15d252017f5803175b65a32991a57c25c614efa13",
+  "candidate_source_files": 113,
+  "candidate_artifact": {
+    "name": "catalog-native-fd-measurement-freebsd-amd64.test",
+    "bytes": 9207014,
+    "sha256": "d4e1548e3389f0bd8f319f57bef156f661945d21ddd647a57e7574518ed35023"
+  },
+  "candidate_target": "freebsd/amd64",
+  "candidate_external_runtime_modules": 0,
+  "candidate_cgo_enabled": false,
+  "native_executed": false,
+  "native_result": null,
+  "installed_tool_admission": null,
+  "reproducibility": {
+    "independent_fresh_caches": 2,
+    "complete_candidate_records_equal": true,
+    "binary_bytes_equal": true,
+    "both_compiler_trees_verified_before_and_after": true,
+    "generated": {
+      "testmain_sha256": "d32755165a0b983f59345c0491e73dd409c0d715eac3afc312057b23658f6748"
+    },
+    "toolchain": {
+      "version": "go1.27.2",
+      "host": "darwin/arm64",
+      "archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+      "verified_files": 15657,
+      "tree_sha256": "28e6d1c79359b737cfc7b735449342adf68e29db889bc8ce46ea9d24961992c9",
+      "go_sha256": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1"
+    },
+    "build_argv": [
+      "test",
+      "-c",
+      "-trimpath",
+      "-buildvcs=false",
+      "-ldflags=-buildid=",
+      "./internal/catalogprocess"
+    ],
+    "build_environment": {
+      "PATH": "/usr/bin:/bin",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "GOOS": "freebsd",
+      "GOARCH": "amd64",
+      "GOAMD64": "v1",
+      "CGO_ENABLED": "0",
+      "GOTOOLCHAIN": "local",
+      "GOENV": "off",
+      "GOWORK": "off",
+      "GOFLAGS": "-mod=readonly -buildvcs=false",
+      "GOPROXY": "off",
+      "GOSUMDB": "off",
+      "GOMAXPROCS": "4"
+    }
+  },
+  "primary_source_review": {
+    "commit": "893c7c99b60dd500a1ad30de667713e2400de15a",
+    "files": [
+      {
+        "path": "sys/sys/user.h",
+        "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/893c7c99b60dd500a1ad30de667713e2400de15a/sys/sys/user.h",
+        "bytes": 25773,
+        "sha256": "1fdd9bba323e78e38560d7cf1a925e41c6ea8aaccdd67d1760814464e4aa78bc"
+      },
+      {
+        "path": "sys/sys/file.h",
+        "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/893c7c99b60dd500a1ad30de667713e2400de15a/sys/sys/file.h",
+        "bytes": 16472,
+        "sha256": "9c2cd36446796623024ded508d7dcc4876ece44c94a85437164b2a4d3d9fe4cb"
+      },
+      {
+        "path": "sys/sys/fcntl.h",
+        "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/893c7c99b60dd500a1ad30de667713e2400de15a/sys/sys/fcntl.h",
+        "bytes": 14481,
+        "sha256": "300642fea350a1dd7a561fcd01b2b9a76ad70ecf0b24c3b208d676e45681fbfb"
+      },
+      {
+        "path": "sys/sys/sysctl.h",
+        "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/893c7c99b60dd500a1ad30de667713e2400de15a/sys/sys/sysctl.h",
+        "bytes": 51236,
+        "sha256": "d8e174eb0465553611df915ab557df382d267ab0e6e4a293573ae17da68f1054"
+      },
+      {
+        "path": "sys/kern/kern_descrip.c",
+        "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/kern_descrip.c",
+        "bytes": 131528,
+        "sha256": "cddec86bd4f6befd4a43088171e4ade44e9e5134d44442767b743936568bc04b"
+      },
+      {
+        "path": "sys/kern/kern_proc.c",
+        "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/kern_proc.c",
+        "bytes": 90593,
+        "sha256": "ef39bde36aec2bd684e3e1a5202847b429fc51b1828c7e21f95f874b7e9ba0c9"
+      },
+      {
+        "path": "lib/libutil/kinfo_getfile.c",
+        "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/893c7c99b60dd500a1ad30de667713e2400de15a/lib/libutil/kinfo_getfile.c",
+        "bytes": 1573,
+        "sha256": "94e280a9eda9cc5f1f5d3cd90c5a616f838ce3c9eb82c4df1f0e7219622d4964"
+      }
+    ],
+    "go_version": "go1.27.2",
+    "go_files": [
+      {
+        "path": "src/runtime/netpoll_kqueue.go",
+        "bytes": 4804,
+        "sha256": "7ea25693196718940e852554427d6b0d96d2964899e91e1bd3852d3f9267a072"
+      },
+      {
+        "path": "src/runtime/netpoll_kqueue_event.go",
+        "bytes": 1821,
+        "sha256": "63d8d7d0642dcfaaa0e4b9531e48a1f3a8393009946f2152654e96b5f11bed71"
+      },
+      {
+        "path": "src/syscall/exec_freebsd.go",
+        "bytes": 8814,
+        "sha256": "f966d6035da5f4376835579c6a7169c878dcb23b273cb968c4d976f7601029fd"
+      },
+      {
+        "path": "src/net/file_unix.go",
+        "bytes": 610,
+        "sha256": "e7a51efd33c3fa150c901dbac835c686321f331a3d73ad9f02efd9340f0f828e"
+      },
+      {
+        "path": "src/internal/poll/fd_unix.go",
+        "bytes": 18546,
+        "sha256": "675f74e8cbfc73170e08b43947c131706cd59e498d722555fe3b793618f5f162"
+      },
+      {
+        "path": "src/os/exec_posix.go",
+        "bytes": 4150,
+        "sha256": "57f9028ac13e80d2106dc60649b0101b540957729a1dc9f775211aea6bd9a624"
+      },
+      {
+        "path": "src/os/pipe2_unix.go",
+        "bytes": 654,
+        "sha256": "40080f961b8a6848640f344494f843b0612b9074943f719c6485ec305ab03ef1"
+      },
+      {
+        "path": "src/os/file_unix.go",
+        "bytes": 14265,
+        "sha256": "877dd004355c475e8805b5700061604558422da057037556e0cf6edeb36ab7ec"
+      }
+    ]
+  },
+  "checks": {
+    "source-commit.log": {
+      "passed": true,
+      "log_sha256": "ba093182fc5161db0710a5dd3d76801858a40fb2df33a54ad8208073f0b3f333"
+    },
+    "signed-source-race.log": {
+      "passed": true,
+      "log_sha256": "be0e43599e598239e652e35298e40f382a9ce4be22cc88513435d4ad989456bc"
+    },
+    "focused-python-final.log": {
+      "passed": true,
+      "log_sha256": "dbfb23bcf2d15bc392bed8d2f72911ff6b933bfc21572c90dca4143700ceb394"
+    },
+    "go-checks-final-candidate.log": {
+      "passed": true,
+      "log_sha256": "1409faba2ba0dd2d86fb854444989ae4404fb849301469d81a328f42a1c5e549"
+    },
+    "isolated-candidate.log": {
+      "passed": true,
+      "log_sha256": "568d20974e3152c1efe2bccfd04603ffc596e9893d6a6c224b381ce67d4b17dc"
+    },
+    "native-build-1.log": {
+      "passed": true,
+      "log_sha256": "a856c1a4a48dbe41331fd7f7855b048ae6345f1d35caa4443f49fa230186a5c5"
+    },
+    "native-build-2.log": {
+      "passed": true,
+      "log_sha256": "a856c1a4a48dbe41331fd7f7855b048ae6345f1d35caa4443f49fa230186a5c5"
+    },
+    "native-binary-scan.log": {
+      "passed": true,
+      "log_sha256": "3016e51e4eac0d421674d2128bbbdefb2924b4646e0c14a1ab034977ad73fae5"
+    },
+    "foundation-initial.log": {
+      "passed": true,
+      "log_sha256": "bac438caa2a05f62ba7fd221b74a70e6805d65d84cec1b2ae0bfa0efd3a0060f"
+    },
+    "foundation-final.log": {
+      "passed": true,
+      "tests": 117,
+      "log_sha256": "715c8e79be4316a32067ada1cd99b39f86c968d433383b850886c976b125666e"
+    }
+  },
+  "isolated_driver": {
+    "copied_inputs": 117,
+    "source_manifest_sha256": "38c29187d32674df6d834fde172c43ae68616bf0ccba5c8b2cf2fb6e5fd473dc",
+    "source_inventory": {
+      "tools/qualification/catalog-role-observer/go.mod": "2073362060159caf4b7d2e40028837f2ff62473982942bdc924f1310634531b7",
+      "tools/qualification/catalog-role-observer/go.sum": "6d004c33e563d56b43ea4ad3e531010ed74cf2ff446867cc51746fb403e847a3",
+      "tools/qualification/catalog-role-observer/internal/roleobserver/observer.go": "3cce2dad028960dddf09a7abf59943756e7e25226d127a8584820469a8315141",
+      "tools/qualification/catalog-role-observer/internal/roleobserver/wire.go": "99890eafed9ff3aef4c3210a92da241f74bce8d4ccebec6aaa42a666f80c5379",
+      "tools/qualification/catalog-role-observer/internal/roleobserver/observer_test.go": "fcd8cc317078d255b2dc03cb34de79459722f277657fe95ddc87970d751f0c69",
+      "tools/qualification/catalog-role-observer/internal/catalogprocess/child_native_freebsd_amd64.go": "3bf3f90b12ac459b79781d995bdb081dd185e23a876a619527eed0828a6da9ee",
+      "tools/qualification/catalog-role-observer/internal/catalogprocess/child_driver.go": "7f89d7fd18165a7882bdd311be8fe78f9f47bda31620147ab34c031d4b16ae49",
+      "tools/qualification/catalog-role-observer/internal/catalogprocess/child_native_unsupported.go": "04d8d8aa2651dc64301a57d9f03fae8d4b0b07739f8ec545af4e1f6f8e41356f",
+      "tools/qualification/catalog-role-observer/internal/catalogprocess/observer_driver_test.go": "883851fa6e056e936c9c9a982d27ee0014eead339d90c3d1a284650b82d34e04",
+      "tools/qualification/catalog-role-observer/internal/catalogprocess/child_driver_test.go": "51318d4743eb36e6837627afdaef9205556c0ca79260376f4420d24456c28692",
+      "LICENSE": "8af2dac0e17eeb9bb69ef3394210598687028b89c80de34a4179e39d7cec8021",
+      "docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-vectors-v1.json": "63a1237d1e31da0867c4699f8f0ff40af80ec5cd1327a9bc36c8959a4b772dca",
+      "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
+      "internal/catalogbytes/bytes_test.go": "b79fc6a802a638393cbeb6bd03cbb654762d9fe774359e1ace1153bf12bffaf5",
+      "internal/catalogprocess/arrival_test.go": "b0c24f470d28fae3a82b388a06513ff15f5d40ca800c868aec47098f1a41fc63",
+      "internal/catalogprocess/child_bootstrap.go": "b8a643fa4f48d33c52a22f016a531f10968ac97e9acf959059e35b35f4d6de2f",
+      "internal/catalogprocess/child_bootstrap_test.go": "a7bd578cb3b5e0597b2467dffcef9536402253cd1a21a166eea0097dfd00d2c8",
+      "internal/catalogprocess/child_custody.go": "c67c2034b1b44a1a1a347e7f4d84888969c2dbc4758f02ecaea41bbd02e9321a",
+      "internal/catalogprocess/child_custody_freebsd_amd64.go": "aa1a373f61243bc2da8a2804fe6dd76910f1de0b571092b46143b7e0fc6996ee",
+      "internal/catalogprocess/child_custody_test.go": "23bb530cb1f4dd4dbd2f54ba14b565b453ed48ccbaea01669e4774ead71788ec",
+      "internal/catalogprocess/child_custody_unsupported.go": "b6b39ea9653a67aec8be276f089529e92ed5156a2899e267bb4abaf6fac0dfa3",
+      "internal/catalogprocess/child_entry.go": "d5f522f19815d0711afa81f6d996c0de8c82eda6246da9b5f23c700d38bd8051",
+      "internal/catalogprocess/child_entry_freebsd_amd64.go": "171ddfd81b9f16d32c887f0a6db0d550659700d7261030b3e927616cfa1e0b22",
+      "internal/catalogprocess/child_entry_freebsd_amd64_test.go": "6a3b054708f62ba080e9eef1d874939e5af20084600a3b24f07883b2a29898b7",
+      "internal/catalogprocess/child_entry_unsupported.go": "6d539a63e1a49f5091cc4e079de4ce162a49ffdfea789582382849f79d14b784",
+      "internal/catalogprocess/child_entry_unsupported_test.go": "aa12ed6d9dc894b70b65a61709d3e4ebc18b7ddf23f1a5b446b08dca3fdcce70",
+      "internal/catalogprocess/child_observer.go": "7b8c1cfce7e314997e7cc85b9c9d2bfa70f29b117f389add8bb83c2757d463d2",
+      "internal/catalogprocess/child_observer_test.go": "8e121d00ddde5c005b17ddac2b1d1843eb1f919a0856bc55a2ef0bcbd369f338",
+      "internal/catalogprocess/child_sources.go": "ffe54a6d14e18afb0c898d6662289ef27ed1ace4c7beaaeb585fd35fdd5220f3",
+      "internal/catalogprocess/child_sources_test.go": "9570228da4eeffab8d84b01c0e676a6563665d160cd85b3c4aece53271da340b",
+      "internal/catalogprocess/child_worker.go": "e82c290863c1870cdcdc7767e086c7318d54916f3237d4fb6b4e15182628242f",
+      "internal/catalogprocess/child_worker_freebsd_amd64.go": "5edb223dc1e7998312551a41c8af9c03bea7de99d13e1a795b2f34badbf3a483",
+      "internal/catalogprocess/child_worker_test.go": "3f3f12163da9cb269870b1d94e6ccdf22aeaf90031f3b9d02af9cc2cfe1c7f43",
+      "internal/catalogprocess/child_worker_unsupported.go": "54a83582dcce41c02b9c34acf97d214a49e9ca2012c13e4c02de8d58c3306888",
+      "internal/catalogprocess/client.go": "6d4ae8d45376fcd7c4a9dc35f4b7d6d2d11caa9744dbe1f38659908ef2c2c3da",
+      "internal/catalogprocess/client_test.go": "cc40d81c7233babd7c3bd9fe5857f2e7d9811a85c04c2a5863d061b3dc14f5d0",
+      "internal/catalogprocess/controller.go": "7374d9f4e9af0100773b2c4fac39c4d40b652783b58a86ec4d638df356df03c4",
+      "internal/catalogprocess/controller_schedule_test.go": "7e3e11767a62c3857cf90415d225f2d67c7f3917ca34a67a0bf693ceee99d51a",
+      "internal/catalogprocess/controller_test.go": "6153c7a4af25e789827aa792409c6c9447fd22d77f5c098a7baff9f895463b3b",
+      "internal/catalogprocess/fd_measurement_exec_test.go": "313fecd148ca9e67632012e6cf309e66dc59161a632250fe9ea68bb10fe516cd",
+      "internal/catalogprocess/fd_measurement_freebsd_amd64_test.go": "087d71ae1129aa416b973bef82b83971f732d7cb77a090826262dc94d4df2499",
+      "internal/catalogprocess/fd_measurement_gate_test.go": "574b4bec3042438e45723be165e4246290098fb0511b91b8905e0ef8a06545b8",
+      "internal/catalogprocess/fd_table.go": "870f60bf6bb14ed0cbfb5704867947780f2b8cba59e4006d0f38c143d73ffe80",
+      "internal/catalogprocess/fd_table_freebsd_amd64.go": "ab5beaa309bd1fb3d5526f4a6e804a0cc4554c41f77a3559117c8c927cf35a8f",
+      "internal/catalogprocess/fd_table_test.go": "fdb36f0abd6fe3043e50a548d8c05182acdaf0dfc60f418506f00b1535b2722f",
+      "internal/catalogprocess/fd_table_unsupported.go": "0d08a8cd9c3bc4574d2e4aa5aff478018fc3bf5970ed1eb7055f544c0109c725",
+      "internal/catalogprocess/fd_table_unsupported_test.go": "3224c1b8c37ac605ac55fe18c7dd8c0a27e83a5b7cd99935ded3db56f38e9e68",
+      "internal/catalogprocess/fixture.go": "fc17ae41d36b1b2d23e64b88ddd04a6a7afe891ffc6d8324c717953e41f8d1a9",
+      "internal/catalogprocess/fixture_owner.go": "4139133392a5a1cd45cb12b9edae4f36c19dfa594ad4e2953df537d0a39eef8e",
+      "internal/catalogprocess/fixture_protocol.go": "a1e25fc64651a0c212b51199c154b8219ab825da1b735aeeba0bce0ff42bd5ba",
+      "internal/catalogprocess/fixture_protocol_test.go": "792fa8071a8c090738bc255c89eec5b3666e70d9d8ca67f64c1f6a7cb3f10ee7",
+      "internal/catalogprocess/fixture_test.go": "3747aaea9865230e3c7862227766e3459694d444bc5f58b9995b96f8493d9f1c",
+      "internal/catalogprocess/inherited_packet.go": "242bf74d472ea7ccead023360c5bb161e50633bdf404b17690330ebde3e9ede8",
+      "internal/catalogprocess/inherited_packet_freebsd_amd64.go": "3711e8c39bc336e55288ca0d930d1ba772d281b2ee039dc852457e5fe7152c22",
+      "internal/catalogprocess/inherited_packet_freebsd_amd64_test.go": "d86e6d07ec38f09f9951e2371b562f1a69ec81fdfa7057709415c95d0652f9f4",
+      "internal/catalogprocess/inherited_packet_test.go": "1ce08343932ba1123994d77c5edcf0c964812d0899279d8540d9be12ff776a45",
+      "internal/catalogprocess/inherited_packet_unsupported.go": "edcb49f16b210abaee28be8ac7166cf4d77b7c5b1c57b4b16ca3b6fbc292e4b7",
+      "internal/catalogprocess/inherited_packet_unsupported_test.go": "2e8c07e063e86c9452226d93f31e305b25a5f2887ad9ac94ab773412e2eff934",
+      "internal/catalogprocess/installed_bytes.go": "9c9f1b0c50e4dbb5726d7ea2625b502201b403f3804d8241ad673bdd064c1265",
+      "internal/catalogprocess/installed_seed.go": "6500534aeedbc9d39f436cde00f803b65ed9b207d879a67eb063bfb87c52780e",
+      "internal/catalogprocess/installed_sources.go": "6ae639a5e0fad4a93f26b8785d852254b86d453660a764ab7c8facafeabd3299",
+      "internal/catalogprocess/installed_sources_freebsd_amd64.go": "0c708aa48606047765fa6a20fb0fc742548c0d4a23294c03b8a1958c4e8d8798",
+      "internal/catalogprocess/installed_sources_freebsd_amd64_test.go": "d2e92b895b56fb3d552d4bc917766b8783fabbd91bc9cd7620dc7b7b478bbdee",
+      "internal/catalogprocess/installed_sources_test.go": "46963a826a813dcd2af2756ae5dee9962398d90e6722ae268c9c25f1a47d68e3",
+      "internal/catalogprocess/installed_sources_unsupported.go": "7094f1fb9c8633cee645894ff43a52acad38fe0c0ee255fcf2bae5a98e9f85c7",
+      "internal/catalogprocess/installed_sources_unsupported_test.go": "65da4258accc977e513f385429accac549e6f08bed88ce31375bc4261678413f",
+      "internal/catalogprocess/installed_stream.go": "42701c5ce29d0f44ba11486d6f9017cd9a17db4e8db6efafc64dbf58c263b000",
+      "internal/catalogprocess/installed_target.go": "1c340ee2a62763e3de4833fb53f0650c31233bdc62012abc7ee6df1dd14524ea",
+      "internal/catalogprocess/installed_test.go": "62e7a3f38ba9461ae48563e46816a9938d942316b133bb3f6aa5bc81eee3bdb9",
+      "internal/catalogprocess/observer.go": "62713436f2860d977d491aecd5b51fffe6d958df5f4ed0e0e0210264519953f9",
+      "internal/catalogprocess/observer_admission.go": "deca8097486e76f9dda4ecd9db795fefdb2a09edcf9df9a68e117902bdc9d3d3",
+      "internal/catalogprocess/observer_socket.go": "abef69aa35a2fa475caddee9cdf1dcf18f9dafc17946d7663c288fd38a698352",
+      "internal/catalogprocess/observer_socket_freebsd_amd64.go": "4e8f38be8280f0541d6cbbb7fa44596ca4a656e9282a39fd1c6dcf72ff31e8ce",
+      "internal/catalogprocess/observer_socket_freebsd_amd64_test.go": "f84741188f09ca90c6c93f5ca302671d852369696c68825247e25e0986d38229",
+      "internal/catalogprocess/observer_socket_test.go": "7afb9503731e30c7f55ee3cf5c69dab736fe405b3acbd37c7906e83ab570cbdc",
+      "internal/catalogprocess/observer_socket_unsupported.go": "a6e72372ea031087fa3e886b35f5f877488b2b23003ebafb299eaf1bd6d5d145",
+      "internal/catalogprocess/observer_socket_unsupported_test.go": "0c79b9e6caab3b12c229b0173d09d5e7da74f4262fcbfa2195053fd0705df4c7",
+      "internal/catalogprocess/packet_ancillary.go": "ceb5f5915bbabd4f0ba93038dc6f3ff4d9badc4c2c30b71ee85d5494cfad8339",
+      "internal/catalogprocess/packet_ancillary_test.go": "24e6d55b061a8c651e4a3c7c78fcaa5a643b67481c4edbfa37009accf758946d",
+      "internal/catalogprocess/packet_dialogue.go": "514104d2f0e38a043385cc108ac2fda315f11dd5c606003045f68f044f8e5762",
+      "internal/catalogprocess/packet_dialogue_test.go": "ddb6e835e7e05d7f8910852909195531bb8743008de234d5ae4cd4cf930e3a60",
+      "internal/catalogprocess/packet_endpoint.go": "85e440fce70792c5479d7f07fbbf958de534d38378c6244818e79c614847171c",
+      "internal/catalogprocess/packet_endpoint_test.go": "e84b4468b6bbd7e1d4c44e88c8fae89a237ae2c3378e3f1e1c2cfd5818d5d0f5",
+      "internal/catalogprocess/packet_measurement_freebsd_amd64_test.go": "74fb2ebfc9e06fa133657fd96fa6fe394591672b4a979dd50856d5ec1684c9d4",
+      "internal/catalogprocess/packet_measurement_gate_test.go": "d33469ebf1f53adbd8b525ece39cb45ca3ec72a83829fe2cf3f08a63d47e0dbc",
+      "internal/catalogprocess/packet_native_freebsd_amd64.go": "5ed20ebf3f026bb03927e1b0d33bc44a3f1c2706ef5b67a21436aa0151c08f01",
+      "internal/catalogprocess/packet_native_freebsd_amd64_test.go": "cd5868b31b2876471595a7c02adb54f758fac8c45e16838c9328b64ded401b32",
+      "internal/catalogprocess/packet_original.go": "e2437f584603b795922f5092734c78464a022e04001ce09ba0474a3c3af909f5",
+      "internal/catalogprocess/packet_owner.go": "68c1fda99e923c89acab5e82fd658cef85fd955c63e759481e3882f2f1a8593d",
+      "internal/catalogprocess/root_process.go": "252b15c707bbe9ee2a080f4560334bf48797b648a638c029d55f0365fc5f40f9",
+      "internal/catalogprocess/root_process_freebsd_amd64.go": "6f5fb210abfc7d57f6cfe7d3e0bf27326a619759bb1c86681200c0d86d9574fe",
+      "internal/catalogprocess/root_process_test.go": "cc2946ae80ae5f7b5b94167089df240601ba3ec65263d0a7239eb9f438933fd9",
+      "internal/catalogprocess/root_process_unsupported.go": "317035a930a7f1016c621be18717b30fb95fd68e251759fc93a271c8896eebe8",
+      "internal/catalogroles/queries/r00.sql": "664267d043c0dd6476c076f0638b53b3cec4a60a01e623a99040bd0d46b8ccd9",
+      "internal/catalogroles/queries/r01.sql": "cf4895c86261eb71caf80427676568c2fc72cd31a9823d9aa76301ea5d54f432",
+      "internal/catalogroles/queries/r02.sql": "1c09840ed2b2ef26f7f354cbb77096f44dbf6610e1abe4f14a76ccbed65c779e",
+      "internal/catalogroles/queries/r03.sql": "4d9cdf4f89cf19b9d8530596dfdf4d3b3a79c06a33c95d1968ec140014435fa5",
+      "internal/catalogroles/query_text.go": "1faa931f51c6fa2fc6c1b49a965a45bdc405c1af502e3a70e66bf51cf043b51f",
+      "internal/catalogroles/roles.go": "01cbc03463a72c58f9da8445f71d8153070df52cb7e079c784b4c2fb694a4432",
+      "internal/catalogroles/roles_test.go": "bd2609c8dbcdc5565695ee32943006b824c0be53bb493541e02daf8694020ae8",
+      "internal/catalogwire/transport.go": "4670588b129299b4ea442311c7a5e486440b4f53f920028d449d5d22d07e44d6",
+      "internal/catalogwire/transport_test.go": "aed247b1eda438d6013c32e112876b3364de9cd93749b4f4046ea17c5c58b17e",
+      "internal/catalogwire/wire.go": "7ea278fa36fabae9bc9ba922207bbbfa41db63af532747dd434ebf4de786b7e2",
+      "internal/catalogwire/wire_test.go": "045f48ff3292ad9b857c3309c55a5b63ce8419e213ba9b55565a350fafad6347",
+      "internal/catalogworker/arrival.go": "8e173c4525225a5db81c923eb79864f2ebc12be0358091843f35efda1e58b847",
+      "internal/catalogworker/arrival_test.go": "3eea45e9e42dede4380c72554daff8f8b1c5e45c5918babe65e4cfd14a8760a1",
+      "internal/catalogworker/frames.go": "8eb4dc5e6cdd8c47e5e0f6b838c7e6cb72e28b761bb6dbe270a500af2925abf2",
+      "internal/catalogworker/session.go": "a9ddb42396b9295edb047427aec1d5e4b8f7c9298052e595a76dda63a27d9f34",
+      "internal/catalogworker/session_test.go": "6d0fa5bd3f2edfcb7e5976bdfe0b487ef9ccb7aeae1b819711012b84f56acf19",
+      "internal/durableconfig/config.go": "e6cbfc174e8b57fbdb731d2bd0262ed517578a13f3c9f0cd22f39055142d163e",
+      "internal/durableconfig/targets.go": "49a361f22ab1c07e948db85dcff625a8cdc90ae2e2e361069657441561311d43",
+      "internal/localidentity/capture.go": "9b17d6d95341a704642b281be08b0ad8f9215cc587947da2d8d6a6701593a00d",
+      "internal/localidentity/capture_freebsd_amd64.go": "b43bad0bcca9b90e0384760302b657a3316ab521eaa784f0220b53d2dbf82f82",
+      "internal/localidentity/capture_unsupported.go": "2a400a09ff7ee141efc186c141e9dee02f5c826e57c851ef1b5fe648ff52c71b",
+      "internal/localidentity/inventory.go": "a759b728630b5ec2b8f0698af4e28695a5a7d1a690e061b0c5fab454c4fc23b3",
+      "internal/localidentity/observations.go": "9bdf142e459d75d35a5267dd576081880e6ddf1e299b7b7199e101516792625c",
+      "internal/localidentity/policy.go": "c3c3f8ed30758ec46f77f6c98509b10d575c72f23211ebef853518caa4c8ca8b"
+    },
+    "external_runtime_modules": 4,
+    "selected_external_modules": 15,
+    "modules": [
+      {
+        "path": "github.com/davecgh/go-spew",
+        "version": "v1.1.1",
+        "runtime_imported": false,
+        "zip_sha256": "6b44a843951f371b7010c754ecc3cabefe815d5ced1c5b9409fb2d697e8a890d",
+        "license_spdx": "ISC",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "1b93a317849ee09d3d7e4f1d20c2b78ddb230b4becb12d7c224c927b9d470251"
+          }
+        ]
+      },
+      {
+        "path": "github.com/jackc/pgpassfile",
+        "version": "v1.0.0",
+        "runtime_imported": true,
+        "zip_sha256": "1cc79fb0b80f54b568afd3f4648dd1c349f746ad7c379df8d7f9e0eb1cac938b",
+        "license_spdx": "MIT",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "adb1663fda031df8f4344aa68f299fd87d80353e31339406742ded21dae65702"
+          }
+        ]
+      },
+      {
+        "path": "github.com/jackc/pgservicefile",
+        "version": "v0.0.0-20240606120523-5a60cdf6a761",
+        "runtime_imported": true,
+        "zip_sha256": "c9e31c91aebf96eb246bd410d1849cc7666d955a1e20ca2eba1c30b4eb89335f",
+        "license_spdx": "MIT",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "fc505773403fe869ed64cc2235cdd13988a427bb7e3a7e7004a3f4b27420f8fc"
+          }
+        ]
+      },
+      {
+        "path": "github.com/jackc/pgx/v5",
+        "version": "v5.11.0",
+        "runtime_imported": true,
+        "zip_sha256": "ada62e95244336484f86c274e04a6845f0c494c93b69d24f2ac4181b7c58b11d",
+        "license_spdx": "MIT",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "467f95e074fe23079a5623ed652619682692041b8551da27e3c2ddb9659a1507"
+          }
+        ]
+      },
+      {
+        "path": "github.com/jackc/puddle/v2",
+        "version": "v2.2.2",
+        "runtime_imported": false,
+        "zip_sha256": "f1f0789098a0bcb5ff3c7024f9ee387a6748446e1bc6713b13a63d763a9fb11e",
+        "license_spdx": "MIT",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "2d50e98a4900b4d6457a38d39c1432fdc156fc2f7b365f2e33ec9344acbb0057"
+          }
+        ]
+      },
+      {
+        "path": "github.com/kr/pretty",
+        "version": "v0.3.0",
+        "runtime_imported": false,
+        "zip_sha256": "3ac65e185f956d889d77485173fadcc30e959b6bcfdaa8acafaec5f4dac5cd48",
+        "license_spdx": "MIT",
+        "notices": [
+          {
+            "path": "License",
+            "sha256": "283c28b781bc7487bd7bcaf453cbd811f5ee8d7ce625cfcf8dcacae6ba1f4bb5"
+          }
+        ]
+      },
+      {
+        "path": "github.com/pmezard/go-difflib",
+        "version": "v1.0.0",
+        "runtime_imported": false,
+        "zip_sha256": "de04cecc1a4b8d53e4357051026794bcbc54f2e6a260cfac508ce69d5d6457a0",
+        "license_spdx": "BSD-3-Clause",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "2eb550be6801c1ea434feba53bf6d12e7c71c90253e0a9de4a4f46cf88b56477"
+          }
+        ]
+      },
+      {
+        "path": "github.com/stretchr/objx",
+        "version": "v0.1.0",
+        "runtime_imported": false,
+        "zip_sha256": "1fa10dab404ed7fc8ed2a033f8784187d5df3513ced3841ce39e46d37850eb1d",
+        "license_spdx": "MIT",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "b2663894033a05fd80261176cd8da1d72546e25842d5c1abcc852ca23b6b61b0"
+          }
+        ]
+      },
+      {
+        "path": "github.com/stretchr/testify",
+        "version": "v1.11.1",
+        "runtime_imported": false,
+        "zip_sha256": "b7325b561ead5304b72b9f32aebc871ff49b3823667d530a49fd6c8f3adfc96e",
+        "license_spdx": "MIT",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "f8e536c1c7b695810427095dc85f5f80d44ff7c10535e8a9486cf393e2599189"
+          }
+        ]
+      },
+      {
+        "path": "golang.org/x/mod",
+        "version": "v0.38.0",
+        "runtime_imported": false,
+        "zip_sha256": "b19d1a19527f75bf148198b44be37784f7d7d22597b46e260bf22d1b320fe12c",
+        "license_spdx": "BSD-3-Clause",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+          },
+          {
+            "path": "PATENTS",
+            "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+          }
+        ]
+      },
+      {
+        "path": "golang.org/x/sync",
+        "version": "v0.22.0",
+        "runtime_imported": false,
+        "zip_sha256": "4bc67d258ce7867cfc1a43765c43d98b4c49b90c46dd0b86f896a5a4909fade0",
+        "license_spdx": "BSD-3-Clause",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+          },
+          {
+            "path": "PATENTS",
+            "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+          }
+        ]
+      },
+      {
+        "path": "golang.org/x/text",
+        "version": "v0.41.0",
+        "runtime_imported": true,
+        "zip_sha256": "e63f35daaae749d0ffff97a295ad8f4837a662938a46b7a87f18a88e85a5cbf9",
+        "license_spdx": "BSD-3-Clause",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+          },
+          {
+            "path": "PATENTS",
+            "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+          }
+        ]
+      },
+      {
+        "path": "golang.org/x/tools",
+        "version": "v0.48.0",
+        "runtime_imported": false,
+        "zip_sha256": "8529e7bd696890fd79d3e1c37c7d1a3e2e26fb4b392b5beebfa7134ad2f65755",
+        "license_spdx": "BSD-3-Clause",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+          },
+          {
+            "path": "PATENTS",
+            "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+          }
+        ]
+      },
+      {
+        "path": "gopkg.in/check.v1",
+        "version": "v1.0.0-20201130134442-10cb98267c6c",
+        "runtime_imported": false,
+        "zip_sha256": "f555684e5c5dacc2850dddb345fef1b8f93f546b72685589789da6d2b062710e",
+        "license_spdx": "BSD-2-Clause",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "69ce77f2b1c9c608d27f2d749b0e7d0c13960ed3b0dc07b973ac940e362e5d9c"
+          }
+        ]
+      },
+      {
+        "path": "gopkg.in/yaml.v3",
+        "version": "v3.0.1",
+        "runtime_imported": false,
+        "zip_sha256": "aab8fbc4e6300ea08e6afe1caea18a21c90c79f489f52c53e2f20431f1a9a015",
+        "license_spdx": "MIT AND Apache-2.0",
+        "notices": [
+          {
+            "path": "LICENSE",
+            "sha256": "d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b"
+          },
+          {
+            "path": "NOTICE",
+            "sha256": "f6c2dd3a67b576eafb89b80200b8b1627230bf3821a0c14cb99a22ac19107d00"
+          }
+        ]
+      }
+    ],
+    "notices_sha256": "7be8a45713604c24c42d4384813866cf00a26352a5895941ab5cb009f4074102",
+    "module_notice_graph_unchanged": true,
+    "builds": [
+      {
+        "goos": "darwin",
+        "goarch": "arm64",
+        "package": "roleobserver",
+        "artifact": "catalog-role-observer-darwin-arm64.a",
+        "cgo_enabled": false,
+        "sha256": "1b76e71be8df28cdff3c042022db5e9eacaf58a20539c740033d2817941eca58",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "darwin",
+        "goarch": "arm64",
+        "package": "catalogprocess",
+        "artifact": "catalog-child-observer-darwin-arm64.a",
+        "cgo_enabled": false,
+        "sha256": "869517c8a246476f24c31f8d98808c82c6cf14c4ec4bd10946a9f42dd8444ba7",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "freebsd",
+        "goarch": "amd64",
+        "package": "roleobserver",
+        "artifact": "catalog-role-observer-freebsd-amd64.a",
+        "cgo_enabled": false,
+        "sha256": "8827e1d603bd01a91a54f27da098adfa3905c2e7f165f0718fda0d3c0f9b6a96",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "freebsd",
+        "goarch": "amd64",
+        "package": "catalogprocess",
+        "artifact": "catalog-child-observer-freebsd-amd64.a",
+        "cgo_enabled": false,
+        "sha256": "95019b99d19781f0d12213feefcaac3b08b5b863f4d3c3b81513a4c0fd716932",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "freebsd",
+        "goarch": "arm64",
+        "package": "roleobserver",
+        "artifact": "catalog-role-observer-freebsd-arm64.a",
+        "cgo_enabled": false,
+        "sha256": "070881e0fa5363179242f7824bdc6eff87a070dc1ea1b11efebd3b892950a88f",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "freebsd",
+        "goarch": "arm64",
+        "package": "catalogprocess",
+        "artifact": "catalog-child-observer-freebsd-arm64.a",
+        "cgo_enabled": false,
+        "sha256": "37a2af92f7cf98f2edb3c5aafd0fe29f87ec1806786cd4f1082ca9814ab241be",
+        "native_executed": false,
+        "artifact_kind": "library archive; not an installed executable"
+      },
+      {
+        "goos": "freebsd",
+        "goarch": "amd64",
+        "package": "catalogprocess",
+        "artifact": "catalog-child-observer-freebsd-amd64.test",
+        "cgo_enabled": false,
+        "sha256": "78863a12124dacbe1151b8b3e3a95cfa7e94644d79e7325064e0e193926cfc5a",
+        "native_executed": false,
+        "artifact_kind": "test binary; cross-compiled only, no native dispatch"
+      }
+    ]
+  },
+  "frozen_worker": {
+    "sources_and_builder_unchanged_from_base": true,
+    "reviewed_binary_bytes": 14323979,
+    "reviewed_binary_sha256": "c47d209f1d8f1ba9e21348a7b3db9caed0f26fea6e0ea08163d9d537007fb603",
+    "executed_in_this_batch": false
+  },
+  "native_cases": [
+    {
+      "name": "SELF_TABLE",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "STDIO_EXEC",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "FD3_ADOPT",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "WORKER_NO_LEAK",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "CONCURRENT_EXEC",
+      "status": "NOT_RUN"
+    },
+    {
+      "name": "EXTRA_REJECT",
+      "status": "NOT_RUN"
+    }
+  ],
+  "initial_verification_corrections": [
+    "Initial direct Go invocation used a sandbox-inaccessible default cache; retried with the repository workspace-cache wrapper.",
+    "Host-only analysis detected a native-only test constant; moved it into the selected native test file.",
+    "Security analysis rejected narrowing integer casts; explicit positive/negative range checks and pre-closure PID conversion now pass without conversion waivers."
+  ],
+  "historical_limits": [
+    "Core #281 qualifies only the exact #280 root single-process packet primitive candidate; prior failed/skipped receipts retain their scopes.",
+    "This root self-test candidate does not supply ordinary-account/saved-ID/taint/groups/fork/parent-death/reap or installed controller/Owner/observer/frozen-worker FD/entry/stdio/loader/SSH authority.",
+    "Detached kinfo rows lack CLOEXEC and atomic lifetime ownership; no returned FD/PID is adopted, closed or signaled.",
+    "Actual source/FS/ACL/socket/server/library/PG/SQL/backend-to-OS/ESRCH, same-VM host/SSH/key, two-install/different-OID and full LC/FC/PO/BK/RS/C/M/resource/catalog/runtime/public/operator/browser/release remain open.",
+    "Dependency review remains subscription-dependent; AWS reference and dedicated AMD64 performance remain deferred."
+  ],
+  "VM_started": false,
+  "live_systems_changed": false,
+  "AWS_calls": false,
+  "required_CI": "Final signed review head and required run/results recorded in the PR and issue; this receipt is local source/build evidence only."
+}

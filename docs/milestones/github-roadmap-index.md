@@ -656,3 +656,5 @@ FD/entry/observer/PG/host qualification boundary. GitHub owns its live status.
 - [Core #290 — authenticated one-shot child observer and isolated driver custody](https://github.com/gonz0w/aervium-core/issues/290): [Git evidence](../testing/M2-catalog-child-observer.md), actual host driver/connection/cleanup with synthetic target/SQL/parent/source providers; native installed socket/entry/FD/OS/same-VM/full gates remain separate.
 
 - [Core #292 — fixed native observer socket and namespace custody](https://github.com/gonz0w/aervium-core/issues/292): [source/build and component evidence](../testing/M2-catalog-observer-native-socket.md); source/cross-build plus synthetic/real-host-driver fault composition, no executed native socket/FD/stdio/entry/SQL/OS or broader acceptance.
+
+- [Core #294 — bounded descriptor inspection and native exec candidate](https://github.com/gonz0w/aervium-core/issues/294): [source/build and host evidence](../testing/M2-native-fd-measurement.md), exact plan and focused Test Design; native execution and complete installed FD/entry/stdio/SSH/catalog/runtime acceptance remain separate.
