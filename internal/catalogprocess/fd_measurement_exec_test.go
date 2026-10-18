@@ -3,10 +3,13 @@ package catalogprocess
 
 import (
 	"context"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
+	"regexp"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -14,6 +17,95 @@ import (
 
 const fdProbeInput = "fd-probe\n"
 const fdProbeOutput = "fd-probe-ok\nPASS\n"
+
+// Only fixed failure codes leave the bounded child stdout capture. This is
+// diagnostic evidence after failure, never output acceptance or custody proof.
+// Unknown/truncated/multiple/private output has one non-descriptive code.
+var fdChildFailure = regexp.MustCompile(`^--- FAIL: TestNativeFDMeasurementChild \([0-9]{1,3}\.[0-9]{2}s\)\n    fd_measurement_freebsd_amd64_test\.go:[1-9][0-9]{0,5}: ([^\r\n]+)\nFAIL\n$`)
+
+func fdMeasurementChildDiagnostic(raw []byte) string {
+	if len(raw) == 0 || len(raw) > 256 {
+		return "CHILD_UNCLASSIFIED"
+	}
+	m := fdChildFailure.FindSubmatch(raw)
+	if len(m) != 2 {
+		return "CHILD_UNCLASSIFIED"
+	}
+	// Exact literals from this reviewed self-test helper only. No raw stdout,
+	// spawn error, descriptor, PID, path or credential becomes an error message.
+	switch string(m[1]) {
+	case "CHILD_LAYOUT_BOUNDS", "CHILD_LAYOUT_PSEUDO", "CHILD_LAYOUT_STDIO", "CHILD_LAYOUT_BRIDGE",
+		"CHILD_LAYOUT_UNEXPECTED", "CHILD_LAYOUT_STDIO_MISSING", "CHILD_LAYOUT_PSEUDO_MISSING",
+		"CHILD_LAYOUT_KQUEUE_COUNT", "CHILD_LAYOUT_BRIDGE_MISSING", "CHILD_TABLE_CAPTURE",
+		"CHILD_FLAG_READBACK", "CHILD_CLOEXEC", "CHILD_TABLE_RECAPTURE", "CHILD_TABLE_CHANGED", "CHILD_BOUND":
+		return string(m[1]) // Exact closed-set constant only; no arbitrary text.
+	case "measurement child entry":
+		return "CHILD_ENTRY"
+	case "initial selected original", "actual original adoption", "recorded original close", "original closure before further opens":
+		return "CHILD_ORIGINAL"
+	case "kernel parent", "actual inherited duplicate", "retained connection", "actual duplicate descriptor":
+		return "CHILD_DUPLICATE"
+	case "runtime poller initialization":
+		return "CHILD_POLLER"
+	case "explicit standard pipes":
+		return "CHILD_STDIO"
+	case "standard input and actual EOF":
+		return "CHILD_INPUT"
+	case "complete child descriptor policy/readback":
+		return "CHILD_LAYOUT"
+	case "deliberate extra descriptor accepted":
+		return "CHILD_NEGATIVE_CONTROL"
+	case "actual kernel parent packet", "actual parent half-close EOF":
+		return "CHILD_PACKET"
+	case "worker-like exec inheritance":
+		return "CHILD_WORKER"
+	case "held duplicate after worker join", "real packet and child custody join":
+		return "CHILD_JOIN"
+	case "bounded rejection output", "bounded child output":
+		return "CHILD_OUTPUT"
+	default:
+		return "CHILD_UNCLASSIFIED"
+	}
+}
+
+type fdMeasurementChildError struct{ code string }
+
+func (e fdMeasurementChildError) Error() string { return "measurement child rejected: " + e.code }
+func (e fdMeasurementChildError) Unwrap() error { return errCleanup }
+
+func TestFDMeasurementChildDiagnostics(t *testing.T) {
+	prefix := "--- FAIL: TestNativeFDMeasurementChild (0.01s)\n    fd_measurement_freebsd_amd64_test.go:198: "
+	suffix := "\nFAIL\n"
+	for _, tc := range []struct{ reason, code string }{
+		{"complete child descriptor policy/readback", "CHILD_LAYOUT"},
+		{"CHILD_LAYOUT_STDIO", "CHILD_LAYOUT_STDIO"},
+		{"CHILD_CLOEXEC", "CHILD_CLOEXEC"},
+		{"CHILD_TABLE_CHANGED", "CHILD_TABLE_CHANGED"},
+		{"measurement child entry", "CHILD_ENTRY"},
+		{"runtime poller initialization", "CHILD_POLLER"},
+		{"explicit standard pipes", "CHILD_STDIO"},
+		{"standard input and actual EOF", "CHILD_INPUT"},
+	} {
+		if got := fdMeasurementChildDiagnostic([]byte(prefix + tc.reason + suffix)); got != tc.code {
+			t.Fatal("fixed diagnostic classification")
+		}
+	}
+	good := prefix + "complete child descriptor policy/readback" + suffix
+	for _, raw := range []string{
+		"", "PASS\n", good[:len(good)-1], good + good,
+		strings.ReplaceAll(good, "TestNativeFDMeasurementChild", "ForeignChild"),
+		strings.ReplaceAll(good, ".go:198:", ".go:0:"),
+		strings.ReplaceAll(good, "0.01s", "private-canary"),
+		prefix + "complete child descriptor policy/readback private-canary" + suffix,
+		prefix + "private-canary FD/PID/path/credential" + suffix,
+		strings.Repeat("x", 257),
+	} {
+		e := fdMeasurementChildError{fdMeasurementChildDiagnostic([]byte(raw))}
+		if e.Error() != "measurement child rejected: CHILD_UNCLASSIFIED" || !errors.Is(e, errCleanup) {
+			t.Fatal("unknown/private/truncated output disclosed or accepted")
+		}
+	}
+}
 
 // Measurement-only owned exec. Every real Start/Wait/reader/watch/close joins;
 // no automatic os/exec copy loop, diagnostic capture or parsed-PID signaling.
@@ -104,7 +196,10 @@ func runFDMeasurementChild(ctx context.Context, args []string, extra []*os.File,
 	}
 	waitErr := cmd.Wait()
 	readers.Wait()
-	if waitErr != nil || cmd.ProcessState == nil || !cmd.ProcessState.Success() || outErr != nil || diagnosticErr != nil || string(out) != want || len(diagnostic) != 0 || !liveContext(ctx) {
+	if waitErr != nil {
+		return fdMeasurementChildError{fdMeasurementChildDiagnostic(out)}
+	}
+	if cmd.ProcessState == nil || !cmd.ProcessState.Success() || outErr != nil || diagnosticErr != nil || string(out) != want || len(diagnostic) != 0 || !liveContext(ctx) {
 		return errCleanup
 	}
 	return err
@@ -135,6 +230,12 @@ func TestFDMeasurementHostChild(t *testing.T) {
 		}
 	case "nonzero":
 		os.Exit(2)
+	case "native-layout-rejection":
+		_, _ = os.Stdout.WriteString("--- FAIL: TestNativeFDMeasurementChild (0.01s)\n    fd_measurement_freebsd_amd64_test.go:198: CHILD_LAYOUT_STDIO\nFAIL\n")
+		os.Exit(1)
+	case "private-rejection":
+		_, _ = os.Stdout.WriteString("private-canary FD/PID/path/credential\n")
+		os.Exit(1)
 	case "pending":
 		time.Sleep(10 * time.Second)
 	default:
@@ -194,4 +295,19 @@ func TestFDMeasurementOwnedHostExec(t *testing.T) {
 			t.Fatal("partial/wrong result")
 		}
 	})
+	for _, tc := range []struct{ stage, code string }{
+		{"native-layout-rejection", "CHILD_LAYOUT_STDIO"},
+		{"private-rejection", "CHILD_UNCLASSIFIED"},
+	} {
+		t.Run(tc.stage, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			a := slices.Clone(args)
+			a[4] = tc.stage
+			e := runFDMeasurementChild(ctx, a, nil, nil, fdProbeOutput)
+			if e == nil || !errors.Is(e, errCleanup) || e.Error() != "measurement child rejected: "+tc.code {
+				t.Fatal("real failed child lost redacted diagnostic or cleanup failure")
+			}
+		})
+	}
 }

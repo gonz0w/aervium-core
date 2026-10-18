@@ -1,7 +1,9 @@
 # M2 descriptor and exec primitive measurement plan — v1
 
-Status: proposed exact source/build/binary/plan review under
-[Core #294](https://github.com/gonz0w/aervium-core/issues/294), parent #110.
+Status: replacement diagnostic source/build/binary/plan review under
+[Core #297](https://github.com/gonz0w/aervium-core/issues/297), parent #110.
+The earlier #294/#295 candidate has its own failed actual observation in #296;
+this replacement remains unexecuted until exact maintainer review/merge.
 Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
 Authority: admitted [LC03/04/07/08/11/12](catalog-installed-fixture-custody-v1.md),
 [LC Test Design](catalog-installed-fixture-custody-test-design-v1.md),
@@ -131,6 +133,30 @@ four concurrent plain children; independent cases cannot be counted as FC databa
 opening attempts or as renewed collection budgets. Every case's final cleanup
 requires packet/pair/inherited registries empty after its own LIFO resource joins,
 including Fatal paths. Unknown close/descendant/inheritance remains failed.
+
+## Fixed child-failure diagnostics
+
+The October 18 first execution failed STDIO_EXEC with only its fixed generic
+parent message; the actual child predicate remains unknown. Its separate dated
+receipt preserves SELF_TABLE PASS, STDIO_EXEC FAIL and four later NOT_RUN cases.
+The replacement candidate adds diagnostics without relaxing any acceptance.
+After a nonzero actual child Wait and reader joins, inspect at most 256 captured
+stdout bytes for exactly one known self-test failure grammar. Only an exact
+reviewed literal maps to a fixed CHILD_* code. Capture/recapture, layout bounds/
+pseudo/stdio/bridge/unexpected/missing/kqueue-count, flag readback/CLOEXEC, changed
+snapshot and expired original bound remain distinct failures. Other existing
+child entry/poller/input/adoption/packet/worker/join/output predicates map to fixed
+classes. Unknown, malformed, multiple, private, partial or oversized output maps
+only to CHILD_UNCLASSIFIED. Never print raw captured text or spawn/kernel errors.
+
+These codes are diagnostic evidence after failure, never an output acceptance,
+ownership, CLOEXEC or process/descendant-absence oracle. Zero-exit wrong/partial
+output, stderr, timeout, reader/close/watch uncertainty and failed Wait still
+reject. No whitelist row, native syscall, environment, invocation, budget or
+success summary changes. Portable hostile-output and real host failed-child
+regressions must pass. A new signed source/archive/pin and two fresh reproducible
+builds require review/merge before the replacement runs; no guest diagnostic
+probe or second attempt accompanies the failed observation.
 
 ## Same-lease upkeep, publication and recovery
 

@@ -29,19 +29,25 @@ func fdMeasurementChildRequested(args []string) string {
 // its own runtime poller initialization. It is NOT an installed tool profile.
 // Returned FD integers provide no ownership/CLOEXEC/atomicity authority.
 func fdMeasurementLayout(v fdTable, extra int32) bool {
+	return fdMeasurementLayoutDiagnostic(v, extra) == ""
+}
+
+// Fixed failure classes preserve the same whitelist; no table row/count/value
+// is formatted or used as authority. Empty is the only passing result.
+func fdMeasurementLayoutDiagnostic(v fdTable, extra int32) string {
 	if v.n < 7 || v.n > len(v.rows) || extra < -1 || extra >= 0 && extra < 3 {
-		return false
+		return "CHILD_LAYOUT_BOUNDS"
 	}
 	stdio, pseudo, kqueue, found := uint8(0), uint8(0), 0, extra == -1
 	for _, r := range v.rows[:v.n] {
 		switch {
 		case r.fd < 0:
 			if r.kind != 1 || (r.fd != -1 && r.fd != -2 && r.fd != -5) {
-				return false
+				return "CHILD_LAYOUT_PSEUDO"
 			}
 			bit := uint8(1 << uint(-r.fd-1))
 			if pseudo&bit != 0 {
-				return false
+				return "CHILD_LAYOUT_PSEUDO"
 			}
 			pseudo |= bit
 		case r.fd < 3:
@@ -51,21 +57,33 @@ func fdMeasurementLayout(v fdTable, extra int32) bool {
 			}
 			bit := uint8(1 << uint(r.fd))
 			if stdio&bit != 0 || r.kind != 3 || r.flags&^0x20 != want {
-				return false
+				return "CHILD_LAYOUT_STDIO"
 			}
 			stdio |= bit
 		case r.fd == extra:
 			if found || r.kind != 2 {
-				return false
+				return "CHILD_LAYOUT_BRIDGE"
 			}
 			found = true
 		case r.kind == 5:
 			kqueue++
 		default:
-			return false
+			return "CHILD_LAYOUT_UNEXPECTED"
 		}
 	}
-	return stdio == 7 && pseudo == 19 && kqueue == 1 && found
+	if stdio != 7 {
+		return "CHILD_LAYOUT_STDIO_MISSING"
+	}
+	if pseudo != 19 {
+		return "CHILD_LAYOUT_PSEUDO_MISSING"
+	}
+	if kqueue != 1 {
+		return "CHILD_LAYOUT_KQUEUE_COUNT"
+	}
+	if !found {
+		return "CHILD_LAYOUT_BRIDGE_MISSING"
+	}
+	return ""
 }
 
 // A negative control must isolate the deliberate extra fd 3: removing exactly
@@ -168,6 +186,25 @@ func TestFDMeasurementLayoutRejectsLeaks(t *testing.T) {
 	}
 	if fdMeasurementLayout(v, 0) || fdMeasurementLayout(v, -2) {
 		t.Fatal("extra descriptor bound")
+	}
+	if fdMeasurementLayoutDiagnostic(v, -1) != "" {
+		t.Fatal("positive diagnostic changed whitelist")
+	}
+	for _, tc := range []struct {
+		change func(*fdTable)
+		code   string
+	}{
+		{func(b *fdTable) { b.n = 71 }, "CHILD_LAYOUT_BOUNDS"},
+		{func(b *fdTable) { b.rows[0].fd = -4 }, "CHILD_LAYOUT_PSEUDO"},
+		{func(b *fdTable) { b.rows[3].flags = 2 }, "CHILD_LAYOUT_STDIO"},
+		{func(b *fdTable) { b.rows[b.n] = fdTableEntry{4, 3, 1}; b.n++ }, "CHILD_LAYOUT_UNEXPECTED"},
+		{func(b *fdTable) { b.rows[b.n] = fdTableEntry{4, 5, 3}; b.n++ }, "CHILD_LAYOUT_KQUEUE_COUNT"},
+	} {
+		bad := v
+		tc.change(&bad)
+		if fdMeasurementLayout(bad, -1) || fdMeasurementLayoutDiagnostic(bad, -1) != tc.code {
+			t.Fatal("diagnostic changed rejection or exposed table")
+		}
 	}
 	// Move the known runtime kqueue so fd 3 can be the deliberate canary.
 	v.rows[6].fd = 4

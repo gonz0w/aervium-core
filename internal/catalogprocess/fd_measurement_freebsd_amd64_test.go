@@ -74,10 +74,13 @@ func fdMeasurementRoot() bool {
 func fdMeasurementChildArgs(stage string) []string {
 	return []string{fdMeasurementChildRun, "-test.timeout=4s", "--", fdMeasurementChildSelector, stage}
 }
-func fdMeasurementSnapshot(ctx context.Context, extra int32) bool {
+func fdMeasurementSnapshotDiagnostic(ctx context.Context, extra int32) string {
 	v, e := captureNativeFDTable(ctx)
-	if e != nil || !fdMeasurementLayout(v, extra) {
-		return false
+	if e != nil {
+		return "CHILD_TABLE_CAPTURE"
+	}
+	if reason := fdMeasurementLayoutDiagnostic(v, extra); reason != "" {
+		return reason
 	}
 	// Read-only diagnostic flag readback. Unlike owned RawConn/Files below,
 	// a detached kqueue FD number is not retained authority or an atomic proof.
@@ -86,12 +89,24 @@ func fdMeasurementSnapshot(ctx context.Context, extra int32) bool {
 			continue
 		}
 		flags, e := measureFDFlags(int(r.fd), syscall.F_GETFD)
-		if e != nil || r.fd < 3 && flags&syscall.FD_CLOEXEC != 0 || r.fd >= 3 && flags&syscall.FD_CLOEXEC == 0 {
-			return false
+		if e != nil {
+			return "CHILD_FLAG_READBACK"
+		}
+		if r.fd < 3 && flags&syscall.FD_CLOEXEC != 0 || r.fd >= 3 && flags&syscall.FD_CLOEXEC == 0 {
+			return "CHILD_CLOEXEC"
 		}
 	}
 	w, e := captureNativeFDTable(ctx)
-	return e == nil && w == v && liveContext(ctx)
+	if e != nil {
+		return "CHILD_TABLE_RECAPTURE"
+	}
+	if w != v {
+		return "CHILD_TABLE_CHANGED"
+	}
+	if !liveContext(ctx) {
+		return "CHILD_BOUND"
+	}
+	return ""
 }
 func fdMeasurementInitializePoller() bool {
 	r, w, e := os.Pipe()
@@ -194,8 +209,8 @@ func TestNativeFDMeasurementChild(t *testing.T) {
 		}
 		return
 	}
-	if !fdMeasurementSnapshot(ctx, extra) {
-		t.Fatal("complete child descriptor policy/readback")
+	if reason := fdMeasurementSnapshotDiagnostic(ctx, extra); reason != "" {
+		t.Fatal(reason)
 	}
 	if stage == "adopt" || stage == "worker" {
 		b, e := endpoint.receive(ctx)
@@ -213,8 +228,11 @@ func TestNativeFDMeasurementChild(t *testing.T) {
 				t.Fatal("worker-like exec inheritance")
 			}
 		}
-		if inherited.guard("measurement-after-worker") != nil || !fdMeasurementSnapshot(ctx, extra) {
+		if inherited.guard("measurement-after-worker") != nil {
 			t.Fatal("held duplicate after worker join")
+		}
+		if reason := fdMeasurementSnapshotDiagnostic(ctx, extra); reason != "" {
+			t.Fatal(reason)
 		}
 		if endpoint.send(ctx, []byte(fdProbeInput)) != nil || endpoint.shutdown(ctx) != nil || inherited.close() != nil {
 			t.Fatal("real packet and child custody join")
@@ -274,7 +292,7 @@ func measureFDStdio(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if e := runFDMeasurementChild(ctx, fdMeasurementChildArgs("plain"), nil, nil, fdProbeOutput); e != nil {
-		t.Fatal("stdio actual exec/EOF/Wait/watch")
+		t.Fatal("stdio actual exec/EOF/Wait/watch", e)
 	}
 }
 func measureFDBridge(t *testing.T, stage string) {
@@ -316,7 +334,7 @@ func measureFDBridge(t *testing.T, stage string) {
 		return nil
 	}, fdProbeOutput)
 	if e != nil || p.close() != nil {
-		t.Fatal("fd3 actual Start/adopt/duplicate/packet/worker/Wait/close joins")
+		t.Fatal("fd3 actual Start/adopt/duplicate/packet/worker/Wait/close joins", e)
 	}
 }
 func measureFDAdopt(t *testing.T)  { measureFDBridge(t, "adopt") }
@@ -379,7 +397,7 @@ func measureFDConcurrent(t *testing.T) {
 	close(errors)
 	for e := range errors {
 		if e != nil {
-			t.Fatal("concurrent actual exec/no extra inheritance")
+			t.Fatal("concurrent actual exec/no extra inheritance", e)
 		}
 	}
 	if p.close() != nil {
@@ -400,7 +418,7 @@ func measureFDReject(t *testing.T) {
 		}
 	})
 	if e := runFDMeasurementChild(ctx, fdMeasurementChildArgs("reject-pipe"), []*os.File{r}, nil, fdProbeRejected); e != nil {
-		t.Fatal("actual extra pipe rejection")
+		t.Fatal("actual extra pipe rejection", e)
 	}
 	fd, e := syscall.Kqueue()
 	if e != nil {
@@ -420,7 +438,7 @@ func measureFDReject(t *testing.T) {
 		t.Fatal("negative kqueue CLOEXEC")
 	}
 	if e := runFDMeasurementChild(ctx, fdMeasurementChildArgs("reject-kqueue"), []*os.File{f}, nil, fdProbeRejected); e != nil {
-		t.Fatal("extra kqueue is not excused as runtime")
+		t.Fatal("extra kqueue is not excused as runtime", e)
 	}
 }
 func TestFDTableNativeInvalidContext(t *testing.T) {
