@@ -1,0 +1,167 @@
+{
+  "schema": "aervium-native-fd-diagnostic-observation-v1",
+  "date": "2026-10-18",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/299",
+  "source_review_PR": "https://github.com/gonz0w/aervium-core/pull/298",
+  "source_execution_head": "88f0b14af6a332b00352deb7b04b39840c6485cc",
+  "canonical_merge": "e67718ce301fefb7260fb62cf30d284942139229",
+  "implementation_source": "c5ea88ad4279d63d49334ec9b9ae01f4f95961e5",
+  "canonical_tree_matches_reviewed_head": true,
+  "canonical_signature": "GitHub verified=true reason=valid; local retained review/source SSH verification PASS",
+  "reviewed_source_local_SSH_signature_and_DCO": "PASS",
+  "artifact": {
+    "name": "catalog-native-fd-measurement-freebsd-amd64.test",
+    "bytes": 9229360,
+    "sha256": "889d4b1bd1b72a70ad79f6b20bf19eeb86280da9b0c1579bb07cd91b865390e4"
+  },
+  "pin_sha256": "177d1eff03576f5daea0b2c76277970e66ee909090861ffa8aa9d75c8920566f",
+  "private_receipt_sha256": "2e2132f41a3d9ee5a8f32409fcea29274a55ab61ba6aa0380d6cd1320fb79931",
+  "scope": "one exact reviewed root descriptor diagnostic attempt; partial failure, no aggregate native qualification",
+  "overall_passed": false,
+  "native_binary_launched": true,
+  "native_exit": 1,
+  "native_stdout_sha256": "79c3ab841364cb0a6d6baa8878c369e6988be8261bc922910e250b9db5093187",
+  "native_stderr_bytes": 0,
+  "primitive_cases": {
+    "SELF_TABLE": "PASS",
+    "STDIO_EXEC": "FAIL",
+    "FD3_ADOPT": "NOT_RUN",
+    "WORKER_NO_LEAK": "NOT_RUN",
+    "CONCURRENT_EXEC": "NOT_RUN",
+    "EXTRA_REJECT": "NOT_RUN"
+  },
+  "fd_measurement": null,
+  "installed_tool_admission": null,
+  "native_catalog": false,
+  "database_started": false,
+  "AWS_calls": false,
+  "dedicated_AMD64_performance": false,
+  "preparation_stage_observations": {
+    "qualification": "Preparation stages completed before FD stage failure in this terminated composed attempt; no standalone passing preparation/live reusable lease",
+    "guest_authentication_rotated": true,
+    "platform": [
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "15.1-RELEASE-p5",
+      "FreeBSD:15:amd64"
+    ],
+    "initial_audit": {
+      "exit": 1,
+      "report_sha256": "3096091c4a9aeb4af79e99b8eb3f404d7e114c852c185961f7f8d5f93887c318",
+      "vuxml_sha256": "94b21e8c8920d2c2d4c9f37f4b1ae1eba44a33fd234ca9b4e76b7b3201c0f1be",
+      "fetched_at": "2026-10-18T16:15:16Z",
+      "clean": false,
+      "artifact": {
+        "bytes": 10175804,
+        "sha256": "94b21e8c8920d2c2d4c9f37f4b1ae1eba44a33fd234ca9b4e76b7b3201c0f1be",
+        "compressed_bytes": 2082001,
+        "compressed_sha256": "95c1f8f90b4edd885b52ee0d9339822dd0bb6dc38505a116f7948e873a19c220"
+      },
+      "findings": 3,
+      "affected_packages": 2,
+      "package_names": [
+        "python312-3.12.14",
+        "expat-2.8.4"
+      ],
+      "reported_CVEs": [
+        "CVE-2025-15366",
+        "CVE-2025-15367",
+        "CVE-2026-93990"
+      ]
+    },
+    "removed_unused_package_count": 18,
+    "removal_plan_sha256": "3d69bf74bcdfca88e3873810748959d997eb6c31e3b4743c486f131ead334a43",
+    "before_inventory_sha256": "2020b70ea4848933db06efcbdc30c86e5820806aa20bb07732b7ff2be12625c4",
+    "final_inventory_sha256": "651a41c1674e3c276708c66dd6bcca1e33a8a5470697b81501d804f0dadc73f2",
+    "final_package_count": 504,
+    "final_audit": {
+      "exit": 0,
+      "report_sha256": "348b6ad3b4c52efb1bea5cf5e5e5c4a76a7b2a433e0082d201d83bcab7da9b65",
+      "vuxml_sha256": "94b21e8c8920d2c2d4c9f37f4b1ae1eba44a33fd234ca9b4e76b7b3201c0f1be",
+      "fetched_at": "2026-10-18T16:28:22Z",
+      "clean": true,
+      "artifact": {
+        "bytes": 10175804,
+        "sha256": "94b21e8c8920d2c2d4c9f37f4b1ae1eba44a33fd234ca9b4e76b7b3201c0f1be",
+        "compressed_bytes": 2082001,
+        "compressed_sha256": "95c1f8f90b4edd885b52ee0d9339822dd0bb6dc38505a116f7948e873a19c220"
+      }
+    },
+    "runtime_archives": {
+      "postgresql18-client": {
+        "bytes": 3073297,
+        "sha256": "d17638d3cc605085c6f71d559f7afda4179c98c6fc686adc5b15e224224ca9ac"
+      },
+      "postgresql18-server": {
+        "bytes": 4700678,
+        "sha256": "664b48bc590e3450033c25955dd54ea9d2f7a0627d36e92bd319c6627c8dfa9e"
+      },
+      "icu": {
+        "bytes": 13629466,
+        "sha256": "1d2e5c46df697a1fbf1f7046baf11d3d88360e8a7dd106f6b1005bce12da69c6"
+      },
+      "libedit": {
+        "bytes": 158755,
+        "sha256": "41d73e88bf0e3ebc0ba6c7c44a3072864cf940e098401334ed88a78224351d2c"
+      }
+    },
+    "package_and_dependency_integrity": "completed by the admitted controller before entry",
+    "linked_libraries_sha256": "102cfc168472131e2122a66b30d32a6333b00c32c353b825d60e80f36ea423ae",
+    "QEMU": {
+      "executable_sha256": "25afcb2986e4a0f2c567de17273f55de3c99792b78a07c99e923bb62024c088f",
+      "version_stdout_sha256": "92870dbe490cd75464d5d6e0a53d0a65b3e57e0de79f32cc000dfe7a5f1694c0",
+      "argv_sha256": "9336023def35001722e002ea8bbadd266a6fa3c501406d8fdd8c837fe1481ed5",
+      "profile": "TCG, 4 vCPUs, 4096 MiB, fresh snapshot of readonly baseline, loopback SSH, no shares/VNC"
+    },
+    "baseline_sha256": "1009c8d1a644e661a8858bf8151bc141de930c5302f861d76377be0cb8e0f788"
+  },
+  "cleanup_and_custody": {
+    "joined": true,
+    "owned_handle_waits_joined": true,
+    "command_IO_joined": true,
+    "baseline_unchanged": true,
+    "source_binding_unchanged": true,
+    "not_aborted": true,
+    "temporary_authentication_material_absent": true,
+    "reviewed_head_retained": true,
+    "tracked_worktree_clean": true,
+    "canonical_tree_matches": true,
+    "host_runtime_and_signer_authority_unchanged": true,
+    "fixed_pin_actual_archive_and_binary_match": true,
+    "QEMU_executable_unchanged": true,
+    "independent_readonly_baseline_and_assets_unchanged": true,
+    "independent_runtime_archives_unchanged": true,
+    "owned_loopback_SSH_listener_absent": true
+  },
+  "command_IO_records": 66,
+  "owned_child_waits_joined": true,
+  "owned_child_wait_count": 67,
+  "nonzero_command_status_counts": {
+    "1": 2,
+    "255": 9
+  },
+  "remaining": [
+    "Source-derived exact chroot pseudo-set plus independent non-jailed kernel status and strict duplex pipe/F_GETFL profile require new signed/reproduced candidate review before execution",
+    "STDIO_EXEC failed; FD3_ADOPT/WORKER_NO_LEAK/CONCURRENT_EXEC/EXTRA_REJECT NOT_RUN",
+    "No installed controller/Owner/observer/frozen-worker entry/FD/SSH/loader/account/full parent/target/process/PG/library/SQL/server/two-install/catalog/runtime/release qualification",
+    "Detached tables omit CLOEXEC/atomic ownership authority; fixed failure code supplies no raw descriptor inventory or successful admission",
+    "AWS comparison and dedicated AMD64 performance remain deferred"
+  ],
+  "native_stdout_bytes": 235,
+  "native_failure_code": "CHILD_LAYOUT_PSEUDO",
+  "native_failure_summary": "stdio actual exec/EOF/Wait/watch measurement child rejected: CHILD_LAYOUT_PSEUDO",
+  "diagnostic_scope": "The pseudo-vnode whitelist predicate failed; the code does not expose which row or path. Immutable source shows chroot also initializes pwd_jdir, so a jail-directory pseudo row does not itself prove a jailed process. Source review also identifies a separate incorrect one-way anonymous-pipe assumption; independent native jailed-status/access readback in the replacement remains unexecuted.",
+  "case_status_authority": "Exact failed subtest and reviewed sequential t.Run stop; earlier SELF_TABLE returned true including cleanup, later cases never entered. No canonical success summary.",
+  "source_inventory_files": 113,
+  "native_output_record": 65,
+  "native_success_predicates": {
+    "exact_single_native_summary": false,
+    "all_six_cases_recorded": false,
+    "native_command_zero_exit_empty_stderr_joined": false
+  },
+  "all_positive_publication_checks_pass": false,
+  "packet_measurement": null,
+  "raw_native_tables_inventories_or_keys_published": false,
+  "pin_at_execution": "https://github.com/gonz0w/aervium-core/blob/e67718ce301fefb7260fb62cf30d284942139229/docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json",
+  "prior_failed_observation": "docs/testing/M2-native-fd-observation-2026-10-18.json"
+}
