@@ -43,11 +43,35 @@ child code are retained without raw output/errors, fd/PID values or private data
 Every cleanup uncertainty remains failed. Portable fault seams are per call;
 the native wrapper fixes literal real operations and accepts no override.
 
-Portable source checks and FreeBSD compilation, when recorded, qualify only this
-source proposal. The unchanged historical pin is incompatible with changed source;
-a new signed candidate and two reproducible fresh-cache builds are still needed.
-No new native attempt is authorized. A later exact one-attempt decision must
-review concrete source/tree/toolchain/binary/pin/commands and cleanup boundaries.
+Portable source checks and FreeBSD compilation qualify only this source proposal.
+The historical failed pin remains in the original worktree and immutable Git
+history; it is incompatible with this changed source. The
+[new build receipt](M2-native-fd-owned-negative-candidate-2026-10-18.json) and
+[fixed pin overlay](../milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
+bind signed/DCO source `212b0bfe2054b057258a1c122cda81be2ccf1cd3`, tree
+`2abd41058560aa2e16306df6aab31b2ca59bd658`, and all 113 selected source inputs.
+Two exclusive fresh-cache offline builds produce identical 9,352,104-byte
+FreeBSD/amd64 binaries, SHA-256
+`6897053d5f56843ff98638aac685cba2da8b08210ce85d9055c1230a87be683f`.
+Both complete candidate records match. Each build authenticates all 15,657
+Go 1.27.2 compiler/archive files before and after, matches signed Git archive
+bytes and generated test-main bytes, disables CGO and external module fetching,
+and retains the unchanged fixed build and guest profiles. Target binaries were
+never executed. Both owned process groups completed and were cleaned up.
+
+Build attempt 1 stopped before compilation: placing the exclusive output inside
+the checkout caused the existing source inventory to classify its generated
+test-main cache file as repository source, and Git archive refused that untracked
+member. Its failed log, partial cache and cleanup receipt remain unchanged and
+do not qualify. Attempts 2 and 3 use fresh output directories outside the source
+checkout; no builder, source, policy or acceptance predicate changed for this
+environment correction. Only these two successful builds supply reproduction
+evidence. All outputs and logs remain available for exact review.
+
+All six corrected native cases remain **NOT_RUN**; native_executed=false,
+native_result=null and installed_tool_admission=null. No new native attempt is
+authorized. Exact source/pin/evidence review and merge, fresh same-lease upkeep,
+and a separate explicit one-attempt decision still precede native execution.
 Full installed FD/entry/loader/SSH/account/server/schema/catalog/runtime/resource,
 M1 release, AWS comparison and dedicated native AMD64 performance gates remain
 separate; deferred work remains deferred.

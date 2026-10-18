@@ -1,0 +1,160 @@
+{
+  "schema": "aervium-native-fd-owned-negative-build-review/v1",
+  "observed_utc": "2026-10-18T20:57:31.058806+00:00",
+  "scope": "signed source, reproducible offline cross-build and pin preparation only",
+  "issue": "https://github.com/gonz0w/aervium-core/issues/302",
+  "parent": "https://github.com/gonz0w/aervium-core/issues/110",
+  "source_commit": "212b0bfe2054b057258a1c122cda81be2ccf1cd3",
+  "source_tree": "2abd41058560aa2e16306df6aab31b2ca59bd658",
+  "source_signature_verified": true,
+  "source_DCO_verified": true,
+  "reviewed_source_checkpoint_sha256": "f6682b0f344af55a4592ac03c54e19157cd540d53baa254d36a94083b2d0cbd0",
+  "portable_verification_sha256": "618d542dda7fc85ce976722f080aca9cd2d87c0fd9066750549a5333b04559ec",
+  "source_inputs": 113,
+  "source_inventory_wire_sha256": "933c765757dad837a7073789b6d5556a46184ddf47f39361a25c0ba55ed447f1",
+  "selected_git_archive_sha256": "dc18446e742b5a288aefd337fa6407d8dcc50cbff8c31d81e3691b74c7510b4d",
+  "source_archive_bytes_match": true,
+  "pin_path": "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json",
+  "pin_sha256": "2d868d65f32000c3073e68cb4473dae7edeb36fa03c90278db30870e572714b2",
+  "toolchain": {
+    "version": "go1.27.2",
+    "host": "darwin/arm64",
+    "archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+    "verified_files": 15657,
+    "tree_sha256": "28e6d1c79359b737cfc7b735449342adf68e29db889bc8ce46ea9d24961992c9",
+    "go_sha256": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1"
+  },
+  "generated": {
+    "testmain_sha256": "e949703537204f97b9557e971447a0e022dc515bbfed41659464e1519ecd464f"
+  },
+  "build_argv": [
+    "test",
+    "-c",
+    "-trimpath",
+    "-buildvcs=false",
+    "-ldflags=-buildid=",
+    "./internal/catalogprocess"
+  ],
+  "build_environment": {
+    "PATH": "/usr/bin:/bin",
+    "LANG": "C",
+    "LC_ALL": "C",
+    "GOOS": "freebsd",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0",
+    "GOTOOLCHAIN": "local",
+    "GOENV": "off",
+    "GOWORK": "off",
+    "GOFLAGS": "-mod=readonly -buildvcs=false",
+    "GOPROXY": "off",
+    "GOSUMDB": "off",
+    "GOMAXPROCS": "4"
+  },
+  "artifact": {
+    "name": "catalog-native-fd-measurement-freebsd-amd64.test",
+    "bytes": 9352104,
+    "sha256": "6897053d5f56843ff98638aac685cba2da8b08210ce85d9055c1230a87be683f"
+  },
+  "target": "freebsd/amd64",
+  "cgo_enabled": false,
+  "qualifying_clean_build_attempts": [
+    2,
+    3
+  ],
+  "two_candidate_records_identical": true,
+  "builds": [
+    {
+      "attempt": 2,
+      "output": "fws302-repro-build-2",
+      "candidate_sha256": "2d868d65f32000c3073e68cb4473dae7edeb36fa03c90278db30870e572714b2",
+      "artifact": {
+        "name": "catalog-native-fd-measurement-freebsd-amd64.test",
+        "bytes": 9352104,
+        "sha256": "6897053d5f56843ff98638aac685cba2da8b08210ce85d9055c1230a87be683f"
+      },
+      "owned_record": ".tools/p/3q9n6ci6/state.json",
+      "owned_record_sha256": "944779f52c180ce7e66fa943dda5d1b1b2a6b8db3693740f82a461b8cb4d0ae2",
+      "owned_group": 83807,
+      "group_cleaned": true,
+      "escalated": false,
+      "elapsed_seconds": 10.724470138549805,
+      "log_sha256": "b7952eafb3fb743e102337862ebd8e63c7b3697291c321634a5c834af93b16dc"
+    },
+    {
+      "attempt": 3,
+      "output": "fws302-repro-build-3",
+      "candidate_sha256": "2d868d65f32000c3073e68cb4473dae7edeb36fa03c90278db30870e572714b2",
+      "artifact": {
+        "name": "catalog-native-fd-measurement-freebsd-amd64.test",
+        "bytes": 9352104,
+        "sha256": "6897053d5f56843ff98638aac685cba2da8b08210ce85d9055c1230a87be683f"
+      },
+      "owned_record": ".tools/p/0tt1ix4e/state.json",
+      "owned_record_sha256": "ebb7fb93e46477748abe35eddc80f5563ef49ea79e585e603f299c9a609c5247",
+      "owned_group": 84385,
+      "group_cleaned": true,
+      "escalated": false,
+      "elapsed_seconds": 10.727411985397339,
+      "log_sha256": "b7952eafb3fb743e102337862ebd8e63c7b3697291c321634a5c834af93b16dc"
+    }
+  ],
+  "owned_process_limit_seconds": 600,
+  "per_Go_command_limit_seconds": 300,
+  "owned_supervisor_grace_seconds": 5,
+  "retained_build_failure": {
+    "attempt": 1,
+    "phase": "selected signed source archive; before compilation",
+    "reason": "Output was inside checkout; generated testmain cache file classified as repository source, then git archive refused the untracked member. Output-location-only correction uses exclusive directories outside checkout; builder and signed source unchanged.",
+    "log_sha256": "8578164d05911af4f0cebfaf5f5752f21043aa00288bffe44a8f58859a2f351b",
+    "owned_record_sha256": "b2ddbe12ccba44914dd6a61aa4a6ad287c8695d39153f3a82971c4bb4b1cad24",
+    "owned_group": 81343,
+    "group_cleaned": true,
+    "qualifying": false
+  },
+  "historical_pin": {
+    "source_commit": "045962a441f10c759aa34638242cc9905a3da2b4",
+    "path": "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json",
+    "sha256": "863db3028b0d7f43ce6b0decd9ef7f509f194ce5e57fbcae6fb05723d8264093",
+    "retained_in_original_worktree_and_git_history": true
+  },
+  "retained_failed_native_receipt_sha256": "197f448c90d95ddcada269146a38203ff26b436cd8cc4b40ce14641d961b234d",
+  "native_executed": false,
+  "native_result": null,
+  "installed_tool_admission": null,
+  "native_cases": {
+    "SELF_TABLE": "NOT_RUN",
+    "STDIO_EXEC": "NOT_RUN",
+    "FD3_ADOPT": "NOT_RUN",
+    "WORKER_NO_LEAK": "NOT_RUN",
+    "CONCURRENT_EXEC": "NOT_RUN",
+    "EXTRA_REJECT": "NOT_RUN"
+  },
+  "execution_admission": "NOT_GRANTED; exact source/pin/evidence review and merge, fresh same-lease preparation and separate explicit one-attempt decision are still required",
+  "broader_gates": "OPEN; source/build evidence does not qualify installed catalog, runtime, release, AWS or dedicated native AMD64 performance",
+  "target_binaries_executed": false,
+  "VM_or_fixture_started": false,
+  "credentials_created": false,
+  "remote_changes": false,
+  "host_pin_boundary_tests": {
+    "result": "PASS",
+    "tests": 7,
+    "scope": "existing host-only synthetic guest/source/signature/profile refusal tests; no guest starts",
+    "log_sha256": "564ddaedd013f699fe796e708efa69e2d8a5bc41458706ef198bb7371621083f",
+    "owned_record": ".tools/p/uiy63clq/state.json",
+    "owned_record_sha256": "d9abf5fde6894d240c71e7754811e090fe54a3089b251a1400951e57bb5b011a"
+  },
+  "independent_terminal_readback": {
+    "observed_utc": "2026-10-18T20:58:41.523972+00:00",
+    "groups_checked": [
+      81343,
+      83807,
+      84385,
+      86348
+    ],
+    "remaining_group_members": [],
+    "control_sockets_absent": true,
+    "original_failed_native_receipt_hash_unchanged": true,
+    "original_worktree_historical_pin_hash_unchanged": true
+  }
+}
