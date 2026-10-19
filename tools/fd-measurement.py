@@ -27,7 +27,7 @@ FIXED = ('internal/catalogprocess/fd_table.go', 'internal/catalogprocess/fd_tabl
          'internal/catalogprocess/fd_table_unsupported_test.go', 'internal/catalogprocess/fd_measurement_gate_test.go',
          'internal/catalogprocess/fd_measurement_exec_test.go', 'internal/catalogprocess/fd_measurement_freebsd_amd64_test.go',
          'tools/catalog-role-observer.py', '.go-version', 'go.mod', 'LICENSE', 'tools/go-artifacts.json', 'tools/fd-measurement.py',
-         'tools/packet-measurement.py', 'tools/catalog-builder.py', 'tools/tests/test_fd_measurement.py',
+         'tools/packet-measurement.py', 'tools/catalog-builder.py', 'tools/catalog-campaign.py', 'tools/tests/test_catalog_campaign.py', 'tools/tests/test_fd_measurement.py',
          'tools/local-bsd.py', 'tools/native-evidence.py', 'tools/local-bsd-images.json', PLAN,
          'docs/engineering/native-builder-upkeep-v1.md',
          'docs/milestones/M2-bootstrap-control-plane/catalog-fd-measurement-test-design-v1.md')
