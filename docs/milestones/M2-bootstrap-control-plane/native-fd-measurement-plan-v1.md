@@ -1,9 +1,11 @@
 # M2 descriptor and exec primitive measurement plan — v1
 
-Status: exact chroot/duplex-pipe profile correction review under
-[Core #300](https://github.com/gonz0w/aervium-core/issues/300), parent #110.
-Earlier #295 and #298 attempts retain their own partial failures in #296/#299.
-This corrected candidate remains unexecuted until exact maintainer review/merge.
+Status: source-only owned negative-fixture/parent diagnostic correction under
+[Core #302](https://github.com/gonz0w/aervium-core/issues/302), parent #110.
+The #300/#301 corrected profile was executed once and failed EXTRA_REJECT;
+its failed evidence is retained separately. This amended source is NOT_RUN and
+requires exact review, signed source/pins and two matching fresh offline builds
+before any separately authorized native attempt.
 Requirements M2-STATE-002, M2-UPGRADE-002, M2-OPS-002, M2-BUDGET-001.
 Authority: admitted [LC03/04/07/08/11/12](catalog-installed-fixture-custody-v1.md),
 [LC Test Design](catalog-installed-fixture-custody-test-design-v1.md),
@@ -126,7 +128,7 @@ syscall/loader traces and production descriptor attribution stay separate.
 | FD3_ADOPT | One original anonymous credential seqpacket is the sole ExtraFile at fd 3. The child observes the initial deliberately clear CLOEXEC, executes production adoption/mark/wrap/original-close, retains the actual duplicate, exchanges one root-kernel-credential packet and shutdown EOF in each direction, then joins both sides. Expected parent is actual getppid; child PID comes only from actual Start. |
 | WORKER_NO_LEAK | While the production duplicate remains held, that helper starts a separate plain worker-like **test** process with explicit stdio and no ExtraFiles/credential override. Its complete layout must exclude the bridge; afterward duplicate guards, packet exchange, EOF and all parent/child joins still pass. Not a new frozen-worker or installed Owner result. |
 | CONCURRENT_EXEC | Keep both anonymous originals, FileConn duplicates and a read-only held self-executable source canary while four real plain test helpers exec concurrently. Every helper requires the complete layout and joins. No source/bridge/other helpers' pipes may leak; source-derived kqueue/CLOEXEC timing is still not an atomic inheritance history. |
-| EXTRA_REJECT | Pass one unexpected real pipe, then one unexpected real kqueue, in separate deliberate negative execs. The full parser must succeed; removing exactly the known extra row must restore the positive layout while the complete plain-helper whitelist rejects. An inherited kqueue is not silently classified as its own initialized runtime kqueue. Exact rejection output and all process/pipe/close joins required. |
+| EXTRA_REJECT | Inherit one unexpected real pipe at fd3, then execute a separate stdio-only child which creates and retains one real extra kqueue after exec and runtime poller initialization. Its owned syscall result (>=3, checked before narrowing), CLOEXEC/readback and actual type isolate the deliberate canary; no fd3 queue assumption. The full parser and two equal jailed-guarded snapshots must succeed; removing exactly one known fd/type row must restore the unchanged positive layout while the complete plain-helper whitelist rejects. Duplicate/missing/wrong-type/other faults reject. Exact rejection output and all process/pipe/owned-close joins required. |
 
 Each case starts one original <=5-second context **before** acquisition/exec and
 does not renew it for nested/concurrent children, I/O or cleanup. Child local
@@ -241,3 +243,31 @@ OS-ESRCH, same-VM full fixture, two-install/different-OID or full LC/FC/PO/BK/RS
 resource/schema/runtime/operator/public/browser/release gate closes here. AWS
 comparison and dedicated AMD64 performance remain fully deferred; TCG supplies
 no physical performance evidence.
+
+## Owned negative fixture and closed parent failure proposal (#302)
+
+At immutable reviewed FreeBSD source
+`893c7c99b60dd500a1ad30de667713e2400de15a`,
+[kern_event.c](https://github.com/freebsd/freebsd-src/blob/893c7c99b60dd500a1ad30de667713e2400de15a/sys/kern/kern_event.c#L1136)
+passes cponfork=false for ordinary kqueue; fork allocation rejects without
+KQ_CPONFORK (lines 2891-2899), and the descriptor-copy path omits that queue.
+Pinned Go uses ordinary fork before ExtraFiles duplication. This corroborates the
+old fixture mismatch, not an attestation of the running patched kernel or proof
+of the failed run's Start errno. Do not introduce a new kqueuex syscall/authority.
+Create the deliberate queue inside the exact child and retain its actual File
+through inspection. Never select a handle for close/adopt from a detached table.
+
+Parent failure diagnostics retain the first observed closed operation, secondary
+closed operation/cleanup classes, and the closed child code after actual Wait and
+reader joins. Deferred close failures cannot replace the primary code; every such
+outcome remains failed. Unknown/private data produces fixed unclassified values.
+Native entry uses literal real operations, with no global or caller-selected
+fault injection. Per-call portable seams support deterministic actual-close/read
+failure regressions and cannot supply native evidence. Existing child capture
+257/256-byte bound, one-byte stderr rejection, original context, exact success
+output, Wait/watch/reader/close joins and all production predicates stay fixed.
+
+The old pin intentionally continues to name the historical signed source and
+binary. It cannot authorize this changed source. A subsequent exact reviewed
+source/pin/reproducibility batch must precede any new native execution; #302 does
+not authorize a retry. Full installed/native/catalog/runtime gates stay open.

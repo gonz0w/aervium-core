@@ -1,5 +1,9 @@
 # M2 descriptor inspection and exec candidate review
 
+The source-only [#302 construction/diagnostic correction](M2-native-fd-owned-negative-correction-2026-10-18.md)
+retains the failed #300/#301 observation and proposes a child-owned extra kqueue
+plus first/secondary closed parent failure records. It has no native result.
+
 This document retains the historical #294/#295 source/build checkpoint. Its
 [actual October 18 attempt](M2-native-fd-observation-2026-10-18.md) passes
 SELF_TABLE, fails STDIO_EXEC and leaves four later cases NOT_RUN, with independent
@@ -66,9 +70,11 @@ CONCURRENT_EXEC and EXTRA_REJECT. They compose actual private fd-3 adoption/
 mark/bind/duplicate/original-close with kernel getppid, actual recorded Start child
 and credential packets/half-close EOF in both directions. A worker-like **test**
 child runs while its parent's duplicate stays held. Four concurrent helpers must
-exclude held original/duplicate/other pipe/source canaries. Negative pipe/kqueue
-cases must isolate the deliberate fd 3: removing only that row restores the
-positive layout; unrelated errors cannot satisfy the negative control.
+exclude held original/duplicate/other pipe/source canaries. The historical negative
+fixture assumed both pipe/kqueue inheritance at fd3. The #302 correction preserves
+the pipe fd3 case and creates/holds the extra queue inside its own exec child.
+Removing exactly that owned fd/type row must restore the unchanged positive
+layout; unrelated errors cannot satisfy the control.
 
 Each case retains its original <=5-second wall through nested work and cleanup.
 The 25-second test and 30-second owned host command are failure backstops. These

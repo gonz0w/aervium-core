@@ -1,12 +1,12 @@
 {
   "schema": "aervium-native-fd-measurement-v1",
-  "source_commit": "e55be7af8864c94581dba139da7ca3e6ab89f33c",
+  "source_commit": "212b0bfe2054b057258a1c122cda81be2ccf1cd3",
   "source_inventory": {
     ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
     "LICENSE": "8af2dac0e17eeb9bb69ef3394210598687028b89c80de34a4179e39d7cec8021",
     "docs/engineering/native-builder-upkeep-v1.md": "500523040d4747435d942bf85a7dd5b8787e0bc7ef71514d5645519203341084",
-    "docs/milestones/M2-bootstrap-control-plane/catalog-fd-measurement-test-design-v1.md": "2f33735cc48005be0a4b814a6e872afa65dcdad9752fbb273684f3d19f3f4db7",
-    "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-plan-v1.md": "a12e55f806e4c504852c51bb8af6c88177ce08c06b7e20ad24d2f50c8a6ce6e6",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-fd-measurement-test-design-v1.md": "7bf73082f09afd6e237f1f0e8805af8bed43a27c1a957406b7963c649258a068",
+    "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-plan-v1.md": "4b68dc2816c85276c81de025e287cd772af2c743d760cd01c5310ed487536a4b",
     "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
     "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
     "internal/catalogbytes/bytes_test.go": "b79fc6a802a638393cbeb6bd03cbb654762d9fe774359e1ace1153bf12bffaf5",
@@ -31,9 +31,9 @@
     "internal/catalogprocess/controller.go": "7374d9f4e9af0100773b2c4fac39c4d40b652783b58a86ec4d638df356df03c4",
     "internal/catalogprocess/controller_schedule_test.go": "7e3e11767a62c3857cf90415d225f2d67c7f3917ca34a67a0bf693ceee99d51a",
     "internal/catalogprocess/controller_test.go": "6153c7a4af25e789827aa792409c6c9447fd22d77f5c098a7baff9f895463b3b",
-    "internal/catalogprocess/fd_measurement_exec_test.go": "3f574f99c2c899c88973beddccb6c67ada8ff9bcef0161c6fb40f3a60871c79f",
-    "internal/catalogprocess/fd_measurement_freebsd_amd64_test.go": "b8914e7bb52e1702830e80564b8a140b1ef6fccf93a7aa6940f8cc6349c6fe09",
-    "internal/catalogprocess/fd_measurement_gate_test.go": "9f555d8843ecee2a88acddafb34e5e541784f17131afee4bcadacd696e13f249",
+    "internal/catalogprocess/fd_measurement_exec_test.go": "6e26ec3d241f1dbe898674f79192ad2f3a89e5aa8e4e7a8903846588d8ceb37d",
+    "internal/catalogprocess/fd_measurement_freebsd_amd64_test.go": "2d69838dc8ffcb3ec9026698400abea64207071e7539b518a8a665ae2d8b89ee",
+    "internal/catalogprocess/fd_measurement_gate_test.go": "a5ecfd27ebfcb2579c0a4b82aa036058968a3d05095abdf8a7543a82e182fb0c",
     "internal/catalogprocess/fd_table.go": "870f60bf6bb14ed0cbfb5704867947780f2b8cba59e4006d0f38c143d73ffe80",
     "internal/catalogprocess/fd_table_freebsd_amd64.go": "ab5beaa309bd1fb3d5526f4a6e804a0cc4554c41f77a3559117c8c927cf35a8f",
     "internal/catalogprocess/fd_table_test.go": "fdb36f0abd6fe3043e50a548d8c05182acdaf0dfc60f418506f00b1535b2722f",
@@ -125,7 +125,7 @@
     "go_sha256": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1"
   },
   "generated": {
-    "testmain_sha256": "be23d5381ae0c90e137d7c38932a3e99b8a107143e22f38ddface4a4278c4cee"
+    "testmain_sha256": "e949703537204f97b9557e971447a0e022dc515bbfed41659464e1519ecd464f"
   },
   "build_argv": [
     "test",
@@ -155,8 +155,8 @@
   "cgo_enabled": false,
   "artifact": {
     "name": "catalog-native-fd-measurement-freebsd-amd64.test",
-    "bytes": 9257935,
-    "sha256": "b34203bde65f0b8615c84f3987e577600ecbea6c6537ac7ebbefbc9455e1f3b7"
+    "bytes": 9352104,
+    "sha256": "6897053d5f56843ff98638aac685cba2da8b08210ce85d9055c1230a87be683f"
   },
   "guest_argv": [
     "/var/tmp/aervium-catalog-preparation/catalog-native-fd-measurement-freebsd-amd64.test",

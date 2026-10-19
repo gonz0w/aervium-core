@@ -216,16 +216,56 @@ func TestNativeFDMeasurementChild(t *testing.T) {
 		t.Fatal("standard input and actual EOF")
 	}
 	if stage == "reject-pipe" || stage == "reject-kqueue" {
+		// Pipe inheritance is a separate control. A default FreeBSD kqueue is not
+		// fork-inherited: create that deliberate canary only inside this exact child.
+		// Its actual held handle supplies ownership; a snapshot never selects a fd.
+		ownedFD, kind := int32(3), int32(3)
+		if stage == "reject-kqueue" {
+			fd, e := syscall.Kqueue()
+			if e != nil {
+				t.Fatal("negative known kqueue")
+			}
+			f := os.NewFile(uintptr(fd), "measurement-known-kqueue")
+			if f == nil {
+				_ = syscall.Close(fd)
+				t.Fatal("negative kqueue handle")
+			}
+			t.Cleanup(func() {
+				if f.Close() != nil {
+					t.Error("negative kqueue cleanup")
+				}
+			})
+			if fd < 3 || uint64(fd) > 2147483647 {
+				t.Fatal("negative kqueue descriptor bound")
+			}
+			if packetMarkFD(fd) != nil {
+				t.Fatal("negative kqueue CLOEXEC")
+			}
+			var st syscall.Stat_t
+			flags, e := measureFDFlags(fd, syscall.F_GETFL)
+			if syscall.Fstat(fd, &st) != nil || e != nil || flags&syscall.O_ACCMODE != syscall.O_RDWR {
+				t.Fatal("negative kqueue readback")
+			}
+			ownedFD, kind = int32(fd), 5
+		}
 		v, why := fdMeasurementReadTable(ctx)
 		if why != "" {
 			t.Fatal(why)
 		}
-		kind := int32(3)
-		if stage == "reject-kqueue" {
-			kind = 5
-		}
-		if !fdMeasurementExtraRejected(v, kind) {
+		if !fdMeasurementExtraRejected(v, ownedFD, kind) {
 			t.Fatal("deliberate extra descriptor accepted")
+		}
+		// Re-observe the actual table while the known canary remains held. Neither
+		// equality nor this read-only table grants ownership/atomic-history proof.
+		w, why := fdMeasurementReadTable(ctx)
+		if why != "" {
+			t.Fatal(why)
+		}
+		if w != v {
+			t.Fatal("CHILD_TABLE_CHANGED")
+		}
+		if !liveContext(ctx) {
+			t.Fatal("CHILD_BOUND")
 		}
 		if n, e := os.Stdout.WriteString("fd-probe-rejected\n"); e != nil || n != 18 {
 			t.Fatal("bounded rejection output")
@@ -447,24 +487,7 @@ func measureFDReject(t *testing.T) {
 	if e := runFDMeasurementChild(ctx, fdMeasurementChildArgs("reject-pipe"), []*os.File{r}, nil, fdProbeRejected); e != nil {
 		t.Fatal("actual extra pipe rejection", e)
 	}
-	fd, e := syscall.Kqueue()
-	if e != nil {
-		t.Fatal("negative known kqueue")
-	}
-	f := os.NewFile(uintptr(fd), "measurement-known-kqueue")
-	if f == nil {
-		_ = syscall.Close(fd)
-		t.Fatal("negative kqueue handle")
-	}
-	t.Cleanup(func() {
-		if f.Close() != nil {
-			t.Error("negative kqueue cleanup")
-		}
-	})
-	if packetMarkFD(fd) != nil {
-		t.Fatal("negative kqueue CLOEXEC")
-	}
-	if e := runFDMeasurementChild(ctx, fdMeasurementChildArgs("reject-kqueue"), []*os.File{f}, nil, fdProbeRejected); e != nil {
+	if e := runFDMeasurementChild(ctx, fdMeasurementChildArgs("reject-kqueue"), nil, nil, fdProbeRejected); e != nil {
 		t.Fatal("extra kqueue is not excused as runtime", e)
 	}
 }
