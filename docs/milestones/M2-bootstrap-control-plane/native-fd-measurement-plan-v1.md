@@ -267,7 +267,13 @@ failure regressions and cannot supply native evidence. Existing child capture
 257/256-byte bound, one-byte stderr rejection, original context, exact success
 output, Wait/watch/reader/close joins and all production predicates stay fixed.
 
-The old pin intentionally continues to name the historical signed source and
-binary. It cannot authorize this changed source. A subsequent exact reviewed
-source/pin/reproducibility batch must precede any new native execution; #302 does
-not authorize a retry. Full installed/native/catalog/runtime gates stay open.
+Historical pins retain their original signed sources, binaries and failed/unrun
+receipts. They cannot admit the later campaign reservation correction. The fresh
+source-binding batch signs an exact qualification source, builds twice from
+independent exclusive offline cache/output trees, and binds a descendant pin to
+that source's complete inventory and artifact. Current bytes, signature, ancestry
+and archived source comparisons remain mandatory; a canonical squash is never
+substituted for a different signed source. Native execution/result/admission stay
+false/null, and a new exact reviewed packet and human approval remain required.
+Neither source rebinding nor #302 authorizes a retry. Full installed/native/
+catalog/runtime gates stay open.
