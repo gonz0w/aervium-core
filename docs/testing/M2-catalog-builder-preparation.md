@@ -156,3 +156,18 @@ On unknown joins retain the private directory and strong custody for recovery;
 do not discard keys/snapshots or publish success. Recover the owned process/pipe
 obligations independently and start a fresh attempt rather than resume a partial
 package transaction. GitHub retains live issue/Project status and dependencies.
+
+## Fresh FD source binding, October 19
+
+The [build receipt](M2-fd-source-rebinding-2026-10-19.json) records two independent
+exclusive offline builds from signed qualification source
+`1e9668d344b3ea51e52fd8f14a02edc018569ee4`, descending from the campaign reservation
+correction. Complete candidate metadata, source inventory, generated test main,
+authenticated compiler and artifact bytes match. The successor pin binds that
+exact source; current-source, signature, ancestry and archive checks remain intact.
+The artifact hash matches the historical binary because Go inputs did not change;
+this does not admit the old controller/source binding or refresh any native result.
+
+All six corrected FD cases remain NOT_RUN. Historical pins, failed receipts and
+old execution proposals stay frozen in their original sources. A new exact packet,
+independent review and human approval are required before any native attempt.

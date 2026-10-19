@@ -37,3 +37,8 @@ adds fake-only loss/terminal-wait coverage and preserves failed cleanup debt.
 It supplies no native result. Historical FD source pins and execution packets do
 not admit the changed controller; fresh exact-source/ancestry and artifact review
 remain required before a separately authorized native attempt.
+
+The [October 19 FD source-binding receipt](../testing/M2-fd-source-rebinding-2026-10-19.json)
+replaces the current FD pin with a signed descendant source and two matching fresh
+offline builds. It preserves exact signature/ancestry/archive enforcement. Native
+execution, installed-tool admission and catalog/runtime qualification remain open.

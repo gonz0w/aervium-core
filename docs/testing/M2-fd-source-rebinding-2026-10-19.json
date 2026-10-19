@@ -1,0 +1,29 @@
+{
+  "schema": "aervium.fd-source-binding-builds/v1",
+  "qualification_source": "1e9668d344b3ea51e52fd8f14a02edc018569ee4",
+  "source_inventory_files": 115,
+  "source_inventory_sha256": "8379f686fe75e161c2d36ab9d37fb799cded33b56172d333c84ac148665fbf68",
+  "candidate_sha256": "a2a60435596dca9aa30f885227af3f170739626a02f0a83ae5b19aa7cbf2de8d",
+  "complete_candidate_metadata_equal": true,
+  "independent_exclusive_offline_builds": 2,
+  "artifact_bytes_equal": true,
+  "artifact": {
+    "name": "catalog-native-fd-measurement-freebsd-amd64.test",
+    "bytes": 9352104,
+    "sha256": "6897053d5f56843ff98638aac685cba2da8b08210ce85d9055c1230a87be683f"
+  },
+  "toolchain": {
+    "version": "go1.27.2",
+    "host": "darwin/arm64",
+    "archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+    "verified_files": 15657,
+    "tree_sha256": "28e6d1c79359b737cfc7b735449342adf68e29db889bc8ce46ea9d24961992c9",
+    "go_sha256": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1"
+  },
+  "generated": {
+    "testmain_sha256": "e949703537204f97b9557e971447a0e022dc515bbfed41659464e1519ecd464f"
+  },
+  "native_executed": false,
+  "native_result": null,
+  "installed_tool_admission": null
+}
