@@ -14,6 +14,7 @@ import json
 import os
 import platform
 import re
+import resource
 import selectors
 import shlex
 import shutil
@@ -34,6 +35,9 @@ PACKAGES = 4096
 EDGES = 32768
 FIELD = 256
 SECONDS = 7200
+WORK_SECONDS = 6900
+CLEANUP_SECONDS = 270
+FILE_BYTES = 4 << 30
 DATABASE = 64 << 20  # Artifact bytes are streamed; command/diagnostic response stays 8 MiB.
 RUNTIME = ('icu', 'libedit', 'postgresql18-client', 'postgresql18-server')
 GUEST = '/var/tmp/aervium-catalog-preparation'
@@ -329,8 +333,11 @@ def residue_script(roots=('/usr/local/bin', '/usr/local/sbin', '/usr/local/lib',
 
 
 def environment(work):
-    return {'PATH': '/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin', 'HOME': str(work),
+    result = {'PATH': '/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin', 'HOME': str(work),
             'LC_ALL': 'C', 'LANG': 'C', 'TMPDIR': str(work)}
+    if 'AERVIUM_CATALOG_OUTER' in os.environ:
+        result['AERVIUM_CATALOG_OUTER'] = os.environ['AERVIUM_CATALOG_OUTER']
+    return result
 
 
 class Custody:
@@ -338,12 +345,25 @@ class Custody:
     def __init__(self, work, seconds=SECONDS, limit=LIMIT):
         self.work, self.limit = work, limit
         self.deadline = time.monotonic() + seconds
+        self.cleanup_deadline = self.deadline + min(15, seconds)
+        self.shared_session = False
+        if 'AERVIUM_CATALOG_OUTER' in os.environ:
+            context = json.loads(os.environ['AERVIUM_CATALOG_OUTER'])
+            if (set(context) != {'origin', 'work_end', 'cleanup_end', 'hard_end'} or
+                    any(type(v) not in (int, float) for v in context.values()) or
+                    not 0 <= context['origin'] <= time.monotonic() < context['work_end'] or
+                    context['work_end'] != context['origin'] + WORK_SECONDS or
+                    context['cleanup_end'] != context['origin'] + WORK_SECONDS + CLEANUP_SECONDS or
+                    context['hard_end'] != context['origin'] + SECONDS):
+                raise Refusal('outer deadline binding refused')
+            self.deadline, self.cleanup_deadline = context['work_end'], context['cleanup_end']
+            self.shared_session = True
         self.lock = threading.RLock()
         self.children, self.pending, self.terminal, self.uncertain = [], 0, False, False
         self.aborted = False
         self.records = []
         LIVE.add(self)
-        self.timer = threading.Timer(seconds, self.expire)
+        self.timer = threading.Timer(max(0, self.deadline-time.monotonic()), self.expire)
         self.timer.daemon = True
         self.timer.start()
 
@@ -366,7 +386,7 @@ class Custody:
             self.pending += 1
         try:
             process = subprocess.Popen(argv, env=environment(self.work), cwd=self.work,
-                                       start_new_session=True, **kwargs)
+                                       start_new_session=not self.shared_session, **kwargs)
         except BaseException:
             with self.lock:
                 self.pending -= 1
@@ -420,7 +440,7 @@ class Custody:
         except BaseException:
             self.expire()
             try:
-                process.wait(timeout=15)
+                process.wait(timeout=max(0, min(15, self.cleanup_deadline-time.monotonic())))
             except subprocess.TimeoutExpired:
                 self.uncertain = True
             # Forced local closure is never confused with naturally joined pipes.
@@ -447,11 +467,11 @@ class Custody:
         self.expire(abort=False)
         for process in self.children:
             try:
-                process.wait(timeout=15)
+                process.wait(timeout=max(0, min(15, self.cleanup_deadline-time.monotonic())))
             except subprocess.TimeoutExpired:
                 self.uncertain = True
         self.timer.cancel()
-        self.timer.join(timeout=2)
+        self.timer.join(timeout=max(0, min(2, self.cleanup_deadline-time.monotonic())))
         joined = not self.pending and not self.timer.is_alive() and all(p.poll() is not None for p in self.children)
         if joined and not self.uncertain:
             LIVE.discard(self)
@@ -555,7 +575,7 @@ def host_binding(custody, signers):
         if node.get('sha256') and node.get('artifact', '').startswith('stdlib/'):
             verify_file(Path(sys.base_prefix) / 'lib/python3.14' / node['artifact'].removeprefix('stdlib/'), node['sha256'])
     return {'candidate': head, 'signer_authority_sha256': digest(signers), 'interpreter_sha256': digest(executable), 'framework_sha256': digest(framework),
-            'sources': {n: digest(ROOT / n) for n in ('tools/catalog-builder.py', 'tools/local-bsd.py',
+            'sources': {n: digest(ROOT / n) for n in ('tools/catalog-builder.py', 'tools/catalog-campaign.py', 'tools/local-bsd.py',
                         'tools/native-evidence.py', 'tools/local-bsd-images.json',
                         'docs/engineering/native-builder-upkeep-v1.md')}}
 
@@ -802,6 +822,11 @@ def main():
     parser.add_argument('--private-output', type=Path, required=True)
     parser.add_argument('--allowed-signers', type=Path, required=True)
     args = parser.parse_args()
+    if 'AERVIUM_CATALOG_OUTER' not in os.environ:
+        parser.error('use catalog-campaign.py for owned total-budget execution')
+    # Inherited by QEMU and every local command: a COW/log file cannot grow
+    # beyond4GiB. No host limit or unrelated process is modified.
+    resource.setrlimit(resource.RLIMIT_FSIZE, (FILE_BYTES, FILE_BYTES))
     if (args.mode in ('measure-packet', 'measure-fd')) != (args.measurement_artifact is not None):
         parser.error('measurement artifact is required only for explicit measure-packet or measure-fd mode')
     try:

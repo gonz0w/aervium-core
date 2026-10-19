@@ -11,6 +11,34 @@ The [source review](../testing/native-builder-source-review-2026-10-13.md) and
 [planned Test Design](native-builder-upkeep-test-design-v1.md) belong to this batch.
 GitHub owns live status; this document defines the admitted execution boundary.
 
+## Original-budget controller correction, October 19
+
+Invoke `tools/catalog-campaign.py`, forwarding the existing builder arguments.
+Direct builder CLI entry rejects without its outer context. One monotonic origin
+allocates 6900 seconds to work, 270 to worker cleanup and 30 to outer proof and
+receipt publication, within 7200 seconds. Every worker command/cleanup wait is
+shortened by those absolute deadlines; synchronous image/source hashing and the
+worker's receipt are inside the independently supervised worker lifetime.
+
+All local commands share the outer worker's session. The outer owner retains
+that directly created root unreaped while cancelling and proving the whole
+group contains only the terminal root, then performs its sole wait. No group
+signal/probe occurs after reap. Missing proof, inherited pipe debt, surviving
+descendants or incomplete receipt fails and prevents retry. Transient observer
+failures still attempt owned cleanup/proof/reap within the original budget.
+An unresolved failure records debt; a module-level handle does not survive CLI
+termination or grant later PID-based signal authority. Only this campaign's
+session is signal authority; guest-output identifiers and unrelated tasks are not.
+
+The worker and QEMU inherit a 4-GiB hard per-file RLIMIT_FSIZE. This also covers
+an anonymous COW file; the shared baseline is read only. The outer owner observes
+a 6-GiB/512-entry private namespace ceiling and stops work on excess or aliases.
+This observed aggregate limit is not an OS filesystem quota, and it cannot count
+unlinked open files. It complements the inherited per-file bound; no claim of
+hard aggregate containment is made. Kernel/filesystem stalls or host loss can
+leave failed custody; they never produce success. No native qualification or
+new execution authority follows from this source correction.
+
 ## Purpose and requirement mapping
 
 The inherited FreeBSD builder has dated Python 3.12.14 and Expat 2.8.4 findings.
