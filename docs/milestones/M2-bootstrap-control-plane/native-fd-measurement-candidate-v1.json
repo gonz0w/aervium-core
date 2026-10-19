@@ -1,12 +1,12 @@
 {
   "schema": "aervium-native-fd-measurement-v1",
-  "source_commit": "4a7c39da64bd2eb9de3898a015dd177e9e70650f",
+  "source_commit": "1e9668d344b3ea51e52fd8f14a02edc018569ee4",
   "source_inventory": {
     ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
     "LICENSE": "8af2dac0e17eeb9bb69ef3394210598687028b89c80de34a4179e39d7cec8021",
     "docs/engineering/native-builder-upkeep-v1.md": "ceb7ec02094bbe82530a720fecf90e4849c80c98b10c7ae5145ac5e8c02649b3",
     "docs/milestones/M2-bootstrap-control-plane/catalog-fd-measurement-test-design-v1.md": "7bf73082f09afd6e237f1f0e8805af8bed43a27c1a957406b7963c649258a068",
-    "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-plan-v1.md": "4b68dc2816c85276c81de025e287cd772af2c743d760cd01c5310ed487536a4b",
+    "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-plan-v1.md": "85c3513b983e6ae9a21874497677ee5f99647c92709d33d025c0878e8120b32b",
     "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
     "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
     "internal/catalogbytes/bytes_test.go": "b79fc6a802a638393cbeb6bd03cbb654762d9fe774359e1ace1153bf12bffaf5",
@@ -107,7 +107,7 @@
     "internal/localidentity/policy.go": "c3c3f8ed30758ec46f77f6c98509b10d575c72f23211ebef853518caa4c8ca8b",
     "internal/localidentity/policy_test.go": "b94e49524443265e6b40427edfa0d402b5636d1fef5055a15abeaf010cd89186",
     "tools/catalog-builder.py": "576241d14c0ffad66b7ffeef5667971e4d4a23bc426fd3ccd5dbd8a65c3ea569",
-    "tools/catalog-campaign.py": "aab62e64ba887c7cd9ea5a79bbded72c3775a9d8f3a10e36450c0ffe120af38e",
+    "tools/catalog-campaign.py": "db4542f4beda272d4abd21b665dfe0117b6ac595b531eae7ad0ca00c8e87c628",
     "tools/catalog-role-observer.py": "4b67475995a3a2eea718ed0a4480753904d1456722afceb17d1da0f887af8b0e",
     "tools/fd-measurement.py": "c8b0a77e5c9ca89e7f44d9e2de08fa77df7a290dd43f5eddf25d4966128b6deb",
     "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
@@ -115,7 +115,7 @@
     "tools/local-bsd.py": "8f8d27292f48f795e70df94dd33115673ef5449ef4787683691f0cb40ce8507b",
     "tools/native-evidence.py": "c1608b6cd716bda37ff3f373112108f1c528eda888e79849ece6dc188bd9212a",
     "tools/packet-measurement.py": "a70711430892187bf51c77d7acc71ddfb234f3c16d56aefa67614df728594cd9",
-    "tools/tests/test_catalog_campaign.py": "b4a1d153d25b4aa7c8325a9e6c760a8099e33395994db1d76ef7cc98a7bdf82a",
+    "tools/tests/test_catalog_campaign.py": "03483a731d940bf88aadb1a9b52a282428fca98a980781137fe9ef7a2153fcd9",
     "tools/tests/test_fd_measurement.py": "0c5eff31c7247abede69e31a2fe82ccf8f542efe995097775f37b9a7e2b9e853"
   },
   "toolchain": {

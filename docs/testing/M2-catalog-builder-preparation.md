@@ -82,6 +82,16 @@ shorter stage limits and capped stdout/stderr. Pipe EOF and actual child Wait ar
 separate obligations. An interrupted Start or unconfirmed pipe join retains custody
 and private files; a forced local close is not treated as completed input/output.
 
+The outer campaign observes its original child with non-consuming `WNOWAIT`.
+`ECHILD`/`ChildProcessError` permanently revokes that reservation: no later group
+signal or consuming wait is permitted, even if the `Popen` object reports a status.
+Before the sole actual wait, signal authority closes irrevocably. A failed or
+partially completed wait retains the original object and explicit cleanup debt;
+it cannot enter another kill/wait fallback. Ordinary metadata observer failures
+still receive independent final stop/proof/join attempts while the reservation
+is held. Failed receipts preserve the first failure and separate cleanup errors,
+with the same original deadlines and no native work retry.
+
 Complete package and both-direction dependency inventories precede removal.
 The computed unused-port set must match pkg's dry-run, exact versions and counts;
 base/pkg/runtime are protected. The inventory is rechecked immediately before
@@ -116,6 +126,15 @@ pending late Start and an independently owned writer holding a pipe after parent
 Wait. Restored input/late return cannot revive a terminal attempt. Private canaries
 remain absent from structured command summaries.
 
+Fake-only campaign regressions cover lost reservations, stale returned status,
+loss immediately before a positive call, partial terminal waits, and transient
+versus unresolved observer failures. These tests create no native guest and
+make no real group signal. Changed controller/test bytes invalidate the historical
+FD candidate inventory; its ancestry and signed exact-source gate remain enforced.
+A fresh reviewed source inventory, source ancestry binding and offline artifact
+are required before a new execution packet can be considered. Prior packets,
+native failures and all six unrun corrected FD cases remain unchanged.
+
 These observations implement selected portable portions of BU-T01–BU-T14.
 They do not pass their full native package/kernel/SSH/reboot/library/fault matrices.
 Native attempt receipts are candidate-specific and remain separate from historical
@@ -137,3 +156,18 @@ On unknown joins retain the private directory and strong custody for recovery;
 do not discard keys/snapshots or publish success. Recover the owned process/pipe
 obligations independently and start a fresh attempt rather than resume a partial
 package transaction. GitHub retains live issue/Project status and dependencies.
+
+## Fresh FD source binding, October 19
+
+The [build receipt](M2-fd-source-rebinding-2026-10-19.json) records two independent
+exclusive offline builds from signed qualification source
+`1e9668d344b3ea51e52fd8f14a02edc018569ee4`, descending from the campaign reservation
+correction. Complete candidate metadata, source inventory, generated test main,
+authenticated compiler and artifact bytes match. The successor pin binds that
+exact source; current-source, signature, ancestry and archive checks remain intact.
+The artifact hash matches the historical binary because Go inputs did not change;
+this does not admit the old controller/source binding or refresh any native result.
+
+All six corrected FD cases remain NOT_RUN. Historical pins, failed receipts and
+old execution proposals stay frozen in their original sources. A new exact packet,
+independent review and human approval are required before any native attempt.

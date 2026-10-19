@@ -6,6 +6,7 @@ No native launch occurs on import. The CLI is an execution boundary requiring
 the separately reviewed exact candidate/input/effects authorization.
 """
 import argparse
+import errno
 import json
 import os
 from pathlib import Path
@@ -18,7 +19,7 @@ import time
 TOTAL, WORK, CLEANUP_END = 7200, 6900, 7170
 SCRATCH = 6 << 30
 MAX_FILES = 512
-LIVE = {}  # Holds unreaped handles while this supervisor remains alive.
+LIVE = {}  # Retains original objects, including lost/unknown failed custody.
 
 
 def scratch_bytes(root):
@@ -65,6 +66,7 @@ def supervise(argv, directory, *, clock=time.monotonic, launch=subprocess.Popen,
     directory = Path(directory)
     directory.mkdir(mode=0o700)  # exclusive one attempt, failure evidence retained
     child, primary, cancelled, rows, code = None, None, [], None, None
+    reservation, wait_attempted, reaped, cleanup_errors = 'not-acquired', False, False, []
     def latch(number, _frame):
         cancelled.append(number)
     handlers = {n: signal.signal(n, latch) for n in (signal.SIGINT, signal.SIGTERM)}
@@ -74,7 +76,46 @@ def supervise(argv, directory, *, clock=time.monotonic, launch=subprocess.Popen,
             raise TimeoutError('original catalog budget expired')
         return value
     def done():
-        return inspect_wait(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
+        nonlocal reservation
+        try:
+            return inspect_wait(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
+        except OSError as error:
+            if isinstance(error, ChildProcessError) or error.errno == errno.ECHILD:
+                reservation = 'lost'
+            raise
+    def signal_owned(number):
+        check_reservation()
+        os.killpg(child.pid, number)
+    def reap_owned():
+        nonlocal reservation, wait_attempted, reaped, code
+        check_reservation()
+        budget = remaining(context['hard_end'], 5)
+        # Terminal transition: even a partially completed/failed wait cannot
+        # reopen signal authority or permit a second consuming wait.
+        reservation, wait_attempted = 'waiting', True
+        try:
+            code = child.wait(timeout=budget)
+        except OSError as error:
+            if isinstance(error, ChildProcessError) or error.errno == errno.ECHILD:
+                reservation = 'lost'
+            raise
+        reservation, reaped = 'reaped', True
+        LIVE.pop(child.pid, None)
+    def cleanup_error(stage, error):
+        cleanup_errors.append(dict(stage=stage, failure=type(error).__name__))
+    def check_reservation():
+        nonlocal primary
+        if reservation != 'held':
+            raise ChildProcessError('original catalog reservation unavailable')
+        try:
+            done()
+        except BaseException as error:
+            primary = primary or type(error).__name__
+            cleanup_error('reservation-observer', error)
+            if reservation == 'lost':
+                raise
+            # Ordinary observation failure is not ECHILD. The retained original
+            # reservation still owns independent stop and terminal wait duties.
     env = dict(PATH='/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin', HOME=str(directory),
                TMPDIR=str(directory), LANG='C', LC_ALL='C',
                AERVIUM_CATALOG_OUTER=json.dumps(context, sort_keys=True))
@@ -85,6 +126,7 @@ def supervise(argv, directory, *, clock=time.monotonic, launch=subprocess.Popen,
             child = launch(argv, env=env, cwd=directory, stdout=log,
                            stderr=subprocess.STDOUT, start_new_session=True)
             LIVE[child.pid] = child
+            reservation = 'held'
             try:
                 while True:
                     if cancelled:
@@ -101,13 +143,15 @@ def supervise(argv, directory, *, clock=time.monotonic, launch=subprocess.Popen,
                 # name/PID recovered from guest output grants signal authority.
                 for number, end in ((signal.SIGTERM, context['cleanup_end']),
                                     (signal.SIGKILL, context['hard_end']-10)):
+                    if reservation != 'held':
+                        break
                     try:
                         rows = observe(child.pid, remaining(context['hard_end'], 2))
                         active = [pid for pid, state in rows if not state.startswith('Z')]
                         if active and primary is None:
                             primary = 'UnexpectedSurvivingChild'
                         if active:
-                            os.killpg(child.pid, number)
+                            signal_owned(number)
                         while active and clock() < end:
                             sleep(min(.1, remaining(end, .1)))
                             rows = observe(child.pid, remaining(context['hard_end'], 2))
@@ -116,12 +160,15 @@ def supervise(argv, directory, *, clock=time.monotonic, launch=subprocess.Popen,
                             break
                     except BaseException as error:
                         primary = primary or type(error).__name__
-                rows = observe(child.pid, remaining(context['hard_end'], 2))
-                if len(rows) != 1 or rows[0][0] != child.pid or not rows[0][1].startswith('Z'):
-                    raise ValueError('owned catalog group remains or proof uncertain')
-                code = child.wait(timeout=remaining(context['hard_end'], 5))
-                LIVE.pop(child.pid, None)
+                        cleanup_error('group-retirement', error)
+                if reservation == 'held':
+                    rows = observe(child.pid, remaining(context['hard_end'], 2))
+                    if len(rows) != 1 or rows[0][0] != child.pid or not rows[0][1].startswith('Z'):
+                        raise ValueError('owned catalog group remains or proof uncertain')
+                    reap_owned()
                 # No group lookup or signal after the sole root reap.
+        if not reaped:
+            raise ChildProcessError('original catalog cleanup remains unknown')
         path = directory/'worker'/'receipt.json'
         if path.is_symlink() or path.stat().st_size > 8 << 20:
             raise ValueError('worker receipt shape/size refused')
@@ -131,25 +178,29 @@ def supervise(argv, directory, *, clock=time.monotonic, launch=subprocess.Popen,
         scratch_bytes(directory)
     except BaseException as error:
         primary = primary or type(error).__name__
-        if child is not None and child.returncode is None:
+        cleanup_error('campaign', error)
+        if child is not None and reservation == 'held':
             # A failed observer does not discard the fresh unreaped handle.
             # This group remains anchored by that child, never a recovered PID.
             try:
-                os.killpg(child.pid, signal.SIGKILL)
-            except OSError:
-                pass
+                signal_owned(signal.SIGKILL)
+            except OSError as stop_error:
+                cleanup_error('fallback-stop', stop_error)
             # Transient proof/publication failure is not a reason to abandon an
             # owned returned root. Retry cleanup proof only, never native work,
             # within the same original budget, then perform the sole reap.
             for _ in range(128):
+                if reservation != 'held':
+                    break
                 try:
                     rows = observe(child.pid, remaining(context['hard_end'], 2))
                     if len(rows) == 1 and rows[0][0] == child.pid and rows[0][1].startswith('Z'):
-                        code = child.wait(timeout=remaining(context['hard_end'], 5))
-                        LIVE.pop(child.pid, None)
+                        reap_owned()
                         break
-                except (OSError, ValueError, subprocess.SubprocessError, TimeoutError):
-                    pass
+                except (OSError, ValueError, subprocess.SubprocessError, TimeoutError) as proof_error:
+                    cleanup_error('fallback-proof-or-wait', proof_error)
+                    if reservation != 'held':
+                        break
                 left = context['hard_end']-5-clock()
                 if left <= 0:
                     break
@@ -160,7 +211,9 @@ def supervise(argv, directory, *, clock=time.monotonic, launch=subprocess.Popen,
     receipt = dict(schema='aervium.catalog-campaign/v1', context=context,
                    root_pid=child.pid if child else None, exit=code,
                    failure=primary, cancellation=cancelled, pre_reap_group=rows,
-                   owned_child_reaped=child is not None and child.returncode is not None,
+                   owned_child_reaped=reaped, reservation=reservation,
+                   reservation_lost=reservation == 'lost', wait_attempted=wait_attempted,
+                   cleanup_debt=child is not None and not reaped, cleanup_errors=cleanup_errors,
                    per_file_hard_bytes=4 << 30, observed_tree_limit_bytes=SCRATCH,
                    storage_limit='RLIMIT_FSIZE is per file, includes anonymous QEMU COW. Aggregate namespace cap is observed; no aggregate OS disk quota.',
                    elapsed=clock()-origin,
