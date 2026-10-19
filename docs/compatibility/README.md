@@ -31,3 +31,9 @@ The [October 16 root packet qualification](../testing/M2-native-packet-qualifica
 passes the six admitted single-process p5 cases, including all scoped cleanup and
 outer custody checks. The installed-catalog matrix records this measured
 prerequisite separately from still-open installed/runtime/release qualification.
+
+The [catalog campaign reservation correction](../testing/M2-catalog-builder-preparation.md)
+adds fake-only loss/terminal-wait coverage and preserves failed cleanup debt.
+It supplies no native result. Historical FD source pins and execution packets do
+not admit the changed controller; fresh exact-source/ancestry and artifact review
+remain required before a separately authorized native attempt.

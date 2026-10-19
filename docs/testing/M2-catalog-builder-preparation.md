@@ -82,6 +82,16 @@ shorter stage limits and capped stdout/stderr. Pipe EOF and actual child Wait ar
 separate obligations. An interrupted Start or unconfirmed pipe join retains custody
 and private files; a forced local close is not treated as completed input/output.
 
+The outer campaign observes its original child with non-consuming `WNOWAIT`.
+`ECHILD`/`ChildProcessError` permanently revokes that reservation: no later group
+signal or consuming wait is permitted, even if the `Popen` object reports a status.
+Before the sole actual wait, signal authority closes irrevocably. A failed or
+partially completed wait retains the original object and explicit cleanup debt;
+it cannot enter another kill/wait fallback. Ordinary metadata observer failures
+still receive independent final stop/proof/join attempts while the reservation
+is held. Failed receipts preserve the first failure and separate cleanup errors,
+with the same original deadlines and no native work retry.
+
 Complete package and both-direction dependency inventories precede removal.
 The computed unused-port set must match pkg's dry-run, exact versions and counts;
 base/pkg/runtime are protected. The inventory is rechecked immediately before
@@ -115,6 +125,15 @@ one-over output, failed Start/exit, local timeout, independent overall watchdog,
 pending late Start and an independently owned writer holding a pipe after parent
 Wait. Restored input/late return cannot revive a terminal attempt. Private canaries
 remain absent from structured command summaries.
+
+Fake-only campaign regressions cover lost reservations, stale returned status,
+loss immediately before a positive call, partial terminal waits, and transient
+versus unresolved observer failures. These tests create no native guest and
+make no real group signal. Changed controller/test bytes invalidate the historical
+FD candidate inventory; its ancestry and signed exact-source gate remain enforced.
+A fresh reviewed source inventory, source ancestry binding and offline artifact
+are required before a new execution packet can be considered. Prior packets,
+native failures and all six unrun corrected FD cases remain unchanged.
 
 These observations implement selected portable portions of BU-T01–BU-T14.
 They do not pass their full native package/kernel/SSH/reboot/library/fault matrices.
