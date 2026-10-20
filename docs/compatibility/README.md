@@ -42,3 +42,9 @@ The [October 19 FD source-binding receipt](../testing/M2-fd-source-rebinding-202
 replaces the current FD pin with a signed descendant source and two matching fresh
 offline builds. It preserves exact signature/ancestry/archive enforcement. Native
 execution, installed-tool admission and catalog/runtime qualification remain open.
+
+The [M2 operator v1 amendment](../milestones/M2-bootstrap-control-plane/operator-contract-v1.md)
+proposes finite trusted-installer bootstrap, unchanged non-root runtime privileges,
+a new explicit one-time profile and redacted results. M1 CLI/bundles remain
+unchanged. No durable command, profile client interoperability, native installer
+binding or runtime qualification follows from design/portable byte-model checks.

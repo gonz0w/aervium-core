@@ -164,6 +164,19 @@ are distinct threat boundaries.
 
 ## Provision and normal restart
 
+The [operator v1 amendment](operator-contract-v1.md) and its
+[acceptance plan](operator-test-design-v1.md) refine this section. First-account
+bootstrap is a finite task of the existing trusted offline root installer; normal
+start/status remain non-root writer/runtime-peer actions. Runtime SQL privileges,
+compiled installation SQL and migrator private-file exclusion remain unchanged.
+The separate root/administrator binding requires native admission before use.
+Key-file durability precedes positively committed immutable anchor/watermark/key
+registration, which precedes the outer account-locked encrypted state transaction.
+Only positive outer COMMIT permits exclusive one-time profile publication, and
+confirmed original cleanup precedes redacted output. Registration-only state is
+incomplete and preserved, never silently resumed/reset. The old writer-provision
+assumption is superseded explicitly in config/local-identity contracts.
+
 Provision only into explicitly empty/version-compatible owned targets with the
 writer stopped and both locks held. Persist/fsync the key file before committing
 encrypted bootstrap/TLS/cursor state; refuse pre-existing state or files rather

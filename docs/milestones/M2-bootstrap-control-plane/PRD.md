@@ -101,3 +101,13 @@ Complete dependency admission before product use and measure the budgets before
 acceptance. M1 personal testing has no specific recorded result; AWS work and
 AMD64 performance remain deferred. Neither
 this design nor future C0 implementation closes their acceptance issues.
+
+## First-account operator refinement
+
+The maintainer-approved [operator direction](operator-contract-v1.md) extends the
+already trusted offline installer through first-account bootstrap, preserving
+runtime SQL privileges and the non-root writer for normal start/status. It defines
+exact one-time profile and redacted result formats plus explicit retained-failure
+and cleanup ordering. Its [Test Design](operator-test-design-v1.md) separates
+portable byte/model delivery from actual installer/SQL/crypto/native acceptance.
+No runnable command, credential or native qualification is established by design.

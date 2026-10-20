@@ -97,11 +97,15 @@ with these explicit control-object rights; no named/inheriting/unknown ACLs.
 ACL-disabled local UFS is the other initial profile. Unsupported FS/ACLs reject.
 This is a new custody profile to qualify, not existing native-reader evidence.
 
-All application/operator processes run as the admitted non-root OS identity:
-writer UID for start/provision and future key/state/output actions; migrator UID
-only for its separately reviewed schema workflow. Require real/effective UID
-agreement and installed identity/group agreement. No setuid switch, root
-runtime, inherited privilege escalation or user-selected DB role is supported.
+Normal application/start/status processes run as the admitted non-root writer;
+migrator remains limited to its separately reviewed offline workflow. The
+[operator v1 amendment](operator-contract-v1.md) selects the existing trusted offline
+root installer for first-account provision, explicitly replacing the former
+writer-provision assumption. Its separate installed administrator binding/native
+custody must be admitted before registration; it cannot use the non-root owner as
+root proof. Runtime SQL privileges remain unchanged. Require original fixed
+identity and installed agreement; no setuid switch, root runtime, inherited
+privilege escalation or user-selected DB role is supported.
 The migrator does not gain key/profile access through this shared control group.
 Private directories/files retain writer ownership and 0700/0600 respectively.
 Root installation/config changes require stopped processes and acquisition of
@@ -253,8 +257,8 @@ Diagnostics use fixed categories, never config contents, raw errors/SQL, key
 bytes, profiles, credentials, connection strings or captured command arguments.
 Provision may report only its validated one-time profile path after confirmed
 DB commit and exclusive profile delivery; failure after commit remains recovery,
-not success/rebootstrap. Output/status/profile encodings retain their admission
-review. No config/kernel/lock check on its own authorizes a durable write.
+not success/rebootstrap. The [operator v1 contract](operator-contract-v1.md) defines their exact byte,
+phase and failure boundaries; actual SQL/crypto/custody integration remains open. No config/kernel/lock check on its own authorizes a durable write.
 
 ## Focused traceability and remaining admission
 

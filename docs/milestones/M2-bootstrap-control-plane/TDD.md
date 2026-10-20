@@ -580,3 +580,15 @@ FD/VM or full LC/FC/PO/BK/RS/C/M/runtime claim.
 ### Native packet primitive measurement admission
 
 [Core #261 candidate/plan](../../testing/M2-native-packet-measurement-candidate.md) binds an opt-in exact test artifact and limited root/single-process ABI/bounds/empty/rights/cancel experiment under LC admission stage 2. Cross/build/host refusal checks are not native results; full child/parent/FD3/group/entry/PG/fixture gates remain open.
+
+## Provisioning/operator contract refinement
+
+The [operator v1 contract](operator-contract-v1.md) and
+[OP-P01–P08 / OP-N01–N08 plan](operator-test-design-v1.md) refine M2-BOOT-001/002,
+M2-OPS-001/002, M2-OWN-001/002, M2-KEY-002/003, M2-CRASH-001/002 and M2-UPGRADE-002.
+They adopt existing trusted offline installation for first-account bootstrap while
+preserving runtime SQL grants. Key durability, separately committed registration,
+outer confirmed state and exclusive profile publication have explicit failure
+cuts; retained/unknown state never authorizes replay. Portable byte/model tests
+cannot qualify original root/non-root custody, actual SQL COMMIT/crypto/profile
+publication, client interoperability, cleanup/resource or FreeBSD durable/OpenBSD developer acceptance.

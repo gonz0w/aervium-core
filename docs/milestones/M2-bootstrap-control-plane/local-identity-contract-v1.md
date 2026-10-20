@@ -138,9 +138,13 @@ Shared control readability grants the migrator no writer-private key/profile
 access. These installation constraints are admitted; native deployment
 qualification remains open.
 
-At an eventual action boundary, use the fixed writer identity for approved
-writer actions and fixed migrator identity only for the reviewed schema action.
-There is no user-selected role switch. Read kernel real/effective/saved UID and
+At an eventual non-root action boundary, use the fixed writer identity for
+start/status and approved writer actions, and fixed migrator identity only for
+reviewed offline actions. The [operator v1 amendment](operator-contract-v1.md)
+assigns first-account provision to the existing trusted offline root installer;
+this non-root owner does not qualify that separate original root entry or its
+administrator binding. Migrator secret exclusion and all installed groups remain
+unchanged. There is no user-selected role switch. Read kernel real/effective/saved UID and
 GID, `issetugid`, and supplementary groups before and after inventory/lookup
 admission. All three UIDs equal the selected non-root config UID; all three GIDs
 equal its installed private primary GID; `issetugid` is false. Require both
