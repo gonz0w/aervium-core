@@ -48,9 +48,12 @@ The expected profile cannot come from the target database, a mutable configurati
 hash, latest-main download, arbitrary SQL directory or successful earlier receipt.
 Native output is evidence to review, not self-authorizing expectations. The future
 binary embeds the admitted profile and its digest from signed build inputs.
-The fixture database owner is `postgres`; this is a collection-profile binding,
-not a new configurable product administrator or an admitted installer choice.
-Product owner/installer mapping still requires [#111](https://github.com/gonz0w/aervium-core/issues/111).
+The fixture database owner is `postgres`; that collection profile supplies no
+product administrator authority. The separately approved [installer binding](installer-binding-v1.md)
+selects existing literal `postgres` for original root, with independent native
+socket/process/cluster/source qualification still required under
+[#111](https://github.com/gonz0w/aervium-core/issues/111). Fixture identity/handoff
+and historical receipts cannot substitute for that product owner.
 
 ## Symbolic identity and discovery
 

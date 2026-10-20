@@ -48,8 +48,9 @@ The lock name is exactly `environment.lock` in that same directory.
 
 No DSN/URI, password, key bytes, profile, TLS override, arbitrary driver parameter,
 role override, hostname, alternate socket, dynamic port, pool/deadline override
-or include-file is accepted. Database roles are fixed to `aervium_runtime` and
-`aervium_migrator`, matching the admitted peer-role boundary. The pool/connection
+or include-file is accepted. Ordinary database roles are fixed to `aervium_runtime`
+and `aervium_migrator`; the separate approved [offline installer binding](installer-binding-v1.md)
+fixes existing administrator `postgres` without a new config member. The pool/connection
 budget remains four total; request/dependency attempts remain five seconds.
 The approved quotas, backlog limits and operator budgets cannot be enlarged
 through config. The account ID is an expectation, not replacement DB authority.
@@ -101,8 +102,8 @@ Normal application/start/status processes run as the admitted non-root writer;
 migrator remains limited to its separately reviewed offline workflow. The
 [operator v1 amendment](operator-contract-v1.md) selects the existing trusted offline
 root installer for first-account provision, explicitly replacing the former
-writer-provision assumption. Its separate installed administrator binding/native
-custody must be admitted before registration; it cannot use the non-root owner as
+writer-provision assumption. Its separate fixed administrator binding/native
+custody must be qualified before registration; it cannot use the non-root owner as
 root proof. Runtime SQL privileges remain unchanged. Require original fixed
 identity and installed agreement; no setuid switch, root runtime, inherited
 privilege escalation or user-selected DB role is supported.

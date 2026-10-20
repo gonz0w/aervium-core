@@ -1,0 +1,97 @@
+# M2 fixed offline installer database binding v1
+
+Status: direction approved by the maintainer on 2026-10-20: map local OS root to
+the existing PostgreSQL administrator, independently verify socket and cluster
+provenance, preserve runtime grants. Refs [Core #111](https://github.com/gonz0w/aervium-core/issues/111).
+The earlier trusted offline installer choice is already admitted by
+[operator v1](operator-contract-v1.md); this amendment specifies its separate
+database route. Source design/comparison implementation supplies no permission
+for live auth edits, credentials, native execution or runnable provisioning.
+
+## Fixed route and existing authority
+
+Select the existing literal SQL administrator `postgres`, with existing LOGIN
+and superuser authority and ownership of the selected database. Absence or any
+mismatch refuses; never create a role, set a password, add membership, elevate
+an ordinary role or change the four application roles/grants.
+
+The original installer has real/effective/saved UID and GID zero, no taint and
+an unchanged bounded canonical primary-plus-supplementary group set. No UID/GID
+switch, su/setuid child handoff, role option or online root service is admitted.
+The existing writer/migrator identity owner continues to refuse root.
+
+Derive exactly one Unix route from the existing parsed configuration:
+`socket_dir/.s.PGSQL.<port>`, the selected database, and SQL user `postgres`.
+There is no administrator config member, DSN, password, DNS/TCP fallback or
+alternate socket. Refuse every existing case-sensitive `PG` environment name.
+Expected authentication files are `data_dir/pg_hba.conf` and
+`data_dir/pg_ident.conf`; relocated/unreviewed files refuse this profile.
+Both derived full paths must fit the existing 1,023-byte native pathname bound;
+PGDATA longer than 1,009 bytes refuses rather than returning an unusable route.
+
+The one selected-database HBA record is `local "<database>" "postgres" peer
+map=aervium_installer_v1`, with one LF. The ident record is
+`aervium_installer_v1 root postgres`, with one LF. Database identifiers always
+remain quoted literals: names such as `all`, `sameuser`, `samerole` and
+`replication` cannot widen the rule. The component emits expected record bytes
+only; it writes no configuration file or output sink.
+
+## Independent provenance and refusal
+
+Peer authentication obtains the client's OS identity from the kernel and may
+map that name to a SQL user. It does not authenticate the server or storage.
+[PostgreSQL peer documentation](https://www.postgresql.org/docs/18/auth-peer.html).
+HBA uses its first matching record, and a local record does not select a socket
+pathname. Pin effective ordering and independently bind the original socket and
+cluster; successful login is not their proof.
+[HBA documentation](https://www.postgresql.org/docs/18/auth-pg-hba-conf.html),
+[user maps](https://www.postgresql.org/docs/18/auth-username-maps.html).
+
+Native ownership must retain independently inspected config, no-follow directory/
+socket/data/auth-file edges, accepted FS/ACL/mount/source identities, original
+process/start identity, cluster control identity and original locks. Expected
+values come from reviewed installation sources, never observed SQL, downloaded
+latest-main, copied receipts or supplied success booleans. Bind whole HBA/ident
+source digests, effective literal records and positions (1–4096), including any
+preceding matching rule/include expansion. Unreviewed sources/order, broader
+rules, source errors or missing observations refuse.
+
+Detached comparison requires postgres-owned socket directory 0750 and socket
+0770 under configured socket GID, separate postgres-owned data directory
+0700/private GID, and distinct single-link postgres-owned auth files 0600 under
+that private GID. Native ancestor/ACL/FS/alias rules still apply independently.
+All five observed nodes have pairwise distinct device/inode identities, even
+when supplied expected and observed metadata agree on an alias.
+Original postmaster PID, nonzero process start identity, configured postgres UID,
+private GID and nonzero cluster system identifier must match independent native
+observations. LOCAL_PEERCRED's cached listener PID is not current liveness:
+compare the separately observed original process/start too.
+
+Read-only SQL observations must agree on `peer:root`, original session/current
+user `postgres`, existing administrator attributes, database and owner, socket
+directory/port, data/auth-file paths and system identifier. Correct SQL claims
+cannot excuse wrong native provenance. Missing/zero, replacement, reused PID,
+changed source/order, foreign target, taint/mixed identity or changed groups
+refuse. No trust/identity fallback is available.
+
+## Delivered comparison boundary and remaining native gates
+
+`internal/installerbinding` derives immutable detached expectations and compares
+complete metadata. It opens no file/socket, invokes no helper or SQL, creates no
+account/credential and returns no owner, lease, native proof or cleanup receipt.
+Copies remain metadata. This coherent source slice does not promote disposable
+pgx worker/observer or the root-refusing writer/migrator owner into a product
+administrator adapter.
+
+OP-N01/02/07 must later qualify original root entry, effective peer mapping,
+independent original socket/process/cluster/config custody and cancellation at
+each private use. Retain original 60-second action/five-second attempt bounds,
+four-connection total, nonblocking original locks, joined workers/SQL and DB-before-
+environment-lock release. Unconfirmed cleanup retains ownership and refuses
+success/retry; this comparator supplies no cleanup permission.
+
+Runtime grants, compiled install SQL, current source inventory/null native catalog
+baseline, prior receipts and disposable fixture routes remain unchanged. Complete
+catalog/identity/custody, actual database adapter, durable phases and client/resource
+acceptance remain required before command registration. Portable passes close no
+native #110/#111/#112/#113/#105 acceptance gate.

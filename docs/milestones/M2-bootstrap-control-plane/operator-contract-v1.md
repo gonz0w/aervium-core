@@ -41,11 +41,13 @@ untainted original installer entry, independently qualified custody and original
 locks; it cannot masquerade as the existing non-root identity owner. No changing
 UID/GID, setuid wrapper, child handoff, role-selecting flag or online root service.
 
-The installer uses the existing trusted installation administrator outside the
-four application roles. Its exact installed authentication/connection binding
-must be reviewed and natively qualified before provision can be registered.
-This contract adds no login, password, peer map, administrator config member,
-role membership, runtime INSERT grant or SECURITY DEFINER provisioner. A supplied
+The approved [fixed installer binding](installer-binding-v1.md) maps literal OS
+root to existing literal SQL administrator `postgres`, outside the four application
+roles, through one selected-database peer map and independent original socket/
+process/cluster/config verification. Source comparisons do not install that map;
+native binding must be qualified before provision can be registered. No login,
+password, administrator config member, role membership, runtime INSERT grant or
+SECURITY DEFINER provisioner is added. A supplied
 DSN/session/success boolean is not that native authority. The writer's pgx
 constructor must never accept an administrator override. All current compiled
 SQL, grants, installation/source inventory and prior receipts remain unchanged.
