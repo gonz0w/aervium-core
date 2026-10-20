@@ -361,3 +361,12 @@ membership/settings policy. Its [focused Test Design](catalog-role-slice-test-de
 requires actual peer/two-install/native-bound evidence after implementation.
 The partial artifact cannot replace the complete projection or authenticate
 password/HBA/ident custody; no runtime startup authority is added.
+
+## Portable operator protocol boundary
+
+The [operator byte/model batch](../../testing/M2-operator-protocol.md) implements
+request/config binding, strict one-time-profile/result encodings and detached
+bootstrap-state classification under the admitted operator contract. It reuses
+durableconfig/secretformat, supplies no owner/operation callback or actual COMMIT
+proof, and registers no command. Classification/serialization cannot replace the
+required installer binding or native custody/SQL/crypto/profile/runtime gates.

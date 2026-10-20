@@ -1,0 +1,79 @@
+# M2 portable operator protocol
+
+Refs [Core #111](https://github.com/gonz0w/aervium-core/issues/111) and
+[#113](https://github.com/gonz0w/aervium-core/issues/113), under #110/#105.
+Authority: [admitted operator v1 design](../milestones/M2-bootstrap-control-plane/operator-contract-v1.md),
+[OP-P/OP-N Test Design](../milestones/M2-bootstrap-control-plane/operator-test-design-v1.md),
+admitted by [PR #306](https://github.com/gonz0w/aervium-core/pull/306), canonical
+`34067779b6441b32af923503aac20514052252b6`.
+
+## Complete portable boundary
+
+`internal/operatorprotocol` composes the existing durable configuration parser and
+signing-secret shape codec with the operator's request, one-time profile, redacted
+result/failure and detached bootstrap-state classification contract. It imports
+no process/file/network/SQL implementation and registers no CLI or service.
+No original owner, Seal/reservation permission, COMMIT receipt or cleanup proof
+can be constructed from these bytes or observations.
+
+Requests admit exactly three arguments after the executable and bind the supplied
+config path to the existing parser's fixed control filename; inherited case-sensitive
+PG names reject. Profile creation derives account/endpoints from the validated
+config, checks the exact environment/base32 signing-key/base64 shapes, copies public
+CA bytes and emits the fixed ten-member document. The strict bounded reader rejects
+duplicate decoded names, unknown/nested/type/version/trailing inputs and foreign
+config bindings. Member order, compact encoding and the single final LF must match
+the independent canonical bytes exactly. Its public-CA check is **byte/base64 shape only**; actual X.509
+validity, chain/private matching/time and registry/envelope ownership remain native
+producer/client integration requirements. Test `30 00` bytes are a public shape
+fixture, not a valid certificate or generated credential.
+
+Successful-result encoding accepts only the three designed action/state pairs;
+profile path is derived and appears only for provision. Failure encoding emits one
+fixed category and exit2/exit3; neither path writes an output sink. Callers must
+complete original cleanup before any actual output. Formatting requests, profile
+inputs/profiles and snapshots redacts their contents; raw rejected data is absent
+from returned errors.
+
+The bounded snapshot model distinguishes installed-empty, key-only, registered-only,
+committed-undelivered, complete-profile, not-compatible and recovery-required.
+Byte context equality, nonzero IDs, 4,096-row/2^24-attempt and UTC pair bounds
+are checked on supplied metadata. Per-row native census/clock/commit authority is
+not established. Incomplete ordering, unknown observations, retained failure and uncertain cleanup
+cannot become complete/fresh observations. A complete snapshot is the supplying
+observer's metadata claim only; it is not inspected native state, a health report,
+permission to resume/rebootstrap, disclose a profile or enable runtime writes.
+Classifications and result states have distinct types; encoding supplies no
+physical COMMIT or lifecycle authority.
+
+## Executed host coverage and limits
+
+Independent literal tests were written first; the initial preimplementation build
+failed because the package had no non-test source. That is a build-red observation,
+not native or behavioral qualification. After implementation the new package passed
+`go test -race ./internal/operatorprotocol -count=1 -timeout=60s` with two Go CPUs
+and original bounded process supervision/confirmed teardown.
+
+| Test | Portable design coverage |
+| --- | --- |
+| TestExactRequestAndExistingConfigBinding | OP-P01 exact grammar, existing strict parser, PG routing rejection, explicit config binding and zero request |
+| TestProfileIndependentLiteralAndStrictParsing | OP-P02 independent canonical literal, noncanonical-order/whitespace/LF rejection, exact binding, zero/nil refusal |
+| TestProfileRejectsMalformedOrForeignFields | OP-P02 duplicate decoded names/unknown fields, invalid UTF-8/BOM/nesting/types/version/trailing input, base32/base64/endpoint/context bounds and 8,192-byte CA byte limit |
+| TestLiteralResultsAndFailureCategories | OP-P03 independent result literals, cross-action/unknown states, derived profile path, exact failure classes/exit codes |
+| TestDetachedBootstrapStatesAndStickyUnknown | OP-P04/05/06 supplied-model phase ordering, registered-only/undelivered/unknown/incompatible/cleanup and enum refusal; no actual operation/COMMIT proof |
+| TestSnapshotContextCounterAndTimeBoundaries | OP-P04/05/06 expected/observed account/environment/key context, missing/malformed/foreign IDs, counter/lifetime and exact UTC pair bounds; no native binding proof |
+| TestRedactedFormattingAndDetachedCopies | OP-P07 bounded diagnostics and independent returned profile bytes; no actual output/publication or physical cleanup barrier |
+
+Required repository checks and exact-candidate full CI remain the PR gates. The
+unchanged conservative selector chooses full quality for this new source package;
+no target inventory or check policy is weakened. Original logs/source hashes,
+independent review, signatures/DCO and exact required CI links belong with the PR.
+No new fuzz target is added; the existing full inventory remains unchanged.
+
+OP-P native-authority/preservation assertions and every OP-N family retain actual
+installation/SQL/crypto/ownership/time/profile/client/resource/crash acceptance.
+The installed administrator connection binding, null native catalog baseline,
+full startup/runtime composition and safe undelivered-key recovery remain blockers.
+No real account, credential, CA, file/lock, DB connection, native attempt or listener
+is created. FreeBSD durable qualification and preserved OpenBSD developer
+compatibility remain separate. M1 CLI/bundle/API and compiled grants/SQL are unchanged.
