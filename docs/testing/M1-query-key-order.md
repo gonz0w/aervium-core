@@ -1,4 +1,4 @@
-# M1 signed Query key ordering
+# M1 signed Query admission and authentication diagnostics
 
 Refs [Core #1](https://github.com/gonz0w/aervium-core/issues/1).
 Authority: approved [EDD request sequence](../milestones/M1-compatibility-identity/EDD.md#5-api-mapping-and-request-sequence),
@@ -20,6 +20,19 @@ existing HTTP 400 `ValidationError` from the strict Query whitelist. The extra f
 remains unsupported. Query pair reordering preserves the signature; changing a
 value after signing still returns HTTP 403 `SignatureDoesNotMatch`. This is an
 interoperability/error-ordering correction, not evidence of an authentication bypass.
+
+## Authentication diagnostic correction
+
+The same admission-boundary batch corrects a second demonstrated defect:
+`IncompleteSignature` was missing from the fixed authentication rejection bucket
+and therefore inflated internal-error counts. Malformed/duplicate authorization
+and missing/duplicate date inputs now increment authentication exactly once.
+The public status/code, unknown action label and redacted audit behavior are
+unchanged. If audit admission itself fails, the returned `InternalFailure` still
+increments only internal, never both categories. No new label is introduced.
+`TestIncompleteSignatureCountersPreserveAuthenticationAndAuditFailure` covers all
+four malformed inputs with successful-audit and failed-audit controls (eight cases).
+All four successful-audit cases failed before the one-code classification fix.
 
 ## Independent fixtures and regression scope
 

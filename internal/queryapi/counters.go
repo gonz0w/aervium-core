@@ -64,7 +64,7 @@ func addCounter(value, delta uint64) uint64 {
 
 func rejectionCategory(code string) string {
 	switch code {
-	case "MissingAuthenticationToken", "SignatureDoesNotMatch", "UnrecognizedClientException", "ExpiredTokenException", "InvalidClientTokenId":
+	case "MissingAuthenticationToken", "IncompleteSignature", "SignatureDoesNotMatch", "UnrecognizedClientException", "ExpiredTokenException", "InvalidClientTokenId":
 		return "authentication"
 	case "AccessDenied":
 		return "authorization"
