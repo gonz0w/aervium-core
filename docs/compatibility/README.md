@@ -52,3 +52,10 @@ binding or runtime qualification follows from design/portable byte-model checks.
 The [portable operator protocol evidence](../testing/M2-operator-protocol.md)
 adds strict request/profile/result bytes and detached bootstrap classifications.
 These do not establish real profile/client or native installer/runtime support.
+
+The approved [offline installer binding](../milestones/M2-bootstrap-control-plane/installer-binding-v1.md)
+and [focused comparisons](../testing/M2-installer-binding.md) derive fixed
+root-to-existing-postgres expectations and refuse conflicting detached native/SQL
+metadata. They install no auth records/driver and qualify no native owner, login,
+cluster, custody, cleanup or command. Runtime grants and prior inventories remain
+unchanged.

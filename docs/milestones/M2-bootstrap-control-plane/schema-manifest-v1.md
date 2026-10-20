@@ -130,7 +130,9 @@ registration, then the original outer state transaction and one-time profile.
 Installation alone still creates no account; staged registration alone creates
 no live account or bootstrap authority. All matrix grants and compiled SQL below
 remain unchanged. The exact native administrator route is required before a
-runnable provision entry; this prose supplies no credential or login mapping.
+runnable provision entry. The approved [fixed installer binding](installer-binding-v1.md)
+specifies root-to-existing-postgres expectations without installing auth records
+or changing application SQL/grants/source inventory.
 
 The future installer operates explicitly on the selected private database while
 the writer is stopped, under held targets/exclusive environment ownership and

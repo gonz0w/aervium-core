@@ -28,8 +28,8 @@ an exported interface, decoded receipt or copied success value.
 
 | Native/integration family, later on the admitted disposable FreeBSD durable target | Required actual evidence |
 | --- | --- |
-| OP-N01 fixed identities | Exact root original installer entry and separately admitted fixed administration binding, no UID/GID handoff/role override; start/status non-root credential/taint/group owner. Migrator still cannot access writer-private material. |
-| OP-N02 original custody | Actual no-follow retained config/parents/targets, FS/ACL/UID/GID/links/aliases/storage/peer guards, nonblocking original environment/session locks and four-connection budget. Unknown installed catalog baseline always refuses. |
+| OP-N01 fixed identities | Exact untainted original UID/GID-zero installer entry, unchanged canonical groups, effective literal root-to-existing-postgres map and administrator/owner/peer observations; missing/mismatched identity and UID/GID handoff/role override refuse. Non-root start/status owner and migrator secret exclusion remain unchanged. |
+| OP-N02 original custody | Actual no-follow retained config/parents/targets, FS/ACL/UID/GID/links/aliases/storage/peer guards; independent original socket/live process/start/cluster and full auth-source digests/effective order; SQL/cached PID alone cannot substitute. Original nonblocking environment/session locks/four-connection budget; unknown catalog baseline refuses. |
 | OP-N03 key/registration | Exclusive writer-private key creation and write/file+parent fsync/close/revalidation cuts; actual anchor/lifetime/ledger/watermark registration, immediate FK and separate positive COMMIT visibility, no active state. Retained staged or unknown state is not resumable fresh provision. |
 | OP-N04 transaction/crypto | Actual outer account lock/current UTC and independent confirmed reservations, all typed envelope purposes/registry/FK/audit/export/endpoint completeness, exact positive/unknown COMMIT and crash cuts; final state atomic, bookkeeping retained. |
 | OP-N05 profile/output | Exact real CA/config/account/secret bindings; exclusive protected profile, every file/parent sync/close and partial output cut, no profile before confirmed state and no redisclosure/rebootstrap. Independent on-disk/DB observation plus redaction and client interoperability. |
@@ -41,3 +41,14 @@ Portable providers are deliberately synthetic protocol tests, never installation
 peer/catalog/native receipt substitutes. Source/cross-build/CI results do not pass
 OP-N or close #110/#112/#113/#105, M1, client/browser/resource or release gates.
 Pin any later native packet/candidate separately; this design starts none.
+
+## Approved fixed installer binding comparison batch
+
+The [binding amendment](installer-binding-v1.md) fixes root-to-existing-postgres
+selection, quoted literal HBA database/map expectations and separate native/SQL
+observations. [Focused source tests](../../testing/M2-installer-binding.md) cover
+fixed derivation, nil/foreign/copied values, inherited routing, both root capture
+cuts, missing/mismatched admin/source/target/process/cluster observations, PID
+reuse, auth-source/order drift and redaction. No metadata comparison returns an
+installed owner or native/cleanup proof. Actual OP-N01/02/07 and remaining original
+action/SQL/profile/runtime acceptance are still required.

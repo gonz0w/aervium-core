@@ -143,7 +143,9 @@ start/status and approved writer actions, and fixed migrator identity only for
 reviewed offline actions. The [operator v1 amendment](operator-contract-v1.md)
 assigns first-account provision to the existing trusted offline root installer;
 this non-root owner does not qualify that separate original root entry or its
-administrator binding. Migrator secret exclusion and all installed groups remain
+administrator binding. The [fixed installer amendment](installer-binding-v1.md)
+selects original root-to-existing-postgres separately; metadata comparisons cannot
+manufacture native identity ownership. Migrator exclusion and installed groups remain
 unchanged. There is no user-selected role switch. Read kernel real/effective/saved UID and
 GID, `issetugid`, and supplementary groups before and after inventory/lookup
 admission. All three UIDs equal the selected non-root config UID; all three GIDs

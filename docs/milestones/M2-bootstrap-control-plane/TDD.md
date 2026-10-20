@@ -598,3 +598,9 @@ maps eight independent literal/request/profile/result/state/redaction tests to
 OP-P01–P07 byte/model subsets. They open no operator targets and create no real
 credentials. OP-P preservation/native-authority portions, physical phase/cleanup
 ordering, OP-N01–N08 and complete M2-BOOT/OPS/CRASH acceptance remain open.
+
+The approved [fixed installer binding](installer-binding-v1.md) adds
+[focused comparison/refusal tests](../../testing/M2-installer-binding.md) for the
+root-to-existing-postgres route, literal HBA database scope, inherited routing,
+original credential cuts and separate native/SQL/source/process/cluster metadata.
+These do not run a peer login, open native targets or qualify OP-N01/02/07.

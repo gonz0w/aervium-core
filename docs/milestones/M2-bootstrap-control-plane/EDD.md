@@ -169,7 +169,10 @@ The [operator v1 amendment](operator-contract-v1.md) and its
 bootstrap is a finite task of the existing trusted offline root installer; normal
 start/status remain non-root writer/runtime-peer actions. Runtime SQL privileges,
 compiled installation SQL and migrator private-file exclusion remain unchanged.
-The separate root/administrator binding requires native admission before use.
+The approved [fixed root-to-existing-postgres binding](installer-binding-v1.md)
+derives one Unix/peer route and separately compares native socket/process/cluster/
+auth-source and SQL identity metadata. Source comparison is not native custody;
+actual original administrator binding requires native admission before use.
 Key-file durability precedes positively committed immutable anchor/watermark/key
 registration, which precedes the outer account-locked encrypted state transaction.
 Only positive outer COMMIT permits exclusive one-time profile publication, and
