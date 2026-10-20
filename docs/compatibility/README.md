@@ -48,3 +48,7 @@ proposes finite trusted-installer bootstrap, unchanged non-root runtime privileg
 a new explicit one-time profile and redacted results. M1 CLI/bundles remain
 unchanged. No durable command, profile client interoperability, native installer
 binding or runtime qualification follows from design/portable byte-model checks.
+
+The [portable operator protocol evidence](../testing/M2-operator-protocol.md)
+adds strict request/profile/result bytes and detached bootstrap classifications.
+These do not establish real profile/client or native installer/runtime support.

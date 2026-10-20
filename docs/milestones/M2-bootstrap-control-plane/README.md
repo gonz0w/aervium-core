@@ -32,6 +32,7 @@ roadmap and release claims retain their separate gates.
 - [EDD: runtime, state and recovery contracts](EDD.md)
 - [Provisioning/operator v1 amendment](operator-contract-v1.md)
 - [Operator protocol acceptance plan](operator-test-design-v1.md)
+- [Portable operator byte/model coverage and remaining native gates](../../testing/M2-operator-protocol.md)
 - [TDD: requirement traceability and acceptance gates](TDD.md)
 - [Admitted key-file and envelope v1 specification](key-envelope-format-v1.md)
 - [Checked synthetic format vectors](key-envelope-vectors-v1.json)
