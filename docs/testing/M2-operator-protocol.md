@@ -77,7 +77,17 @@ Required repository checks and exact-candidate full CI remain the PR gates. The
 unchanged conservative selector chooses full quality for this new source package;
 no target inventory or check policy is weakened. Original logs/source hashes,
 independent review, signatures/DCO and exact required CI links belong with the PR.
-No new fuzz target is added; the existing full inventory remains unchanged.
+The subsequent protocol regression batch adds `FuzzOperatorProfile`,
+`FuzzOperatorRequest` and `FuzzOperatorSnapshot` to the full 30-second-per-target
+CI inventory. The profile target checks accepted bytes against an independent
+ordered-field/base32/base64/URL/context oracle and verifies detached input/output.
+The request target varies config/action/path/environment and requires original
+config/result binding to survive caller mutation. The snapshot target uses an
+independent table of the five permissible phase prefixes, arbitrary presence and
+numeric boundaries, and sticky failure/cleanup checks. Seeds include valid phases,
+malformed documents, duplicate members, noncanonical LF, forbidden PG routing,
+invalid enums and oversized input. These are portable regression targets;
+release-duration, native and actual producer/client qualification remain separate.
 
 OP-P native-authority/preservation assertions and every OP-N family retain actual
 installation/SQL/crypto/ownership/time/profile/client/resource/crash acceptance.
