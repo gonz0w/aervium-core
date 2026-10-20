@@ -255,14 +255,26 @@ func canonicalQuery(raw string) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	var pairs []string
+	type pair struct{ name, value string }
+	var pairs []pair
 	for name, entries := range values {
 		for _, value := range entries {
-			pairs = append(pairs, uriEncode(name)+"="+uriEncode(value))
+			pairs = append(pairs, pair{uriEncode(name), uriEncode(value)})
 		}
 	}
-	sort.Strings(pairs)
-	return strings.Join(pairs, "&"), true
+	// Sort names independently of the '=' delimiter: a key precedes every
+	// longer key with that prefix, including names containing '-' or escapes.
+	sort.Slice(pairs, func(i, j int) bool {
+		if pairs[i].name != pairs[j].name {
+			return pairs[i].name < pairs[j].name
+		}
+		return pairs[i].value < pairs[j].value
+	})
+	encoded := make([]string, len(pairs))
+	for i, p := range pairs {
+		encoded[i] = p.name + "=" + p.value
+	}
+	return strings.Join(encoded, "&"), true
 }
 
 func uriEncode(value string) string {

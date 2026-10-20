@@ -1,0 +1,32 @@
+{
+  "sdk_module": "github.com/aws/aws-sdk-go-v2@v1.47.1",
+  "signer_module": "github.com/aws/smithy-go@v1.28.1",
+  "date": "2026-10-01T12:00:00Z",
+  "credential_fixture": "sdk-vectors.json",
+  "vectors": [
+    {
+      "name": "normal",
+      "url": "https://sts.bsdcloud.test:9444/?Version=2011-06-15\u0026Action=GetCallerIdentity",
+      "canonical_query": "Action=GetCallerIdentity\u0026Version=2011-06-15",
+      "scope": "20261001/us-east-1/sts/aws4_request",
+      "signed_headers": "host;x-amz-date",
+      "signature_hex": "bf512c33c9fa829875a225f4d328cf202edae9888c7da586eaa8b241db43dc7b"
+    },
+    {
+      "name": "prefix",
+      "url": "https://sts.bsdcloud.test:9444/?Version=2011-06-15\u0026Action-Trace=public-fixture\u0026Action=GetCallerIdentity",
+      "canonical_query": "Action=GetCallerIdentity\u0026Action-Trace=public-fixture\u0026Version=2011-06-15",
+      "scope": "20261001/us-east-1/sts/aws4_request",
+      "signed_headers": "host;x-amz-date",
+      "signature_hex": "12f04e998feac9f4c87b2ee22ffb6511b4efcc4a5b083d0e658548b501d4d586"
+    },
+    {
+      "name": "duplicate-values",
+      "url": "https://sts.bsdcloud.test:9444/?Version=2011-06-15\u0026Action-Trace=z\u0026Action=GetCallerIdentity\u0026Action-Trace=a\u0026Action-Trace=a",
+      "canonical_query": "Action=GetCallerIdentity\u0026Action-Trace=a\u0026Action-Trace=a\u0026Action-Trace=z\u0026Version=2011-06-15",
+      "scope": "20261001/us-east-1/sts/aws4_request",
+      "signed_headers": "host;x-amz-date",
+      "signature_hex": "3ffbba697aa0a212df2103a380431d71c6a373031af2960e8eb3fb1d959377bc"
+    }
+  ]
+}

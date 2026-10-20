@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"encoding/xml"
 	"io"
 	"math"
 	"net/http"
@@ -51,6 +52,69 @@ func TestCountersObserveWireOutcomes(t *testing.T) {
 	got := h.Snapshot()
 	if len(got.Actions) != 4 || got.Rejections["authentication"] != 1 || got.Latency.Buckets[0].Count == 999 {
 		t.Fatal("snapshot aliased state")
+	}
+}
+
+// M1-AUDIT-001: malformed authentication is not an internal service failure.
+func TestIncompleteSignatureCountersPreserveAuthenticationAndAuditFailure(t *testing.T) {
+	item := load(t).Vectors[0]
+	for _, tc := range []struct {
+		name string
+		edit func(*http.Request)
+	}{
+		{"missing-date", func(r *http.Request) { r.Header.Del("X-Amz-Date") }},
+		{"duplicate-date", func(r *http.Request) { r.Header.Add("X-Amz-Date", r.Header.Get("X-Amz-Date")) }},
+		{"duplicate-authorization", func(r *http.Request) { r.Header.Add("Authorization", r.Header.Get("Authorization")) }},
+		{"malformed-authorization", func(r *http.Request) { r.Header.Set("Authorization", "DO_NOT_DISCLOSE") }},
+	} {
+		for _, auditFails := range []bool{false, true} {
+			name := tc.name
+			if auditFails {
+				name += "/audit-failure"
+			}
+			t.Run(name, func(t *testing.T) {
+				var audit bytes.Buffer
+				var writer io.Writer = &audit
+				if auditFails {
+					writer = brokenAudit{}
+				}
+				h, _ := setup(t, item, writer)
+				r := request(t, item)
+				tc.edit(r)
+				w := httptest.NewRecorder()
+				h.ServeHTTP(w, r)
+				status, code, category := http.StatusBadRequest, "IncompleteSignature", "authentication"
+				if auditFails {
+					status, code, category = http.StatusInternalServerError, "InternalFailure", "internal"
+				}
+				var response struct {
+					Code string `xml:"Error>Code"`
+					ID   string `xml:"RequestId"`
+				}
+				if xml.Unmarshal(w.Body.Bytes(), &response) != nil || w.Code != status || response.Code != code || len(response.ID) != 32 || response.ID != w.Header().Get("X-Amzn-Requestid") {
+					t.Fatal("unexpected authentication/audit refusal")
+				}
+				c := h.Snapshot()
+				if c.Requests != 1 || c.Rejected != 1 || c.Succeeded != 0 || c.Actions["unknown"] != 1 || c.Latency.Count != 1 || c.Rejections[category] != 1 {
+					t.Fatal("incorrect completed rejection counters")
+				}
+				for bucket, count := range c.Rejections {
+					if bucket != category && count != 0 {
+						t.Fatal("rejection counted in another category")
+					}
+				}
+				if !auditFails {
+					var event auditEvent
+					if json.Unmarshal(audit.Bytes(), &event) != nil || event.Code != code || event.RequestID != response.ID || event.PrincipalID != "" {
+						t.Fatal("incorrect redacted authentication audit")
+					}
+				}
+				encoded, err := json.Marshal(c)
+				if err != nil || bytes.Contains(encoded, []byte("DO_NOT_DISCLOSE")) || strings.Contains(w.Body.String(), "DO_NOT_DISCLOSE") || strings.Contains(audit.String(), "DO_NOT_DISCLOSE") {
+					t.Fatal("request material disclosed")
+				}
+			})
+		}
 	}
 }
 func canceledContext() context.Context {

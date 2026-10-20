@@ -19,3 +19,30 @@ Compare that file with the core fixture before replacing it. Generator source
 and module locks are reviewed in the companion Conformance PR. These vectors
 prove agreement with the pinned signer on selected inputs, not deployed AWS
 conformance or unsupported protocol variants.
+
+## Prefix-related Query names
+
+`query-order-vectors.json` independently covers the shorter `Action` name beside
+`Action-Trace`, including repeated equal values and a normal positive control.
+It reuses only the public identity/date in `sdk-vectors.json`. Signature components
+are stored separately and assembled by tests; no scanner policy is changed.
+
+The retained `query-order-generator` is a standalone SDK-only module with exact
+Go module checksums, outside the product build and ordinary test dependencies.
+With the pinned Go 1.27.2 binary, a separately owned Go cache containing the locked
+SDK root v1.47.1/Smithy v1.28.1 modules, and no live credentials, regenerate offline:
+
+```sh
+GOTOOLCHAIN=local GOENV=off GOWORK=off GOPROXY=off GOSUMDB=off \
+  GOFLAGS=-mod=readonly GOMODCACHE=/absolute/isolated-module-cache \
+  /absolute/go1.27.2/bin/go -C query-order-generator mod verify
+GOTOOLCHAIN=local GOENV=off GOWORK=off GOPROXY=off GOSUMDB=off \
+  GOFLAGS=-mod=readonly GOMODCACHE=/absolute/isolated-module-cache \
+  /absolute/go1.27.2/bin/go -C query-order-generator run . > /tmp/query-order-vectors.json
+cmp /tmp/query-order-vectors.json query-order-vectors.json
+```
+
+Run from this fixture directory. The generator has no network transport or Core
+imports and uses the same historical `.test` hosts, which are never contacted.
+It demonstrates agreement for the selected ASCII names, not AWS reference or
+all possible Unicode-name signing behavior. [Focused regression scope](../../../docs/testing/M1-query-key-order.md).

@@ -102,6 +102,8 @@ implemented operations plus `unknown`/`unsupported`; unauthenticated or undecode
 requests use `unknown`. Rejections use nine fixed categories: authentication,
 authorization, validation, unsupported, conflict, quota, cancellation, capacity,
 and internal. `RequestExpired` covers both timestamp expiry and cancellation.
+`IncompleteSignature` (malformed, missing or duplicate signature inputs) belongs
+to authentication; it does not increment internal failures.
 Quota totals count returned LimitExceeded outcomes; audit refusal replaces the
 outcome with InternalFailure. Integer counters saturate instead of wrapping.
 
