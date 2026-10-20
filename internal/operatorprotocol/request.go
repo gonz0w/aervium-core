@@ -63,5 +63,6 @@ func (r *Request) Config() (*durableconfig.Config, error) {
 	if r == nil || r.config == nil || r.Action() == "" {
 		return nil, ErrProtocol
 	}
-	return r.config, nil
+	copyConfig := *r.config
+	return &copyConfig, nil
 }

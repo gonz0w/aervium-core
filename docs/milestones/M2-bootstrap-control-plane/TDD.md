@@ -594,7 +594,7 @@ cannot qualify original root/non-root custody, actual SQL COMMIT/crypto/profile
 publication, client interoperability, cleanup/resource or FreeBSD durable/OpenBSD developer acceptance.
 
 The [portable operator protocol evidence](../../testing/M2-operator-protocol.md)
-maps seven independent literal/request/profile/result/state/redaction tests to
+maps eight independent literal/request/profile/result/state/redaction tests to
 OP-P01–P07 byte/model subsets. They open no operator targets and create no real
 credentials. OP-P preservation/native-authority portions, physical phase/cleanup
 ordering, OP-N01–N08 and complete M2-BOOT/OPS/CRASH acceptance remain open.

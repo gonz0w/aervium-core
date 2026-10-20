@@ -62,7 +62,16 @@ and original bounded process supervision/confirmed teardown.
 | TestLiteralResultsAndFailureCategories | OP-P03 independent result literals, cross-action/unknown states, derived profile path, exact failure classes/exit codes |
 | TestDetachedBootstrapStatesAndStickyUnknown | OP-P04/05/06 supplied-model phase ordering, registered-only/undelivered/unknown/incompatible/cleanup and enum refusal; no actual operation/COMMIT proof |
 | TestSnapshotContextCounterAndTimeBoundaries | OP-P04/05/06 expected/observed account/environment/key context, missing/malformed/foreign IDs, counter/lifetime and exact UTC pair bounds; no native binding proof |
+| TestRequestConfigCopiesCannotReplaceOriginalBinding | OP-P01/03/07 returned config copies can be zeroed or replaced with foreign valid metadata without changing the original request/control/profile binding |
 | TestRedactedFormattingAndDetachedCopies | OP-P07 bounded diagnostics and independent returned profile bytes; no actual output/publication or physical cleanup barrier |
+
+A final external alias regression failed in both zero/foreign-config cases with
+an overlay of the original getter, then passed after the getter returned an
+isolated Config value copy. Consumers can no longer replace the request's original
+control/profile binding through returned metadata. The corrected eight-test race
+run and 138-test foundation pass have separate source-bound receipts; the earlier
+seven-test/full-CI pass remains bound to its superseded source. No qualification
+is transferred across this source correction.
 
 Required repository checks and exact-candidate full CI remain the PR gates. The
 unchanged conservative selector chooses full quality for this new source package;

@@ -350,3 +350,35 @@ func TestSnapshotContextCounterAndTimeBoundaries(t *testing.T) {
 		t.Fatal("inclusive bounds rejected")
 	}
 }
+
+func TestRequestConfigCopiesCannotReplaceOriginalBinding(t *testing.T) {
+	want := `{"format":"aervium-operator-result","version":1,"action":"provision","state":"provisioned","profile_path":"/var/db/aervium-profiles/bootstrap-v1.json"}` + "\n"
+	foreignBytes := bytes.ReplaceAll(configBytes(t), []byte("/usr/local/etc/aervium-control"), []byte("/usr/local/etc/foreign-control"))
+	foreignBytes = bytes.ReplaceAll(foreignBytes, []byte("/var/db/aervium-profiles"), []byte("/var/db/foreign-profiles"))
+	foreign, e := durableconfig.Parse(foreignBytes)
+	if e != nil {
+		t.Fatal(e)
+	}
+	for name, replacement := range map[string]durableconfig.Config{"zero": {}, "foreign": *foreign} {
+		t.Run(name, func(t *testing.T) {
+			r := request(t, "provision")
+			returned, e := r.Config()
+			if e != nil {
+				t.Fatal(e)
+			}
+			*returned = replacement
+			original, e := r.Config()
+			if e != nil {
+				t.Fatal("returned copy invalidated request")
+			}
+			path, _, e := original.ControlFiles()
+			if e != nil || path != "/usr/local/etc/aervium-control/config-v1.json" {
+				t.Fatal("returned copy replaced original config binding")
+			}
+			got, e := op.EncodeResult(r, op.Provisioned)
+			if e != nil || string(got) != want {
+				t.Fatal("returned copy replaced original profile path")
+			}
+		})
+	}
+}
