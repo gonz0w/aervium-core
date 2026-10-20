@@ -122,6 +122,16 @@ is outside this four-role application boundary and can already bypass it; this
 is not protection against a DBA or host write administrator. No new online
 administration role or SECURITY DEFINER provisioning function is introduced.
 
+The [operator v1 amendment](operator-contract-v1.md) extends this already trusted
+offline installer through first-account bootstrap. It uses the independently
+admitted installation-administrator binding, never a new runtime/migrator grant.
+Key custody precedes separately confirmed anchor/watermark/lifetime/zero-ledger
+registration, then the original outer state transaction and one-time profile.
+Installation alone still creates no account; staged registration alone creates
+no live account or bootstrap authority. All matrix grants and compiled SQL below
+remain unchanged. The exact native administrator route is required before a
+runnable provision entry; this prose supplies no credential or login mapping.
+
 The future installer operates explicitly on the selected private database while
 the writer is stopped, under held targets/exclusive environment ownership and
 bounded connection accounting. It refuses unknown existing application objects
