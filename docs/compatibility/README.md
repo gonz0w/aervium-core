@@ -1,5 +1,9 @@
 # Compatibility
 
+Current source/build pins use the reviewed [Go 1.27.3 security patch](../engineering/go-1.27.3-security-review.md).
+Earlier native/client receipts retain their recorded compiler and do not qualify
+the patched build. Native requalification remains separate.
+
 Generated/reviewed support matrices will enumerate service, API model, operation, fields, compatibility level, tested client versions, and known deviations.
 
 The [M1 identity probe matrix](M1-identity-probe.md) records the current developer snapshot.
@@ -59,3 +63,7 @@ root-to-existing-postgres expectations and refuse conflicting detached native/SQ
 metadata. They install no auth records/driver and qualify no native owner, login,
 cluster, custody, cleanup or command. Runtime grants and prior inventories remain
 unchanged.
+Whole-source authentication byte checking now binds exact supplied HBA/ident
+digests and physical selected-record positions under a bounded literal local/peer
+subset. Unsupported PostgreSQL syntax refuses; installed/effective configuration
+and native retained-file custody still require qualification.

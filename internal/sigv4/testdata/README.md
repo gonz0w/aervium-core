@@ -29,16 +29,16 @@ are stored separately and assembled by tests; no scanner policy is changed.
 
 The retained `query-order-generator` is a standalone SDK-only module with exact
 Go module checksums, outside the product build and ordinary test dependencies.
-With the pinned Go 1.27.2 binary, a separately owned Go cache containing the locked
+With the pinned Go 1.27.3 binary, a separately owned Go cache containing the locked
 SDK root v1.47.1/Smithy v1.28.1 modules, and no live credentials, regenerate offline:
 
 ```sh
 GOTOOLCHAIN=local GOENV=off GOWORK=off GOPROXY=off GOSUMDB=off \
   GOFLAGS=-mod=readonly GOMODCACHE=/absolute/isolated-module-cache \
-  /absolute/go1.27.2/bin/go -C query-order-generator mod verify
+  /absolute/go1.27.3/bin/go -C query-order-generator mod verify
 GOTOOLCHAIN=local GOENV=off GOWORK=off GOPROXY=off GOSUMDB=off \
   GOFLAGS=-mod=readonly GOMODCACHE=/absolute/isolated-module-cache \
-  /absolute/go1.27.2/bin/go -C query-order-generator run . > /tmp/query-order-vectors.json
+  /absolute/go1.27.3/bin/go -C query-order-generator run . > /tmp/query-order-vectors.json
 cmp /tmp/query-order-vectors.json query-order-vectors.json
 ```
 

@@ -26,7 +26,7 @@ dispatch or historical observations. Its new fixed Git-owned pin is
 hash, command, plan, PID or profile override. The pin is a documentation overlay
 after its clean signed source commit; no self/sibling binary digest is embedded.
 
-Before invoking Go, authenticate the cached Go 1.27.2 Darwin/arm64 archive against
+Before invoking Go, authenticate the cached Go 1.27.3 Darwin/arm64 archive against
 the repository pin and compare every installed compiler/archive file and inventory.
 Build offline in a new exclusive private directory with a fresh cache, GOPROXY/
 GOSUMDB off, CGO disabled, FreeBSD/amd64, trimpath, buildvcs false and empty linker

@@ -29,7 +29,7 @@ class PacketCandidateTests(unittest.TestCase):
         tool.write_text(json.dumps({'artifacts': {'darwin_arm64': {'sha256': 'a' * 64}}}))
         self.pin = {'schema': 'aervium-native-packet-measurement-v1', 'source_commit': 'b' * 40,
                     'source_inventory': {n: P.digest(self.root / n) for n in P.FIXED},
-                    'toolchain': {'version': 'go1.27.2', 'host': 'darwin/arm64', 'archive_sha256': 'a' * 64,
+                    'toolchain': {'version': 'go1.27.3', 'host': 'darwin/arm64', 'archive_sha256': 'a' * 64,
                                   'verified_files': 1, 'tree_sha256': 'c' * 64, 'go_sha256': 'd' * 64},
                     'generated': {}, 'build_argv': P.BUILD, 'target': 'freebsd/amd64', 'cgo_enabled': False,
                     'artifact': {'name': P.NAME, 'bytes': self.artifact.stat().st_size, 'sha256': P.digest(self.artifact)},

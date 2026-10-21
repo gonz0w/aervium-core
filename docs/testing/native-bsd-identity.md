@@ -64,8 +64,11 @@ Older bootstrap/build scripts are not executed. Record the earlier SHA, module
 digest, tests/race outcomes and binary hash separately; equal executable hashes
 reject. Changed dependency/toolchain pins require separate review.
 
-Go 1.27.2 uses the reviewed native archives in
+The current [Go 1.27.3 patch](../engineering/go-1.27.3-security-review.md) uses the reviewed native archives in
 `tools/go-artifacts.json`; the bootstrap verifies their SHA-256.
+It has no matching earlier-product native qualification here. Previous native
+evidence below remains historical; do not reuse an older toolchain pair as
+patched-build evidence or execute a new fixture without its separate authority.
 
 The historical default earlier revision above has Go 1.27.1 pins and cannot
 be paired with the patched candidate. For the Go 1.27.2 local qualification,
