@@ -19,17 +19,20 @@ const (
 	identityMigrator
 )
 
-// An isolated private owner binds actual kernel/source/installed-helper custody.
-// It supplies no held config/key, target/lock/DB or startup/action authority.
+// The isolated constructors bind kernel/source/installed-helper custody only.
+// Private control constructors also retain config and writer-only key custody;
+// neither constructor supplies target/lock/DB or startup/action authority.
 // Copies share one lifetime; no selected name or reusable token is exposed.
 type identityOwner struct{ state *identityOwnerState }
 type identityOwnerState struct {
-	lifetime *identityLifetime
-	sources  *IdentitySources
-	plan     *localidentity.Plan
-	initial  localidentity.Credentials
-	role     identityRole
-	executor *helperExecutor
+	lifetime     *identityLifetime
+	sources      *IdentitySources
+	plan         *localidentity.Plan
+	initial      localidentity.Credentials
+	role         identityRole
+	executor     *helperExecutor
+	controls     heldControlSources
+	boundControl bool
 	// Unexported disposable-fixture barriers; fixed constructors always use nil.
 	hook func(*identityOwnerState, string)
 }
@@ -98,7 +101,7 @@ func (s *identityOwnerState) barrier(point string) {
 }
 func (s *identityOwnerState) construct(ctx context.Context, config *durableconfig.Config) error {
 	s.barrier("before-source")
-	if ctx.Err() != nil {
+	if ctx.Err() != nil || s.checkControl() != nil {
 		return errIdentityOwner
 	}
 	var err error
@@ -149,11 +152,11 @@ func (s *identityOwnerState) guard() error {
 	if identityShutdownPending() {
 		return errIdentityLifetimeShutdown
 	}
-	if s.lifetime.state.ctx.Err() != nil || s.sources.Revalidate() != nil {
+	if s.lifetime.state.ctx.Err() != nil || s.checkControl() != nil || s.sources.Revalidate() != nil {
 		return errIdentityOwner
 	}
 	current, err := localidentity.CaptureCredentials()
-	if err != nil || s.check(current) != nil || s.lifetime.state.ctx.Err() != nil {
+	if err != nil || s.check(current) != nil || s.checkControl() != nil || s.lifetime.state.ctx.Err() != nil {
 		return errIdentityOwner
 	}
 	return nil

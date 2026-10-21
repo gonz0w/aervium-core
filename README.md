@@ -33,6 +33,10 @@ adds dated non-root libc lookup evidence; complete lifetime admission remains op
 The [isolated private native owner](docs/testing/M2-private-native-identity-owner.md)
 composes kernel/source/installed-helper custody and shutdown-resource retention;
 complete native fault qualification and held config/key/runtime integration remain open.
+The [private held config/key composition](docs/testing/M2-held-control-composition.md)
+adds source integration of the original identity lifetime with retained control
+descriptors and writer-only key custody. Its native acceptance remains open;
+no durable command or product runtime is enabled.
 The [native cancellation matrix](docs/testing/M2-native-owner-cancellation.md)
 adds both-role cancellation at every admission/retained guard with confirmed
 helper, descriptor and hook cleanup; other native fault/concurrency gates stay open.
