@@ -18,7 +18,11 @@ manifest before use. The
 [admitted configuration/target v1 contract](config-target-contract-v1.md) defines the
 bounded grammar, root-owned shared control/lock namespace, metadata-only target
 inspection and session ownership guard. Core #85 admits isolated implementation;
-native proof remains required before integration. It does not replace the
+native proof remains required before admission to a runnable product entrypoint.
+The maintainer's 2026-10-21 source-sequencing approval permits only private #107
+held-config/key composition and focused portable tests alongside #106 native
+qualification; its acceptance dependency and all later command gates remain.
+No real key access or new native execution is authorized. It does not replace the
 account-row transaction contract or admit DDL/operator state writes.
 
 One FreeBSD service owner runs one control-plane writer and a dedicated local

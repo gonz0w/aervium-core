@@ -76,13 +76,19 @@ This stage binds kernel/source/libc identity; it supplies no live configuration,
 key, lock, target or database authority.
 
 Then bind the owner to **held control and wrapping-key custody** under
-[Core #107](https://github.com/gonz0w/aervium-core/issues/107), after #106's
-bounded native component is accepted. Replace the private constructor's detached
+[Core #107](https://github.com/gonz0w/aervium-core/issues/107). Maintainer approval
+on 2026-10-21 permits this private source composition and focused portable tests
+alongside remaining #106 qualification. The composed owner stays private and
+unavailable to product entrypoints until #106 and #107 native acceptance pass.
+This changes source sequencing only; #107 retains its native blocked-by #106
+relationship. It authorizes no real wrapping-key access, native fixture execution,
+security change or command registration. Replace the private constructor's detached
 config input at that integration boundary with the configuration parsed on the
 retained inspected descriptor, and revalidate that same control chain at every
 owner barrier. A read-only `ReadConfig` result, whose descriptors have closed,
-cannot substitute for this integration. This sequencing preserves #107's native
-blocked-by #106 relationship without claiming config lifetime from #106.
+cannot substitute for this integration. This preserves #107's native acceptance
+dependency without claiming config lifetime from #106 or acceptance from portable
+source tests.
 
 No exported startup/action guard is introduced in the first stage. Before any
 later runtime use, the complete owner must also bind applicable private key
