@@ -59,3 +59,7 @@ root-to-existing-postgres expectations and refuse conflicting detached native/SQ
 metadata. They install no auth records/driver and qualify no native owner, login,
 cluster, custody, cleanup or command. Runtime grants and prior inventories remain
 unchanged.
+Whole-source authentication byte checking now binds exact supplied HBA/ident
+digests and physical selected-record positions under a bounded literal local/peer
+subset. Unsupported PostgreSQL syntax refuses; installed/effective configuration
+and native retained-file custody still require qualification.

@@ -56,6 +56,30 @@ source digests, effective literal records and positions (1–4096), including an
 preceding matching rule/include expansion. Unreviewed sources/order, broader
 rules, source errors or missing observations refuse.
 
+The portable `Plan.CheckAuthenticationSources` checks supplied whole-file bytes
+against independently expected provenance; it opens no source. Each source is
+1–65,536 bytes, ends in LF and has at most 4,096 physical LF-terminated lines.
+Only printable ASCII, horizontal tab and LF are accepted; backslash refuses
+everywhere, including comments. Blank lines and whole-line comments are allowed.
+The selected records must occur exactly once, with their exact canonical bytes.
+Hash every original byte, including comments/whitespace and final LF, and compare
+the selected physical line numbers with independent expectations.
+
+This deliberately narrow source profile accepts other HBA records only as five
+space/tab-separated fields: `local <literal-db> <literal-user> peer map=<name>`.
+Names are 1–63 ASCII letters/digits/underscores, starting with a letter or
+underscore. Database/user literals may have one pair of double quotes; unquoted
+`all`, `sameuser`, `samerole`, `samegroup` and `replication` refuse. An unrelated
+record must be disjoint from the configured database/`postgres` pair and cannot
+use the installer map. Other ident records have three unquoted names under the
+same lexical limits; selector names, installer-map reuse and include directives
+refuse. Ordinary runtime/migrator maps remain representable. Inline comments,
+host rules, other methods/options, includes, continuations, regex/list/group/file
+expansion and all unsupported syntax refuse, before or after the selected rule.
+This is a conservative subset, not a general PostgreSQL configuration parser or
+approval of unrelated authentication policy. Actual loaded configuration and
+independent retained-source checks remain native responsibilities.
+
 Detached comparison requires postgres-owned socket directory 0750 and socket
 0770 under configured socket GID, separate postgres-owned data directory
 0700/private GID, and distinct single-link postgres-owned auth files 0600 under
