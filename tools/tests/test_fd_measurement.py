@@ -30,7 +30,7 @@ class FDCandidateTests(unittest.TestCase):
         self.artifact = self.root / 'artifact.test'; self.artifact.write_bytes(b'INDEPENDENT SYNTHETIC ARTIFACT')
         self.pin = {'schema': 'aervium-native-fd-measurement-v1', 'source_commit': 'b' * 40,
                     'source_inventory': {n: F.digest(self.root / n) for n in F.FIXED},
-                    'toolchain': {'version': 'go1.27.2', 'host': 'darwin/arm64', 'archive_sha256': 'a' * 64,
+                    'toolchain': {'version': 'go1.27.3', 'host': 'darwin/arm64', 'archive_sha256': 'a' * 64,
                                   'verified_files': 1, 'tree_sha256': 'c' * 64, 'go_sha256': 'd' * 64},
                     'generated': {'testmain_sha256': 'e' * 64}, 'build_argv': F.BUILD, 'build_environment': F.BUILD_ENV,
                     'target': 'freebsd/amd64', 'cgo_enabled': False,

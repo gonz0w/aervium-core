@@ -1,0 +1,24 @@
+{
+  "version": "go1.27.3",
+  "reviewed_at": "2026-10-21",
+  "advisory": "GO-2026-6809",
+  "alias": "CVE-2026-111943",
+  "official_advisory": "https://vuln.go.dev/ID/GO-2026-6809.json",
+  "official_advisory_sha256": "67d1ae42283683c4fe26081cb174da0b945370d846ebafce11bedd14c1b99151",
+  "official_release_history": "https://go.dev/doc/devel/release#go1.27.3",
+  "official_distribution_feed": "https://go.dev/dl/?mode=json&include=all",
+  "official_distribution_feed_sha256": "6b83804b8dd2d6052bb93cc03e4aba2ddee834f82c15f7bf8faacf5f91825950",
+  "artifacts": {
+    "darwin_arm64": {"url": "https://go.dev/dl/go1.27.3.darwin-arm64.tar.gz", "sha256": "dd3908cf20959d798c1e06ebe5b72213f0505ce01373b40ce3110975a6cd99c2"},
+    "freebsd_amd64": {"url": "https://go.dev/dl/go1.27.3.freebsd-amd64.tar.gz", "sha256": "c15c88d07d6b2d2db5df7b65d9b9c73d631ac4e787da04e2bef2a5b6952c2cbb"},
+    "freebsd_arm64": {"url": "https://go.dev/dl/go1.27.3.freebsd-arm64.tar.gz", "sha256": "cca2dd0aa1cf6df18df55762ee9fe6ee31c77ebcfc51e8c635d333e14aa9e2c1"},
+    "linux_amd64": {"url": "https://go.dev/dl/go1.27.3.linux-amd64.tar.gz", "sha256": "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40"},
+    "openbsd_amd64": {"url": "https://go.dev/dl/go1.27.3.openbsd-amd64.tar.gz", "sha256": "8b16704326759ee5bc8aded3852bbcbf6ea96daa93033e696d6e4dc63f041644"}
+  },
+  "darwin_archive_before_execution": "SHA-256 PASS; verified HTTPS go.dev to dl.google.com",
+  "darwin_executable_signatures_before_execution": "all 10 strict checks PASS; Google LLC EQHXZ8M8AV, Developer ID Certification Authority, Apple Root CA",
+  "other_platform_artifacts": "metadata reviewed; not downloaded or natively executed",
+  "historical_evidence": "preserved; no native requalification or old receipt promotion",
+  "third_party_modules_and_sums": "unchanged",
+  "system_or_shared_toolchains": "unchanged"
+}

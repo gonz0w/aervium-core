@@ -24,7 +24,7 @@ caller expected-hash/plan/command override. All compiled local imports are the
 product module/standard library; no external runtime module or CGO.
 
 Build the test artifact offline using an already cached, SHA-256-authenticated
-Go 1.27.2 Darwin/arm64 archive. Compare every installed Go archive file (including assembler headers) and
+Go 1.27.3 Darwin/arm64 archive. Compare every installed Go archive file (including assembler headers) and
 its exact inventory to that archive before/after build; record a compact full-tree
 digest plus compiler identity. Use a fresh cache, fixed FreeBSD/amd64 target,
 CGO disabled, trimpath/buildvcs false and empty linker build ID. The candidate

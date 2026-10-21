@@ -1,5 +1,9 @@
 # Compatibility
 
+Current source/build pins use the reviewed [Go 1.27.3 security patch](../engineering/go-1.27.3-security-review.md).
+Earlier native/client receipts retain their recorded compiler and do not qualify
+the patched build. Native requalification remains separate.
+
 Generated/reviewed support matrices will enumerate service, API model, operation, fields, compatibility level, tested client versions, and known deviations.
 
 The [M1 identity probe matrix](M1-identity-probe.md) records the current developer snapshot.
