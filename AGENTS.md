@@ -53,3 +53,9 @@ final-author DCO trailers in signed canonical history. Run required repository
 checks and relevant focused verification. Leave PRs open for @gonz0w review/merge.
 AWS comparison and dedicated AMD64 performance remain explicitly deferred; do not
 perform setup/execution on their behalf while deferred.
+
+## Task context
+
+Use the [local task context](docs/engineering/agent-tasks.md) for the compact shared
+packet and repository command/path index. Existing instructions, required reviews
+and source/native execution and acceptance gates remain authoritative.
