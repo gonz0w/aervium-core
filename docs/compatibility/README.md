@@ -67,3 +67,9 @@ Whole-source authentication byte checking now binds exact supplied HBA/ident
 digests and physical selected-record positions under a bounded literal local/peer
 subset. Unsupported PostgreSQL syntax refuses; installed/effective configuration
 and native retained-file custody still require qualification.
+
+Private authentication-source acquisition now connects retained read-only source
+handles, original root credentials and before/after guards to that verifier.
+Its unsupported-host refusal and synthetic fault/lifetime tests do not qualify
+the FreeBSD implementation, loaded peer policy or a root installer/database owner.
+Existing native receipts remain unchanged; no durable command is registered.
