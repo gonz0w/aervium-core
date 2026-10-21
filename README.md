@@ -37,6 +37,10 @@ The [private held config/key composition](docs/testing/M2-held-control-compositi
 adds source integration of the original identity lifetime with retained control
 descriptors and writer-only key custody. Its native acceptance remains open;
 no durable command or product runtime is enabled.
+The [configured-target/environment-lock source prefix](docs/testing/M2-storage-admission-prefix.md)
+retains eight directory anchors and the original nonblocking environment lock,
+stopping before database/key admission; native storage and durable workflow gates
+remain open.
 The [native cancellation matrix](docs/testing/M2-native-owner-cancellation.md)
 adds both-role cancellation at every admission/retained guard with confirmed
 helper, descriptor and hook cleanup; other native fault/concurrency gates stay open.

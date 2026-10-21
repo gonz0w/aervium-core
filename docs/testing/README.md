@@ -102,3 +102,7 @@ The [October 16 root packet qualification](M2-native-packet-qualification-2026-1
 records the exact six-case native PASS plus independent outer cleanup and unchanged
 inputs. Earlier failed attempts remain historical; installed entry/FD3/cross-process,
 complete catalog/runtime and release acceptance remain separate.
+
+The [configured-target/environment-lock source prefix](M2-storage-admission-prefix.md)
+implements the private filesystem/ownership prefix before database admission;
+portable lifecycle checks do not qualify its native target/lock or durable workflow.
