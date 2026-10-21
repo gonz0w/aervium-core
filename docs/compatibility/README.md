@@ -73,3 +73,7 @@ handles, original root credentials and before/after guards to that verifier.
 Its unsupported-host refusal and synthetic fault/lifetime tests do not qualify
 the FreeBSD implementation, loaded peer policy or a root installer/database owner.
 Existing native receipts remain unchanged; no durable command is registered.
+
+The [M2 configured-target/environment-lock source prefix](../testing/M2-storage-admission-prefix.md)
+is private FreeBSD 15.1/amd64 source only. Other hosts refuse; native filesystem/lock
+and actual PostgreSQL storage qualification, commands and durable restart remain open.

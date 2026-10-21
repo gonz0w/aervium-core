@@ -31,8 +31,15 @@ func newMigratorControlOwner(ctx context.Context, path string) (*identityOwner, 
 }
 
 func admitControlOwner(ctx context.Context, path string, role identityRole, hook func(*identityOwnerState, string)) (*identityOwner, error) {
+	return admitOwnedControl(ctx, path, role, false, hook)
+}
+
+func admitOwnedControl(ctx context.Context, path string, role identityRole, storageRequested bool, hook func(*identityOwnerState, string)) (*identityOwner, error) {
 	if ctx == nil || ctx.Err() != nil || (role != identityWriter && role != identityMigrator) {
 		return nil, errIdentityOwner
+	}
+	if storageRequested && role != identityWriter {
+		return nil, errStorageAdmission
 	}
 	if identityShutdownPending() {
 		return nil, errIdentityLifetimeShutdown
@@ -43,7 +50,7 @@ func admitControlOwner(ctx context.Context, path string, role identityRole, hook
 	if err != nil || initial.Tainted || initial.RealUID == 0 || initial.RealUID != initial.EffectiveUID || initial.RealUID != initial.SavedUID || ctx.Err() != nil {
 		return nil, errIdentityOwner
 	}
-	s := &identityOwnerState{role: role, initial: initial, hook: hook, boundControl: true}
+	s := &identityOwnerState{role: role, initial: initial, hook: hook, boundControl: true, storageRequested: storageRequested}
 	s.lifetime, err = newIdentityLifetime(ctx, s.releaseCustody)
 	if err != nil {
 		return nil, errIdentityOwner
@@ -58,6 +65,9 @@ func admitControlOwner(ctx context.Context, path string, role identityRole, hook
 	}
 	s.barrier("before-finish")
 	if err = s.lifetime.finish(failure); err != nil {
+		if errors.Is(failure, errStorageBusy) && !errors.Is(err, errIdentityLifetimeShutdown) {
+			return nil, errStorageBusy
+		}
 		return nil, ownerResult(err)
 	}
 	return &identityOwner{state: s}, nil
@@ -95,6 +105,11 @@ func (s *identityOwnerState) constructControl(ctx context.Context, path string) 
 	if err = s.construct(ctx, config); err != nil {
 		return err
 	}
+	if s.storageRequested {
+		// This distinct prefix stops BEFORE DB and key admission. The existing
+		// isolated key component below is not a substitute for that ordering.
+		return s.constructStorage(ctx, config)
+	}
 	if s.role == identityWriter {
 		s.barrier("before-key")
 		if ctx.Err() != nil || s.guard() != nil {
@@ -131,6 +146,14 @@ func (s *identityOwnerState) releaseCustody() error {
 			return errIdentityLifetimeShutdown
 		}
 		s.controls = nil
+	}
+	// The environment file lock is last. Any earlier uncertain release keeps
+	// the entire storage holder rooted, including its original locked FD.
+	if s.storage != nil {
+		if s.storage.close() != nil {
+			return errIdentityLifetimeShutdown
+		}
+		s.storage = nil
 	}
 	return nil
 }
