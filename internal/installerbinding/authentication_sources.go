@@ -64,6 +64,10 @@ func (p *Plan) acquireAuthenticationSources(ctx context.Context, expected Proven
 	if ctx == nil || ctx.Err() != nil || p == nil || !p.valid || !p.provenance(expected) || ops.root == nil || ops.open == nil {
 		return nil, ErrBinding
 	}
+	// Own the complete selection before any native/test callback. Even callers
+	// outside this package can replace an exported *Plan with another valid Plan.
+	selected := *p
+	p = &selected
 	if _, ok := ctx.Deadline(); !ok { // Never invent or renew the caller's budget.
 		return nil, ErrBinding
 	}

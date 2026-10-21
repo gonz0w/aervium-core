@@ -92,13 +92,14 @@ func acquisitionFixture(t *testing.T) *authenticationAcquisitionFixture {
 	return f
 }
 func (f *authenticationAcquisitionFixture) ops() authenticationSourceOps {
+	selected := *f.p
 	return authenticationSourceOps{root: func() (localidentity.Credentials, error) {
 		c := f.creds
 		c.Groups = slices.Clone(c.Groups)
 		return c, f.rootErr
 	}, open: func(_ context.Context, p *Plan, e Provenance, i int) (authenticationHeldSource, error) {
 		f.opens.Add(1)
-		if p != f.p || e != f.e || i < 0 || i > 1 {
+		if *p != selected || e != f.e || i < 0 || i > 1 {
 			return nil, ErrBinding
 		}
 		return f.files[i], nil
@@ -319,7 +320,7 @@ func TestAuthenticationAcquisitionPartialOpenAndCleanupUncertainty(t *testing.T)
 				v, err := base(ctx, p, e, i)
 				authenticationSourceRoots.Lock()
 				for s := range authenticationSourceRoots.held {
-					if s.plan == f.p {
+					if *s.plan == *f.p {
 						retained = s
 					}
 				}
@@ -525,5 +526,58 @@ func TestAuthenticationAcquisitionIdleCancellationCleansWithoutCaller(t *testing
 	}
 	if (&authenticationSources{state: s}).close() != nil {
 		t.Fatal("joined context hook could not be closed again")
+	}
+}
+
+func TestAuthenticationAcquisitionOwnsOriginalPlanSelection(t *testing.T) {
+	for _, cut := range []string{"during-open", "after-acquisition"} {
+		t.Run(cut, func(t *testing.T) {
+			f := acquisitionFixture(t)
+			b, err := os.ReadFile("../../docs/milestones/M2-bootstrap-control-plane/config-target-v1.example.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cut == "during-open" {
+				b = bytes.ReplaceAll(b, []byte("/var/db/aervium-pg"), []byte("/var/db/replacement-pg"))
+			} else {
+				b = bytes.ReplaceAll(b, []byte("aervium_lab"), []byte("replacement_db"))
+			}
+			c, err := durableconfig.Parse(b)
+			if err != nil {
+				t.Fatal(err)
+			}
+			replacement, err := New(c, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			original, _ := f.p.Route()
+			var routes []Route
+			ops := f.ops()
+			ops.open = func(_ context.Context, p *Plan, _ Provenance, i int) (authenticationHeldSource, error) {
+				r, e := p.Route()
+				if e != nil {
+					return nil, e
+				}
+				routes = append(routes, r)
+				if cut == "during-open" && i == 0 {
+					*f.p = *replacement
+				}
+				return f.files[i], nil
+			}
+			h, err := f.p.acquireAuthenticationSources(acquisitionContext(t), f.e, ops)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer h.close()
+			if cut == "after-acquisition" {
+				*f.p = *replacement
+			}
+			if len(routes) != 2 || routes[0] != original || routes[1] != original {
+				t.Error("caller replaced original selection between source opens")
+			}
+			if h.check() != nil {
+				t.Error("caller replacement changed retained original source checks")
+			}
+		})
 	}
 }

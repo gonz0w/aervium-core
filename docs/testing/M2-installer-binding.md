@@ -49,11 +49,18 @@ or kernel-ABI observation.
 | TestAuthenticationAcquisitionCancelJoinsBlockedReadBeforeRelease | Cancellation/overlapping operation refusal, retained blocked reader, late-result suppression and releases only after original read returns |
 | TestAuthenticationAcquisitionConcurrentRepeatedCloseJoins | Concurrent copied close calls join a pending original close and one hook without duplicate releases or deadlock |
 | TestAuthenticationAcquisitionIdleCancellationCleansWithoutCaller | Original context hook closes both sources and removes the joined root without another holder operation |
+| TestAuthenticationAcquisitionOwnsOriginalPlanSelection | Replacing the caller Plan during the first open or after acquisition cannot retarget the second source or invalidate checks of the original source |
 | TestAuthenticationSourceFilesystemAndACLRefusals | Literal UFS/ZFS flags, remote/union/unsupported modes, exact ALLOW representation and private/ancestor rights; no claim of native ACL retrieval |
 | TestAuthenticationSourceFixedACLLayout | Fixed Go 4,088-byte layout and entry offsets, also compiled for FreeBSD; native installed C comparison remains unrun |
 | TestAuthenticationAcquisitionUnsupportedHostHasNoFallback | Unsupported fixed constructor cannot acquire sources |
 | TestAuthenticationNativeEntryRejectsInvalidInputs | FreeBSD-only invalid-input entry compiled, not executed in this source delivery |
 | TestAuthenticationNativeNodeDoesNotTruncateLinks | FreeBSD-only synthetic native Stat_t range regression compiled, not executed in this source delivery |
+
+Draft scanner/review found an unbounded native link-count conversion; its
+FreeBSD-only synthetic regression refuses unrepresentable values. A subsequent
+replacement regression reproduced both borrowed-Plan defects before the holder
+owned its selection. Failed logs remain local evidence; these are source
+corrections, not native results.
 
 Cancellation can revoke a result while a native syscall remains blocked; it is
 not an interruption or cleanup guarantee. A process-local root retains pending

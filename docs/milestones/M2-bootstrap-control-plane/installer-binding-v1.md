@@ -128,7 +128,10 @@ from these reads. Acquisition provides only this component's read/guard result;
 it does not bind the original config, socket, postmaster, cluster, targets or
 locks and does not establish the server's loaded authentication policy.
 
-Value copies share one terminal lifetime and one nonqueued operation. Use the
+The holder owns a complete value copy of the original plan before any source/
+credential callback; replacing the caller's Plan cannot retarget a later open or
+change a retained check. Value copies of the holder share one terminal lifetime
+and one nonqueued operation. Use the
 caller's original bounded context, with no new or renewed action budget. Capture
 original root credentials before opening and recheck them before/after every
 complete read/guard operation. Cancellation invalidates immediately; native open,
