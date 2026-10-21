@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Package installerbinding derives and compares the fixed offline installer
-// binding. Its detached metadata is not native custody or permission to connect,
-// provision, change authentication files or release an ownership lock.
+// binding. Public metadata and private authentication-source acquisition provide
+// no installer owner or permission to connect, provision, change authentication
+// files or release an ownership lock.
 package installerbinding
 
 import (

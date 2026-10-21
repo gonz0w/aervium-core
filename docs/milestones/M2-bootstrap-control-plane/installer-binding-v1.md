@@ -100,12 +100,54 @@ refuse. No trust/identity fallback is available.
 
 ## Delivered comparison boundary and remaining native gates
 
-`internal/installerbinding` derives immutable detached expectations and compares
-complete metadata. It opens no file/socket, invokes no helper or SQL, creates no
-account/credential and returns no owner, lease, native proof or cleanup receipt.
+The public `internal/installerbinding` APIs derive immutable detached expectations
+and compare complete metadata/bytes. They open no file/socket, invoke no helper
+or SQL, create no account/credential and return no owner, lease, native proof or
+cleanup receipt.
 Copies remain metadata. This coherent source slice does not promote disposable
 pgx worker/observer or the root-refusing writer/migrator owner into a product
 administrator adapter.
+
+The next private source component retains read-only HBA/ident handles under the
+same plan. Its fixed constructor derives only the two admitted authentication
+paths, captures original untainted root UID/GID/groups and refuses unsupported
+hosts. FreeBSD 15.1/amd64 source walks each component no-follow, read-only,
+nonblocking and close-on-exec. Root-owned safe ancestors and the exact expected
+postgres-owned PGDATA/auth nodes must pass the existing local ACL-disabled UFS
+or constrained ordered ALLOW-only ZFS profile. No pathname fallback or auth-file
+write is available. Original descriptor metadata, FS/ACL and every no-follow
+parent edge are retained and revalidated before/after complete bounded reads.
+Whole-file content hashes and literal rules/positions use the existing verifier;
+a same-inode content change cannot be excused by unchanged detached node fields.
+
+The holder is private, has no production caller and returns no source handles,
+byte buffers, installation permission or database authority. Synthetic open/root
+operations are unexported test seams; the fixed constructor binds native calls.
+Expected provenance remains independently admitted metadata, never manufactured
+from these reads. Acquisition provides only this component's read/guard result;
+it does not bind the original config, socket, postmaster, cluster, targets or
+locks and does not establish the server's loaded authentication policy.
+
+The holder owns a complete value copy of the original plan before any source/
+credential callback; replacing the caller's Plan cannot retarget a later open or
+change a retained check. Value copies of the holder share one terminal lifetime
+and one nonqueued operation. Use the
+caller's original bounded context, with no new or renewed action budget. Capture
+original root credentials before opening and recheck them before/after every
+complete read/guard operation. Cancellation invalidates immediately; native open,
+read and close calls can block despite cancellation and are joined before their
+original descriptors are released. Late results refuse. Strong process-local
+roots retain partial acquisitions, pending operations and uncertain cleanup.
+Release each original descriptor once, in reverse order, without retrying a failed
+close or looking up the pathname again. Repeated/concurrent close joins the same
+cleanup and stopped/running cancellation hook. Unconfirmed cleanup is sticky,
+retains the component root and refuses new acquisition until process shutdown;
+there is no repair/reset method. This supplies no outer lock-release permission.
+
+Source delivery uses synthetic acquisition/fault tests and native-source analysis/
+cross-compilation only. FreeBSD ABI/FS/ACL/syscall behavior, actual retained-source
+substitution and cancellation/cleanup still require separate native qualification.
+No new fixture execution or historical-receipt promotion follows from this code.
 
 OP-N01/02/07 must later qualify original root entry, effective peer mapping,
 independent original socket/process/cluster/config custody and cancellation at
