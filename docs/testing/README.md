@@ -114,3 +114,7 @@ unrun native and shared-host aggregate gates.
 The [original-root installer custody continuation](M2-installer-admission-source.md)
 records the separate source lifetime and native collector input formats, with
 aggregate/publication holds and remaining durable/native gates explicit.
+
+The [retained native installer/worker source](M2-installer-native-composition.md) connects original
+root/config/targets to cluster/process/auth/socket guards and the fixed worker.
+Native qualification, complete catalog and durable provision/restart remain open.

@@ -8,9 +8,9 @@ original advisory-lock session. Parent and child independently bound private IPC
 normal shutdown confirms same-session unlock, local cleanup, original child Wait,
 EOF, stderr/hook and original pipe closes before outer custody release.
 
-The source includes the fixed root/postgres child route and request encoder. It
-is not an independently qualified installer parent owner: actual retained
-socket/process/cluster/auth provenance still needs that integration. It adds no
+The [root native collector/composition source](M2-installer-native-composition.md)
+now connects the fixed root/postgres route to retained source checks. It remains
+unqualified for actual original-entry/socket/process/cluster/auth behavior. It adds no
 provision/start/status command, DDL/DML, secret/key access, listener or durable
 identity storage. Complete catalog baseline, PGDATA/WAL/tablespace provenance,
 key/state/clock admission, provisioning and service restart remain open.
@@ -42,7 +42,7 @@ Go1.27.3 runtime. Selected source/unit checks:
 - `PYTHONDONTWRITEBYTECODE=1 make check lint secrets`
 - BSD builds and FreeBSD test cross-compilation without executing their outputs
 
-The [source build binding](M2-database-worker-source-build-2026-10-22.json) records
+The [current protocol2 source build binding](M2-installer-native-worker-source-build-2026-10-22.json) records
 the exact cross-built worker pin and production source hashes; its binary is never
 installed or executed. The source checks' actual outcomes and exact signed candidate
 are retained in the local delivery record. Iteration failures

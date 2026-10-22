@@ -76,7 +76,7 @@ admit a TCP endpoint. Its timestamp is not FreeBSD kernel start identity. Neithe
 its PID nor a FindProcess lookup grants signal, Stop, Wait or child ownership.
 See the pinned [PID-file declarations](https://raw.githubusercontent.com/postgres/postgres/REL_18_6/src/include/utils/pidfile.h).
 
-The next concrete collector must retain the original no-follow PGDATA/global/
+The [concrete collector source](installer-native-collector-v1.md) retains the original no-follow PGDATA/global/
 control/PID/auth/socket chains; independently query one fixed original PID under
 the pinned FreeBSD kernel ABI; freeze and recheck its kernel start identity and
 exact configured credentials; then compare the listener PID and later SQL claims
@@ -92,9 +92,9 @@ facts. Missing or mismatched provenance must refuse before SQL authority.
 
 ## Product integration still required
 
-Next connect that original native collector, authentication-source custody and
-fixed root/postgres worker under the held root lifetime, preserving DB-before-
-outer-lock cleanup. Only complete authority and catalog/state/clock/key admission
+The [native collector and fixed root/postgres worker source](installer-native-collector-v1.md)
+now compose under this lifetime with DB-before-outer-lock cleanup; their native
+qualification and the complete activation gates remain mandatory. Only complete authority and catalog/state/clock/key admission
 may enter the already specified registration, confirmed outer state and exclusive
 one-time profile sequence. Restart must load complete compatible persisted state;
 the finite admission prefix is not a steady service lifetime. Commands remain

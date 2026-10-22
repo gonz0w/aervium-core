@@ -386,3 +386,8 @@ The [original-root installer source refinement](installer-admission-source-v1.md
 separately composes original root/config/target/environment-lock custody and
 specifies bounded current-cluster collector inputs. The writer still refuses root;
 complete native cluster/auth/worker and durable state/command admission remain open.
+
+The [native installer collector and worker source](installer-native-collector-v1.md)
+adds concrete retained-source and original kernel process checks, protocol2
+installer native binding, shared cleanup and frozen dependency budgets. Pure
+source/composition checks and cross-builds supply no native or durable acceptance.

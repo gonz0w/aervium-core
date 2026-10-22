@@ -64,7 +64,7 @@ func (p *pgxDatabase) role() string {
 }
 
 func backendPlanValid(p databasePlan) bool {
-	if !credentialShape(p.initial) || !peerName(p.peer) || p.administrator != (p.initial.RealUID == 0) || p.administrator && (p.peer != "root" || p.initial.RealGID != 0) || !p.administrator && p.initial.RealUID != p.values.Owners.WriterUID {
+	if (p.administrator && !p.installer.valid()) || (!p.administrator && p.installer != (InstallerBinding{})) || !credentialShape(p.initial) || !peerName(p.peer) || p.administrator != (p.initial.RealUID == 0) || p.administrator && (p.peer != "root" || p.initial.RealGID != 0) || !p.administrator && p.initial.RealUID != p.values.Owners.WriterUID {
 		return false
 	}
 	_, err := encodeConfig(p.values)
@@ -150,7 +150,7 @@ func (p *pgxDatabase) dial(ctx context.Context, network, address string) (net.Co
 	}
 	t := &databaseTransport{raw: raw, ceiling: p.deadline, limit: d}
 	p.transport = t // Retained even if dial/inspection/deadline setup fails.
-	if err != nil || raw.SetDeadline(d) != nil || inspectDatabasePeer(raw, address, p.plan.values.Owners.PostgresUID) != nil || !p.credentials() || ctx.Err() != nil || p.closing.Load() {
+	if err != nil || raw.SetDeadline(d) != nil || inspectDatabasePeer(raw, address, p.plan.values.Owners.PostgresUID, p.plan.installer.ListenerPID) != nil || !p.credentials() || ctx.Err() != nil || p.closing.Load() {
 		return nil, errDatabaseAdmission
 	}
 	return t, nil
@@ -222,7 +222,7 @@ func (p *pgxDatabase) open(ctx context.Context) (result error) {
 
 // All predicates must positively return true; NULL and missing/extra data refuse.
 // Full installation/catalog/cluster identity is an independent parent gate.
-const databaseIdentitySQL = `SELECT
+const databaseIdentityPredicate = `
  current_user::text = $1 AND session_user::text = $1
  AND system_user = $2 AND pg_catalog.current_database() = $3
  AND pg_catalog.current_setting('server_version_num') = '180006'
@@ -235,7 +235,25 @@ const databaseIdentitySQL = `SELECT
      AND NOT r.rolreplication AND NOT r.rolbypassrls AND r.rolconnlimit = -1
      AND r.rolvaliduntil IS NULL AND r.rolconfig IS NULL)))
  AND (NOT $4 OR EXISTS (SELECT 1 FROM pg_catalog.pg_database AS d
-   WHERE d.datname = pg_catalog.current_database() AND pg_catalog.pg_get_userbyid(d.datdba)::text = $1)) AS ok;`
+   WHERE d.datname = pg_catalog.current_database() AND pg_catalog.pg_get_userbyid(d.datdba)::text = $1))`
+
+const databaseIdentitySQL = "SELECT" + databaseIdentityPredicate + " AS ok;"
+
+// A single fixed boolean query keeps the original envelope/count budget. Each
+// native parameter occurs once; the derived auth paths use the admitted PGDATA.
+// pg_control_system exposes bigint: reconstruct its unsigned system identifier
+// without truncation so all nonzero uint64 native IDs compare losslessly.
+const databaseInstallerIdentitySQL = `WITH native AS
+ (SELECT $5::text AS data_dir, $6::text AS socket_dir, $7::numeric AS system_id)
+ SELECT` + databaseIdentityPredicate + `
+ AND pg_catalog.current_setting('data_directory') = native.data_dir
+ AND pg_catalog.current_setting('unix_socket_directories') = native.socket_dir
+ AND pg_catalog.current_setting('port') = $8
+ AND pg_catalog.current_setting('hba_file') = native.data_dir || '/pg_hba.conf'
+ AND pg_catalog.current_setting('ident_file') = native.data_dir || '/pg_ident.conf'
+ AND system.system_identifier::numeric + CASE WHEN system.system_identifier < 0
+   THEN 18446744073709551616::numeric ELSE 0::numeric END = native.system_id
+ AS ok FROM native CROSS JOIN pg_catalog.pg_control_system() AS system;`
 
 const databaseLockSQL = `SELECT pg_catalog.pg_try_advisory_lock(1095062102, 1) AS ok;`
 const databaseUnlockSQL = `SELECT pg_catalog.pg_advisory_unlock(1095062102, 1) AS ok;`
@@ -246,7 +264,15 @@ const databaseHeldSQL = `SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_locks AS l
  AND l.objsubid = 2 AND l.mode = 'ExclusiveLock' AND l.granted) AS ok;`
 
 func (p *pgxDatabase) identity(ctx context.Context) (bool, error) {
-	return p.boolean(ctx, databaseIdentitySQL, p.role(), "peer:"+p.plan.peer, p.plan.values.Database.Name, p.plan.administrator)
+	if p.plan.administrator {
+		if !p.plan.installer.valid() {
+			return false, errDatabaseAdmission
+		}
+		return p.boolean(ctx, databaseInstallerIdentitySQL, p.role(), "peer:"+p.plan.peer, p.plan.values.Database.Name, true,
+			p.plan.values.Database.DataDir, p.plan.values.Database.SocketDir,
+			strconv.FormatUint(p.plan.installer.SystemIdentifier, 10), strconv.FormatUint(uint64(p.plan.values.Database.Port), 10))
+	}
+	return p.boolean(ctx, databaseIdentitySQL, p.role(), "peer:"+p.plan.peer, p.plan.values.Database.Name, false)
 }
 
 func (p *pgxDatabase) boolean(ctx context.Context, sql string, args ...any) (bool, error) {

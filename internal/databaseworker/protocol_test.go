@@ -47,7 +47,7 @@ func TestDatabaseProtocolOwnedCanonicalRoutes(t *testing.T) {
 		t.Fatal("groups aliased")
 	}
 	root := localidentity.Credentials{Groups: []uint32{0}}
-	admin, e := InstallerRequest(c, root, d)
+	admin, e := InstallerRequest(c, root, InstallerBinding{SystemIdentifier: 88776655, ListenerPID: 49152}, d)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -55,7 +55,7 @@ func TestDatabaseProtocolOwnedCanonicalRoutes(t *testing.T) {
 	if e != nil || !plan.administrator || plan.peer != "root" {
 		t.Fatal("fixed root route")
 	}
-	if _, e = InstallerRequest(c, decoded.initial, d); e != ErrAdmission {
+	if _, e = InstallerRequest(c, decoded.initial, InstallerBinding{SystemIdentifier: 88776655, ListenerPID: 49152}, d); e != ErrAdmission {
 		t.Fatal("writer chose administrator route")
 	}
 	if _, e = WriterRequest(c, nil, decoded.initial, d); e != ErrAdmission {
@@ -74,7 +74,7 @@ func TestDatabaseProtocolRefusesMalformedOrSubstitutedRequest(t *testing.T) {
 			return append(out, body...)
 		},
 		func(b []byte) []byte {
-			body := bytes.Replace(b[4:], []byte(`"version":1`), []byte(`"version":1,"version":1`), 1)
+			body := bytes.Replace(b[4:], []byte(`"version":2`), []byte(`"version":2,"version":2`), 1)
 			out := make([]byte, 4)
 			binary.BigEndian.PutUint32(out, uint32(len(body)))
 			return append(out, body...)
@@ -226,9 +226,48 @@ func TestDatabaseProtocolPrivateEnvironmentAndResponseCaps(t *testing.T) {
 			t.Fatal("roundtrip")
 		}
 	}
-	for _, b := range [][]byte{nil, {'A', 'E', 'D', 'B', 1, 0, 0, 0}, {'A', 'E', 'D', 'B', 1, 1, 1, 0}, {'A', 'E', 'D', 'B', 2, 1, 0, 0}} {
+	for _, b := range [][]byte{nil, {'A', 'E', 'D', 'B', 1, 0, 0, 0}, {'A', 'E', 'D', 'B', 1, 1, 1, 0}, {'A', 'E', 'D', 'B', 3, 1, 0, 0}} {
 		if _, e := ReadResponse(bytes.NewReader(b)); e != ErrAdmission {
 			t.Fatal("response shape accepted")
 		}
+	}
+}
+
+func TestDatabaseProtocolInstallerNativeBindingRequired(t *testing.T) {
+	_, config, deadline, writer := protocolFixture(t)
+	root := localidentity.Credentials{Groups: []uint32{0}}
+	binding := InstallerBinding{SystemIdentifier: ^uint64(0), ListenerPID: 2147483647}
+	packet, err := InstallerRequest(config, root, binding, deadline)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := readRequest(bytes.NewReader(packet), deadline)
+	if err != nil || plan.installer != binding || !backendPlanValid(plan) {
+		t.Fatal("original native comparison metadata lost")
+	}
+	for _, bad := range []InstallerBinding{{}, {SystemIdentifier: 1}, {ListenerPID: 1}, {SystemIdentifier: 1, ListenerPID: 2147483648}} {
+		if _, err = InstallerRequest(config, root, bad, deadline); err != ErrAdmission {
+			t.Fatal("missing native identity admitted")
+		}
+	}
+	var r request
+	if json.Unmarshal(writer[4:], &r) != nil {
+		t.Fatal("fixture")
+	}
+	r.Installer = &binding
+	for _, entry := range []request{r, {Version: 1, Config: r.Config, Credentials: r.Credentials, Peer: r.Peer, Deadline: r.Deadline}} {
+		b, err := json.Marshal(entry)
+		if err != nil {
+			t.Fatal(err)
+		}
+		framed := make([]byte, 4+len(b))
+		binary.BigEndian.PutUint32(framed[:4], uint32(len(b)))
+		copy(framed[4:], b)
+		if _, err = readRequest(bytes.NewReader(framed), deadline); err != ErrAdmission {
+			t.Fatal("writer binding injection or legacy protocol admitted")
+		}
+	}
+	if _, err = encodeRequest(config, root, "root", deadline); err != ErrAdmission {
+		t.Fatal("unbound original installer packet admitted")
 	}
 }

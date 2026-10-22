@@ -614,3 +614,8 @@ The [installer custody source tests](../../testing/M2-installer-admission-source
 cover original root metadata, config snapshot timing, source/lock ordering, late
 cancellation, partial/Busy cleanup and uncertain-close retention using pure seams.
 Cluster byte vectors and cross-compilation supply no native or durable acceptance.
+
+The [native installer collector and worker source](installer-native-collector-v1.md)
+adds concrete retained-source and original kernel process checks, protocol2
+installer native binding, shared cleanup and frozen dependency budgets. Pure
+source/composition checks and cross-builds supply no native or durable acceptance.

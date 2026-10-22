@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	"github.com/gonz0w/aervium-core/internal/durableconfig"
+	"github.com/gonz0w/aervium-core/internal/installerbinding"
 	"github.com/gonz0w/aervium-core/internal/localidentity"
 )
 
@@ -17,14 +18,18 @@ import (
 type installerStoragePrefix struct{ state *installerStorageState }
 
 type installerStorageState struct {
-	lifetime     *identityLifetime
-	initial      localidentity.Credentials
-	config       *durableconfig.Config
-	ops          installerStorageOps
-	controls     heldControlSources
-	storage      heldStorageSources
-	controlReady bool
-	storageReady bool
+	lifetime      *identityLifetime
+	initial       localidentity.Credentials
+	config        *durableconfig.Config
+	ops           installerStorageOps
+	controls      heldControlSources
+	storage       heldStorageSources
+	controlReady  bool
+	storageReady  bool
+	native        heldInstallerNative
+	nativeReady   bool
+	database      heldInstallerWorker
+	databaseReady bool
 }
 
 // Native bindings are fixed below. Substitutions are private, in-memory test
@@ -33,6 +38,8 @@ type installerStorageOps struct {
 	root     func() (localidentity.Credentials, error)
 	controls func() heldControlSources
 	storage  func() heldStorageSources
+	native   func(*durableconfig.Config) heldInstallerNative
+	worker   func(*installerStorageState) heldInstallerWorker
 }
 
 func (installerStoragePrefix) String() string     { return "[installer storage prefix redacted]" }
@@ -41,6 +48,7 @@ func (p installerStoragePrefix) GoString() string { return p.String() }
 func newInstallerStoragePrefix(ctx context.Context, path string) (*installerStoragePrefix, error) {
 	return admitInstallerStorage(ctx, path, os.Environ(), installerStorageOps{
 		root: localidentity.CaptureCredentials, controls: newHeldControlSources, storage: newHeldStorageSources,
+		native: func(c *durableconfig.Config) heldInstallerNative { return installerbinding.NewNativeSources(c) }, worker: newHeldInstallerWorker,
 	})
 }
 
@@ -96,6 +104,16 @@ func installerRoot(initial, current localidentity.Credentials) bool {
 }
 
 func (s *installerStorageState) guard() error {
+	if err := s.guardSources(); err != nil {
+		return err
+	}
+	if s.databaseReady && (s.database == nil || s.database.revalidate(s.lifetime.state.ctx) != nil) {
+		return errIdentityOwner
+	}
+	return nil
+}
+
+func (s *installerStorageState) guardSources() error {
 	if identityShutdownPending() {
 		return errIdentityLifetimeShutdown
 	}
@@ -111,6 +129,9 @@ func (s *installerStorageState) guard() error {
 	}
 	if s.storageReady && (s.storage == nil || s.storage.revalidate() != nil) {
 		return errStorageAdmission
+	}
+	if s.nativeReady && (s.native == nil || s.native.Check() != nil) {
+		return errIdentityOwner
 	}
 	// Capture again AFTER every complete retained-source/lock operation. A root
 	// credential change during a successful source callback cannot be accepted.
@@ -164,6 +185,20 @@ func (s *installerStorageState) construct(ctx context.Context, path string) erro
 }
 
 func (s *installerStorageState) releaseCustody() error {
+	// Original unlock/connection/child/pipe joins precede ALL native and outer
+	// source releases. Any uncertainty retains the entire original lock chain.
+	if s.database != nil {
+		if s.database.close() != nil {
+			return errIdentityLifetimeShutdown
+		}
+		s.database = nil
+	}
+	if s.native != nil {
+		if s.native.Close() != nil {
+			return errIdentityLifetimeShutdown
+		}
+		s.native = nil
+	}
 	// The shared lifetime joins any in-flight source operation first. Release
 	// control custody before the original target holder's lock-last cleanup.
 	if s.controls != nil {

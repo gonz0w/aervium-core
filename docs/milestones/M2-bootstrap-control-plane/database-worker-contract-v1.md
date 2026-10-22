@@ -61,13 +61,15 @@ accepts no arguments; real kernel UID/GID/group/taint capture must match the
 request, selecting root/postgres or configured writer/runtime without a role flag.
 
 The request is a big-endian uint32 byte count, 1–65536 canonical JSON bytes:
-version1, the existing public configuration encoded as bytes, original credential
-metadata, installed peer name and the identical original deadline. The child
+version2, the existing public configuration encoded as bytes, original credential
+metadata, installed peer name and the identical original deadline. Root requests
+also require the original native system identifier/listener PID; writer requests
+must omit that binding. Legacy version1 refuses. The child
 reparses/re-encodes configuration; duplicate/unknown/noncanonical fields, changes
 or malformed identities refuse. No SQL, secrets, listener or credential input is
 accepted. These are transient private bytes, not a persistent format or proof.
 
-Responses are exactly8 bytes: ASCII AEDB, version1, one code, two zero bytes.
+Responses are exactly8 bytes: ASCII AEDB, version2, one code, two zero bytes.
 Codes1–6 are Ready, Checked, Closed, Busy, Rejected and CleanupUnconfirmed. After
 Ready the parent may send at most64 single-byte V checks, each requiring one
 Checked response. C followed by original-input EOF requests shutdown. Unknown,
@@ -99,8 +101,9 @@ owner or trigger an automatic successor worker.
 
 The writer source composes this boundary with held config/identity/targets and
 file lock. The child and metadata encoder implement the fixed installer route;
-the original installer's complete independently admitted native authority owner
-is still missing and must precede its parent integration. Neither route qualifies
+the [retained native collector/root composition](installer-native-collector-v1.md)
+now implements the private installer parent path. Its original entry, loaded
+authentication and complete native authority still require qualification. Neither route qualifies
 full catalog baseline, actual PGDATA/WAL/tablespace binding, durable provision,
 identity persistence, service startup/restart or release acceptance. Those remain
 mandatory, with unavailable/unauthorized lanes marked NOT_RUN.
@@ -116,5 +119,5 @@ mandatory, with unavailable/unauthorized lanes marked NOT_RUN.
 | M2-CRASH-001/002 | Terminal shared copies and shutdown roots on unknown cleanup | Process/server failure, independent complete state and durable provision/restart outcome |
 
 Source checks never turn planned or unavailable native observations into passing
-criteria. The root-installer owner, complete native catalog baseline and durable
+criteria. The root-installer native qualification, complete native catalog baseline and durable
 operator/state integration remain separate requirements before usable commands.

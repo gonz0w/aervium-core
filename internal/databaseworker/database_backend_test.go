@@ -48,6 +48,7 @@ func TestBackendPlanBindsFixedRoutesAndOwnedGroups(t *testing.T) {
 	}
 	admin := engine.plan
 	admin.administrator = true
+	admin.installer = InstallerBinding{SystemIdentifier: 88776655, ListenerPID: 49152}
 	admin.peer = "root"
 	admin.initial = localidentity.Credentials{Groups: []uint32{0}}
 	if !backendPlanValid(admin) || newDatabaseConnection(admin).(*pgxDatabase).role() != "postgres" {
@@ -346,5 +347,57 @@ func TestBackendTransportPreservesOriginalIdleCeiling(t *testing.T) {
 	firstClose, secondClose := tr.Close(), tr.Close()
 	if firstClose != nil || secondClose != nil || raw.closes != 1 || tr.idle() {
 		t.Fatal("original close join/terminal state")
+	}
+}
+
+func TestBackendInstallerNativePeerAndQueryBounds(t *testing.T) {
+	var peer [88]byte
+	binary.LittleEndian.PutUint32(peer[4:8], 770)
+	binary.LittleEndian.PutUint16(peer[8:10], 1)
+	binary.LittleEndian.PutUint32(peer[12:16], 770)
+	binary.LittleEndian.PutUint32(peer[80:84], 49152)
+	if !databasePeerMatches(peer[:], 770, 49152) || !databasePeerMatches(peer[:], 770, 0) {
+		t.Fatal("literal peer shape refused")
+	}
+	for _, pid := range []uint32{1, 49151, 49153, 2147483648} {
+		if databasePeerMatches(peer[:], 770, pid) {
+			t.Fatal("foreign listener PID accepted")
+		}
+	}
+	if databasePeerMatches(peer[:], 771, 49152) {
+		t.Fatal("foreign listener UID accepted")
+	}
+	admin := backendFixture(t)
+	admin.administrator = true
+	admin.peer = "root"
+	admin.initial = localidentity.Credentials{Groups: []uint32{0}}
+	admin.installer = InstallerBinding{SystemIdentifier: ^uint64(0), ListenerPID: 49152}
+	if !backendPlanValid(admin) {
+		t.Fatal("bound root metadata refused")
+	}
+	for _, bad := range []InstallerBinding{{}, {SystemIdentifier: 1}, {ListenerPID: 1}} {
+		q := admin
+		q.installer = bad
+		if backendPlanValid(q) {
+			t.Fatal("missing installer native binding accepted")
+		}
+	}
+	writer := backendFixture(t)
+	writer.installer = admin.installer
+	if backendPlanValid(writer) {
+		t.Fatal("installer metadata accepted for writer")
+	}
+	// Config grammar excludes quotes/backslashes in these paths. Literal maximum
+	// lengths independently bound actual simple-protocol parameter substitution.
+	data := "/" + strings.Repeat("a", 250) + "/" + strings.Repeat("b", 250) + "/" + strings.Repeat("c", 250) + "/" + strings.Repeat("d", 255)
+	socket := "/" + strings.Repeat("s", 79)
+	sql := strings.NewReplacer("$1", "'postgres'", "$2", "'peer:root'", "$3", "'"+strings.Repeat("d", 63)+"'", "$4", "true", "$5", "'"+data+"'", "$6", "'"+socket+"'", "$7", "'18446744073709551615'", "$8", "'65535'").Replace(databaseInstallerIdentitySQL)
+	if len(data) != 1009 || len(socket) != 80 || len(sql)+6+128 > 4096 {
+		t.Fatal("root fixed query exceeded original per-query envelope", len(sql))
+	}
+	for _, field := range []string{"pg_catalog.pg_control_system()", "current_setting('data_directory')", "current_setting('unix_socket_directories')", "current_setting('hba_file')", "current_setting('ident_file')", "18446744073709551616::numeric"} {
+		if !strings.Contains(databaseInstallerIdentitySQL, field) {
+			t.Fatal("native/SQL comparison omitted", field)
+		}
 	}
 }

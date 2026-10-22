@@ -5,5 +5,5 @@ package databaseworker
 
 import "net"
 
-func databasePlatform() bool                             { return false }
-func inspectDatabasePeer(net.Conn, string, uint32) error { return errDatabaseAdmission }
+func databasePlatform() bool                                     { return false }
+func inspectDatabasePeer(net.Conn, string, uint32, uint32) error { return errDatabaseAdmission }

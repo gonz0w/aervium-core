@@ -15,6 +15,7 @@ import (
 
 const MaxRequestBytes = 65536
 const DeadlineEnvironment = "AERVIUM_DB_WORKER_DEADLINE_NS"
+const ProtocolVersion = 2
 
 type request struct {
 	Version     uint8                     `json:"version"`
@@ -22,6 +23,7 @@ type request struct {
 	Credentials localidentity.Credentials `json:"credentials"`
 	Peer        string                    `json:"peer"`
 	Deadline    int64                     `json:"deadline_ns"`
+	Installer   *InstallerBinding         `json:"installer,omitempty"`
 }
 
 // WriterRequest only encodes metadata from the parent's separately retained
@@ -41,26 +43,34 @@ func WriterRequest(config *durableconfig.Config, identity *localidentity.Plan, i
 // InstallerRequest is a fixed root/postgres route, never an administrator/DSN
 // selector. The original installer must independently retain its full native
 // socket/process/cluster/auth/lock provenance before supplying this metadata.
-func InstallerRequest(config *durableconfig.Config, initial localidentity.Credentials, deadline time.Time) ([]byte, error) {
-	if initial.RealUID != 0 || initial.RealGID != 0 {
+func InstallerRequest(config *durableconfig.Config, initial localidentity.Credentials, binding InstallerBinding, deadline time.Time) ([]byte, error) {
+	if initial.RealUID != 0 || initial.RealGID != 0 || !binding.valid() {
 		return nil, ErrAdmission
 	}
-	return encodeRequest(config, initial, "root", deadline)
+	return encodeBoundRequest(config, initial, "root", &binding, deadline)
 }
 
 func encodeRequest(config *durableconfig.Config, c localidentity.Credentials, peer string, deadline time.Time) ([]byte, error) {
+	return encodeBoundRequest(config, c, peer, nil, deadline)
+}
+
+func encodeBoundRequest(config *durableconfig.Config, c localidentity.Credentials, peer string, binding *InstallerBinding, deadline time.Time) ([]byte, error) {
 	v, err := config.Values()
 	if err != nil || !credentialShape(c) || !peerName(peer) || !validDeadline(deadline) {
 		return nil, ErrAdmission
 	}
-	if (c.RealUID == 0 && (c.RealGID != 0 || peer != "root")) || (c.RealUID != 0 && c.RealUID != v.Owners.WriterUID) {
+	if (c.RealUID == 0 && (c.RealGID != 0 || peer != "root" || binding == nil || !binding.valid())) || (c.RealUID != 0 && (c.RealUID != v.Owners.WriterUID || binding != nil)) {
 		return nil, ErrAdmission
 	}
 	configBytes, err := encodeConfig(v)
 	if err != nil {
 		return nil, ErrAdmission
 	}
-	r := request{1, configBytes, c, peer, deadline.UnixNano()}
+	r := request{Version: ProtocolVersion, Config: configBytes, Credentials: c, Peer: peer, Deadline: deadline.UnixNano()}
+	if binding != nil {
+		owned := *binding
+		r.Installer = &owned
+	}
 	r.Credentials.Groups = slices.Clone(c.Groups)
 	b, err := json.Marshal(r)
 	size := len(b)
@@ -113,7 +123,7 @@ func readRequest(input io.Reader, deadline time.Time) (databasePlan, error) {
 		return databasePlan{}, ErrAdmission
 	}
 	canonical, e := json.Marshal(r)
-	if e != nil || !bytes.Equal(b, canonical) || r.Version != 1 || r.Deadline != deadline.UnixNano() || !credentialShape(r.Credentials) || !peerName(r.Peer) {
+	if e != nil || !bytes.Equal(b, canonical) || r.Version != ProtocolVersion || r.Deadline != deadline.UnixNano() || !credentialShape(r.Credentials) || !peerName(r.Peer) {
 		return databasePlan{}, ErrAdmission
 	}
 	c, e := durableconfig.Parse(r.Config)
@@ -129,11 +139,15 @@ func readRequest(input io.Reader, deadline time.Time) (databasePlan, error) {
 		return databasePlan{}, ErrAdmission
 	}
 	admin := r.Credentials.RealUID == 0
-	if (admin && (r.Credentials.RealGID != 0 || r.Peer != "root")) || (!admin && r.Credentials.RealUID != v.Owners.WriterUID) {
+	if (admin && (r.Credentials.RealGID != 0 || r.Peer != "root" || r.Installer == nil || !r.Installer.valid())) || (!admin && (r.Credentials.RealUID != v.Owners.WriterUID || r.Installer != nil)) {
 		return databasePlan{}, ErrAdmission
 	}
 	r.Credentials.Groups = slices.Clone(r.Credentials.Groups)
-	return databasePlan{values: v, initial: r.Credentials, peer: r.Peer, administrator: admin}, nil
+	plan := databasePlan{values: v, initial: r.Credentials, peer: r.Peer, administrator: admin}
+	if r.Installer != nil {
+		plan.installer = *r.Installer
+	}
+	return plan, nil
 }
 
 func validDeadline(d time.Time) bool {
@@ -169,7 +183,7 @@ func WriteResponse(w io.Writer, code Response) error {
 	if w == nil || code < Ready || code > CleanupUnconfirmed {
 		return ErrAdmission
 	}
-	b := [8]byte{'A', 'E', 'D', 'B', 1, byte(code), 0, 0}
+	b := [8]byte{'A', 'E', 'D', 'B', ProtocolVersion, byte(code), 0, 0}
 	n, e := w.Write(b[:])
 	if e != nil || n != len(b) {
 		return ErrAdmission
@@ -185,7 +199,7 @@ func ReadResponse(r io.Reader) (Response, error) {
 		return 0, ErrAdmission
 	}
 	c := Response(b[5])
-	if !bytes.Equal(b[:5], []byte{'A', 'E', 'D', 'B', 1}) || b[6] != 0 || b[7] != 0 || c < Ready || c > CleanupUnconfirmed {
+	if !bytes.Equal(b[:5], []byte{'A', 'E', 'D', 'B', ProtocolVersion}) || b[6] != 0 || b[7] != 0 || c < Ready || c > CleanupUnconfirmed {
 		return 0, ErrAdmission
 	}
 	return c, nil

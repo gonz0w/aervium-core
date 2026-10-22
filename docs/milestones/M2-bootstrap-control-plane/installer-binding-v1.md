@@ -164,3 +164,8 @@ baseline, prior receipts and disposable fixture routes remain unchanged. Complet
 catalog/identity/custody, actual database adapter, durable phases and client/resource
 acceptance remain required before command registration. Portable passes close no
 native #110/#111/#112/#113/#105 acceptance gate.
+
+The [native collector/root-worker source continuation](installer-native-collector-v1.md)
+now retains current cluster/process/auth/socket sources under the original root
+lifetime. Its detached baseline and fixed SQL comparisons still do not qualify
+loaded authentication, complete backend/storage/catalog or usable provisioning.

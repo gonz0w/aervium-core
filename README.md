@@ -504,3 +504,7 @@ bounded primitive result leaves installed/catalog/runtime/release gates open.
 The [original-root installer custody source](docs/testing/M2-installer-admission-source.md)
 connects fixed root/config/target/environment-lock custody. Native cluster/auth
 collection, durable state and provision/restart acceptance remain open.
+
+The [retained native installer/worker source](docs/testing/M2-installer-native-composition.md) connects original
+root/config/targets to cluster/process/auth/socket guards and the fixed worker.
+Native qualification, complete catalog and durable provision/restart remain open.

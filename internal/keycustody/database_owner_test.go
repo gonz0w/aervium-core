@@ -202,3 +202,23 @@ func TestDatabasePipeLateReadyJoinCannotRenewAttempt(t *testing.T) {
 		t.Fatal("canceled original action admitted join")
 	}
 }
+
+func TestDatabasePipePreflightCannotRenewAttempt(t *testing.T) {
+	now := time.Now()
+	ctx, cancel := context.WithDeadline(context.Background(), now.Add(30*time.Second))
+	defer cancel()
+	deadline, err := databaseAttemptDeadline(ctx, now)
+	if err != nil || !deadline.Equal(now.Add(5*time.Second)) {
+		t.Fatal("original dependency cap missing")
+	}
+	// A late source/Start/pipe callback cannot move the deadline or admit a ready
+	// result while the enclosing action remains live. No sleep or native operation.
+	if !databaseAttemptLive(ctx, deadline, now.Add(4*time.Second)) || databaseAttemptLive(ctx, deadline, now.Add(5*time.Second)) || databaseAttemptLive(ctx, deadline, now.Add(6*time.Second)) {
+		t.Fatal("preflight work escaped original attempt")
+	}
+	short, stop := context.WithDeadline(context.Background(), now.Add(time.Second))
+	defer stop()
+	if d, e := databaseAttemptDeadline(short, now); e != nil || !d.Equal(now.Add(time.Second)) {
+		t.Fatal("remaining original action budget renewed")
+	}
+}

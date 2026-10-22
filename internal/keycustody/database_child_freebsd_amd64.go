@@ -68,6 +68,9 @@ func (p *nativeDatabaseChild) start(ctx context.Context, request []byte) (databa
 		return 0, errIdentityOwner
 	}
 	p.ctx = ctx
+	if p.beginAttempt(ctx) != nil {
+		return 0, errIdentityOwner
+	}
 	for i := 0; i < len(p.pipes); i += 2 {
 		r, w, e := os.Pipe()
 		p.pipes[i].file = r
@@ -88,7 +91,7 @@ func (p *nativeDatabaseChild) start(ctx context.Context, request []byte) (databa
 	p.cmd.Stdin = p.pipes[0].file
 	p.cmd.Stdout = p.pipes[3].file
 	p.cmd.Stderr = p.pipes[5].file
-	if ctx.Err() != nil || p.sources == nil || p.sources.revalidate() != nil {
+	if ctx.Err() != nil || p.sources == nil || p.sources.revalidate() != nil || !databaseAttemptLive(ctx, p.attemptDeadline, time.Now()) {
 		return 0, errIdentityOwner
 	}
 	if e := p.cmd.Start(); e != nil {
@@ -161,6 +164,9 @@ func (p *nativeDatabaseChild) start(ctx context.Context, request []byte) (databa
 		return 0, errIdentityOwner
 	}
 	if response == databaseworker.Ready {
+		if !databaseAttemptLive(ctx, p.attemptDeadline, time.Now()) {
+			return 0, errIdentityOwner
+		}
 		p.ready = true
 		return response, nil
 	}
@@ -206,26 +212,26 @@ func databasePipeFlags(f *os.File) bool {
 	return e == nil && good
 }
 
-func (p *nativeDatabaseChild) deadlines(ctx context.Context) error {
-	if ctx == nil || ctx.Err() != nil {
+func (p *nativeDatabaseChild) beginAttempt(ctx context.Context) error {
+	if ctx != p.ctx {
 		return errIdentityOwner
 	}
-	original, ok := p.ctx.Deadline()
-	if !ok {
-		return errIdentityOwner
+	d, err := databaseAttemptDeadline(ctx, time.Now())
+	if err != nil {
+		return err
 	}
-	d := minDatabaseTime(original, time.Now().Add(5*time.Second))
 	p.attemptDeadline = d
+	return nil
+}
+func (p *nativeDatabaseChild) deadlines(ctx context.Context) error {
+	if ctx != p.ctx || !databaseAttemptLive(ctx, p.attemptDeadline, time.Now()) {
+		return errIdentityOwner
+	}
+	d := p.attemptDeadline
 	if p.pipes[1].file.SetWriteDeadline(d) != nil || p.pipes[2].file.SetReadDeadline(d) != nil {
 		return errIdentityOwner
 	}
 	return nil
-}
-func minDatabaseTime(a, b time.Time) time.Time {
-	if a.Before(b) {
-		return a
-	}
-	return b
 }
 
 func (p *nativeDatabaseChild) noPrefetch() error {
@@ -252,7 +258,7 @@ func (p *nativeDatabaseChild) noPrefetch() error {
 }
 
 func (p *nativeDatabaseChild) verify(ctx context.Context) (databaseworker.Response, error) {
-	if !p.ready || p.joined || p.uncertain || ctx != p.ctx || p.sources == nil || p.sources.revalidate() != nil || p.noPrefetch() != nil || p.deadlines(ctx) != nil {
+	if !p.ready || p.joined || p.uncertain || ctx != p.ctx || p.beginAttempt(ctx) != nil || p.sources == nil || p.sources.revalidate() != nil || p.noPrefetch() != nil || p.deadlines(ctx) != nil {
 		return 0, errIdentityOwner
 	}
 	next, ok := reserveDatabaseCheck(p.checks)
@@ -265,7 +271,7 @@ func (p *nativeDatabaseChild) verify(ctx context.Context) (databaseworker.Respon
 		return 0, errIdentityOwner
 	}
 	response, e := databaseworker.ReadResponse(p.pipes[2].file)
-	if e != nil || response != databaseworker.Checked {
+	if e != nil || response != databaseworker.Checked || !databaseAttemptLive(ctx, p.attemptDeadline, time.Now()) {
 		return 0, errIdentityOwner
 	}
 	return response, nil
@@ -340,7 +346,7 @@ func (p *nativeDatabaseChild) close(ctx context.Context) error {
 			p.closeErr = p.finishPipes()
 			return
 		}
-		graceful := p.ready && !p.uncertain && ctx != nil && ctx == p.ctx && ctx.Err() == nil && p.sources != nil && p.sources.revalidate() == nil && p.noPrefetch() == nil && p.deadlines(ctx) == nil
+		graceful := p.ready && !p.uncertain && ctx != nil && ctx == p.ctx && ctx.Err() == nil && p.beginAttempt(ctx) == nil && p.sources != nil && p.sources.revalidate() == nil && p.noPrefetch() == nil && p.deadlines(ctx) == nil
 		if graceful {
 			n, e := p.pipes[1].file.Write([]byte{'C'})
 			if e != nil || n != 1 || p.pipes[1].close() != nil {

@@ -85,3 +85,7 @@ prefix does not qualify durable provision/start/restart or a steady service life
 The [original-root installer source prefix](../testing/M2-installer-admission-source.md)
 retains the existing FreeBSD 15.1/amd64 source profile and worker/runtime root
 separation. Supplied-byte cluster parsing establishes no native or durable support.
+
+The [retained native installer/worker source](../testing/M2-installer-native-composition.md) connects original
+root/config/targets to cluster/process/auth/socket guards and the fixed worker.
+Native qualification, complete catalog and durable provision/restart remain open.

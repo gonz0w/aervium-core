@@ -53,3 +53,7 @@ prefix and the supplied-byte parsers stop before DB/key/command authority.
 Complete native collector/auth/worker composition, catalog/state persistence,
 restart loading, steady service lifetime and full provision/identity/restart
 acceptance remain open. No new major trust choice is silently adopted.
+
+The [native collector/worker continuation](M2-installer-native-composition.md) now
+implements the next source connection, preserving this checkpoint and all native/
+loaded-policy/catalog/durable and aggregate/publication gates.

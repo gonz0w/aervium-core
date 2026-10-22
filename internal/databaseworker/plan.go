@@ -32,7 +32,21 @@ type databasePlan struct {
 	initial       localidentity.Credentials
 	peer          string
 	administrator bool
+	installer     InstallerBinding
 }
+
+// InstallerBinding is detached comparison metadata from the parent's original
+// native collector. It grants no custody, process control or database authority.
+type InstallerBinding struct {
+	SystemIdentifier uint64 `json:"system_identifier"`
+	ListenerPID      uint32 `json:"listener_pid"`
+}
+
+func (b InstallerBinding) valid() bool {
+	return b.SystemIdentifier != 0 && b.ListenerPID > 0 && b.ListenerPID <= 2147483647
+}
+func (InstallerBinding) String() string     { return "[installer native comparison redacted]" }
+func (b InstallerBinding) GoString() string { return b.String() }
 
 type databaseConnection interface {
 	open(context.Context) error

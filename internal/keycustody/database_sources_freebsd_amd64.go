@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"sync"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"github.com/gonz0w/aervium-core/internal/durableconfig"
@@ -19,6 +20,7 @@ type nativeDatabaseSources struct {
 	values                     durableconfig.Values
 	valid                      bool
 	ctx                        context.Context
+	attemptDeadline            time.Time
 	chains                     [2][]opened // fixed executable, configured socket
 	digest                     [32]byte
 	attempted, closed, invalid bool
@@ -31,12 +33,22 @@ func newDatabaseSources(config *durableconfig.Config) databaseSources {
 	v, e := config.Values()
 	return &nativeDatabaseSources{values: v, valid: e == nil}
 }
-func (h *nativeDatabaseSources) open(ctx context.Context) error {
-	if h.attempted || h.closed || !h.valid || ctx == nil || ctx.Err() != nil || !heldControlProfile() {
+func (h *nativeDatabaseSources) open(ctx context.Context) (result error) {
+	defer func() {
+		if result != nil {
+			h.invalid = true
+		}
+	}()
+	if h.attempted || h.closed || h.invalid || !h.valid || ctx == nil || ctx.Err() != nil {
 		return errIdentityOwner
 	}
 	h.attempted = true
 	h.ctx = ctx
+	var deadlineErr error
+	h.attemptDeadline, deadlineErr = databaseAttemptDeadline(ctx, time.Now())
+	if deadlineErr != nil || !heldControlProfile() || !h.live() {
+		return errIdentityOwner
+	}
 	b, e := hex.DecodeString(databaseWorkerSHA256)
 	if e != nil || len(b) != 32 {
 		return errIdentityOwner
@@ -85,7 +97,7 @@ func (h *nativeDatabaseSources) open(ctx context.Context) error {
 			}
 		}
 	}
-	return h.revalidate()
+	return h.revalidateOriginal()
 }
 
 // Use the already reviewed O_PATH openat helper with a validated final socket
@@ -112,6 +124,9 @@ func databaseSocketOpenAt(parent int, name string) (int, error) {
 }
 
 func (h *nativeDatabaseSources) inspect(which, index int, leaf bool) bool {
+	if !h.live() {
+		return false
+	}
 	o := &h.chains[which][index]
 	if !storageFDFlags(o.fd, which == 1 && leaf) || syscall.Fstat(o.fd, &o.stat) != nil {
 		return false
@@ -182,13 +197,28 @@ func databaseSocketACL(a nativeACL) bool {
 	return true
 }
 
-func (h *nativeDatabaseSources) revalidate() (result error) {
+func (h *nativeDatabaseSources) live() bool {
+	return !h.closed && !h.invalid && databaseAttemptLive(h.ctx, h.attemptDeadline, time.Now())
+}
+func (h *nativeDatabaseSources) revalidate() error {
+	if h.closed || h.invalid || !h.attempted {
+		return errIdentityOwner
+	}
+	var err error
+	h.attemptDeadline, err = databaseAttemptDeadline(h.ctx, time.Now())
+	if err != nil {
+		h.invalid = true
+		return errIdentityOwner
+	}
+	return h.revalidateOriginal()
+}
+func (h *nativeDatabaseSources) revalidateOriginal() (result error) {
 	defer func() {
 		if result != nil {
 			h.invalid = true
 		}
 	}()
-	if h.closed || h.invalid || !h.attempted || h.ctx == nil || h.ctx.Err() != nil {
+	if h.closed || h.invalid || !h.attempted || h.ctx == nil || !h.live() {
 		return errIdentityOwner
 	}
 	for which, chain := range h.chains {
@@ -222,7 +252,7 @@ func (h *nativeDatabaseSources) revalidate() (result error) {
 	sum := sha256.New()
 	var buf [65536]byte
 	for offset := int64(0); offset < file.stat.Size; {
-		if h.ctx.Err() != nil {
+		if !h.live() {
 			return errIdentityOwner
 		}
 		wanted := min(int64(len(buf)), file.stat.Size-offset)
@@ -240,11 +270,11 @@ func (h *nativeDatabaseSources) revalidate() (result error) {
 	}
 	var actual [32]byte
 	copy(actual[:], sum.Sum(nil))
-	if actual != h.digest {
+	if actual != h.digest || !h.live() {
 		return errIdentityOwner
 	}
 	before := file.stat
-	if syscall.Fstat(file.fd, &file.stat) != nil || !sameControlStat(before, file.stat) {
+	if !h.live() || syscall.Fstat(file.fd, &file.stat) != nil || !sameControlStat(before, file.stat) || !h.live() {
 		return errIdentityOwner
 	}
 	return nil

@@ -6,6 +6,7 @@ import (
 	"os"
 	"sync"
 	"syscall"
+	"time"
 
 	"github.com/gonz0w/aervium-core/internal/databaseworker"
 	"github.com/gonz0w/aervium-core/internal/durableconfig"
@@ -29,6 +30,24 @@ func databaseJoinLive(original, attempt context.Context) bool {
 	return original != nil && attempt != nil && original.Err() == nil && attempt.Err() == nil
 }
 
+func databaseAttemptDeadline(ctx context.Context, now time.Time) (time.Time, error) {
+	if ctx == nil || ctx.Err() != nil {
+		return time.Time{}, errIdentityOwner
+	}
+	d, ok := ctx.Deadline()
+	if !ok || !now.Before(d) {
+		return time.Time{}, errIdentityOwner
+	}
+	cap := now.Add(5 * time.Second)
+	if d.Before(cap) {
+		cap = d
+	}
+	return cap, nil
+}
+func databaseAttemptLive(ctx context.Context, deadline, now time.Time) bool {
+	return ctx != nil && ctx.Err() == nil && !deadline.IsZero() && now.Before(deadline)
+}
+
 type databaseSources interface {
 	open(context.Context) error
 	revalidate() error
@@ -48,6 +67,7 @@ type databaseProcess struct {
 	child                    databaseChild
 	attempted, ready, closed bool
 	closeErr                 error
+	installerOwner           *installerStorageState
 }
 
 func newHeldDatabaseWorker() heldDatabaseWorker { return &databaseProcess{} }
@@ -64,9 +84,47 @@ func (p *databaseProcess) open(ctx context.Context, config *durableconfig.Config
 	if e != nil {
 		return errIdentityOwner
 	}
+	return p.openPacket(ctx, config, packet)
+}
+
+func newHeldInstallerWorker(owner *installerStorageState) heldInstallerWorker {
+	return &databaseProcess{installerOwner: owner}
+}
+
+func (p *databaseProcess) openInstaller(ctx context.Context, config *durableconfig.Config, initial localidentity.Credentials, binding databaseworker.InstallerBinding) error {
+	p.operation.Lock()
+	defer p.operation.Unlock()
+	if p.attempted || p.closed || p.installerOwner == nil || databaseAdmission(ctx, os.Environ()) != nil || !installerRoot(initial, initial) {
+		return errIdentityOwner
+	}
+	p.attempted = true
+	owner := p.installerOwner
+	selected, selectErr := owner.config.Values()
+	values, valueErr := config.Values()
+	if selectErr != nil || valueErr != nil || selected != values || owner.lifetime == nil || owner.lifetime.state == nil || ctx != owner.lifetime.state.ctx || !installerRoot(owner.initial, initial) || !owner.nativeReady || owner.native == nil || owner.guardSources() != nil {
+		return errIdentityOwner
+	}
+	provenance, sourceErr := owner.native.Snapshot()
+	if sourceErr != nil || provenance.SystemIdentifier != binding.SystemIdentifier || provenance.Postmaster.PID != binding.ListenerPID || owner.guardSources() != nil {
+		return errIdentityOwner
+	}
+	d, _ := ctx.Deadline()
+	packet, err := databaseworker.InstallerRequest(config, initial, binding, d)
+	if err != nil {
+		return errIdentityOwner
+	}
+	return p.openPacket(ctx, config, packet)
+}
+
+// Both routes use exactly the same process/pipe/source cleanup boundary. The
+// installer adds its ORIGINAL parent native guards inside every child handoff.
+func (p *databaseProcess) openPacket(ctx context.Context, config *durableconfig.Config, packet []byte) error {
 	p.ctx = ctx
 	// Retain all partial sources/process/pipe state before first acquisition.
 	p.sources = newDatabaseSources(config)
+	if p.installerOwner != nil {
+		p.sources = &installerDatabaseSources{installed: p.sources, owner: p.installerOwner}
+	}
 	if p.sources == nil || p.sources.open(ctx) != nil || ctx.Err() != nil {
 		return errIdentityOwner
 	}
@@ -89,6 +147,34 @@ func (p *databaseProcess) open(ctx context.Context, config *durableconfig.Config
 	}
 	p.ready = true
 	return nil
+}
+
+// Fixed private composition only, never a caller-supplied validity callback.
+type installerDatabaseSources struct {
+	installed databaseSources
+	owner     *installerStorageState
+}
+
+func (s *installerDatabaseSources) open(ctx context.Context) error {
+	if s.owner == nil || s.installed == nil || s.owner.lifetime == nil || s.owner.lifetime.state == nil || ctx != s.owner.lifetime.state.ctx || s.owner.guardSources() != nil {
+		return errIdentityOwner
+	}
+	if err := s.installed.open(ctx); err != nil {
+		return err
+	}
+	return s.revalidate()
+}
+func (s *installerDatabaseSources) revalidate() error {
+	if s.owner == nil || s.installed == nil || s.owner.guardSources() != nil || s.installed.revalidate() != nil || s.owner.guardSources() != nil {
+		return errIdentityOwner
+	}
+	return nil
+}
+func (s *installerDatabaseSources) close() error {
+	if s.installed == nil {
+		return errIdentityOwner
+	}
+	return s.installed.close()
 }
 
 func (p *databaseProcess) revalidate(ctx context.Context) error {

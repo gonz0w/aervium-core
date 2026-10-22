@@ -2,7 +2,6 @@
 package databaseworker
 
 import (
-	"encoding/binary"
 	"net"
 	"strings"
 	"syscall"
@@ -17,7 +16,7 @@ func databasePlatform() bool {
 // The parent independently retains the configured socket namespace/FS/ACL and
 // original server/cluster provenance. This child check is only the preprotocol
 // connected Unix stream and cached listener UID; it is no backend liveness proof.
-func inspectDatabasePeer(raw net.Conn, address string, uid uint32) error {
+func inspectDatabasePeer(raw net.Conn, address string, uid, pid uint32) error {
 	c, ok := raw.(*net.UnixConn)
 	if !ok || c == nil || uid == 0 || uid > 2147483647 {
 		return errDatabaseAdmission
@@ -43,37 +42,10 @@ func inspectDatabasePeer(raw net.Conn, address string, uid uint32) error {
 		size := uint32(len(b))
 		// #nosec G103 -- Pinned FreeBSD/amd64 SOL_LOCAL=0/LOCAL_PEERCRED=1 xucred-v0, exact 88-byte output and socklen_t, synchronous retained RawConn.Control. See M2-catalog-observer-native-socket.md.
 		_, _, se := syscall.Syscall6(syscall.SYS_GETSOCKOPT, fd, 0, 1, uintptr(unsafe.Pointer(&b[0])), uintptr(unsafe.Pointer(&size)), 0)
-		good = se == 0 && size == uint32(len(b)) && databasePeerUID(b[:], uid)
+		good = se == 0 && size == uint32(len(b)) && databasePeerMatches(b[:], uid, pid)
 	})
 	if e != nil || !good {
 		return errDatabaseAdmission
 	}
 	return nil
-}
-
-func databasePeerUID(b []byte, uid uint32) bool {
-	if len(b) != 88 || uid == 0 || uid > 2147483647 || binary.LittleEndian.Uint32(b[:4]) != 0 || binary.LittleEndian.Uint32(b[4:8]) != uid {
-		return false
-	}
-	n := int(binary.LittleEndian.Uint16(b[8:10]))
-	if n < 1 || n > 16 {
-		return false
-	}
-	for _, i := range []int{10, 11, 76, 77, 78, 79, 84, 85, 86, 87} {
-		if b[i] != 0 {
-			return false
-		}
-	}
-	for i := 0; i < 16; i++ {
-		id := binary.LittleEndian.Uint32(b[12+4*i : 16+4*i])
-		if i < n {
-			if id > 2147483647 {
-				return false
-			}
-		} else if id != 0 {
-			return false
-		}
-	}
-	pid := binary.LittleEndian.Uint32(b[80:84])
-	return pid > 0 && pid <= 2147483647
 }
