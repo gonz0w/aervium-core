@@ -34,6 +34,9 @@ type databaseTransactions struct {
 	outer, bookkeeping       *transactionDatabase
 	binding                  statecontrol.Binding
 	bound, failed, uncertain bool
+	registered               bool
+	registration             statecontrol.KeyLifetime
+	freshPhase               FreshAction
 }
 
 // The tracer selects only compiled statement profiles before sending. It never
@@ -244,6 +247,14 @@ func (f *databaseTransactions) run(ctx context.Context, v TransactionRequest, ou
 		f.failed = true
 		return WriteTransactionResult(out, TransactionResult{Action: v.Action, Code: TransactionRejected})
 	}
+	if f.freshPhase != 0 && v.Action != AdvanceTime && v.Action != ReserveAttempt {
+		f.failed = true
+		return WriteTransactionResult(out, TransactionResult{Action: v.Action, Code: TransactionRejected})
+	}
+	if f.freshPhase == PrepareFresh && v.Action == ReserveAttempt {
+		f.failed = true
+		return WriteTransactionResult(out, TransactionResult{Action: v.Action, Code: TransactionRejected})
+	}
 	if !f.bound && v.Action != DiscoverState {
 		f.binding = v.Binding
 		f.bound = true
@@ -330,6 +341,11 @@ func (f *databaseTransactions) run(ctx context.Context, v TransactionRequest, ou
 		f.failed, f.uncertain = true, true
 		return ErrAdmission
 	}
+	if result.Code == TransactionOK && v.Action == RegisterFresh {
+		// Original successful operation only: a later read of registered rows or
+		// caller-supplied acknowledgement cannot revive an orphan bootstrap.
+		f.registration, f.registered = v.Key, true
+	}
 	if result.Code == TransactionOK && v.Action == LoadState {
 		return writeHydratedState(out, &state)
 	}
@@ -345,6 +361,18 @@ func liveTransactionOriginal(ctx context.Context, ceiling time.Time) bool {
 func (f *databaseTransactions) close(ctx context.Context) error {
 	if f == nil {
 		return nil
+	}
+	if f.freshPhase != 0 {
+		if f.outer == nil || f.outer.control == nil {
+			f.uncertain = true
+		} else {
+			out, e := f.outer.control.AbortFresh()
+			if e != nil || out.Commit != statecontrol.RolledBack {
+				f.uncertain = true
+			} else {
+				f.freshPhase = 0
+			}
+		}
 	}
 	if f.outer != nil && f.outer.close(ctx) != nil {
 		f.uncertain = true

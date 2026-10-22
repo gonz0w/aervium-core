@@ -62,20 +62,20 @@ accepts no arguments; real kernel UID/GID/group/taint capture must match the
 request, selecting root/postgres or configured writer/runtime without a role flag.
 
 The request is a big-endian uint32 byte count, 1–65536 canonical JSON bytes:
-version3, the existing public configuration encoded as bytes, original credential
+version4, the existing public configuration encoded as bytes, original credential
 metadata, installed peer name and the identical original deadline. Root requests
 also require the original native system identifier/listener PID; writer requests
-must omit that binding. Legacy versions1/2 refuse. The child
+must omit that binding. Legacy versions1/2/3 refuse. The child
 reparses/re-encodes configuration; duplicate/unknown/noncanonical fields, changes
 or malformed identities refuse. No caller SQL, keys, plaintext, listener or credential input is
 accepted. Fixed transaction requests carry public metadata or return encrypted
 records; their exact limits are documented in the source continuation. These are transient private bytes, not a persistent format or proof.
 
-Responses are exactly8 bytes: ASCII AEDB, version3, one code, two zero bytes.
+Responses are exactly8 bytes: ASCII AEDB, version4, one code, two zero bytes.
 Codes1–6 are Ready, Checked, Closed, Busy, Rejected and CleanupUnconfirmed. After
 Ready the parent may send at most64 single-byte V checks, each requiring one
 Checked response. The bounded transaction continuation also admits fixed `T`
-requests, each consuming two of the same64 checks. C followed by original-input EOF requests shutdown. Unknown,
+requests, each consuming two of the same64 checks. The [fixed fresh outer stages](fresh-provision-source-v1.md) also use bounded `F` commands and the same check allowance. C followed by original-input EOF requests shutdown. Unknown,
 extra, prefetched or truncated bytes refuse. Stderr has a one-byte failure budget;
 any byte/read error invalidates and kills only the original child. No raw errors,
 SQL, paths, credentials or server messages enter output/diagnostics.

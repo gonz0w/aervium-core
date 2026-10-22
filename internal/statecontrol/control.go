@@ -74,6 +74,7 @@ type controlState struct {
 	binding          Binding
 	installer        bool
 	session          session
+	fresh            *freshState
 	failed           bool
 	streaming        bool
 	commitEntered    bool
@@ -191,6 +192,9 @@ func (c *Control) executeMode(body func(context.Context) error, streaming bool) 
 		return out, ErrRejected
 	}
 	defer c.operation.Unlock()
+	if c.fresh != nil {
+		return out, ErrRejected
+	}
 	if c.failed || !live(c.ctx) || !time.Now().Before(c.deadline) {
 		c.failed = true
 		return out, ErrRejected

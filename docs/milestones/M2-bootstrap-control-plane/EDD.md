@@ -403,3 +403,5 @@ Seal authority, full state hydration or readiness. Native catalog acceptance
 remains null and activation refuses.
 
 The [bounded restart source composition](durable-restart-composition-v1.md) connects fixed transaction-worker routing with complete locked state/audit/endpoint hydration. Its protocol3 framing is validated before driver prefetch; detached results grant no parent key/time/custody authority. Null native acceptance and command refusal remain. Steady service ownership is a separately pending design boundary.
+
+The [finite atomic first-account source](fresh-provision-source-v1.md) connects original-registration-bound staged creation and complete locked readback to the fixed worker. All parent crypto/publication, native acceptance and pending sustained-service/root-helper design gates remain explicit.

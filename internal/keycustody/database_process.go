@@ -68,6 +68,7 @@ type databaseProcess struct {
 	attempted, ready, closed bool
 	closeErr                 error
 	installerOwner           *installerStorageState
+	freshFlow                *databaseFreshFlow
 }
 
 func newHeldDatabaseWorker() heldDatabaseWorker { return &databaseProcess{} }

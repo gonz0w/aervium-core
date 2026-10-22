@@ -119,3 +119,5 @@ and its limits stay unchanged pending that decision.
 
 The [focused validation scope](../../testing/M2-durable-restart-composition.md)
 distinguishes inspected pure source checks from all unrun acceptance gates.
+
+The subsequent [finite atomic provision source](fresh-provision-source-v1.md) adds fixed initial state/audit creation and protocol4 staged routing. The earlier protocol3 restart checkpoint/build remains preserved evidence; neither source checkpoint supplies native or product acceptance.

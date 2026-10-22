@@ -124,3 +124,5 @@ concrete fixed SQL and typed row/commit fault coverage toward provision/restart,
 with complete hydration, worker routing and native/aggregate acceptance still open.
 
 The [bounded restart composition scope](M2-durable-restart-composition.md) separates pure hydration/worker/parent-routing evidence from unrun native, SQL, positive certificate/private-open and usable-product acceptance.
+
+The [finite atomic provision source scope](M2-fresh-provision-source.md) records staged transaction, bounded command and pure fixture coverage while preserving all unrun durable/native/crypto and aggregate/publication gates.

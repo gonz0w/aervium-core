@@ -15,7 +15,7 @@ import (
 
 const MaxRequestBytes = 65536
 const DeadlineEnvironment = "AERVIUM_DB_WORKER_DEADLINE_NS"
-const ProtocolVersion = 3
+const ProtocolVersion = 4
 
 type request struct {
 	Version     uint8                     `json:"version"`

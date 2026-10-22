@@ -515,3 +515,5 @@ restart control metadata loading. Complete state/audit hydration, worker transac
 IPC, native acceptance and durable commands remain open; activation still refuses.
 
 The [bounded durable restart composition](docs/testing/M2-durable-restart-composition.md) adds fixed worker transaction routing and full locked state/audit/endpoint hydration. It preserves null native admission and disabled commands; actual provision/restart and steady service ownership remain open.
+
+The [finite atomic provision source](docs/testing/M2-fresh-provision-source.md) holds one outer transaction across fixed Begin/Prepare/Commit stages and inserts bootstrap, endpoint and audit state together. Root key/profile publication and real durable workflow qualification remain open; activation still refuses.

@@ -627,3 +627,5 @@ fixtures supply no native SQL, full state/audit hydration, worker wire/cleanup,
 private crypto/time or command acceptance; existing T3/T4/T5/T7 gates remain open.
 
 The [bounded restart source validation](../../testing/M2-durable-restart-composition.md) adds inspected pure hydration, audit, endpoint refusal, transaction framing/prefetch and parent-routing checks. Positive full certificate/private-open and real provision/restart remain unrun; compilation supplies no native or service acceptance.
+
+The [finite atomic provision source validation](../../testing/M2-fresh-provision-source.md) covers fixed staged SQL, acknowledgement/rollback semantics and worker/parent routing with pure seams. Full positive admitted-certificate provision/restart, actual database/native execution and runtime acceptance remain unrun.

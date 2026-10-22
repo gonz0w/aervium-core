@@ -74,7 +74,7 @@ func TestDatabaseProtocolRefusesMalformedOrSubstitutedRequest(t *testing.T) {
 			return append(out, body...)
 		},
 		func(b []byte) []byte {
-			body := bytes.Replace(b[4:], []byte(`"version":3`), []byte(`"version":3,"version":3`), 1)
+			body := bytes.Replace(b[4:], []byte(`"version":4`), []byte(`"version":4,"version":4`), 1)
 			out := make([]byte, 4)
 			binary.BigEndian.PutUint32(out, uint32(len(body)))
 			return append(out, body...)
@@ -226,7 +226,7 @@ func TestDatabaseProtocolPrivateEnvironmentAndResponseCaps(t *testing.T) {
 			t.Fatal("roundtrip")
 		}
 	}
-	for _, b := range [][]byte{nil, {'A', 'E', 'D', 'B', 1, 0, 0, 0}, {'A', 'E', 'D', 'B', 1, 1, 1, 0}, {'A', 'E', 'D', 'B', 4, 1, 0, 0}} {
+	for _, b := range [][]byte{nil, {'A', 'E', 'D', 'B', 1, 0, 0, 0}, {'A', 'E', 'D', 'B', 1, 1, 1, 0}, {'A', 'E', 'D', 'B', 5, 1, 0, 0}} {
 		if _, e := ReadResponse(bytes.NewReader(b)); e != ErrAdmission {
 			t.Fatal("response shape accepted")
 		}
@@ -255,7 +255,7 @@ func TestDatabaseProtocolInstallerNativeBindingRequired(t *testing.T) {
 		t.Fatal("fixture")
 	}
 	r.Installer = &binding
-	for _, entry := range []request{r, {Version: 1, Config: r.Config, Credentials: r.Credentials, Peer: r.Peer, Deadline: r.Deadline}, {Version: 2, Config: r.Config, Credentials: r.Credentials, Peer: r.Peer, Deadline: r.Deadline}} {
+	for _, entry := range []request{r, {Version: 1, Config: r.Config, Credentials: r.Credentials, Peer: r.Peer, Deadline: r.Deadline}, {Version: 2, Config: r.Config, Credentials: r.Credentials, Peer: r.Peer, Deadline: r.Deadline}, {Version: 3, Config: r.Config, Credentials: r.Credentials, Peer: r.Peer, Deadline: r.Deadline}} {
 		b, err := json.Marshal(entry)
 		if err != nil {
 			t.Fatal(err)

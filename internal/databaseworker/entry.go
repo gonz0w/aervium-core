@@ -164,6 +164,21 @@ func serve(ctx context.Context, input io.Reader, output io.Writer, initial local
 			if connection.check(ctx) != nil || !guard() || engine.transact(ctx, transaction, output) != nil || connection.check(ctx) != nil || !guard() || WriteResponse(output, Checked) != nil {
 				return ErrAdmission
 			}
+		case 'F':
+			if !databaseStateCatalogAdmitted() || count > MaxChecks-2 {
+				return ErrAdmission
+			}
+			fresh, err := ReadFreshRequest(input)
+			engine, capable := connection.(interface {
+				fresh(context.Context, FreshRequest, io.Writer) error
+			})
+			if err != nil || !capable || !guard() {
+				return ErrAdmission
+			}
+			count += 2
+			if connection.check(ctx) != nil || !guard() || engine.fresh(ctx, fresh, output) != nil || connection.check(ctx) != nil || !guard() || WriteResponse(output, Checked) != nil {
+				return ErrAdmission
+			}
 		case 'C':
 			// Parent closes its original input after this byte. Extra commands or
 			// an inherited writer refuse instead of being ignored as clean exit.
