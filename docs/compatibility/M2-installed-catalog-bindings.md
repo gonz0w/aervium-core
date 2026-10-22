@@ -111,3 +111,11 @@ listen peer comparison, post-stream guards and isolated native driver compositio
 Host faults/real-driver integration and unexecuted BSD source/build evidence do
 not qualify actual FS/ACL/peer/socket/SQL/server/ESRCH, complete runtime FD/stdio/
 entry, installed tools or full same-VM/catalog/runtime/release acceptance.
+
+## Sustained-service and original-root installer source continuation
+
+The [approved source amendment](../milestones/M2-bootstrap-control-plane/service-installer-source-v1.md)
+adds private protocol5 same-writer service epochs and the narrow original-root
+identity-observation/file-publication mechanism. Versions1–4 refuse; finite and
+installer bounds remain fixed. Native catalog baseline remains null, activation
+false, and no durable command or real provision/start/restart acceptance is claimed.

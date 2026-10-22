@@ -27,8 +27,8 @@ func (c *Control) nextDependency(ctx context.Context) (context.Context, error) {
 		c.dependencyCancel()
 	}
 	d := time.Now().Add(5 * time.Second)
-	if c.deadline.Before(d) {
-		d = c.deadline
+	if c.currentCeiling().Before(d) {
+		d = c.currentCeiling()
 	}
 	if parent, ok := ctx.Deadline(); ok && parent.Before(d) {
 		d = parent

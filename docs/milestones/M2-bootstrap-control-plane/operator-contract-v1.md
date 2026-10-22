@@ -245,3 +245,12 @@ amendment adds no OpenBSD durable deployment profile.
 Client profile interoperability, recovery/revocation, backup/restore/rotation and
 full M2 acceptance remain open. Rollback preserves files/DB/history; an older
 binary refuses unknown profile/version/state rather than changing or importing it.
+
+## Approved sustained-service and root-observation source amendment
+
+The [2026-10-22 source amendment](service-installer-source-v1.md) retains the
+same original writer worker, keys and locks across startup, bounded joined
+operations and one bounded shutdown. It narrowly permits the original root
+installer's existing fixed18 read-only identity observations before publication.
+Finite provision/status bounds and all native/activation/operational gates stay
+mandatory. This approval grants no live helper, worker, key or database execution.

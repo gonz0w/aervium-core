@@ -17,6 +17,7 @@ import (
 
 	"github.com/gonz0w/aervium-core/internal/catalogwire"
 	"github.com/gonz0w/aervium-core/internal/localidentity"
+	"github.com/gonz0w/aervium-core/internal/servicephase"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgconn/ctxwatch"
@@ -67,7 +68,7 @@ func (p *pgxDatabase) role() string {
 }
 
 func backendPlanValid(p databasePlan) bool {
-	if (p.administrator && !p.installer.valid()) || (!p.administrator && p.installer != (InstallerBinding{})) || !credentialShape(p.initial) || !peerName(p.peer) || p.administrator != (p.initial.RealUID == 0) || p.administrator && (p.peer != "root" || p.initial.RealGID != 0) || !p.administrator && p.initial.RealUID != p.values.Owners.WriterUID {
+	if (p.service && p.administrator) || (p.administrator && !p.installer.valid()) || (!p.administrator && p.installer != (InstallerBinding{})) || !credentialShape(p.initial) || !peerName(p.peer) || p.administrator != (p.initial.RealUID == 0) || p.administrator && (p.peer != "root" || p.initial.RealGID != 0) || !p.administrator && p.initial.RealUID != p.values.Owners.WriterUID {
 		return false
 	}
 	_, err := encodeConfig(p.values)
@@ -112,7 +113,11 @@ func (p *pgxDatabase) driverConfig(ctx context.Context) (*pgx.ConnConfig, error)
 	cfg.MaxProtocolMessageBodyLen = catalogwire.BodyBytes
 	cfg.BuildFrontend = func(r io.Reader, w io.Writer) *pgproto3.Frontend {
 		// Exactly one frontend is constructed by the single admitted connection.
-		if p.wire != nil {
+		if p.plan.service {
+			if p.wire == nil || p.transport == nil || p.transport.guard != p.wire {
+				r = bytes.NewReader(nil)
+			}
+		} else if p.wire != nil {
 			r = bytes.NewReader(nil)
 		} else {
 			p.wire = &databaseFrames{source: r}
@@ -151,7 +156,7 @@ func (p *pgxDatabase) dial(ctx context.Context, network, address string) (net.Co
 	if raw == nil {
 		return nil, errDatabaseAdmission
 	}
-	t := &databaseTransport{raw: raw, ceiling: p.deadline, limit: d, transaction: p.transaction}
+	t := &databaseTransport{raw: raw, ceiling: p.deadline, limit: d, transaction: p.transaction, phase: servicephase.From(p.lifetime)}
 	if p.transaction {
 		if p.transactionWire == nil || p.transactionWire.source != nil {
 			p.transport = t
@@ -159,6 +164,11 @@ func (p *pgxDatabase) dial(ctx context.Context, network, address string) (net.Co
 		}
 		t.frames = p.transactionWire
 		t.frames.source = transactionRawReader{transport: t}
+	}
+	if p.plan.service && !p.transaction {
+		t.guard = &databaseFrames{}
+		t.guard.source = transactionRawReader{transport: t}
+		p.wire = t.guard
 	}
 	p.transport = t // Retained even if dial/inspection/deadline setup fails.
 	if err != nil || raw.SetDeadline(d) != nil || inspectDatabasePeer(raw, address, p.plan.values.Owners.PostgresUID, p.plan.installer.ListenerPID) != nil || !p.credentials() || ctx.Err() != nil || p.closing.Load() {
@@ -168,7 +178,7 @@ func (p *pgxDatabase) dial(ctx context.Context, network, address string) (net.Co
 }
 
 func (p *pgxDatabase) attempt(ctx context.Context) (context.Context, context.CancelFunc, error) {
-	if ctx == nil || ctx.Err() != nil || p.lifetime == nil || p.lifetime.Err() != nil || p.closing.Load() || p.failed {
+	if !serviceSQLAllowed(ctx) || ctx == nil || ctx.Err() != nil || p.lifetime == nil || p.lifetime.Err() != nil || p.closing.Load() || p.failed {
 		return nil, nil, errDatabaseAdmission
 	}
 	work, cancel, err := p.cleanupContext(ctx)
@@ -476,14 +486,14 @@ func (p *pgxDatabase) close(ctx context.Context) error {
 }
 
 func (p *pgxDatabase) cleanupContext(ctx context.Context) (context.Context, context.CancelFunc, error) {
-	if ctx == nil || ctx.Err() != nil || p.lifetime == nil || p.lifetime.Err() != nil {
+	if !serviceSQLAllowed(ctx) || ctx == nil || ctx.Err() != nil || p.lifetime == nil || p.lifetime.Err() != nil {
 		return nil, nil, errDatabaseCleanup
 	}
 	d, ok := ctx.Deadline()
 	if !ok {
 		return nil, nil, errDatabaseCleanup
 	}
-	base, stop := context.WithDeadline(p.lifetime, minTime(d, p.deadline))
+	base, stop := context.WithDeadline(p.lifetime, minTime(d, p.currentCeiling()))
 	work, cancel, err := stepContext(base)
 	if err != nil {
 		stop()
@@ -658,6 +668,8 @@ type databaseTransport struct {
 	ceiling, limit                  time.Time
 	transaction                     bool
 	frames                          *transactionFrames
+	guard                           *databaseFrames
+	phase                           *servicephase.Context
 }
 
 func (t *databaseTransport) begin(ctx context.Context) bool {
@@ -670,21 +682,33 @@ func (t *databaseTransport) begin(ctx context.Context) bool {
 		t.mu.Unlock()
 		return false
 	}
-	t.limit = minTime(d, t.ceiling)
+	ceiling, ok := t.currentCeiling()
+	if !ok || ceiling.IsZero() {
+		t.mu.Unlock()
+		return false
+	}
+	t.limit = minTime(d, ceiling)
 	limit := t.limit
 	t.mu.Unlock()
 	return t.SetDeadline(limit) == nil
 }
 func (t *databaseTransport) idle() bool {
 	t.mu.Lock()
-	if t.closing || !t.ceiling.After(time.Now()) {
+	ceiling, ok := t.currentCeiling()
+	if t.closing || !ok {
 		t.mu.Unlock()
 		return false
 	}
-	t.limit = t.ceiling
-	d := t.limit
+	t.limit = ceiling
 	t.mu.Unlock()
-	return t.SetDeadline(d) == nil
+	return t.SetDeadline(ceiling) == nil
+}
+func (t *databaseTransport) currentCeiling() (time.Time, bool) {
+	if t.phase != nil {
+		p, _, d, ok := t.phase.Snapshot()
+		return d, ok && (p == servicephase.Idle || time.Now().Before(d))
+	}
+	return t.ceiling, time.Now().Before(t.ceiling)
 }
 func (t *databaseTransport) start() bool {
 	t.mu.Lock()
@@ -704,6 +728,9 @@ func (t *databaseTransport) Read(b []byte) (int, error) {
 	defer t.calls.Done()
 	if len(b) == 0 {
 		return 0, nil
+	}
+	if t.guard != nil {
+		return t.guard.Read(b)
 	}
 	if t.transaction {
 		if t.frames == nil {

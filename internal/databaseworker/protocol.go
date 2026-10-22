@@ -15,7 +15,7 @@ import (
 
 const MaxRequestBytes = 65536
 const DeadlineEnvironment = "AERVIUM_DB_WORKER_DEADLINE_NS"
-const ProtocolVersion = 4
+const ProtocolVersion = 5
 
 type request struct {
 	Version     uint8                     `json:"version"`
@@ -24,11 +24,22 @@ type request struct {
 	Peer        string                    `json:"peer"`
 	Deadline    int64                     `json:"deadline_ns"`
 	Installer   *InstallerBinding         `json:"installer,omitempty"`
+	Service     bool                      `json:"service,omitempty"`
 }
 
 // WriterRequest only encodes metadata from the parent's separately retained
 // config/identity owner. Its bytes are not an admission token or native proof.
 func WriterRequest(config *durableconfig.Config, identity *localidentity.Plan, initial localidentity.Credentials, deadline time.Time) ([]byte, error) {
+	return writerRequest(config, identity, initial, deadline, false)
+}
+
+// ServiceRequest selects only the fixed writer lifecycle. The parent still
+// retains and independently admits its original sources; these are metadata.
+func ServiceRequest(config *durableconfig.Config, identity *localidentity.Plan, initial localidentity.Credentials, deadline time.Time) ([]byte, error) {
+	return writerRequest(config, identity, initial, deadline, true)
+}
+
+func writerRequest(config *durableconfig.Config, identity *localidentity.Plan, initial localidentity.Credentials, deadline time.Time, service bool) ([]byte, error) {
 	v, err := config.Values()
 	if err != nil || identity.CheckWriter(initial, initial) != nil {
 		return nil, ErrAdmission
@@ -37,7 +48,7 @@ func WriterRequest(config *durableconfig.Config, identity *localidentity.Plan, i
 	if err != nil || e.Writer.UID != v.Owners.WriterUID {
 		return nil, ErrAdmission
 	}
-	return encodeRequest(config, initial, e.Writer.Name, deadline)
+	return encodeLifecycleRequest(config, initial, e.Writer.Name, nil, deadline, service)
 }
 
 // InstallerRequest is a fixed root/postgres route, never an administrator/DSN
@@ -55,18 +66,22 @@ func encodeRequest(config *durableconfig.Config, c localidentity.Credentials, pe
 }
 
 func encodeBoundRequest(config *durableconfig.Config, c localidentity.Credentials, peer string, binding *InstallerBinding, deadline time.Time) ([]byte, error) {
+	return encodeLifecycleRequest(config, c, peer, binding, deadline, false)
+}
+
+func encodeLifecycleRequest(config *durableconfig.Config, c localidentity.Credentials, peer string, binding *InstallerBinding, deadline time.Time, service bool) ([]byte, error) {
 	v, err := config.Values()
 	if err != nil || !credentialShape(c) || !peerName(peer) || !validDeadline(deadline) {
 		return nil, ErrAdmission
 	}
-	if (c.RealUID == 0 && (c.RealGID != 0 || peer != "root" || binding == nil || !binding.valid())) || (c.RealUID != 0 && (c.RealUID != v.Owners.WriterUID || binding != nil)) {
+	if (c.RealUID == 0 && (service || c.RealGID != 0 || peer != "root" || binding == nil || !binding.valid())) || (c.RealUID != 0 && (c.RealUID != v.Owners.WriterUID || binding != nil)) {
 		return nil, ErrAdmission
 	}
 	configBytes, err := encodeConfig(v)
 	if err != nil {
 		return nil, ErrAdmission
 	}
-	r := request{Version: ProtocolVersion, Config: configBytes, Credentials: c, Peer: peer, Deadline: deadline.UnixNano()}
+	r := request{Version: ProtocolVersion, Config: configBytes, Credentials: c, Peer: peer, Deadline: deadline.UnixNano(), Service: service}
 	if binding != nil {
 		owned := *binding
 		r.Installer = &owned
@@ -139,11 +154,11 @@ func readRequest(input io.Reader, deadline time.Time) (databasePlan, error) {
 		return databasePlan{}, ErrAdmission
 	}
 	admin := r.Credentials.RealUID == 0
-	if (admin && (r.Credentials.RealGID != 0 || r.Peer != "root" || r.Installer == nil || !r.Installer.valid())) || (!admin && (r.Credentials.RealUID != v.Owners.WriterUID || r.Installer != nil)) {
+	if (admin && (r.Service || r.Credentials.RealGID != 0 || r.Peer != "root" || r.Installer == nil || !r.Installer.valid())) || (!admin && (r.Credentials.RealUID != v.Owners.WriterUID || r.Installer != nil)) {
 		return databasePlan{}, ErrAdmission
 	}
 	r.Credentials.Groups = slices.Clone(r.Credentials.Groups)
-	plan := databasePlan{values: v, initial: r.Credentials, peer: r.Peer, administrator: admin}
+	plan := databasePlan{values: v, initial: r.Credentials, peer: r.Peer, administrator: admin, service: r.Service}
 	if r.Installer != nil {
 		plan.installer = *r.Installer
 	}

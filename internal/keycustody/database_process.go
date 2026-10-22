@@ -11,6 +11,7 @@ import (
 	"github.com/gonz0w/aervium-core/internal/databaseworker"
 	"github.com/gonz0w/aervium-core/internal/durableconfig"
 	"github.com/gonz0w/aervium-core/internal/localidentity"
+	"github.com/gonz0w/aervium-core/internal/servicephase"
 )
 
 func emptyDatabasePipe(n int, e error) bool {
@@ -82,6 +83,9 @@ func (p *databaseProcess) open(ctx context.Context, config *durableconfig.Config
 	p.attempted = true
 	d, _ := ctx.Deadline() // databaseAdmission requires the original finite deadline.
 	packet, e := databaseworker.WriterRequest(config, identity, initial, d)
+	if servicephase.From(ctx) != nil {
+		packet, e = databaseworker.ServiceRequest(config, identity, initial, d)
+	}
 	if e != nil {
 		return errIdentityOwner
 	}

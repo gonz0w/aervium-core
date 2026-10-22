@@ -68,21 +68,14 @@ profile publication, actual generation/Seals, full positive admitted CA/leaf and
 database/native qualification remain open. No worker/DB/crypto/native operation is
 executed for this continuation, and no command is enabled.
 
-Two source architecture decisions are still pending rather than silently adopted:
-
-1. Sustained service ownership must retain the same sources/keys/locks/worker
-   through startup, running and one shutdown, with distinct bounded per-operation
-   protocol accounting. The finite60-second/64-check owner cannot be renewed.
-2. Root key/profile publication needs independently checked installed writer UID
-   and private primary GID. The current local-identity contract expressly rejects
-   root before its fixed read-only `getent` observation sequence, and the operator
-   amendment permits only database children. Configuration or a target directory's
-   GID cannot substitute for the complete installed/libc identity check. The
-   recommended amendment is to let the same original root installer use that
-   already retained, fixed, read-only helper sequence before effects, under its
-   unchanged custody/output/deadline/one-child/join limits and without UID/GID
-   switching. This is a source-design recommendation only; no helper execution,
-   account change or trust change is authorized by this document.
+The two previously pending source decisions were explicitly approved on
+2026-10-22. The [sustained owner and installer publication amendment](service-installer-source-v1.md)
+adopts the same original worker through service operations and one shutdown,
+and permits the existing fixed18 read-only identity observations under the
+original root installer. Those decisions authorize source implementation only;
+they do not supply native acceptance, live helper/worker execution, credentials,
+security-setting changes or command activation. Historical validation remains
+attached to its original finite protocol4 checkpoint.
 
 The [validation scope](../../testing/M2-fresh-provision-source.md) preserves the
 distinction between pure source checks and all unrun product acceptance gates.

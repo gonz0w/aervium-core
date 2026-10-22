@@ -253,3 +253,12 @@ M2-CONFIG-002/OWN-001 and first-slice acceptance remain open. AWS reference,
 dedicated AMD64 performance and M1/C1/C2 gates retain their separate status.
 Design-only checks use foundation/link/lint/secret verification; native process/
 identity implementations retain the full security-sensitive lane.
+
+## Approved original-root installer observation source amendment
+
+The [2026-10-22 amendment](service-installer-source-v1.md) permits only the original
+root installer's retained fixed18 read-only lookup sequence before key/profile
+publication, under one5-second sequence and unchanged source/output/child/join
+limits. Runtime writer/migrator admission remains non-root. Detached UID/GID
+metadata never grants writer admission; live helper/account/security execution
+is not authorized by this source amendment. Native qualification remains open.

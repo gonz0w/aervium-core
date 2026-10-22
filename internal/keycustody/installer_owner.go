@@ -26,6 +26,9 @@ type installerStorageState struct {
 	storage       heldStorageSources
 	controlReady  bool
 	storageReady  bool
+	identity      heldInstallerIdentity
+	identityReady bool
+	publisher     *installerPublisher
 	native        heldInstallerNative
 	nativeReady   bool
 	database      heldInstallerWorker
@@ -38,6 +41,7 @@ type installerStorageOps struct {
 	root     func() (localidentity.Credentials, error)
 	controls func() heldControlSources
 	storage  func() heldStorageSources
+	identity func(*installerStorageState) heldInstallerIdentity
 	native   func(*durableconfig.Config) heldInstallerNative
 	worker   func(*installerStorageState) heldInstallerWorker
 }
@@ -104,6 +108,16 @@ func installerRoot(initial, current localidentity.Credentials) bool {
 }
 
 func (s *installerStorageState) guard() error {
+	if err := s.guardPublicationBase(); err != nil {
+		return err
+	}
+	if s.publisher != nil && s.publisher.revalidate() != nil {
+		return errInstallerPublish
+	}
+	return s.guardPublicationBase()
+}
+
+func (s *installerStorageState) guardPublicationBase() error {
 	if err := s.guardSources(); err != nil {
 		return err
 	}
@@ -114,6 +128,19 @@ func (s *installerStorageState) guard() error {
 }
 
 func (s *installerStorageState) guardSources() error {
+	if err := s.guardIdentityBase(); err != nil {
+		return err
+	}
+	if s.identityReady && (s.identity == nil || s.identity.revalidate() != nil) {
+		return errIdentityOwner
+	}
+	if s.nativeReady && (s.native == nil || s.native.Check() != nil) {
+		return errIdentityOwner
+	}
+	return s.guardIdentityBase()
+}
+
+func (s *installerStorageState) guardIdentityBase() error {
 	if identityShutdownPending() {
 		return errIdentityLifetimeShutdown
 	}
@@ -129,9 +156,6 @@ func (s *installerStorageState) guardSources() error {
 	}
 	if s.storageReady && (s.storage == nil || s.storage.revalidate() != nil) {
 		return errStorageAdmission
-	}
-	if s.nativeReady && (s.native == nil || s.native.Check() != nil) {
-		return errIdentityOwner
 	}
 	// Capture again AFTER every complete retained-source/lock operation. A root
 	// credential change during a successful source callback cannot be accepted.
@@ -198,6 +222,18 @@ func (s *installerStorageState) releaseCustody() error {
 			return errIdentityLifetimeShutdown
 		}
 		s.native = nil
+	}
+	if s.publisher != nil {
+		if s.publisher.close() != nil {
+			return errIdentityLifetimeShutdown
+		}
+		s.publisher = nil
+	}
+	if s.identity != nil {
+		if s.identity.close() != nil {
+			return errIdentityLifetimeShutdown
+		}
+		s.identity = nil
 	}
 	// The shared lifetime joins any in-flight source operation first. Release
 	// control custody before the original target holder's lock-last cleanup.

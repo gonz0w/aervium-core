@@ -35,7 +35,7 @@ func (p installerDatabasePrefix) GoString() string { return p.String() }
 
 func newInstallerDatabasePrefix(ctx context.Context, path string) (*installerDatabasePrefix, error) {
 	return admitInstallerDatabase(ctx, path, os.Environ(), installerStorageOps{
-		root: localidentity.CaptureCredentials, controls: newHeldControlSources, storage: newHeldStorageSources,
+		root: localidentity.CaptureCredentials, controls: newHeldControlSources, storage: newHeldStorageSources, identity: newHeldInstallerIdentity,
 		native: func(c *durableconfig.Config) heldInstallerNative { return installerbinding.NewNativeSources(c) }, worker: newHeldInstallerWorker,
 	})
 }
@@ -65,6 +65,22 @@ func admitInstallerDatabase(ctx context.Context, path string, env []string, ops 
 func (s *installerStorageState) constructInstaller(ctx context.Context) error {
 	if s.guardSources() != nil || s.config == nil {
 		return errIdentityOwner
+	}
+	// Fixed production entry always supplies the original-root identity holder.
+	// Nil is reserved for historical isolated native/worker private test seams.
+	if s.ops.identity != nil {
+		s.identity = s.ops.identity(s)
+		if s.identity == nil || s.guardSources() != nil {
+			return errIdentityOwner
+		}
+		identityConfig := *s.config
+		if err := s.identity.open(ctx, &identityConfig); err != nil {
+			return err
+		}
+		s.identityReady = true
+		if err := s.guardSources(); err != nil {
+			return err
+		}
 	}
 	owned := *s.config
 	s.native = s.ops.native(&owned) // Root effect-free holder BEFORE Open.

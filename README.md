@@ -517,3 +517,8 @@ IPC, native acceptance and durable commands remain open; activation still refuse
 The [bounded durable restart composition](docs/testing/M2-durable-restart-composition.md) adds fixed worker transaction routing and full locked state/audit/endpoint hydration. It preserves null native admission and disabled commands; actual provision/restart and steady service ownership remain open.
 
 The [finite atomic provision source](docs/testing/M2-fresh-provision-source.md) holds one outer transaction across fixed Begin/Prepare/Commit stages and inserts bootstrap, endpoint and audit state together. Root key/profile publication and real durable workflow qualification remain open; activation still refuses.
+
+The [sustained owner and original-root installer source](docs/milestones/M2-bootstrap-control-plane/service-installer-source-v1.md)
+connects retained restart custody to bounded same-worker service operations and
+adds exclusive installer artifact publication. The fixed fresh producer and
+durable API/command callers remain open; native acceptance and activation refuse.

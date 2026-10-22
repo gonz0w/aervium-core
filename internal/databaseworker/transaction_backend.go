@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/gonz0w/aervium-core/internal/servicephase"
 	"github.com/gonz0w/aervium-core/internal/statecontrol"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgproto3"
@@ -45,7 +46,7 @@ type transactionTracer struct{ owner *transactionDatabase }
 
 func (t transactionTracer) TraceQueryStart(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryStartData) context.Context {
 	p := t.owner
-	if p == nil || p.base == nil || p.wire == nil || !p.base.credentials() || !liveTransactionContext(ctx, p.base.deadline) || p.base.transport == nil || !p.base.transport.begin(ctx) {
+	if p == nil || p.base == nil || p.wire == nil || !p.base.credentials() || !liveTransactionContext(ctx, p.base.currentCeiling()) || p.base.transport == nil || !p.base.transport.begin(ctx) {
 		if p != nil && p.wire != nil {
 			p.wire.reject()
 			p.failed = true
@@ -73,7 +74,7 @@ func (t transactionTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, _ pgx
 	if p == nil || p.base == nil || p.wire == nil {
 		return
 	}
-	if !p.wire.complete() || !liveTransactionContext(ctx, p.base.deadline) || !p.base.credentials() || p.base.transport == nil || !p.base.transport.idle() {
+	if !p.wire.complete() || !liveTransactionContext(ctx, p.base.currentCeiling()) || !p.base.credentials() || p.base.transport == nil || !p.base.transport.idle() {
 		p.failed = true
 	}
 }
@@ -120,7 +121,8 @@ func (t *databaseTransport) prepareTransaction(profile transactionProjection) bo
 	defer t.writeMu.Unlock()
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if t.closing || !time.Now().Before(t.ceiling) {
+	ceiling, live := t.currentCeiling()
+	if t.closing || !live || ceiling.IsZero() || !time.Now().Before(ceiling) {
 		return false
 	}
 	if !t.frames.prepare(profile) {
@@ -131,6 +133,12 @@ func (t *databaseTransport) prepareTransaction(profile transactionProjection) bo
 }
 
 func (p *transactionDatabase) open(ctx context.Context, plan databasePlan, binding statecontrol.Binding) error {
+	if phase := servicephase.From(ctx); phase != nil {
+		state, _, _, live := phase.Snapshot()
+		if !live || state != servicephase.Startup {
+			return ErrAdmission
+		}
+	}
 	if p.base != nil || !backendPlanValid(plan) || ctx == nil || ctx.Err() != nil {
 		return ErrAdmission
 	}
@@ -153,7 +161,7 @@ func (p *transactionDatabase) open(ctx context.Context, plan databasePlan, bindi
 	cfg.MaxProtocolMessageBodyLen = transactionBodyBytes
 	cfg.BuildFrontend = transactionFrontend(p)
 	p.base.conn, e = pgx.ConnectConfig(work, cfg)
-	if e != nil || p.base.conn == nil || p.wire == nil || !p.wire.complete() || !p.base.credentials() || !liveTransactionContext(work, d) {
+	if e != nil || p.base.conn == nil || p.wire == nil || !p.wire.complete() || !p.base.credentials() || !liveTransactionContext(work, p.base.currentCeiling()) {
 		return ErrAdmission
 	}
 	if !p.identity(work) || p.failed {
@@ -209,7 +217,7 @@ func (p *transactionDatabase) identity(ctx context.Context) bool {
 	if len(v) != 1 || string(v[0]) != "t" || rows.Next() || rows.Err() != nil || rows.CommandTag().String() != "SELECT 1" || p.base.conn.PgConn().TxStatus() != 'I' {
 		return false
 	}
-	return p.wire.complete() && liveTransactionContext(ctx, p.base.deadline) && !p.failed
+	return p.wire.complete() && liveTransactionContext(ctx, p.base.currentCeiling()) && !p.failed
 }
 
 func (p *transactionDatabase) close(ctx context.Context) error {
@@ -230,7 +238,7 @@ func (p *transactionDatabase) close(ctx context.Context) error {
 func (p *pgxDatabase) transact(ctx context.Context, v TransactionRequest, out io.Writer) error {
 	p.operation.Lock()
 	defer p.operation.Unlock()
-	if !databaseStateCatalogAdmitted() || !p.locked || p.failed || !validTransaction(v) || string(v.Binding.Account[:]) != p.plan.values.AccountID || v.Action == RegisterFresh && !p.plan.administrator || v.Action == DiscoverState && p.plan.administrator {
+	if !serviceSQLAllowed(ctx) || !databaseStateCatalogAdmitted() || !p.locked || p.failed || !validTransaction(v) || string(v.Binding.Account[:]) != p.plan.values.AccountID || v.Action == RegisterFresh && !p.plan.administrator || v.Action == DiscoverState && p.plan.administrator {
 		return ErrAdmission
 	}
 	if p.transactions == nil {
@@ -324,7 +332,7 @@ func (f *databaseTransactions) run(ctx context.Context, v TransactionRequest, ou
 			f.uncertain = true
 		}
 	}
-	if p.failed || !liveTransactionOriginal(ctx, f.guard.deadline) || !f.guard.credentials() {
+	if p.failed || !liveTransactionOriginal(ctx, f.guard.currentCeiling()) || !f.guard.credentials() {
 		f.failed, f.uncertain = true, true
 		if result.Commit == statecontrol.Committed {
 			result.Code = TransactionUnusable

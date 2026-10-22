@@ -629,3 +629,9 @@ private crypto/time or command acceptance; existing T3/T4/T5/T7 gates remain ope
 The [bounded restart source validation](../../testing/M2-durable-restart-composition.md) adds inspected pure hydration, audit, endpoint refusal, transaction framing/prefetch and parent-routing checks. Positive full certificate/private-open and real provision/restart remain unrun; compilation supplies no native or service acceptance.
 
 The [finite atomic provision source validation](../../testing/M2-fresh-provision-source.md) covers fixed staged SQL, acknowledgement/rollback semantics and worker/parent routing with pure seams. Full positive admitted-certificate provision/restart, actual database/native execution and runtime acceptance remain unrun.
+
+The [sustained owner/root publication source validation](../../testing/M2-service-installer-source.md)
+adds pure repeated same-owner epochs, fixed request/shutdown bounds, invalid/late
+transition refusal, exact root18lookup/metadata checks and file write/fsync/close
+ordering/failure retention. These do not execute a native helper, crypto, worker,
+database or actual file publication and do not satisfy first-release acceptance.

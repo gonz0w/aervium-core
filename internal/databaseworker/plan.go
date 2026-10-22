@@ -33,6 +33,7 @@ type databasePlan struct {
 	peer          string
 	administrator bool
 	installer     InstallerBinding
+	service       bool
 }
 
 // InstallerBinding is detached comparison metadata from the parent's original

@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/gonz0w/aervium-core/internal/servicephase"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -195,7 +196,7 @@ func (c *Control) executeMode(body func(context.Context) error, streaming bool) 
 	if c.fresh != nil {
 		return out, ErrRejected
 	}
-	if c.failed || !live(c.ctx) || !time.Now().Before(c.deadline) {
+	if c.failed || !live(c.ctx) || !time.Now().Before(c.currentCeiling()) {
 		c.failed = true
 		return out, ErrRejected
 	}
@@ -205,8 +206,8 @@ func (c *Control) executeMode(body func(context.Context) error, streaming bool) 
 		return out, ErrCleanup
 	}
 	d := time.Now().Add(5 * time.Second)
-	if streaming || c.deadline.Before(d) {
-		d = c.deadline
+	if streaming || c.currentCeiling().Before(d) {
+		d = c.currentCeiling()
 	}
 	ctx, cancel := context.WithDeadline(c.ctx, d)
 	defer cancel()
@@ -230,7 +231,7 @@ func (c *Control) executeMode(body func(context.Context) error, streaming bool) 
 	}
 	if e != nil || len(rows) != 1 || string(rows[0][0]) != role || string(rows[0][1]) != role || string(rows[0][2]) != "on" || string(rows[0][3]) != "on" || string(rows[0][4]) != "on" || string(rows[0][5]) != "t" || string(rows[0][6]) != "hex" {
 		c.failed = true
-		if !c.session.closed() && c.session.status() == 'I' && c.dependencyLive(ctx) && live(c.ctx) && time.Now().Before(c.deadline) {
+		if !c.session.closed() && c.session.status() == 'I' && c.dependencyLive(ctx) && live(c.ctx) && time.Now().Before(c.currentCeiling()) {
 			c.release()
 			return out, ErrRejected
 		}
@@ -267,7 +268,7 @@ func (c *Control) executeMode(body func(context.Context) error, streaming bool) 
 	}
 	if e == nil && tag == "ROLLBACK" && c.session.status() == 'I' && !c.session.closed() {
 		c.failed = true
-		if !c.dependencyLive(ctx) || !live(c.ctx) || !time.Now().Before(c.deadline) {
+		if !c.dependencyLive(ctx) || !live(c.ctx) || !time.Now().Before(c.currentCeiling()) {
 			out.Commit = CommitUnknown
 			return out, ErrCleanup
 		}
@@ -281,7 +282,7 @@ func (c *Control) executeMode(body func(context.Context) error, streaming bool) 
 		return out, ErrCommitUnknown
 	}
 	out.Commit = Committed
-	if !c.dependencyLive(ctx) || !live(c.ctx) || !time.Now().Before(c.deadline) {
+	if !c.dependencyLive(ctx) || !live(c.ctx) || !time.Now().Before(c.currentCeiling()) {
 		c.failed = true
 		return out, ErrUnusable
 	}
@@ -300,7 +301,7 @@ func (c *Control) abort(ctx context.Context) (Outcome, error) {
 		return Outcome{}, ErrCleanup
 	}
 	tag, err := c.session.exec(ctx, "ROLLBACK")
-	if err != nil || tag != "ROLLBACK" || c.session.status() != 'I' || c.session.closed() || !live(ctx) || !live(c.ctx) || !time.Now().Before(c.deadline) {
+	if err != nil || tag != "ROLLBACK" || c.session.status() != 'I' || c.session.closed() || !live(ctx) || !live(c.ctx) || !time.Now().Before(c.currentCeiling()) {
 		return Outcome{}, ErrCleanup
 	}
 	c.release()
@@ -585,4 +586,20 @@ func bootstrapGeneration(id string) (uint64, bool) {
 		g = g<<1 | uint64(values[bit/5]>>uint(4-bit%5)&1)
 	}
 	return g, true
+}
+
+// The stable service context is scheduling only. Idle has no admitted SQL
+// interval; each dependency still captures its own original fixed deadline.
+func (c *Control) currentCeiling() time.Time {
+	if c == nil || c.controlState == nil {
+		return time.Time{}
+	}
+	if phase := servicephase.From(c.ctx); phase != nil {
+		p, _, d, ok := phase.Snapshot()
+		if !ok || p == servicephase.Idle || p == servicephase.Failed {
+			return time.Time{}
+		}
+		return d
+	}
+	return c.deadline
 }

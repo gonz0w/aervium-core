@@ -73,7 +73,7 @@ func (f *databaseTransactions) runFresh(ctx context.Context, v FreshRequest, out
 		result.Code = freshFailure(outcome, e)
 		f.uncertain = result.Code == FreshUnknown || result.Code == FreshCleanup || result.Code == FreshUnusable
 	}
-	if p.failed || !liveTransactionOriginal(ctx, f.guard.deadline) || !f.guard.credentials() {
+	if p.failed || !liveTransactionOriginal(ctx, f.guard.currentCeiling()) || !f.guard.credentials() {
 		f.failed, f.uncertain = true, true
 		result.Code = freshFailure(outcome, statecontrol.ErrCleanup)
 	}

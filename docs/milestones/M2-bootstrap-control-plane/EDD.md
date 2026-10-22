@@ -402,6 +402,13 @@ guard remains separate; detached control metadata cannot provide live time,
 Seal authority, full state hydration or readiness. Native catalog acceptance
 remains null and activation refuses.
 
-The [bounded restart source composition](durable-restart-composition-v1.md) connects fixed transaction-worker routing with complete locked state/audit/endpoint hydration. Its protocol3 framing is validated before driver prefetch; detached results grant no parent key/time/custody authority. Null native acceptance and command refusal remain. Steady service ownership is a separately pending design boundary.
+The [bounded restart source composition](durable-restart-composition-v1.md) connects fixed transaction-worker routing with complete locked state/audit/endpoint hydration. Its protocol3 framing is validated before driver prefetch; detached results grant no parent key/time/custody authority. Null native acceptance and command refusal remain. Steady service ownership is adopted by the later source-only amendment below; native acceptance remains open.
 
-The [finite atomic first-account source](fresh-provision-source-v1.md) connects original-registration-bound staged creation and complete locked readback to the fixed worker. All parent crypto/publication, native acceptance and pending sustained-service/root-helper design gates remain explicit.
+The [finite atomic first-account source](fresh-provision-source-v1.md) connects original-registration-bound staged creation and complete locked readback to the fixed worker. All parent crypto/publication, native acceptance and parent producer/API composition gates remain explicit.
+
+The [approved sustained owner/root-installer source amendment](service-installer-source-v1.md)
+retains the original worker and three connections across bounded operation epochs,
+and adds the narrow original-root18lookup identity route plus exclusive key/profile
+file mechanism. The original-root fresh producer and durable API/command caller
+remain functional gaps; no detached state/boolean can supply positive COMMIT or
+activation authority. Native catalog acceptance stays null and commands refuse.
