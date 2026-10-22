@@ -391,3 +391,13 @@ The [native installer collector and worker source](installer-native-collector-v1
 adds concrete retained-source and original kernel process checks, protocol2
 installer native binding, shared cleanup and frozen dependency budgets. Pure
 source/composition checks and cross-builds supply no native or durable acceptance.
+
+## Durable control transaction source continuation
+
+The [fixed registration/time/reservation and restart control adapter](durable-control-transactions-v1.md)
+implements concrete SQL from the adopted schema and ordering contracts. It adds
+no persistent format or trust choice. Its source-only continuation does not admit
+actual DML, key creation, worker execution or commands. The dedicated advisory
+guard remains separate; detached control metadata cannot provide live time,
+Seal authority, full state hydration or readiness. Native catalog acceptance
+remains null and activation refuses.

@@ -619,3 +619,9 @@ The [native installer collector and worker source](installer-native-collector-v1
 adds concrete retained-source and original kernel process checks, protocol2
 installer native binding, shared cleanup and frozen dependency budgets. Pure
 source/composition checks and cross-builds supply no native or durable acceptance.
+
+The [durable control transaction source validation](../../testing/M2-durable-control-transactions.md)
+covers fixed registration/time/attempt SQL and account-locked restart control rows,
+including exact commit/rollback acknowledgements and terminal uncertainty. Pure
+fixtures supply no native SQL, full state/audit hydration, worker wire/cleanup,
+private crypto/time or command acceptance; existing T3/T4/T5/T7 gates remain open.

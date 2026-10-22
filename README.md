@@ -508,3 +508,8 @@ collection, durable state and provision/restart acceptance remain open.
 The [retained native installer/worker source](docs/testing/M2-installer-native-composition.md) connects original
 root/config/targets to cluster/process/auth/socket guards and the fixed worker.
 Native qualification, complete catalog and durable provision/restart remain open.
+
+The [fixed durable control transaction source](docs/testing/M2-durable-control-transactions.md)
+adds concrete registration, independent time/attempt transactions and account-locked
+restart control metadata loading. Complete state/audit hydration, worker transaction
+IPC, native acceptance and durable commands remain open; activation still refuses.

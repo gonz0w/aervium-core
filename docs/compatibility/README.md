@@ -89,3 +89,7 @@ separation. Supplied-byte cluster parsing establishes no native or durable suppo
 The [retained native installer/worker source](../testing/M2-installer-native-composition.md) connects original
 root/config/targets to cluster/process/auth/socket guards and the fixed worker.
 Native qualification, complete catalog and durable provision/restart remain open.
+
+The [durable control SQL adapter](../testing/M2-durable-control-transactions.md)
+is source-only work toward the adopted FreeBSD durable profile. Pure host tests
+and cross-compilation do not qualify a database, native worker or durable service.
