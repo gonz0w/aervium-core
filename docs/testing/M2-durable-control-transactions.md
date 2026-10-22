@@ -33,3 +33,5 @@ retained original identities. Aggregate fixtures, full `make test`/Go quality,
 required CI and branch/PR publication remain held. No native, database or worker
 child runs, C0 successor, credentials/security changes, reboot, unknown-process
 cleanup or historical evidence reset are performed for this source batch.
+
+The later [bounded restart source continuation](M2-durable-restart-composition.md) supersedes the guard-only IPC and incomplete-hydration source status above. This control checkpoint and its historical validation scope remain preserved; later source composition supplies no native acceptance.

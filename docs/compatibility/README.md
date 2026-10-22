@@ -93,3 +93,5 @@ Native qualification, complete catalog and durable provision/restart remain open
 The [durable control SQL adapter](../testing/M2-durable-control-transactions.md)
 is source-only work toward the adopted FreeBSD durable profile. Pure host tests
 and cross-compilation do not qualify a database, native worker or durable service.
+
+The [bounded durable restart composition](../testing/M2-durable-restart-composition.md) adds source routing and locked state/audit/endpoint hydration, with no newly supported runtime profile. Native admission remains null and durable commands remain disabled.

@@ -32,23 +32,26 @@ import (
 const databaseSendBytes = 4096 + (2*MaxChecks+3)*4096
 
 type pgxDatabase struct {
-	operation     sync.Mutex
-	closing       atomic.Bool
-	closeOnce     sync.Once
-	closeErr      error
-	plan          databasePlan
-	lifetime      context.Context
-	deadline      time.Time
-	attempted     bool
-	failed        bool
-	lockTried     bool
-	lockUncertain bool
-	locked        bool
-	conn          *pgx.Conn
-	wire          *databaseFrames
-	dialMu        sync.Mutex
-	dialUsed      bool
-	transport     *databaseTransport
+	operation       sync.Mutex
+	closing         atomic.Bool
+	closeOnce       sync.Once
+	closeErr        error
+	plan            databasePlan
+	lifetime        context.Context
+	deadline        time.Time
+	attempted       bool
+	failed          bool
+	lockTried       bool
+	lockUncertain   bool
+	locked          bool
+	conn            *pgx.Conn
+	wire            *databaseFrames
+	dialMu          sync.Mutex
+	dialUsed        bool
+	transport       *databaseTransport
+	transaction     bool // Fixed child-owned auxiliary connection, never the guard.
+	transactionWire *transactionFrames
+	transactions    *databaseTransactions
 }
 
 func newDatabaseConnection(plan databasePlan) databaseConnection {
@@ -148,7 +151,15 @@ func (p *pgxDatabase) dial(ctx context.Context, network, address string) (net.Co
 	if raw == nil {
 		return nil, errDatabaseAdmission
 	}
-	t := &databaseTransport{raw: raw, ceiling: p.deadline, limit: d}
+	t := &databaseTransport{raw: raw, ceiling: p.deadline, limit: d, transaction: p.transaction}
+	if p.transaction {
+		if p.transactionWire == nil || p.transactionWire.source != nil {
+			p.transport = t
+			return nil, errDatabaseAdmission
+		}
+		t.frames = p.transactionWire
+		t.frames.source = transactionRawReader{transport: t}
+	}
 	p.transport = t // Retained even if dial/inspection/deadline setup fails.
 	if err != nil || raw.SetDeadline(d) != nil || inspectDatabasePeer(raw, address, p.plan.values.Owners.PostgresUID, p.plan.installer.ListenerPID) != nil || !p.credentials() || ctx.Err() != nil || p.closing.Load() {
 		return nil, errDatabaseAdmission
@@ -412,6 +423,13 @@ func (p *pgxDatabase) close(ctx context.Context) error {
 		p.closing.Store(true)
 		p.operation.Lock()
 		defer p.operation.Unlock()
+		if p.transactions != nil && p.transactions.close(ctx) != nil {
+			// Unknown auxiliary outcome/cleanup cannot be turned into a positive
+			// guard release. The child exits unconfirmed; the parent retains its
+			// original lock/custody until process shutdown/recovery.
+			p.closeErr = errDatabaseCleanup
+			return
+		}
 		if p.conn != nil {
 			work, cancel, err := p.cleanupContext(ctx)
 			if err != nil {
@@ -638,6 +656,8 @@ type databaseTransport struct {
 	closeErr                        error
 	rx, tx                          int
 	ceiling, limit                  time.Time
+	transaction                     bool
+	frames                          *transactionFrames
 }
 
 func (t *databaseTransport) begin(ctx context.Context) bool {
@@ -685,8 +705,30 @@ func (t *databaseTransport) Read(b []byte) (int, error) {
 	if len(b) == 0 {
 		return 0, nil
 	}
-	if len(b) > catalogwire.ReceiveBytes-t.rx {
-		b = b[:catalogwire.ReceiveBytes-t.rx]
+	if t.transaction {
+		if t.frames == nil {
+			return 0, errDatabaseAdmission
+		}
+		// Validate before pgx's background reader can retain a byte. It cannot
+		// prefetch an unvalidated response into a later statement's profile.
+		return t.frames.Read(b)
+	}
+	return t.readRaw(b)
+}
+
+// Called only under the original transport readMu/call lifetime. The private
+// framer uses this reader for raw I/O without recursively entering Read.
+type transactionRawReader struct{ transport *databaseTransport }
+
+func (r transactionRawReader) Read(b []byte) (int, error) { return r.transport.readRaw(b) }
+
+func (t *databaseTransport) readRaw(b []byte) (int, error) {
+	cap := catalogwire.ReceiveBytes
+	if t.transaction {
+		cap = transactionResultBytes
+	}
+	if len(b) > cap-t.rx {
+		b = b[:cap-t.rx]
 	}
 	if len(b) == 0 {
 		return 0, errDatabaseAdmission
@@ -711,7 +753,11 @@ func (t *databaseTransport) Write(b []byte) (int, error) {
 	if len(b) == 0 {
 		return 0, nil
 	}
-	if len(b) > databaseSendBytes-t.tx {
+	cap := databaseSendBytes
+	if t.transaction {
+		cap = 1024 * 1024
+	}
+	if len(b) > cap-t.tx {
 		return 0, errDatabaseAdmission
 	}
 	n, e := t.raw.Write(b)

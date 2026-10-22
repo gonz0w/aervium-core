@@ -18,12 +18,13 @@ retain original credentials, configuration, targets, keys and the environment
 file lock. Installer socket/process/cluster/auth-source provenance and unchanged
 runtime grants remain mandatory. Detached request metadata cannot establish them.
 
-All future product pgx connections belong to these joined process boundaries,
-within the existing four-total-connection allocation. This initial implementation
-opens only the dedicated guard connection, performs one
+All product pgx connections belong to these joined process boundaries,
+within the existing four-total-connection allocation. The initial guard checkpoint
+opens the dedicated guard connection, performs one
 `pg_try_advisory_lock(1095062102,1)` attempt and finite guard checks, and stops
-before complete catalog/cluster/key admission. No outer state transaction,
-reservation/export connection, durable DDL/DML or operator command is registered.
+before complete catalog/cluster/key admission. The [restart source continuation](durable-restart-composition-v1.md)
+adds fixed auxiliary transaction routing and full state hydration behind compiled
+null native admission. No operator command or actual DDL/DML is enabled.
 The finite prefix's original deadline is at most60 seconds; status remains at
 most5. It does not implement a steady service lifetime or its admission handoff.
 
@@ -61,18 +62,20 @@ accepts no arguments; real kernel UID/GID/group/taint capture must match the
 request, selecting root/postgres or configured writer/runtime without a role flag.
 
 The request is a big-endian uint32 byte count, 1–65536 canonical JSON bytes:
-version2, the existing public configuration encoded as bytes, original credential
+version3, the existing public configuration encoded as bytes, original credential
 metadata, installed peer name and the identical original deadline. Root requests
 also require the original native system identifier/listener PID; writer requests
-must omit that binding. Legacy version1 refuses. The child
+must omit that binding. Legacy versions1/2 refuse. The child
 reparses/re-encodes configuration; duplicate/unknown/noncanonical fields, changes
-or malformed identities refuse. No SQL, secrets, listener or credential input is
-accepted. These are transient private bytes, not a persistent format or proof.
+or malformed identities refuse. No caller SQL, keys, plaintext, listener or credential input is
+accepted. Fixed transaction requests carry public metadata or return encrypted
+records; their exact limits are documented in the source continuation. These are transient private bytes, not a persistent format or proof.
 
-Responses are exactly8 bytes: ASCII AEDB, version2, one code, two zero bytes.
+Responses are exactly8 bytes: ASCII AEDB, version3, one code, two zero bytes.
 Codes1–6 are Ready, Checked, Closed, Busy, Rejected and CleanupUnconfirmed. After
 Ready the parent may send at most64 single-byte V checks, each requiring one
-Checked response. C followed by original-input EOF requests shutdown. Unknown,
+Checked response. The bounded transaction continuation also admits fixed `T`
+requests, each consuming two of the same64 checks. C followed by original-input EOF requests shutdown. Unknown,
 extra, prefetched or truncated bytes refuse. Stderr has a one-byte failure budget;
 any byte/read error invalidates and kills only the original child. No raw errors,
 SQL, paths, credentials or server messages enter output/diagnostics.

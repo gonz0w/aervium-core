@@ -1,0 +1,215 @@
+{
+  "format": "aervium-db-worker-source-build",
+  "version": 1,
+  "base": "c77bb6b3b8d209ae7863140624da38c08a35e891",
+  "private_protocol_version": 3,
+  "go": "1.27.3",
+  "go_binary_sha256": "aa355b078a81158d418079a3f8c776719eb99cc6f527e39ffa3250c66566aafb",
+  "target": {
+    "GOOS": "freebsd",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0"
+  },
+  "command": "GOOS=freebsd GOARCH=amd64 GOAMD64=v1 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/aervium-db-worker-durable-restart-freebsd-amd64 ./cmd/aervium-db-worker",
+  "binary_sha256": "698d01642ca94e1d88fc7eb1093ce7c30468daf6c39107a05ff800e88b412873",
+  "binary_bytes": 14493085,
+  "sources": [
+    {
+      "path": ".go-version",
+      "sha256": "55a45ba2851dc159876cb8854f80bf67b9eae781e67ce179708ea2e4f990fcd8"
+    },
+    {
+      "path": "cmd/aervium-db-worker/main.go",
+      "sha256": "ed1af6fa69e3739618bd95814d0d7ed9ca271bea545ffc099fbe5c556b4ce46e"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "51d6fa3be303122efaac34507217e44b4e8a14c9f68146ec0a965a7856962221"
+    },
+    {
+      "path": "go.sum",
+      "sha256": "6d004c33e563d56b43ea4ad3e531010ed74cf2ff446867cc51746fb403e847a3"
+    },
+    {
+      "path": "internal/catalogwire/transport.go",
+      "sha256": "4670588b129299b4ea442311c7a5e486440b4f53f920028d449d5d22d07e44d6"
+    },
+    {
+      "path": "internal/catalogwire/wire.go",
+      "sha256": "7ea278fa36fabae9bc9ba922207bbbfa41db63af532747dd434ebf4de786b7e2"
+    },
+    {
+      "path": "internal/databaseworker/database_backend.go",
+      "sha256": "775935d27e2f9750631fe96f412f0444e5d0d12d4962f70d62460436212b1c3e"
+    },
+    {
+      "path": "internal/databaseworker/database_backend_freebsd_amd64.go",
+      "sha256": "3fae32e0a6a40e9c57080866dac39a7af61e8fc5128a8df4640bfb80c5eee2c4"
+    },
+    {
+      "path": "internal/databaseworker/database_backend_unsupported.go",
+      "sha256": "1827bcb69122deca682eb4da13035326915ee65a754166689cc3935e7b919c01"
+    },
+    {
+      "path": "internal/databaseworker/database_peer.go",
+      "sha256": "d5ab3f14547d64010638eeb55af2116753ae5c1b009f6dff5f0b9382511fb546"
+    },
+    {
+      "path": "internal/databaseworker/entry.go",
+      "sha256": "081f00da2ddfbfc3b658b97ce54ef9f96a8d710ad148bd3864c43345bf02e8b9"
+    },
+    {
+      "path": "internal/databaseworker/plan.go",
+      "sha256": "ae4d9c395f01cb64d09281cb70a2ee8935f3f50da2f93c795c60413b38067da7"
+    },
+    {
+      "path": "internal/databaseworker/protocol.go",
+      "sha256": "38f9dffc0291553d148e078a9d0a7280d6c66c93c5085faa0ca8c8d7685efe03"
+    },
+    {
+      "path": "internal/databaseworker/state_stream.go",
+      "sha256": "9fb8a9b092404f992ae37d91c546bcbd6d99674926911fdb3c0827bc6b6f8b9a"
+    },
+    {
+      "path": "internal/databaseworker/transaction_backend.go",
+      "sha256": "75d52431b2189be968695ab036a5d8fdaea61818a1e0e863cafffe786dbfbcfe"
+    },
+    {
+      "path": "internal/databaseworker/transaction_frames.go",
+      "sha256": "6e1b9fcc0179910ceeee0f4e4393c9b23a6e145a2cbab74846ac825208e6f562"
+    },
+    {
+      "path": "internal/databaseworker/transaction_protocol.go",
+      "sha256": "2ab89b6633cfef9bb3285ca5756a940599f02fcd3710e8c5140a05c8c0410700"
+    },
+    {
+      "path": "internal/durableaudit/record.go",
+      "sha256": "6b26d6588dbc0664c684f81aa9f7ce977931aaae9d0e823757594358537b5a69"
+    },
+    {
+      "path": "internal/durableaudit/stream.go",
+      "sha256": "8fa1eb1dd2003ca90ac1689ddc16f5d22c245cf52ee5b914b1d361610c6e7134"
+    },
+    {
+      "path": "internal/durableconfig/config.go",
+      "sha256": "e6cbfc174e8b57fbdb731d2bd0262ed517578a13f3c9f0cd22f39055142d163e"
+    },
+    {
+      "path": "internal/durableconfig/targets.go",
+      "sha256": "49a361f22ab1c07e948db85dcff625a8cdc90ae2e2e361069657441561311d43"
+    },
+    {
+      "path": "internal/durableendpoint/endpoint.go",
+      "sha256": "5b5ac001e50ffb60f8d4ff60edf2e9a592de1837d3006ee379eccd4ea56febc9"
+    },
+    {
+      "path": "internal/localidentity/capture.go",
+      "sha256": "9b17d6d95341a704642b281be08b0ad8f9215cc587947da2d8d6a6701593a00d"
+    },
+    {
+      "path": "internal/localidentity/capture_freebsd_amd64.go",
+      "sha256": "b43bad0bcca9b90e0384760302b657a3316ab521eaa784f0220b53d2dbf82f82"
+    },
+    {
+      "path": "internal/localidentity/capture_unsupported.go",
+      "sha256": "2a400a09ff7ee141efc186c141e9dee02f5c826e57c851ef1b5fe648ff52c71b"
+    },
+    {
+      "path": "internal/localidentity/inventory.go",
+      "sha256": "a759b728630b5ec2b8f0698af4e28695a5a7d1a690e061b0c5fab454c4fc23b3"
+    },
+    {
+      "path": "internal/localidentity/observations.go",
+      "sha256": "9bdf142e459d75d35a5267dd576081880e6ddf1e299b7b7199e101516792625c"
+    },
+    {
+      "path": "internal/localidentity/policy.go",
+      "sha256": "c3c3f8ed30758ec46f77f6c98509b10d575c72f23211ebef853518caa4c8ca8b"
+    },
+    {
+      "path": "internal/policy/policy.go",
+      "sha256": "47542891fc65b91cb7d9dbacf12136853764ad16a20eae8182e2610bb50c2573"
+    },
+    {
+      "path": "internal/policy/trust.go",
+      "sha256": "28337fd234cdc663237cb3d2d1e7656fdb5e2a76d361b43bdd61c52dd40511e5"
+    },
+    {
+      "path": "internal/secretformat/envelope.go",
+      "sha256": "225c111ce0196770536f3adff3dff3cb380b268e7a85c8f868c8e743a75f09f4"
+    },
+    {
+      "path": "internal/secretformat/keyring.go",
+      "sha256": "8b7e4c46fbc34a5e3d75493547f3b3fb2e706c79c897f264778c75e9563d4af3"
+    },
+    {
+      "path": "internal/secretformat/payload.go",
+      "sha256": "767bf52e6f7bf59ab0266a9004055a6a9d263fae80652daaebf98cb827ef1530"
+    },
+    {
+      "path": "internal/statecontrol/control.go",
+      "sha256": "cc30e152cbf610d89e26810c83ca7eb3a55f007806720c6971cdf98ee8739cf0"
+    },
+    {
+      "path": "internal/statecontrol/discovery.go",
+      "sha256": "2a09b95cba2e3f3e15c2412a5590b819c539cb2d975d4453255287c29966b1af"
+    },
+    {
+      "path": "internal/statecontrol/hydration.go",
+      "sha256": "49b324c98caa628dd7fbc0c6e8ba3b4960f4ff1549271339a35d4c8857796c74"
+    },
+    {
+      "path": "internal/statecontrol/hydration_audit.go",
+      "sha256": "7fe0a4b800d8be4d047c15e3c261e9afa0d78c8f8e6b3328971875a080a79ccc"
+    },
+    {
+      "path": "internal/statecontrol/hydration_budget.go",
+      "sha256": "009d6d0510b991d55f419c6a41dcc3c85c023276ac233426d70a288788ed47ca"
+    },
+    {
+      "path": "internal/statecontrol/hydration_credentials.go",
+      "sha256": "c0cbeaa5cb1c58bafdf219b48fcd9171bdae86d33f2e814fcbc7eee93e0dc1ea"
+    },
+    {
+      "path": "internal/statecontrol/hydration_endpoint.go",
+      "sha256": "b6e13d9fcdaea500a52ed1efd36d2bd19ae271eb9b395effe29d78edd5113235"
+    },
+    {
+      "path": "internal/statecontrol/hydration_sql.go",
+      "sha256": "effb4c3cec2810201afd0858b7d5cde60a32e3cb752270678a4c54761e84b896"
+    },
+    {
+      "path": "internal/statecontrol/hydration_trust.go",
+      "sha256": "f3546e89d0ed2d2a17c3858530dea19ae5e3fbed0b30de7644f18a2df0d05eb6"
+    },
+    {
+      "path": "internal/statecontrol/hydration_types.go",
+      "sha256": "5e6f0929f7cdeeec59cd8b7da0c74a9c980a0363233d9db0962c934c1a2459b9"
+    },
+    {
+      "path": "internal/statecontrol/pgx.go",
+      "sha256": "eddc75345ca9c897d9b8a80106127ab602abb0e70d831c7e4d26afa53734b7ee"
+    },
+    {
+      "path": "internal/statecontrol/projections.go",
+      "sha256": "b84df25a7824aae9d844ef627e8a849cf0de5b3790550539c0d74b86655634ee"
+    },
+    {
+      "path": "internal/statecontrol/sql.go",
+      "sha256": "66243e0a056338b59a824956de1edbba439ef065ee20f8e4930831aa0596ac82"
+    },
+    {
+      "path": "internal/statecontrol/state_records.go",
+      "sha256": "9d0a291514df0331a89b0bf43ac03471e5a3e1c86c602018329d58e44e4c381c"
+    }
+  ],
+  "previous_worker_manifest": "M2-installer-native-worker-source-build-2026-10-22.json",
+  "previous_worker_sha256": "cb0bda32ab63212684892b51344b9493b273e95ba3a6d8931516eecf58be50df",
+  "installed": "NOT_INSTALLED",
+  "executed": "NOT_RUN",
+  "native_collection_database_or_child": "NOT_RUN",
+  "native_catalog_baseline": null,
+  "durable_workflow": "SOURCE_ONLY: fixed routing, locked state/audit/endpoint hydration; atomic creation, custody/profile and steady service/command acceptance remain open",
+  "aggregate_checks_and_publication": "HELD: four historical Conformance groups have unverified retirement; no waiver"
+}

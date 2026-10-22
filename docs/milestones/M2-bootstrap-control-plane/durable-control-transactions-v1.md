@@ -94,3 +94,5 @@ atomic outer state/audit creation, certificate/profile publication, steady
 service lifetime and command integration remain separate unfinished product
 work. Native, database, worker-child and aggregate qualification remain unrun.
 The consumed C0 demonstration is not repeated and proves no durability.
+
+The later [bounded restart source continuation](durable-restart-composition-v1.md) supersedes the guard-only IPC and incomplete-hydration source status above. This control checkpoint and its historical validation scope remain preserved; later source composition supplies no native acceptance.

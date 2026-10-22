@@ -56,7 +56,7 @@ func (p *pgxSession) query(ctx context.Context, q querySpec, args ...any) ([][][
 		}
 		row := make([][]byte, len(raw))
 		for i, b := range raw {
-			if b == nil || len(b) > q.columns[i].width {
+			if b == nil && !columnNullable(q, i) || len(b) > q.columns[i].width {
 				return nil, ErrRejected
 			}
 			row[i] = bytes.Clone(b)

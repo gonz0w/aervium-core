@@ -513,3 +513,5 @@ The [fixed durable control transaction source](docs/testing/M2-durable-control-t
 adds concrete registration, independent time/attempt transactions and account-locked
 restart control metadata loading. Complete state/audit hydration, worker transaction
 IPC, native acceptance and durable commands remain open; activation still refuses.
+
+The [bounded durable restart composition](docs/testing/M2-durable-restart-composition.md) adds fixed worker transaction routing and full locked state/audit/endpoint hydration. It preserves null native admission and disabled commands; actual provision/restart and steady service ownership remain open.

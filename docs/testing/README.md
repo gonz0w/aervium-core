@@ -122,3 +122,5 @@ Native qualification, complete catalog and durable provision/restart remain open
 The [durable control transaction source](M2-durable-control-transactions.md) records
 concrete fixed SQL and typed row/commit fault coverage toward provision/restart,
 with complete hydration, worker routing and native/aggregate acceptance still open.
+
+The [bounded restart composition scope](M2-durable-restart-composition.md) separates pure hydration/worker/parent-routing evidence from unrun native, SQL, positive certificate/private-open and usable-product acceptance.

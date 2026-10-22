@@ -68,13 +68,17 @@ type session interface {
 }
 type Control struct{ *controlState }
 type controlState struct {
-	operation sync.Mutex
-	ctx       context.Context
-	deadline  time.Time
-	binding   Binding
-	installer bool
-	session   session
-	failed    bool
+	operation        sync.Mutex
+	ctx              context.Context
+	deadline         time.Time
+	binding          Binding
+	installer        bool
+	session          session
+	failed           bool
+	streaming        bool
+	commitEntered    bool
+	dependencyCtx    context.Context
+	dependencyCancel context.CancelFunc
 }
 
 // Strongly retain the original connection after an unknown transaction outcome.
@@ -180,6 +184,9 @@ func (c *Control) release() {
 // execute serializes one original <=5s attempt. There is no automatic retry,
 // reconciliation, new cleanup deadline or exported transaction callback.
 func (c *Control) execute(body func(context.Context) error) (out Outcome, result error) {
+	return c.executeMode(body, false)
+}
+func (c *Control) executeMode(body func(context.Context) error, streaming bool) (out Outcome, result error) {
 	if c == nil || c.controlState == nil || !c.operation.TryLock() {
 		return out, ErrRejected
 	}
@@ -194,11 +201,21 @@ func (c *Control) execute(body func(context.Context) error) (out Outcome, result
 		return out, ErrCleanup
 	}
 	d := time.Now().Add(5 * time.Second)
-	if c.deadline.Before(d) {
+	if streaming || c.deadline.Before(d) {
 		d = c.deadline
 	}
 	ctx, cancel := context.WithDeadline(c.ctx, d)
 	defer cancel()
+	c.streaming = streaming
+	c.commitEntered = false
+	defer func() {
+		if c.dependencyCancel != nil {
+			c.dependencyCancel()
+		}
+		c.dependencyCtx = nil
+		c.dependencyCancel = nil
+		c.streaming = false
+	}()
 	c.retain()
 	// Role/flush/guard checks are connection admission metadata, not application
 	// state. They occur before BEGIN/account authority or any state mutation.
@@ -209,37 +226,44 @@ func (c *Control) execute(body func(context.Context) error) (out Outcome, result
 	}
 	if e != nil || len(rows) != 1 || string(rows[0][0]) != role || string(rows[0][1]) != role || string(rows[0][2]) != "on" || string(rows[0][3]) != "on" || string(rows[0][4]) != "on" || string(rows[0][5]) != "t" || string(rows[0][6]) != "hex" {
 		c.failed = true
-		if !c.session.closed() && c.session.status() == 'I' && live(ctx) && live(c.ctx) && time.Now().Before(c.deadline) {
+		if !c.session.closed() && c.session.status() == 'I' && c.dependencyLive(ctx) && live(c.ctx) && time.Now().Before(c.deadline) {
 			c.release()
 			return out, ErrRejected
 		}
 		return out, ErrCleanup
 	}
-	tag, e := c.session.exec(ctx, beginSQL)
-	if e != nil || tag != "BEGIN" || c.session.status() != 'T' || c.session.closed() || !live(ctx) {
-		return c.abort(ctx)
+	tag, e := c.exec(ctx, beginSQL)
+	if e != nil || tag != "BEGIN" || c.session.status() != 'T' || c.session.closed() || !c.dependencyLive(ctx) {
+		return c.abort(c.currentDependency(ctx))
 	}
 	// Same attempt, checked positive decimal milliseconds; no setting renews
 	// the remaining operation budget or changes durable state.
-	ms := time.Until(d) / time.Millisecond
+	settingDeadline := d
+	if now := time.Now().Add(5 * time.Second); now.Before(settingDeadline) {
+		settingDeadline = now
+	}
+	ms := time.Until(settingDeadline) / time.Millisecond
 	if ms < 1 || ms > 5000 {
-		return c.abort(ctx)
+		return c.abort(c.currentDependency(ctx))
 	}
 	for _, name := range []string{"statement_timeout", "lock_timeout"} {
-		tag, e = c.session.exec(ctx, "SET LOCAL "+name+" = '"+strconv.FormatInt(int64(ms), 10)+"ms'")
-		if e != nil || tag != "SET" || c.session.status() != 'T' || !live(ctx) || c.session.closed() {
-			return c.abort(ctx)
+		tag, e = c.exec(ctx, "SET LOCAL "+name+" = '"+strconv.FormatInt(int64(ms), 10)+"ms'")
+		if e != nil || tag != "SET" || c.session.status() != 'T' || !c.dependencyLive(ctx) || c.session.closed() {
+			return c.abort(c.currentDependency(ctx))
 		}
 	}
-	if e = body(ctx); e != nil || !live(ctx) || c.session.closed() || c.session.status() != 'T' {
-		return c.abort(ctx)
+	if e = body(ctx); e != nil || !c.dependencyLive(ctx) || c.session.closed() || c.session.status() != 'T' {
+		return c.abort(c.currentDependency(ctx))
 	}
 	// pgx5.11 dbTx.Commit discards tags other than ROLLBACK and may auto-close
 	// on failure. Use the original Conn's fixed COMMIT and check exact proof.
-	tag, e = c.session.exec(ctx, "COMMIT")
+	tag, e = c.exec(ctx, "COMMIT")
+	if !c.commitEntered {
+		return c.abort(c.currentDependency(ctx))
+	}
 	if e == nil && tag == "ROLLBACK" && c.session.status() == 'I' && !c.session.closed() {
 		c.failed = true
-		if !live(ctx) || !live(c.ctx) || !time.Now().Before(c.deadline) {
+		if !c.dependencyLive(ctx) || !live(c.ctx) || !time.Now().Before(c.deadline) {
 			out.Commit = CommitUnknown
 			return out, ErrCleanup
 		}
@@ -253,7 +277,7 @@ func (c *Control) execute(body func(context.Context) error) (out Outcome, result
 		return out, ErrCommitUnknown
 	}
 	out.Commit = Committed
-	if !live(ctx) || !live(c.ctx) || !time.Now().Before(c.deadline) {
+	if !c.dependencyLive(ctx) || !live(c.ctx) || !time.Now().Before(c.deadline) {
 		c.failed = true
 		return out, ErrUnusable
 	}
@@ -282,8 +306,15 @@ func (c *Control) read(ctx context.Context, q querySpec, status byte, args ...an
 	if !live(ctx) || c.session.closed() || c.session.status() != status {
 		return nil, ErrRejected
 	}
-	rows, err := c.session.query(ctx, q, args...)
-	if err != nil || !live(ctx) || c.session.closed() || c.session.status() != status || len(rows) > q.max {
+	work, err := c.nextDependency(ctx)
+	if err != nil {
+		return nil, ErrRejected
+	}
+	if c.streaming && status == 'T' && c.refreshTimeouts(work) != nil {
+		return nil, ErrRejected
+	}
+	rows, err := c.session.query(work, q, args...)
+	if err != nil || !live(work) || !live(ctx) || c.session.closed() || c.session.status() != status || len(rows) > q.max {
 		return nil, ErrRejected
 	}
 	for _, row := range rows {
@@ -291,7 +322,7 @@ func (c *Control) read(ctx context.Context, q querySpec, status byte, args ...an
 			return nil, ErrRejected
 		}
 		for i, b := range row {
-			if b == nil || len(b) > q.columns[i].width {
+			if b == nil && !columnNullable(q, i) || len(b) > q.columns[i].width {
 				return nil, ErrRejected
 			}
 		}
@@ -409,119 +440,121 @@ func (c *Control) LoadRestartControl() (RestartControl, Outcome, error) {
 	if c == nil || c.controlState == nil {
 		return result, Outcome{}, ErrRejected
 	}
-	out, e := c.execute(func(ctx context.Context) error {
-		env, account := c.binding.Environment[:], c.binding.Account[:]
-		rows, e := c.read(ctx, qAnchor, 'T')
-		if e != nil || len(rows) != 1 || !c.bound(rows[0]) || string(rows[0][2]) != "1" {
-			return ErrRejected
-		}
-		if c.manifest(ctx) != nil {
-			return ErrRejected
-		}
-		rows, e = c.read(ctx, qAccount, 'T')
-		if e != nil || len(rows) != 1 || !c.bound(rows[0]) || string(rows[0][3]) != "1" {
-			return ErrRejected
-		}
-		result.Binding = c.binding
-		result.BootstrapID = string(rows[0][2])
-		active, ok := bytea(rows[0][4], 16)
-		if !ok || bytes.Equal(active, make([]byte, 16)) {
-			return ErrRejected
-		}
-		copy(result.ActiveKey.ID[:], active)
-		floor, ok := bytea(rows[0][5], 8)
-		if !ok {
-			return ErrRejected
-		}
-		result.AllocationFloor = binary.BigEndian.Uint64(floor)
-		rows, e = c.read(ctx, qBootstrap, 'T', result.BootstrapID)
-		if e != nil || len(rows) != 1 || !c.bound(rows[0]) || string(rows[0][2]) != result.BootstrapID || string(rows[0][3]) != "1" {
-			return ErrRejected
-		}
-		generation, ok := bytea(rows[0][4], 8)
-		if !ok {
-			return ErrRejected
-		}
-		result.BootstrapGeneration = binary.BigEndian.Uint64(generation)
-		g, ok := bootstrapGeneration(result.BootstrapID)
-		if !ok || g == 0 || g != result.BootstrapGeneration || g > result.AllocationFloor {
-			return ErrRejected
-		}
-		rows, e = c.read(ctx, qHistoryFloor, 'T', env, account)
-		if e != nil || len(rows) != 1 || string(rows[0][2]) != "t" {
-			return ErrRejected
-		}
-		total, ok := decimal(rows[0][0], 65536)
-		if !ok || total == 0 {
-			return ErrRejected
-		}
-		matched, ok := decimal(rows[0][1], 65536)
-		if !ok || matched != total {
-			return ErrRejected
-		}
-		maximum, ok := bytea(rows[0][3], 8)
-		if !ok || binary.BigEndian.Uint64(maximum) > result.AllocationFloor {
-			return ErrRejected
-		}
-		rows, e = c.read(ctx, qLifetimes, 'T')
-		if e != nil || len(rows) < 1 || len(rows) > 4096 {
-			return ErrRejected
-		}
-		ids := make(map[[16]byte]bool)
-		var slots [4097]bool
-		found := false
-		for _, row := range rows {
-			if !c.bound(row) {
-				return ErrRejected
-			}
-			raw, ok := bytea(row[2], 16)
-			if !ok {
-				return ErrRejected
-			}
-			var id [16]byte
-			copy(id[:], raw)
-			slot, ok := decimal(row[3], 4096)
-			if !ok || slot == 0 || slot > 4096 || id == ([16]byte{}) || ids[id] || slots[slot] {
-				return ErrRejected
-			}
-			ids[id], slots[slot] = true, true
-			count, ok := decimal(row[4], 16777216)
-			if !ok || count > 16777216 {
-				return ErrRejected
-			}
-			if id == result.ActiveKey.ID {
-				found = true
-				result.ActiveKey.Slot = uint16(slot)
-				result.Attempts = uint32(count)
-			}
-		}
-		if !found {
-			return ErrRejected
-		}
-		lifetimeCount := len(rows)
-		if lifetimeCount < 1 || lifetimeCount > 4096 {
-			return ErrRejected
-		}
-		result.WrappingLifetimes = uint16(lifetimeCount)
-		rows, e = c.read(ctx, qWatermark, 'T')
-		if e != nil || len(rows) != 1 || !c.bound(rows[0]) {
-			return ErrRejected
-		}
-		sec, ok := decimal(rows[0][2], 253402300799)
-		if !ok || sec > 253402300799 {
-			return ErrRejected
-		}
-		nano, ok := decimal(rows[0][3], 999999999)
-		if !ok || nano > 999999999 {
-			return ErrRejected
-		}
-		result.Watermark = UTC{Seconds: int64(sec), Nanoseconds: int32(nano)}
-		return nil
-	})
+	out, e := c.execute(func(ctx context.Context) error { var err error; result, err = c.loadRestart(ctx); return err })
 	if e != nil {
 		return RestartControl{}, out, e
 	}
 	return result, out, nil
+}
+func (c *Control) loadRestart(ctx context.Context) (RestartControl, error) {
+	var result RestartControl
+	env, account := c.binding.Environment[:], c.binding.Account[:]
+	rows, e := c.read(ctx, qAnchor, 'T')
+	if e != nil || len(rows) != 1 || !c.bound(rows[0]) || string(rows[0][2]) != "1" {
+		return RestartControl{}, ErrRejected
+	}
+	if c.manifest(ctx) != nil {
+		return RestartControl{}, ErrRejected
+	}
+	rows, e = c.read(ctx, qAccount, 'T')
+	if e != nil || len(rows) != 1 || !c.bound(rows[0]) || string(rows[0][3]) != "1" {
+		return RestartControl{}, ErrRejected
+	}
+	result.Binding = c.binding
+	result.BootstrapID = string(rows[0][2])
+	active, ok := bytea(rows[0][4], 16)
+	if !ok || bytes.Equal(active, make([]byte, 16)) {
+		return RestartControl{}, ErrRejected
+	}
+	copy(result.ActiveKey.ID[:], active)
+	floor, ok := bytea(rows[0][5], 8)
+	if !ok {
+		return RestartControl{}, ErrRejected
+	}
+	result.AllocationFloor = binary.BigEndian.Uint64(floor)
+	rows, e = c.read(ctx, qBootstrap, 'T', result.BootstrapID)
+	if e != nil || len(rows) != 1 || !c.bound(rows[0]) || string(rows[0][2]) != result.BootstrapID || string(rows[0][3]) != "1" {
+		return RestartControl{}, ErrRejected
+	}
+	generation, ok := bytea(rows[0][4], 8)
+	if !ok {
+		return RestartControl{}, ErrRejected
+	}
+	result.BootstrapGeneration = binary.BigEndian.Uint64(generation)
+	g, ok := bootstrapGeneration(result.BootstrapID)
+	if !ok || g == 0 || g != result.BootstrapGeneration || g > result.AllocationFloor {
+		return RestartControl{}, ErrRejected
+	}
+	rows, e = c.read(ctx, qHistoryFloor, 'T', env, account)
+	if e != nil || len(rows) != 1 || string(rows[0][2]) != "t" {
+		return RestartControl{}, ErrRejected
+	}
+	total, ok := decimal(rows[0][0], 65536)
+	if !ok || total == 0 {
+		return RestartControl{}, ErrRejected
+	}
+	matched, ok := decimal(rows[0][1], 65536)
+	if !ok || matched != total {
+		return RestartControl{}, ErrRejected
+	}
+	maximum, ok := bytea(rows[0][3], 8)
+	if !ok || binary.BigEndian.Uint64(maximum) > result.AllocationFloor {
+		return RestartControl{}, ErrRejected
+	}
+	rows, e = c.read(ctx, qLifetimes, 'T')
+	if e != nil || len(rows) < 1 || len(rows) > 4096 {
+		return RestartControl{}, ErrRejected
+	}
+	ids := make(map[[16]byte]bool)
+	var slots [4097]bool
+	found := false
+	for _, row := range rows {
+		if !c.bound(row) {
+			return RestartControl{}, ErrRejected
+		}
+		raw, ok := bytea(row[2], 16)
+		if !ok {
+			return RestartControl{}, ErrRejected
+		}
+		var id [16]byte
+		copy(id[:], raw)
+		slot, ok := decimal(row[3], 4096)
+		if !ok || slot == 0 || slot > 4096 || id == ([16]byte{}) || ids[id] || slots[slot] {
+			return RestartControl{}, ErrRejected
+		}
+		ids[id], slots[slot] = true, true
+		count, ok := decimal(row[4], 16777216)
+		if !ok || count > 16777216 {
+			return RestartControl{}, ErrRejected
+		}
+		if id == result.ActiveKey.ID {
+			found = true
+			result.ActiveKey.Slot = uint16(slot)
+			result.Attempts = uint32(count)
+		}
+	}
+	if !found {
+		return RestartControl{}, ErrRejected
+	}
+	lifetimeCount := len(rows)
+	if lifetimeCount < 1 || lifetimeCount > 4096 {
+		return RestartControl{}, ErrRejected
+	}
+	result.WrappingLifetimes = uint16(lifetimeCount)
+	rows, e = c.read(ctx, qWatermark, 'T')
+	if e != nil || len(rows) != 1 || !c.bound(rows[0]) {
+		return RestartControl{}, ErrRejected
+	}
+	sec, ok := decimal(rows[0][2], 253402300799)
+	if !ok || sec > 253402300799 {
+		return RestartControl{}, ErrRejected
+	}
+	nano, ok := decimal(rows[0][3], 999999999)
+	if !ok || nano > 999999999 {
+		return RestartControl{}, ErrRejected
+	}
+	result.Watermark = UTC{Seconds: int64(sec), Nanoseconds: int32(nano)}
+	return result, nil
 }
 
 func bootstrapGeneration(id string) (uint64, bool) {

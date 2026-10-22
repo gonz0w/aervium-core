@@ -625,3 +625,5 @@ covers fixed registration/time/attempt SQL and account-locked restart control ro
 including exact commit/rollback acknowledgements and terminal uncertainty. Pure
 fixtures supply no native SQL, full state/audit hydration, worker wire/cleanup,
 private crypto/time or command acceptance; existing T3/T4/T5/T7 gates remain open.
+
+The [bounded restart source validation](../../testing/M2-durable-restart-composition.md) adds inspected pure hydration, audit, endpoint refusal, transaction framing/prefetch and parent-routing checks. Positive full certificate/private-open and real provision/restart remain unrun; compilation supplies no native or service acceptance.

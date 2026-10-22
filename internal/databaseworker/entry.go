@@ -147,6 +147,23 @@ func serve(ctx context.Context, input io.Reader, output io.Writer, initial local
 			if e = connection.check(ctx); e != nil || !guard() || WriteResponse(output, Checked) != nil {
 				return ErrAdmission
 			}
+		case 'T':
+			// Null native catalog acceptance is an independent, compiled refusal;
+			// no request flag, parsed state or test callback supplies admission.
+			if !databaseStateCatalogAdmitted() || count > MaxChecks-2 {
+				return ErrAdmission
+			}
+			transaction, err := ReadTransactionRequest(input)
+			engine, capable := connection.(interface {
+				transact(context.Context, TransactionRequest, io.Writer) error
+			})
+			if err != nil || !capable || !guard() {
+				return ErrAdmission
+			}
+			count += 2 // Both guard checks consume the original 64-check budget.
+			if connection.check(ctx) != nil || !guard() || engine.transact(ctx, transaction, output) != nil || connection.check(ctx) != nil || !guard() || WriteResponse(output, Checked) != nil {
+				return ErrAdmission
+			}
 		case 'C':
 			// Parent closes its original input after this byte. Extra commands or
 			// an inherited writer refuse instead of being ignored as clean exit.

@@ -401,3 +401,5 @@ actual DML, key creation, worker execution or commands. The dedicated advisory
 guard remains separate; detached control metadata cannot provide live time,
 Seal authority, full state hydration or readiness. Native catalog acceptance
 remains null and activation refuses.
+
+The [bounded restart source composition](durable-restart-composition-v1.md) connects fixed transaction-worker routing with complete locked state/audit/endpoint hydration. Its protocol3 framing is validated before driver prefetch; detached results grant no parent key/time/custody authority. Null native acceptance and command refusal remain. Steady service ownership is a separately pending design boundary.
