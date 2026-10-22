@@ -3,9 +3,9 @@ package keycustody
 
 import (
 	"context"
+	"os"
 	"sync"
 	"syscall"
-	"time"
 
 	"github.com/gonz0w/aervium-core/internal/databaseworker"
 	"github.com/gonz0w/aervium-core/internal/durableconfig"
@@ -21,6 +21,12 @@ func reserveDatabaseCheck(current int) (int, bool) {
 		return current, false
 	}
 	return current + 1, true
+}
+
+// Ready completion channels do not win over an expired original attempt. This
+// final check is required even after select chose every ready join result.
+func databaseJoinLive(original, attempt context.Context) bool {
+	return original != nil && attempt != nil && original.Err() == nil && attempt.Err() == nil
 }
 
 type databaseSources interface {
@@ -49,14 +55,11 @@ func newHeldDatabaseWorker() heldDatabaseWorker { return &databaseProcess{} }
 func (p *databaseProcess) open(ctx context.Context, config *durableconfig.Config, identity *localidentity.Plan, initial localidentity.Credentials) error {
 	p.operation.Lock()
 	defer p.operation.Unlock()
-	if p.attempted || p.closed || ctx == nil || ctx.Err() != nil {
+	if p.attempted || p.closed || databaseAdmission(ctx, os.Environ()) != nil {
 		return errIdentityOwner
 	}
 	p.attempted = true
-	d, ok := ctx.Deadline()
-	if !ok || time.Until(d) <= 0 || time.Until(d) > 60*time.Second {
-		return errIdentityOwner
-	}
+	d, _ := ctx.Deadline() // databaseAdmission requires the original finite deadline.
 	packet, e := databaseworker.WriterRequest(config, identity, initial, d)
 	if e != nil {
 		return errIdentityOwner

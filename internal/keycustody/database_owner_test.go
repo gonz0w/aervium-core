@@ -53,6 +53,23 @@ func TestDatabaseOwnerNoDeadlineAcquiresNothing(t *testing.T) {
 		t.Fatal("missing prefix admitted")
 	}
 }
+
+func TestDatabaseMetadataInheritedEnvironmentRefused(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	for _, env := range [][]string{nil, {"PATH=/synthetic", "pgHost=ignored"}} {
+		if databaseAdmission(ctx, env) != nil {
+			t.Fatal("ordinary parent metadata refused")
+		}
+	}
+	for _, name := range []string{"PG", "PGHOST", "PGPASSWORD", "PGSERVICEFILE", "PGUNKNOWN"} {
+		for _, suffix := range []string{"", "=", "=/synthetic"} {
+			if databaseAdmission(ctx, []string{"PATH=/synthetic", name + suffix}) != errIdentityOwner {
+				t.Fatal("parent inherited PG configuration admitted")
+			}
+		}
+	}
+}
 func TestDatabaseOwnerConfirmedJoinPrecedesOuterRelease(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
@@ -161,5 +178,27 @@ func TestDatabasePipeParentCheckBudget(t *testing.T) {
 	}
 	if _, ok := reserveDatabaseCheck(-1); ok {
 		t.Fatal("invalid counter admitted")
+	}
+}
+
+func TestDatabasePipeLateReadyJoinCannotRenewAttempt(t *testing.T) {
+	original, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	live, stop := context.WithTimeout(original, 5*time.Second)
+	defer stop()
+	if !databaseJoinLive(original, live) {
+		t.Fatal("live join refused")
+	}
+	expired, finish := context.WithDeadline(original, time.Now().Add(-time.Nanosecond))
+	defer finish()
+	// Model ready Wait/EOF/hook results arriving after the attempt, while the
+	// enclosing action is still live: final completion must reject regardless
+	// of which select case was scheduled first. No native process is launched.
+	if original.Err() != nil || databaseJoinLive(original, expired) {
+		t.Fatal("late ready results renewed the dependency budget")
+	}
+	cancel()
+	if databaseJoinLive(original, live) {
+		t.Fatal("canceled original action admitted join")
 	}
 }

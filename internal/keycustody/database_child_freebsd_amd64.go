@@ -313,7 +313,7 @@ func (p *nativeDatabaseChild) join(ctx context.Context, exit int) error {
 			return errIdentityLifetimeShutdown
 		}
 	}
-	if p.killFailed.Load() || p.stderrSeen.Load() || ctx.Err() != nil {
+	if p.killFailed.Load() || p.stderrSeen.Load() || !databaseJoinLive(ctx, work) {
 		return errIdentityLifetimeShutdown
 	}
 	p.joined = true

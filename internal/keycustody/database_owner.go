@@ -3,6 +3,7 @@ package keycustody
 
 import (
 	"context"
+	"os"
 	"time"
 
 	"github.com/gonz0w/aervium-core/internal/durableconfig"
@@ -25,11 +26,7 @@ func (databasePrefix) String() string     { return "[database admission prefix r
 func (p databasePrefix) GoString() string { return p.String() }
 
 func newWriterDatabasePrefix(ctx context.Context, path string) (*databasePrefix, error) {
-	if ctx == nil || ctx.Err() != nil {
-		return nil, errIdentityOwner
-	}
-	d, ok := ctx.Deadline()
-	if !ok || time.Until(d) <= 0 || time.Until(d) > 60*time.Second {
+	if databaseAdmission(ctx, os.Environ()) != nil {
 		return nil, errIdentityOwner
 	}
 	o, e := admitControlPath(ctx, path, identityWriter, true, true, nil)
@@ -37,6 +34,19 @@ func newWriterDatabasePrefix(ctx context.Context, path string) (*databasePrefix,
 		return nil, e
 	}
 	return &databasePrefix{owner: o}, nil
+}
+
+// Refuse inherited PG configuration before any parent source acquisition. The
+// fixed child environment cannot silently sanitize a rejected parent request.
+func databaseAdmission(ctx context.Context, env []string) error {
+	if ctx == nil || ctx.Err() != nil || durableconfig.CheckEnvironment(env) != nil {
+		return errIdentityOwner
+	}
+	d, ok := ctx.Deadline()
+	if !ok || time.Until(d) <= 0 || time.Until(d) > 60*time.Second {
+		return errIdentityOwner
+	}
+	return nil
 }
 
 func (s *identityOwnerState) constructDatabase(ctx context.Context, config *durableconfig.Config) error {
