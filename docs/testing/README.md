@@ -110,3 +110,7 @@ portable lifecycle checks do not qualify its native target/lock or durable workf
 The [fixed same-identity database worker source](M2-database-worker-source.md)
 records the connected custody/connection/guard/cleanup source path and the distinct
 unrun native and shared-host aggregate gates.
+
+The [original-root installer custody continuation](M2-installer-admission-source.md)
+records the separate source lifetime and native collector input formats, with
+aggregate/publication holds and remaining durable/native gates explicit.

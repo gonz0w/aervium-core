@@ -381,3 +381,8 @@ bootstrap-state classification under the admitted operator contract. It reuses
 durableconfig/secretformat, supplies no owner/operation callback or actual COMMIT
 proof, and registers no command. Classification/serialization cannot replace the
 required installer binding or native custody/SQL/crypto/profile/runtime gates.
+
+The [original-root installer source refinement](installer-admission-source-v1.md)
+separately composes original root/config/target/environment-lock custody and
+specifies bounded current-cluster collector inputs. The writer still refuses root;
+complete native cluster/auth/worker and durable state/command admission remain open.

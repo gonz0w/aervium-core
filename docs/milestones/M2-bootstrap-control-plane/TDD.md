@@ -609,3 +609,8 @@ The [2026-10-22 approved fixed database-worker source contract and focused test 
 adds the same-identity SQL-child lifetime boundary. Pure protocol/owner/driver checks
 and cross-compilation do not satisfy the native ownership/catalog/cluster or durable
 provision/start/restart criteria; shared-host aggregate execution remains held.
+
+The [installer custody source tests](../../testing/M2-installer-admission-source.md)
+cover original root metadata, config snapshot timing, source/lock ordering, late
+cancellation, partial/Busy cleanup and uncertain-close retention using pure seams.
+Cluster byte vectors and cross-compilation supply no native or durable acceptance.

@@ -500,3 +500,7 @@ The [October 16 root packet qualification](docs/testing/M2-native-packet-qualifi
 passes all six admitted cases after fresh clean preparation, including pair-owned
 and final global cleanup. Independent outer teardown/input checks pass. This
 bounded primitive result leaves installed/catalog/runtime/release gates open.
+
+The [original-root installer custody source](docs/testing/M2-installer-admission-source.md)
+connects fixed root/config/target/environment-lock custody. Native cluster/auth
+collection, durable state and provision/restart acceptance remain open.
