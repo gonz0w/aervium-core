@@ -273,3 +273,5 @@ time nor decrypts signing secrets, and does not require a legitimately deleted
 bootstrap credential to remain live. Start retains original custody through
 current-state STS identity/audit transactions and one bounded shutdown. IAM and
 export reconciliation are unfinished; full readiness remains unavailable.
+
+The [later IAM/export source continuation](durable-iam-source-v1.md) supplies the previously missing IAM/mutation/export source path. Existing native activation stays false; source-level readiness routing is conditional on genuine native admission and positively joined startup/export/listeners. No pure fixture enables a command or establishes actual provision/restart readiness.

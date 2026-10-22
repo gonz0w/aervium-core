@@ -47,10 +47,11 @@ func runtimeRecord(c *Control) durableaudit.Record {
 	return durableaudit.Record{Binding: durableaudit.Binding{Environment: c.binding.Environment, Account: string(c.binding.Account[:])}, EventID: [16]byte{1}, RequestID: [16]byte{2}, Time: durableaudit.UTC{Seconds: 2000}, Service: "sts", Action: "GetCallerIdentity", Result: "error", Code: "SignatureDoesNotMatch", Phase: "result"}
 }
 func stageRuntime(c *Control, f *runtimeSession) {
-	c.runtimeRead = &runtimeReadState{deadline: c.deadline, loaded: true, at: UTC{Seconds: 2000}, ids: map[string]bool{}}
+	c.runtimeRead = &runtimeReadState{deadline: c.deadline, service: "sts", action: "GetCallerIdentity", loaded: true, at: UTC{Seconds: 2000}, ids: map[string]bool{}}
 	c.streaming = true
 	c.retain()
 	f.state = 'T'
+	f.rows[qWatermark.sql] = [][][]byte{pureRow(string(byteaText(c.binding.Environment[:])), string(byteaText(c.binding.Account[:])), "2000", "0")}
 	f.rows[qAuditState.sql] = [][][]byte{pureRow(string(byteaText(c.binding.Environment[:])), string(byteaText(c.binding.Account[:])), "1", string(generation(0)), string(generation(0)), "0", "0")}
 }
 func TestRuntimeReadPureOriginalAnchorAndNoPrematureCommit(t *testing.T) {
@@ -164,7 +165,7 @@ func TestRuntimeReadPureEndpointHasNoAuditAndCannotAuthorizeSTS(t *testing.T) {
 	c, f, _ := runtimeFixture(t)
 	stageRuntime(c, f)
 	c.runtimeRead.endpoint = true
-	out, e := c.CompleteEndpoint()
+	out, e := c.CompleteEndpoint(UTC{Seconds: 2000})
 	if e != nil || out.Commit != Committed {
 		t.Fatal("endpointcommit")
 	}

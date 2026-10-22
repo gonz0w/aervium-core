@@ -525,9 +525,10 @@ now connects actual generation/guarded Seals, staged SQL commit and one-time
 profile delivery source; [held STS reads](docs/milestones/M2-bootstrap-control-plane/durable-runtime-read-source-v1.md)
 use current SQL authority. Native acceptance and activation still refuse.
 
-The connected `aervium-ctl` source now routes provision, read-only compatibility
-status and foreground start through original custody. Status revalidates the
-protected profile through final cleanup without decrypting credentials or advancing
-time. Start routes STS GetCallerIdentity through current SQL authentication and
-audit commit; IAM and export reconciliation remain unfinished, so full readiness
-returns unavailable. Commands still refuse before acquisition at the native gate.
+The connected `aervium-ctl` source routes provision, read-only compatibility
+status and foreground start through original custody. The [durable IAM continuation](docs/milestones/M2-bootstrap-control-plane/durable-iam-source-v1.md)
+connects Console users/roles/details, current-policy authorization, mutations,
+role sessions and bounded audit export. Original SQL commit precedes responses;
+file flush precedes export checkpoint. Commands still refuse before acquisition
+at the native gate. Actual provision/restart, private-material and Console/native
+qualification remain unrun; source checks establish no runtime readiness.

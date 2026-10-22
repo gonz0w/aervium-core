@@ -38,7 +38,7 @@ func (p *nativeDatabaseChild) read(ctx context.Context, q databaseworker.ReadReq
 		return failure()
 	}
 	h := empty
-	if r.Code == databaseworker.ReadStaged && (q.Action == databaseworker.LoadRead || q.Action == databaseworker.LoadEndpoint) {
+	if r.Code == databaseworker.ReadStaged && (q.Action == databaseworker.LoadRead || q.Action == databaseworker.LoadEndpoint || q.Action == databaseworker.LoadIAM) {
 		h, e = databaseworker.ReadHydratedState(p.pipes[2].file)
 		if e != nil {
 			return failure()
@@ -52,4 +52,46 @@ func (p *nativeDatabaseChild) read(ctx context.Context, q databaseworker.ReadReq
 		p.uncertain = true
 	}
 	return r, h, nil
+}
+
+func (p *nativeDatabaseChild) documents(ctx context.Context, binding statecontrol.Binding, queries []statecontrol.DocumentQuery) ([]statecontrol.PublicDocument, error) {
+	if !p.ready || p.joined || p.uncertain || ctx != p.ctx || p.sources == nil {
+		return nil, errIdentityOwner
+	}
+	d, e := databaseAttemptDeadline(ctx, time.Now())
+	if e != nil {
+		return nil, e
+	}
+	p.attemptDeadline = d
+	failed := func() ([]statecontrol.PublicDocument, error) {
+		p.uncertain = true
+		return nil, errIdentityLifetimeShutdown
+	}
+	if p.sources.revalidate() != nil || p.noPrefetch() != nil || p.deadlines(ctx) != nil || !databaseAttemptLive(ctx, d, time.Now()) {
+		return failed()
+	}
+	next, ok := reserveDatabaseTransaction(p.checks)
+	if !ok {
+		return failed()
+	}
+	p.checks = next
+	if databaseworker.WriteReadRequest(p.pipes[1].file, databaseworker.ReadRequest{Action: databaseworker.ReadDocuments, Binding: binding, Documents: queries}) != nil {
+		return failed()
+	}
+	r, e := databaseworker.ReadReadResult(p.pipes[2].file, databaseworker.ReadDocuments)
+	if e != nil {
+		return failed()
+	}
+	var docs []statecontrol.PublicDocument
+	if r.Code == databaseworker.ReadStaged {
+		docs, e = databaseworker.ReadPublicDocuments(p.pipes[2].file)
+		if e != nil {
+			return failed()
+		}
+	}
+	guard, e := databaseworker.ReadResponse(p.pipes[2].file)
+	if e != nil || guard != databaseworker.Checked || !databaseAttemptLive(ctx, d, time.Now()) || p.sources.revalidate() != nil || p.noPrefetch() != nil || !databaseAttemptLive(ctx, d, time.Now()) || r.Code != databaseworker.ReadStaged || r.Commit != statecontrol.NoCommitAttempt {
+		return failed()
+	}
+	return docs, nil
 }

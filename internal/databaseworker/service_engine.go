@@ -38,15 +38,18 @@ func (p *pgxDatabase) serviceConnections() ([]*pgxDatabase, bool) {
 	if !p.serviceIdle() || !p.locked || p.lockUncertain || p.transactions == nil {
 		return nil, false
 	}
+	if p.exports == nil || p.exports.failed || p.exports.uncertain || p.exports.pending || p.exports.connection == nil || p.exports.connection.base == nil || !p.exports.connection.base.serviceIdle() {
+		return nil, false
+	}
 	f := p.transactions
 	if f.failed || f.uncertain || !f.bound || f.freshPhase != 0 || f.readPhase != 0 || f.outer == nil || f.bookkeeping == nil || !f.outer.base.serviceIdle() || !f.bookkeeping.base.serviceIdle() || f.outer.failed || f.bookkeeping.failed {
 		return nil, false
 	}
-	return []*pgxDatabase{p, f.outer.base, f.bookkeeping.base}, true
+	return []*pgxDatabase{p, f.outer.base, f.bookkeeping.base, p.exports.connection.base}, true
 }
 
 // service is reachable only through the fixed writer-only dispatcher and the
-// compiled native gate. The same three connections remain owned throughout.
+// compiled native gate. The same four connections remain owned throughout.
 func (p *pgxDatabase) service(ctx context.Context, v ServiceCommand) (result error) {
 	p.operation.Lock()
 	defer p.operation.Unlock()

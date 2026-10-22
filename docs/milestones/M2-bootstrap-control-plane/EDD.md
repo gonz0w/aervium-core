@@ -418,3 +418,5 @@ previously missing generation/guarded-Seal/SQL-commit/profile caller, with a
 same-attempt pre-key empty-store inspection and unchanged finite bounds. Earlier
 checkpoint limitations remain historical evidence. Native activation, full API
 coverage and genuine provision/start/restart acceptance are not supplied by source.
+
+The [durable IAM/export source continuation](durable-iam-source-v1.md) connects the existing approved action set, current locked authorization, one-time credential creation, atomic identity/audit transactions and bounded fourth-connection export. It introduces no new schema/trust direction and leaves native activation false and operational qualification unrun.

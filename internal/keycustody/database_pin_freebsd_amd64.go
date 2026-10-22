@@ -8,4 +8,4 @@ const databaseWorkerPath = "/usr/local/libexec/aervium-db-worker"
 // Parent-only pin: the worker imports databaseworker, never keycustody, so this
 // independently built artifact digest cannot create a self-hash cycle. Empty
 // or changed pins refuse; no environment/runtime override is available.
-const databaseWorkerSHA256 = "5524c84d5188a0c19c4529d8f9b58f110ca9a33f935c8ff42a451c17e3177acd"
+const databaseWorkerSHA256 = "af21be3f7ae0e1e1095f989df126d2be97d53272ee16183ebd5b472c7836b4ac"

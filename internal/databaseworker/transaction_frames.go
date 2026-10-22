@@ -35,7 +35,7 @@ func (p transactionProjection) valid() bool {
 		return false
 	}
 	if len(p.columns) == 0 {
-		return p.rows == 0 && (p.tag == "BEGIN" || p.tag == "COMMIT" || p.tag == "ROLLBACK" || p.tag == "SET" || p.tag == "INSERT 0 1")
+		return p.rows == 0 && (p.tag == "BEGIN" || p.tag == "COMMIT" || p.tag == "ROLLBACK" || p.tag == "SET" || p.tag == "INSERT 0 1" || p.tag == "UPDATE 1" || p.tag == "DELETE 1")
 	}
 	if p.rows < 1 || p.tag != "SELECT" {
 		return false

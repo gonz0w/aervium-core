@@ -32,6 +32,7 @@ type Config struct {
 type Handler struct {
 	config   Config
 	reader   CallerIdentityReader
+	iam      IAMExecutor
 	counters *counterState
 	slots    chan struct{}
 	audit    sync.Mutex
@@ -83,6 +84,10 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := hex.EncodeToString(randomID[:])
+	if h.iam != nil {
+		h.serveDurableIAM(w, r, id, randomID)
+		return
+	}
 	if h.reader != nil {
 		h.serveDurableIdentity(w, r, id, randomID)
 		return

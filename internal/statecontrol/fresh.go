@@ -170,16 +170,23 @@ func (c *Control) PrepareFresh(input FreshState) (Outcome, error) {
 	return c.pauseFresh(freshPrepared)
 }
 func (c *Control) reloadFresh(ctx context.Context) (HydratedState, error) {
+	h, e := c.hydrateHeld(ctx)
+	if e != nil {
+		return HydratedState{}, e
+	}
+	return h.state, nil
+}
+func (c *Control) hydrateHeld(ctx context.Context) (*hydration, error) {
 	h := &hydration{c: c, objects: make(map[string]lifetime), secretIDs: make(map[[16]byte]bool), keys: make(map[[16]byte]bool), principals: make(map[string]int), credentials: make(map[string]int)}
 	var e error
 	h.state.Control, e = c.loadRestart(ctx)
 	if e != nil {
-		return HydratedState{}, e
+		return nil, e
 	}
 	if h.foreign(ctx) != nil || h.wrapping(ctx) != nil || h.history(ctx) != nil || h.livePrincipals(ctx) != nil || h.policies(ctx) != nil || h.liveCredentials(ctx) != nil || h.secrets(ctx) != nil || h.endpoint(ctx) != nil || h.audit(ctx) != nil || h.foreign(ctx) != nil || h.complete(ctx) != nil {
-		return HydratedState{}, ErrRejected
+		return nil, ErrRejected
 	}
-	return h.state, nil
+	return h, nil
 }
 func (c *Control) CommitFresh(confirmed UTC) (HydratedState, Outcome, error) {
 	if c == nil || c.controlState == nil || !c.operation.TryLock() {

@@ -93,7 +93,11 @@ func (s *durableTLSSigner) Sign(_ io.Reader, digest []byte, opts crypto.SignerOp
 		if e != nil || !privateLive(work) || state.ops.guard() != nil || !privateLive(work) {
 			return errIdentityLifetimeShutdown
 		}
-		if _, _, e = db.read(work, databaseworker.ReadRequest{Action: databaseworker.CompleteEndpoint, Binding: state.binding}); e != nil {
+		finalTime, e := state.confirmTime(work)
+		if e != nil || statusPublicCertificates(work, current, finalTime) != nil || !privateLive(work) || state.ops.guard() != nil || !privateLive(work) {
+			return errIdentityLifetimeShutdown
+		}
+		if _, _, e = db.read(work, databaseworker.ReadRequest{Action: databaseworker.CompleteEndpoint, Binding: state.binding, Time: finalTime}); e != nil {
 			return e
 		}
 		committed = true

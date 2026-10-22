@@ -20,19 +20,20 @@ import (
 // refuses before acquisition while native catalog/transaction activation is off.
 type durablePrivateOwner struct{ state *durablePrivateState }
 type durablePrivateState struct {
-	operation   sync.Mutex
-	prefix      *databasePrefix
-	ops         durablePrivateOperations
-	ctx         context.Context
-	binding     statecontrol.Binding
-	loaded      statecontrol.HydratedState
-	material    *durablePrivateMaterial
-	clock       durablePrivateClock
-	lastOrdinal uint32
-	ready       bool
-	closed      bool
-	closeErr    error
-	failed      atomic.Bool
+	operation           sync.Mutex
+	prefix              *databasePrefix
+	ops                 durablePrivateOperations
+	ctx                 context.Context
+	binding             statecontrol.Binding
+	loaded              statecontrol.HydratedState
+	material            *durablePrivateMaterial
+	clock               durablePrivateClock
+	lastOrdinal         uint32
+	attemptedGeneration uint64
+	ready               bool
+	closed              bool
+	closeErr            error
+	failed              atomic.Bool
 }
 type durablePrivateMaterial struct {
 	signing  map[string]string

@@ -43,12 +43,15 @@ func (p *databaseProcess) read(ctx context.Context, q databaseworker.ReadRequest
 	if r.Code == databaseworker.ReadUnknown || r.Code == databaseworker.ReadCleanup || r.Code == databaseworker.ReadUnusable {
 		return failed()
 	}
+	if r.Code == databaseworker.ReadDenied && (q.Action == databaseworker.PlanMutation || q.Action == databaseworker.ProposeMutation) && r.Commit == statecontrol.NoCommitAttempt && statecontrol.ValidMutationError(r.ErrorCode) {
+		return r, empty, nil
+	}
 	switch q.Action {
-	case databaseworker.BeginRead, databaseworker.LoadRead, databaseworker.BeginEndpoint, databaseworker.LoadEndpoint:
+	case databaseworker.BeginRead, databaseworker.LoadRead, databaseworker.BeginEndpoint, databaseworker.LoadEndpoint, databaseworker.BeginIAM, databaseworker.LoadIAM, databaseworker.PlanMutation, databaseworker.ProposeMutation, databaseworker.PrepareMutation:
 		if r.Code != databaseworker.ReadStaged || r.Commit != statecontrol.NoCommitAttempt {
 			return failed()
 		}
-	case databaseworker.CompleteRead, databaseworker.CompleteEndpoint:
+	case databaseworker.CompleteRead, databaseworker.CompleteEndpoint, databaseworker.CommitMutation:
 		if r.Code != databaseworker.ReadCommitted || r.Commit != statecontrol.Committed {
 			return failed()
 		}
@@ -57,8 +60,51 @@ func (p *databaseProcess) read(ctx context.Context, q databaseworker.ReadRequest
 			return failed()
 		}
 	}
-	if (q.Action == databaseworker.LoadRead || q.Action == databaseworker.LoadEndpoint) && (h.Control.Binding != q.Binding || h.Control.Watermark != q.Time) {
+	if (q.Action == databaseworker.LoadRead || q.Action == databaseworker.LoadEndpoint || q.Action == databaseworker.LoadIAM) && (h.Control.Binding != q.Binding || h.Control.Watermark != q.Time) {
 		return failed()
 	}
+	if q.Action == databaseworker.LoadIAM {
+		b := q.Binding
+		p.runtimeBinding = &b
+	}
 	return r, h, nil
+}
+
+type documentsChild interface {
+	documents(context.Context, statecontrol.Binding, []statecontrol.DocumentQuery) ([]statecontrol.PublicDocument, error)
+}
+
+func (p *databaseProcess) documents(ctx context.Context, queries []statecontrol.DocumentQuery) ([]statecontrol.PublicDocument, error) {
+	if p == nil || !databaseworker.DurableActivationAvailable() {
+		return nil, errIdentityOwner
+	}
+	p.operation.Lock()
+	defer p.operation.Unlock()
+	if !p.ready || p.closed || p.installerOwner != nil || ctx == nil || ctx != p.ctx || ctx.Err() != nil || p.sources == nil || p.runtimeBinding == nil || !statecontrol.ValidDocumentQueries(queries) {
+		return nil, errIdentityOwner
+	}
+	d, e := databaseAttemptDeadline(ctx, time.Now())
+	child, ok := p.child.(documentsChild)
+	if e != nil || !ok {
+		return nil, errIdentityOwner
+	}
+	failed := func() ([]statecontrol.PublicDocument, error) {
+		p.ready = false
+		p.closeErr = errIdentityLifetimeShutdown
+		retainIdentityShutdown(p)
+		return nil, errIdentityLifetimeShutdown
+	}
+	if p.sources.revalidate() != nil || !databaseAttemptLive(ctx, d, time.Now()) {
+		return failed()
+	}
+	docs, e := child.documents(ctx, *p.runtimeBinding, queries)
+	if e != nil || !databaseAttemptLive(ctx, d, time.Now()) || p.sources.revalidate() != nil || !databaseAttemptLive(ctx, d, time.Now()) || len(docs) != len(queries) {
+		return failed()
+	}
+	for i, v := range docs {
+		if v.Query != queries[i] {
+			return failed()
+		}
+	}
+	return docs, nil
 }

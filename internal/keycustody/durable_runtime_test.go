@@ -32,6 +32,7 @@ func TestDurableRuntimePureCurrentMetadata(t *testing.T) {
 	}
 	s.Principals[0] = statecontrol.Principal{ID: "public-user", Kind: 2, Name: "reader", ARN: "role"}
 	s.Credentials[0].Kind = 4
+	s.Credentials[0].Status = ""
 	s.Credentials[0].SessionName = "session"
 	s.Credentials[0].Expires = statecontrol.UTC{Seconds: 2001}
 	v, ok = runtimePrincipal(s, "public-key-id", now)
@@ -40,6 +41,10 @@ func TestDurableRuntimePureCurrentMetadata(t *testing.T) {
 	}
 	if _, ok = runtimePrincipal(s, "public-key-id", time.Unix(2001, 0)); ok {
 		t.Fatal("expiredsession")
+	}
+	s.Credentials[0].Status = "Active"
+	if _, ok = runtimePrincipal(s, "public-key-id", now); ok {
+		t.Fatal("sessionacceptedIAMstatus")
 	}
 }
 func TestDurableRuntimePureFixedGateAndRefusal(t *testing.T) {

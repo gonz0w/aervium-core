@@ -53,6 +53,7 @@ type pgxDatabase struct {
 	transaction     bool // Fixed child-owned auxiliary connection, never the guard.
 	transactionWire *transactionFrames
 	transactions    *databaseTransactions
+	exports         *databaseExports
 }
 
 func newDatabaseConnection(plan databasePlan) databaseConnection {
@@ -433,6 +434,10 @@ func (p *pgxDatabase) close(ctx context.Context) error {
 		p.closing.Store(true)
 		p.operation.Lock()
 		defer p.operation.Unlock()
+		if p.exports != nil && p.exports.close(ctx) != nil {
+			p.closeErr = errDatabaseCleanup
+			return
+		}
 		if p.transactions != nil && p.transactions.close(ctx) != nil {
 			// Unknown auxiliary outcome/cleanup cannot be turned into a positive
 			// guard release. The child exits unconfirmed; the parent retains its

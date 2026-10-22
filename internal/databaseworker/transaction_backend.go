@@ -39,6 +39,8 @@ type databaseTransactions struct {
 	registration             statecontrol.KeyLifetime
 	freshPhase               FreshAction
 	readPhase                ReadAction
+	readKey                  [16]byte
+	readSeal, readReserved   bool
 	inspected                bool // Same original acknowledged pre-key inspection only.
 }
 
@@ -261,7 +263,7 @@ func (f *databaseTransactions) run(ctx context.Context, v TransactionRequest, ou
 		f.failed = true
 		return WriteTransactionResult(out, TransactionResult{Action: v.Action, Code: TransactionRejected})
 	}
-	if f.readPhase != 0 && v.Action != AdvanceTime {
+	if f.readPhase != 0 && v.Action != AdvanceTime && !(v.Action == ReserveAttempt && f.readPhase == ProposeMutation && f.readSeal && !f.readReserved && v.Key.ID == f.readKey) {
 		f.failed = true
 		return WriteTransactionResult(out, TransactionResult{Action: v.Action, Code: TransactionRejected})
 	}
@@ -314,6 +316,16 @@ func (f *databaseTransactions) run(ctx context.Context, v TransactionRequest, ou
 	default:
 		return ErrAdmission
 	}
+	if e == nil && v.Action == DiscoverState && f.guard.plan.service {
+		if f.guard.exports != nil {
+			e = statecontrol.ErrCleanup
+		} else {
+			f.guard.exports = &databaseExports{guard: f.guard}
+			if f.guard.exports.open(ctx, f.binding) != nil {
+				e = statecontrol.ErrCleanup
+			}
+		}
+	}
 	result.Commit = outcome.Commit
 	if e != nil {
 		f.failed = true
@@ -360,6 +372,9 @@ func (f *databaseTransactions) run(ctx context.Context, v TransactionRequest, ou
 	if WriteTransactionResult(out, result) != nil {
 		f.failed, f.uncertain = true, true
 		return ErrAdmission
+	}
+	if result.Code == TransactionOK && v.Action == ReserveAttempt && f.readPhase == ProposeMutation {
+		f.readReserved = true
 	}
 	if result.Code == TransactionOK && v.Action == RegisterFresh {
 		// Original successful operation only: a later read of registered rows or

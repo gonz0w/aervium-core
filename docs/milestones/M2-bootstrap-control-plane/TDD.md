@@ -649,3 +649,5 @@ between successful owner-wrapper cancellation and action expiry. These metadata
 and fake-session checks do not run credential parsing, crypto, listeners or native
 workers. Full IAM/export reconciliation, complete positive material fixtures and
 real durable provisioning/restart remain open.
+
+The [durable IAM source validation](../../testing/M2-durable-iam-source.md) covers the connected Console IAM projections, mutation stages, exact fixed DML/framing and audit/export composition with inspected pure seams. Real authentication/private material, PostgreSQL, native ownership/cleanup and Console/browser qualification remain unrun.

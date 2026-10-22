@@ -2,6 +2,8 @@
 package queryapi
 
 import (
+	"bytes"
+	"github.com/gonz0w/aervium-core/internal/identity"
 	"github.com/gonz0w/aervium-core/internal/sigv4"
 	"io"
 	"net/http"
@@ -83,6 +85,31 @@ func (h *Handler) serveDurableIdentity(w http.ResponseWriter, r *http.Request, i
 		h.writeError(w, id, apiError("ServiceUnavailable", "The request limit was reached.", 503))
 		return
 	}
+	if issuer, ok := h.reader.(AssumeRoleIssuer); ok {
+		body, parameters, public := ParseDurableSTS(r)
+		if public != nil {
+			h.writeError(w, id, public)
+			return
+		}
+		// Keep the server-owned original body for its normal close. The replay
+		// carries identical request metadata and the exact bounded signed bytes.
+		replay := r.Clone(r.Context())
+		replay.Body = io.NopCloser(bytes.NewReader(body))
+		r = replay
+		if parameters.Get("Action") == "AssumeRole" {
+			session, public := issuer.AssumeRole(r, requestID)
+			if public != nil {
+				h.writeError(w, id, public)
+				return
+			}
+			if session == nil {
+				h.writeError(w, id, apiError("InternalFailure", "Session handling is unavailable.", 500))
+				return
+			}
+			h.writeXML(w, id, http.StatusOK, assumeResponse{Namespace: "https://sts.amazonaws.com/doc/2011-06-15/", Result: session, Metadata: metadata{RequestID: id}})
+			return
+		}
+	}
 	p, e := h.reader.GetCallerIdentity(r, requestID)
 	if e != nil {
 		h.writeError(w, id, e)
@@ -94,4 +121,10 @@ func (h *Handler) serveDurableIdentity(w http.ResponseWriter, r *http.Request, i
 		return
 	}
 	h.writeXML(w, id, http.StatusOK, identityResponse{Namespace: "https://sts.amazonaws.com/doc/2011-06-15/", Result: identityResult{UserID: p.UserID, Account: p.Account, ARN: p.ARN}, Metadata: metadata{RequestID: id}})
+}
+
+// AssumeRoleIssuer commits the new session, encrypted signing material and both
+// audit phases before exposing a one-time session result.
+type AssumeRoleIssuer interface {
+	AssumeRole(*http.Request, [16]byte) (*identity.SessionResult, *sigv4.Error)
 }

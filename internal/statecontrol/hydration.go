@@ -14,19 +14,23 @@ import (
 type lifetime struct {
 	kind       uint16
 	generation uint64
+	slot       uint32
 	secret     [16]byte
 	arn        [32]byte
 }
 type hydration struct {
-	c           *Control
-	state       HydratedState
-	objects     map[string]lifetime
-	secretIDs   map[[16]byte]bool
-	keys        map[[16]byte]bool
-	principals  map[string]int
-	credentials map[string]int
-	bindings    uint64
-	policyCount uint64
+	c               *Control
+	state           HydratedState
+	objects         map[string]lifetime
+	secretIDs       map[[16]byte]bool
+	keys            map[[16]byte]bool
+	principals      map[string]int
+	credentials     map[string]int
+	bindings        uint64
+	policyCount     uint64
+	principalSlots  map[string]uint16
+	credentialSlots map[string]uint16
+	policySlots     map[string]uint16
 }
 
 // LoadState holds the original account anchor while streaming every fixed
@@ -153,13 +157,13 @@ func (h *hydration) history(ctx context.Context) error {
 			slot, b := decimal(r[4], 65536)
 			g, d := u64bytes(r[5])
 			id := string(r[2])
-			if !h.c.bound(r) || !a || kind < 1 || kind > 4 || !b || slot <= cursor || !d || g == 0 || g > h.state.Control.AllocationFloor || generations[g] || len(h.objects) >= 65536 || !publicID(id, uint16(kind), g) {
+			if !h.c.bound(r) || !a || kind < 1 || kind > 4 || !b || slot <= cursor || slot > 65536 || !d || g == 0 || g > h.state.Control.AllocationFloor || generations[g] || len(h.objects) >= 65536 || !publicID(id, uint16(kind), g) {
 				return ErrRejected
 			}
 			if _, found := h.objects[id]; found {
 				return ErrRejected
 			}
-			l := lifetime{kind: uint16(kind), generation: g}
+			l := lifetime{kind: uint16(kind), generation: g, slot: uint32(slot)}
 			if kind <= 2 {
 				arn := string(r[7])
 				prefix := "arn:aws:iam::" + string(h.c.binding.Account[:]) + ":"
@@ -239,7 +243,7 @@ func (h *hydration) livePrincipals(ctx context.Context) error {
 		s, b := decimal(r[4], 100)
 		id := string(r[2])
 		l, found := h.objects[id]
-		if !h.c.bound(r) || !a || k < 1 || k > 2 || !b || s < 1 || k < kind || k == kind && s <= slot || !found || l.kind != uint16(k) || len(h.state.Principals) >= 200 {
+		if !h.c.bound(r) || !a || k < 1 || k > 2 || !b || s < 1 || s > 100 || k < kind || k == kind && s <= slot || !found || l.kind != uint16(k) || len(h.state.Principals) >= 200 {
 			return ErrRejected
 		}
 		if _, exists := h.principals[id]; exists {
@@ -289,6 +293,10 @@ func (h *hydration) livePrincipals(ctx context.Context) error {
 				return ErrRejected
 			}
 		}
+		if h.principalSlots == nil {
+			h.principalSlots = make(map[string]uint16)
+		}
+		h.principalSlots[id] = uint16(s)
 		h.principals[id] = len(h.state.Principals)
 		h.state.Principals = append(h.state.Principals, p)
 		kind, slot = k, s
@@ -324,7 +332,7 @@ func (h *hydration) policies(ctx context.Context) error {
 		raw, c := boundedBytes(r[6], 262144)
 		size, d := decimal(r[7], 10240)
 		pi, found := h.principals[id]
-		if !h.c.bound(r) || !a || k < 1 || k > 2 || !b || slot == 0 || !c || !d || size == 0 || size > 10240 || string(r[8]) != "1" || !found || h.state.Principals[pi].Kind != uint16(k) || !nameOK(n, 1, 128) || k < kind || k == kind && (id < owner || id == owner && n <= name) {
+		if !h.c.bound(r) || !a || k < 1 || k > 2 || !b || slot == 0 || slot > 10 || !c || !d || size == 0 || size > 10240 || string(r[8]) != "1" || !found || h.state.Principals[pi].Kind != uint16(k) || !nameOK(n, 1, 128) || k < kind || k == kind && (id < owner || id == owner && n <= name) {
 			return ErrRejected
 		}
 		ss := slots[id]
@@ -346,6 +354,10 @@ func (h *hydration) policies(ctx context.Context) error {
 			return ErrRejected
 		}
 		h.state.Principals[pi].Policies = append(h.state.Principals[pi].Policies, InlinePolicy{n, doc})
+		if h.policySlots == nil {
+			h.policySlots = make(map[string]uint16)
+		}
+		h.policySlots[id+"\x00"+n] = uint16(slot)
 		h.policyCount++
 		kind, owner, name = k, id, n
 	}

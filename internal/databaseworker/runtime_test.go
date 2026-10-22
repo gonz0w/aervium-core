@@ -46,7 +46,7 @@ func TestRuntimeReadPureWireAndSequencing(t *testing.T) {
 	}
 }
 func TestRuntimeReadPureResultKnowledge(t *testing.T) {
-	for _, v := range []ReadResult{{BeginRead, ReadStaged, statecontrol.NoCommitAttempt}, {LoadRead, ReadStaged, statecontrol.NoCommitAttempt}, {CompleteRead, ReadCommitted, statecontrol.Committed}, {CompleteRead, ReadUnknown, statecontrol.CommitUnknown}, {CompleteRead, ReadUnusable, statecontrol.Committed}, {AbortRead, ReadAborted, statecontrol.RolledBack}, {BeginEndpoint, ReadStaged, statecontrol.NoCommitAttempt}, {LoadEndpoint, ReadStaged, statecontrol.NoCommitAttempt}, {CompleteEndpoint, ReadCommitted, statecontrol.Committed}} {
+	for _, v := range []ReadResult{{Action: BeginRead, Code: ReadStaged, Commit: statecontrol.NoCommitAttempt}, {Action: LoadRead, Code: ReadStaged, Commit: statecontrol.NoCommitAttempt}, {Action: CompleteRead, Code: ReadCommitted, Commit: statecontrol.Committed}, {Action: CompleteRead, Code: ReadUnknown, Commit: statecontrol.CommitUnknown}, {Action: CompleteRead, Code: ReadUnusable, Commit: statecontrol.Committed}, {Action: AbortRead, Code: ReadAborted, Commit: statecontrol.RolledBack}, {Action: BeginEndpoint, Code: ReadStaged, Commit: statecontrol.NoCommitAttempt}, {Action: LoadEndpoint, Code: ReadStaged, Commit: statecontrol.NoCommitAttempt}, {Action: CompleteEndpoint, Code: ReadCommitted, Commit: statecontrol.Committed}} {
 		var b bytes.Buffer
 		if WriteReadResult(&b, v) != nil {
 			t.Fatal("write")
@@ -56,7 +56,7 @@ func TestRuntimeReadPureResultKnowledge(t *testing.T) {
 			t.Fatal("knowledge")
 		}
 	}
-	for _, v := range []ReadResult{{CompleteRead, ReadCommitted, statecontrol.NoCommitAttempt}, {BeginRead, ReadCommitted, statecontrol.Committed}, {LoadRead, ReadStaged, statecontrol.Committed}} {
+	for _, v := range []ReadResult{{Action: CompleteRead, Code: ReadCommitted, Commit: statecontrol.NoCommitAttempt}, {Action: BeginRead, Code: ReadCommitted, Commit: statecontrol.Committed}, {Action: LoadRead, Code: ReadStaged, Commit: statecontrol.Committed}} {
 		var b bytes.Buffer
 		if WriteReadResult(&b, v) != ErrAdmission || b.Len() != 0 {
 			t.Fatal("falsecommit")

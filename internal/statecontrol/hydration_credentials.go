@@ -31,7 +31,7 @@ func (h *hydration) liveCredentials(ctx context.Context) error {
 			slot, c := decimal(r[6], 1000)
 			l, found := h.objects[id]
 			pi, liveOwner := h.principals[owner]
-			if !h.c.bound(r) || !a || k < 3 || k > 4 || !b || okind > 2 || !c || slot == 0 || k < kind || k == kind && id <= cursor || !found || l.kind != uint16(k) || !liveOwner || h.state.Principals[pi].Kind != uint16(okind) {
+			if !h.c.bound(r) || !a || k < 3 || k > 4 || !b || okind > 2 || !c || slot == 0 || slot > 1000 || k < kind || k == kind && id <= cursor || !found || l.kind != uint16(k) || !liveOwner || h.state.Principals[pi].Kind != uint16(okind) {
 				return ErrRejected
 			}
 			if _, exists := h.credentials[id]; exists {
@@ -78,6 +78,10 @@ func (h *hydration) liveCredentials(ctx context.Context) error {
 					return ErrRejected
 				}
 			}
+			if h.credentialSlots == nil {
+				h.credentialSlots = make(map[string]uint16)
+			}
+			h.credentialSlots[id] = uint16(slot)
 			h.credentials[id] = len(h.state.Credentials)
 			h.state.Credentials = append(h.state.Credentials, v)
 			kind, cursor = k, id

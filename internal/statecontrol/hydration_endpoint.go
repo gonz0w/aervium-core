@@ -42,6 +42,7 @@ func (h *hydration) endpoint(ctx context.Context) error {
 			if !h.c.bound(r) || !a || !b || purpose < 3 || purpose > 5 || !c || s > 4096 || s <= slot || h.secretIDs[id] || validator.AddLifetime(durableendpoint.LifetimeRow{Binding: binding, RecordID: id, Purpose: uint16(purpose), Slot: uint16(s)}) != nil {
 				return ErrRejected
 			}
+			h.secretIDs[id] = true
 			slot = s
 		}
 	}

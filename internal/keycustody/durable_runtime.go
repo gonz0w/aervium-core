@@ -97,6 +97,15 @@ func (r *durableSTSReader) GetCallerIdentity(request *http.Request, id [16]byte)
 			return runtimeCredential(state, material, key, now)
 		}}
 		principal, public = verifier.Verify(request, body)
+		// Reconfirm after authentication/private work, before the terminal audit.
+		at, e = s.confirmTime(work)
+		if e != nil {
+			return e
+		}
+		now = time.Unix(at.Seconds, int64(at.Nanoseconds)).UTC()
+		if public == nil {
+			public = runtimeActorTime(state, principal, at)
+		}
 		record := durableaudit.Record{Binding: durableaudit.Binding{Environment: s.binding.Environment, Account: string(s.binding.Account[:])}, RequestID: id, Time: durableaudit.UTC{Seconds: at.Seconds, Nanoseconds: at.Nanoseconds}, Service: "sts", Action: "GetCallerIdentity", Result: "success", Phase: "result"}
 		if public == nil {
 			// Re-resolve the verified generation, status, owner and immutable ARN from
@@ -166,7 +175,7 @@ func runtimeCredential(state statecontrol.HydratedState, material *durablePrivat
 // Current public registry metadata only; no key, HMAC or plaintext operation.
 func runtimePrincipal(state statecontrol.HydratedState, key string, now time.Time) (sigv4.Credential, bool) {
 	for _, c := range state.Credentials {
-		if c.ID != key || c.Status != "Active" {
+		if c.ID != key || c.Kind == 3 && c.Status != "Active" || c.Kind == 4 && c.Status != "" {
 			continue
 		}
 		for _, p := range state.Principals {

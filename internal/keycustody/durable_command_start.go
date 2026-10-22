@@ -277,6 +277,27 @@ func startInstalled(ctx context.Context, path string) error {
 	if e != nil {
 		return failed()
 	}
+	iamHandler, e := owner.iamHandler()
+	if e != nil {
+		return failed()
+	}
+	// Claim each maintenance operation under the existing stop admission latch.
+	// Its captured five-second request context precedes any later stop deadline;
+	// stopping prevents another claim while the admitted one may positively join.
+	exportOnce := func() error {
+		state.admission.Lock()
+		if state.stopped {
+			state.admission.Unlock()
+			return errAuditExportBusy
+		}
+		work, done := context.WithTimeout(original, 5*time.Second)
+		state.admission.Unlock()
+		defer done()
+		return owner.exportAudit(work)
+	}
+	if e = exportOnce(); e != nil {
+		return failed()
+	}
 	// Keep certificates pinned to the original endpoint leaf; the custom signer
 	// revalidates current held endpoint/time/SQL before returning each signature.
 	config := &tls.Config{MinVersion: tls.VersionTLS13, MaxVersion: tls.VersionTLS13, Certificates: []tls.Certificate{certificate}, NextProtos: []string{"http/1.1"}}
@@ -308,16 +329,20 @@ func startInstalled(ctx context.Context, path string) error {
 				}
 				return
 			}
-			// Full readiness cannot be claimed while the durable IAM backend and
-			// exporter/reconciliation workflow remain missing functional source.
+			// This is reachable only after genuine native activation, original
+			// startup admission and the first positively joined export pass.
 			if r.URL != nil && r.URL.Path == "/readyz" {
-				http.Error(w, "durable API incomplete", http.StatusServiceUnavailable)
+				if !databaseworker.DurableActivationAvailable() || !state.live.Load() || owner.private.state.failed.Load() {
+					http.Error(w, "unavailable", http.StatusServiceUnavailable)
+				} else {
+					w.WriteHeader(http.StatusOK)
+				}
 				return
 			}
 			if isSTS {
 				handler.ServeHTTP(w, r)
 			} else {
-				http.Error(w, "durable IAM unavailable", http.StatusServiceUnavailable)
+				iamHandler.ServeHTTP(w, r)
 			}
 		})}
 		state.servers = append(state.servers, server)
@@ -336,12 +361,23 @@ func startInstalled(ctx context.Context, path string) error {
 	if !state.admit() {
 		return failed()
 	}
-	// No detached ready receipt or command output is produced during foreground
-	// service. One signal/parent cancellation consumes this single stop path.
-	select {
-	case <-stop:
-	case <-failureNotice:
-		return failed()
+	// One fixed foreground maintenance cadence uses the original service owner.
+	// Contention skips a not-admitted tick; an admitted export failure is terminal,
+	// never an automatic replay. Stop and Serve exit still consume one shutdown.
+	ticker := time.NewTicker(time.Second)
+	defer ticker.Stop()
+	running := true
+	for running {
+		select {
+		case <-stop:
+			running = false
+		case <-failureNotice:
+			return failed()
+		case <-ticker.C:
+			if e = exportOnce(); e != nil && !errors.Is(e, errAuditExportBusy) {
+				return failed()
+			}
+		}
 	}
 	d, e := state.captureShutdown(original)
 	if e != nil {

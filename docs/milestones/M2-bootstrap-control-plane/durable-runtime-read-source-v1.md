@@ -101,3 +101,7 @@ Native source/ACL/kernel/driver/catalog/flush/join qualification, actual Postgre
 private material use, complete positive DER/private-open fixtures and public
 workflow execution remain unrun. Shared-host aggregate fixtures and publication
 remain held for the historical containment issue. Commands remain disabled.
+
+## Later source continuation
+
+The incomplete IAM/export statements above describe checkpoint `be0693b`. The [durable IAM/export continuation](durable-iam-source-v1.md) connects those functional source paths without changing the native/activation or operational qualification holds.

@@ -37,6 +37,12 @@ func projectionQueries() []struct {
 // bounded SET LOCAL spelling emitted here. It returns no SQL/callback/proof and
 // is intended for the fixed worker's pre-decode framer, before sending bytes.
 func ProjectionForStatement(sql string) (Projection, bool) {
+	if p, ok := ExportProjection(sql); ok {
+		return p, true
+	}
+	if p, ok := runtimeIAMProjection(sql); ok {
+		return p, true
+	}
 	if p, ok := runtimeProjection(sql); ok {
 		return p, true
 	}

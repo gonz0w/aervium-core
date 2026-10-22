@@ -138,3 +138,7 @@ does not require the original bootstrap credential to remain live. Start retains
 one original owner through bounded requests and one shutdown. IAM/export
 reconciliation are still missing, readiness is unavailable, and native acceptance
 remains null. No operational, aggregate or publication hold is cleared.
+
+## Durable IAM/export source continuation
+
+The [connected IAM source](../milestones/M2-bootstrap-control-plane/durable-iam-source-v1.md) adds Console IAM reads/details, unchanged cursor-contract1 markers, current-role authorization, all existing mutations and fourth-connection export. Protocol7 refuses older worker dialogs. Current gates remain null/false; no complete material, PostgreSQL, native, SDK or Console acceptance is supplied by source. Historical checkpoint limitations remain historical.

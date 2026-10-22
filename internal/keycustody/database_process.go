@@ -72,6 +72,7 @@ type databaseProcess struct {
 	installerOwner           *installerStorageState
 	freshFlow                *databaseFreshFlow
 	inspected                *statecontrol.Binding
+	runtimeBinding           *statecontrol.Binding
 }
 
 func newHeldDatabaseWorker() heldDatabaseWorker { return &databaseProcess{} }

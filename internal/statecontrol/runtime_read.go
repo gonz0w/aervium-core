@@ -2,7 +2,6 @@
 package statecontrol
 
 import (
-	"encoding/binary"
 	"math"
 	"time"
 
@@ -10,21 +9,28 @@ import (
 )
 
 type runtimeReadState struct {
-	deadline time.Time
-	loaded   bool
-	endpoint bool
-	at       UTC
-	audit    durableaudit.Summary
-	ids      map[string]bool
+	deadline               time.Time
+	loaded                 bool
+	endpoint               bool
+	at                     UTC
+	audit                  durableaudit.Summary
+	ids                    map[string]bool
+	service, action        string
+	iam, mutation          bool
+	snapshot               *hydration
+	plan                   *mutationPlan
+	proposal               *AllocationProposal
+	refused, documentsRead bool
+	prepared               *[2]durableaudit.Record
 }
 
 // BeginRead retains the original writer outer transaction. Its staged reply is
 // not authorization: the fixed parent still authenticates under its own custody.
-func (c *Control) BeginRead() (Outcome, error) { return c.beginRead(false) }
+func (c *Control) BeginRead() (Outcome, error) { return c.beginRead(false, "sts", "GetCallerIdentity") }
 
 // BeginEndpoint is the fixed TLS-only read boundary, never an identity action.
-func (c *Control) BeginEndpoint() (Outcome, error) { return c.beginRead(true) }
-func (c *Control) beginRead(endpoint bool) (Outcome, error) {
+func (c *Control) BeginEndpoint() (Outcome, error) { return c.beginRead(true, "", "") }
+func (c *Control) beginRead(endpoint bool, service, action string) (Outcome, error) {
 	if c == nil || c.controlState == nil || !c.operation.TryLock() {
 		return Outcome{}, ErrRejected
 	}
@@ -41,7 +47,8 @@ func (c *Control) beginRead(endpoint bool) (Outcome, error) {
 		c.retain()
 		return Outcome{}, ErrCleanup
 	}
-	c.runtimeRead = &runtimeReadState{deadline: d, endpoint: endpoint}
+	mutation, _ := IAMOperation(action)
+	c.runtimeRead = &runtimeReadState{deadline: d, endpoint: endpoint, service: service, action: action, iam: action != "GetCallerIdentity" && !endpoint, mutation: mutation}
 	c.streaming = true
 	c.commitEntered = false
 	c.retain()
@@ -96,15 +103,19 @@ func (c *Control) failRead() (Outcome, error) {
 
 // LoadRead observes current state after the parent's independent durable time
 // confirmation, while the SAME original anchor remains locked. No COMMIT occurs.
-func (c *Control) LoadRead(at UTC) (HydratedState, Outcome, error)     { return c.loadRead(at, false) }
-func (c *Control) LoadEndpoint(at UTC) (HydratedState, Outcome, error) { return c.loadRead(at, true) }
-func (c *Control) loadRead(at UTC, endpoint bool) (HydratedState, Outcome, error) {
+func (c *Control) LoadRead(at UTC) (HydratedState, Outcome, error) {
+	return c.loadRead(at, false, false)
+}
+func (c *Control) LoadEndpoint(at UTC) (HydratedState, Outcome, error) {
+	return c.loadRead(at, true, false)
+}
+func (c *Control) loadRead(at UTC, endpoint, iam bool) (HydratedState, Outcome, error) {
 	if c == nil || c.controlState == nil || !c.operation.TryLock() {
 		return HydratedState{}, Outcome{}, ErrRejected
 	}
 	defer c.operation.Unlock()
 	bad := func() (HydratedState, Outcome, error) { o, e := c.failRead(); return HydratedState{}, o, e }
-	if !c.resumeRead() || c.runtimeRead.loaded || c.runtimeRead.endpoint != endpoint || !validUTC(at) {
+	if !c.resumeRead() || c.runtimeRead.loaded || c.runtimeRead.endpoint != endpoint || c.runtimeRead.iam != iam || !validUTC(at) {
 		return bad()
 	}
 	rows, e := c.read(c.ctx, qWatermark, 'T')
@@ -115,13 +126,25 @@ func (c *Control) loadRead(at UTC, endpoint bool) (HydratedState, Outcome, error
 	if e != nil || actual != at {
 		return bad()
 	}
-	state, e := c.reloadFresh(c.ctx)
-	if e != nil || state.Control.Watermark != at {
+	snapshot, e := c.hydrateHeld(c.ctx)
+	if e != nil {
+		return bad()
+	}
+	state := snapshot.state
+	if state.Control.Watermark != at {
 		return bad()
 	}
 	c.runtimeRead.loaded = true
-	if !endpoint && (state.Audit.Records == math.MaxUint64 || state.Audit.PendingRecords >= 10000 || state.Audit.PendingBytes > 16777216-2048) {
+	need := uint64(1)
+	if c.runtimeRead.mutation {
+		need = 2
+	}
+	if !endpoint && !runtimeAuditCapacity(state.Audit, need) {
 		return bad()
+	}
+	if iam {
+		c.runtimeRead.snapshot = snapshot
+		state = cloneRuntimeState(state)
 	}
 	c.runtimeRead.at = at
 	c.runtimeRead.audit = state.Audit
@@ -153,15 +176,21 @@ func (c *Control) CompleteRead(record durableaudit.Record) (Outcome, error) {
 		return Outcome{}, ErrRejected
 	}
 	defer c.operation.Unlock()
-	if !c.resumeRead() || !c.runtimeRead.loaded || c.runtimeRead.endpoint {
+	if !c.resumeRead() || !c.runtimeRead.loaded || c.runtimeRead.endpoint || c.runtimeRead.prepared != nil {
 		return c.failRead()
 	}
 	h := c.runtimeRead
-	allowed := record.Service == "sts" && record.Action == "GetCallerIdentity"
-	if record.Binding != (durableaudit.Binding{Environment: c.binding.Environment, Account: string(c.binding.Account[:])}) || !allowed || record.Sequence != 0 || record.Phase != "result" || record.Time != (durableaudit.UTC{Seconds: h.at.Seconds, Nanoseconds: h.at.Nanoseconds}) {
+	if record.Binding != (durableaudit.Binding{Environment: c.binding.Environment, Account: string(c.binding.Account[:])}) || record.Service != h.service || record.Action != h.action || record.Sequence != 0 || record.Phase != "result" || h.mutation && record.Result != "error" {
 		return c.failRead()
 	}
-	if record.Result == "success" && (record.PrincipalID == "" || record.ResourceID != record.PrincipalID) || record.Result == "error" && (record.PrincipalID != "" || record.ResourceID != "") {
+	at := UTC{Seconds: record.Time.Seconds, Nanoseconds: record.Time.Nanoseconds}
+	if c.refreshIAMTime(at) != nil {
+		return c.failRead()
+	}
+	if !h.iam && (record.Result == "success" && (record.PrincipalID == "" || record.ResourceID != record.PrincipalID) || record.Result == "error" && (record.PrincipalID != "" || record.ResourceID != "")) {
+		return c.failRead()
+	}
+	if h.iam && record.Result == "success" && record.PrincipalID == "" {
 		return c.failRead()
 	}
 	for _, id := range []string{record.PrincipalID, record.ResourceID} {
@@ -169,58 +198,60 @@ func (c *Control) CompleteRead(record durableaudit.Record) (Outcome, error) {
 			return c.failRead()
 		}
 	}
+	if c.appendRuntimeAudit([]durableaudit.Record{record}) != nil {
+		return c.failRead()
+	}
+	return c.commitRead()
+}
+func (c *Control) appendRuntimeAudit(records []durableaudit.Record) error {
+	if len(records) < 1 || len(records) > 2 || !c.readLive() {
+		return ErrRejected
+	}
+	h := c.runtimeRead
 	rows, e := c.read(c.ctx, qAuditState, 'T')
 	if e != nil || len(rows) != 1 || !c.bound(rows[0]) || string(rows[0][2]) != "1" {
-		return c.failRead()
+		return ErrRejected
 	}
 	r := rows[0]
 	last, a := u64bytes(r[3])
 	exported, b := u64bytes(r[4])
 	count, d := decimal(r[5], 10000)
 	size, f := decimal(r[6], 16777216)
-	// Reserve the full worst-case result BEFORE the parent decision can commit;
-	// the LoadRead snapshot has independently validated the exact prior counters.
-	if !a || !b || exported > last || !d || count >= 10000 || !f || size > 16777216-2048 || last == math.MaxUint64 || h.audit.Records != last || uint64(h.audit.PendingRecords) != count || h.audit.PendingBytes != size {
-		return c.failRead()
+	n := uint64(len(records))
+	if !a || !b || exported > last || !d || count > 10000-n || !f || size > 16777216-2048*n || last > math.MaxUint64-n || h.audit.Records != last || uint64(h.audit.PendingRecords) != count || h.audit.PendingBytes != size {
+		return ErrRejected
 	}
-	record.Sequence = last + 1
-	canonical, e := durableaudit.Encode(record)
-	if e != nil || len(canonical) > 2048 {
-		return c.failRead()
+	total := size
+	for i, record := range records {
+		record.Sequence = last + uint64(i) + 1
+		canonical, e := durableaudit.Encode(record)
+		length := len(canonical)
+		if e != nil || length < 1 || length > 2048 {
+			return ErrRejected
+		}
+		total += uint64(length)
+		if c.freshInsert(c.ctx, freshAuditSQL, c.binding.Environment[:], c.binding.Account[:], freshGeneration(record.Sequence), record.EventID[:], canonical, int32(length)) != nil {
+			return ErrRejected
+		}
 	}
-	n := len(canonical)
-	if n < 1 || n > 2048 {
-		return c.failRead()
+	newCount := count + n
+	if count > 10000 || newCount > 10000 || size > 16777216 || total > 16777216 {
+		return ErrRejected
 	}
-	newSize := size + uint64(n)
-	if newSize > 16777216 {
-		return c.failRead()
+	if c.mutationExec(runtimeExportSQL, "UPDATE 1", c.binding.Environment[:], c.binding.Account[:], freshGeneration(last+n), int32(newCount), int64(total), freshGeneration(last), int32(count), int64(size)) != nil {
+		return ErrRejected
 	}
-	var seq, old [8]byte
-	binary.BigEndian.PutUint64(seq[:], record.Sequence)
-	binary.BigEndian.PutUint64(old[:], last)
-	if count > 9999 || size > 16777216 {
-		return c.failRead()
-	}
-	tag, e := c.exec(c.ctx, freshAuditSQL, c.binding.Environment[:], c.binding.Account[:], seq[:], record.EventID[:], canonical, int32(n))
-	if e != nil || tag != "INSERT 0 1" || c.session.status() != 'T' || !c.readLive() {
-		return c.failRead()
-	}
-	tag, e = c.exec(c.ctx, runtimeExportSQL, c.binding.Environment[:], c.binding.Account[:], seq[:], int32(count+1), int64(newSize), old[:], int32(count), int64(size))
-	if e != nil || tag != "UPDATE 1" || c.session.status() != 'T' || !c.readLive() {
-		return c.failRead()
-	}
-	return c.commitRead()
+	return nil
 }
 
 // CompleteEndpoint commits only the original fixed read-only endpoint stage.
 // It supplies no identity decision, audit event or detached key permission.
-func (c *Control) CompleteEndpoint() (Outcome, error) {
+func (c *Control) CompleteEndpoint(at UTC) (Outcome, error) {
 	if c == nil || c.controlState == nil || !c.operation.TryLock() {
 		return Outcome{}, ErrRejected
 	}
 	defer c.operation.Unlock()
-	if !c.resumeRead() || !c.runtimeRead.loaded || !c.runtimeRead.endpoint {
+	if !c.resumeRead() || !c.runtimeRead.loaded || !c.runtimeRead.endpoint || c.refreshIAMTime(at) != nil {
 		return c.failRead()
 	}
 	return c.commitRead()
@@ -265,4 +296,10 @@ func (c *Control) AbortRead() (Outcome, error) {
 		return out, nil
 	}
 	return out, e
+}
+
+// Admission reserves the complete worst-case record pair before parent entropy
+// or private use. Exact encoded bytes are charged again before the actual write.
+func runtimeAuditCapacity(a durableaudit.Summary, need uint64) bool {
+	return need >= 1 && need <= 2 && a.Records <= math.MaxUint64-need && uint64(a.PendingRecords) <= 10000-need && a.PendingBytes <= 16777216-2048*need
 }
