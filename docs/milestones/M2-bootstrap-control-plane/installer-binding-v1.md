@@ -18,6 +18,9 @@ an ordinary role or change the four application roles/grants.
 The original installer has real/effective/saved UID and GID zero, no taint and
 an unchanged bounded canonical primary-plus-supplementary group set. No UID/GID
 switch, su/setuid child handoff, role option or online root service is admitted.
+The [2026-10-22 source amendment](database-worker-contract-v1.md) permits only a
+same-root fixed database worker with joined cleanup; it does not transfer installer
+authority, keys or locks or authorize any actual execution.
 The existing writer/migrator identity owner continues to refuse root.
 
 Derive exactly one Unix route from the existing parsed configuration:

@@ -24,6 +24,10 @@ held-config/key composition and focused portable tests alongside #106 native
 qualification; its acceptance dependency and all later command gates remain.
 No real key access or new native execution is authorized. It does not replace the
 account-row transaction contract or admit DDL/operator state writes.
+The [2026-10-22 approved source architecture](database-worker-contract-v1.md) adds
+fixed same-identity database workers for installer/postgres and writer/runtime,
+with parent-retained custody and positive connection/process/pipe joins. It
+authorizes no actual child/DB/native execution or command enablement.
 
 One FreeBSD service owner runs one control-plane writer and a dedicated local
 PostgreSQL database. Offline operator actions and the writer share an exclusive

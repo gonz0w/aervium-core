@@ -106,3 +106,7 @@ complete catalog/runtime and release acceptance remain separate.
 The [configured-target/environment-lock source prefix](M2-storage-admission-prefix.md)
 implements the private filesystem/ownership prefix before database admission;
 portable lifecycle checks do not qualify its native target/lock or durable workflow.
+
+The [fixed same-identity database worker source](M2-database-worker-source.md)
+records the connected custody/connection/guard/cleanup source path and the distinct
+unrun native and shared-host aggregate gates.

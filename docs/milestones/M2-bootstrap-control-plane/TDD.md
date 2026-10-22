@@ -604,3 +604,8 @@ The approved [fixed installer binding](installer-binding-v1.md) adds
 root-to-existing-postgres route, literal HBA database scope, inherited routing,
 original credential cuts and separate native/SQL/source/process/cluster metadata.
 These do not run a peer login, open native targets or qualify OP-N01/02/07.
+
+The [2026-10-22 approved fixed database-worker source contract and focused test design](database-worker-contract-v1.md)
+adds the same-identity SQL-child lifetime boundary. Pure protocol/owner/driver checks
+and cross-compilation do not satisfy the native ownership/catalog/cluster or durable
+provision/start/restart criteria; shared-host aggregate execution remains held.

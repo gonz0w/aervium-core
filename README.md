@@ -41,6 +41,10 @@ The [configured-target/environment-lock source prefix](docs/testing/M2-storage-a
 retains eight directory anchors and the original nonblocking environment lock,
 stopping before database/key admission; native storage and durable workflow gates
 remain open.
+The [fixed same-identity database-worker source](docs/testing/M2-database-worker-source.md)
+connects the writer custody prefix to a private verified-connection/session-guard
+worker; full installer authority, native qualification and durable commands remain
+open.
 The [native cancellation matrix](docs/testing/M2-native-owner-cancellation.md)
 adds both-role cancellation at every admission/retained guard with confirmed
 helper, descriptor and hook cleanup; other native fault/concurrency gates stay open.

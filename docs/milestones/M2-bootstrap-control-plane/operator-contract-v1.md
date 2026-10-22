@@ -39,7 +39,11 @@ Start/status still require the admitted non-root credential/taint checks and
 original live owner. Root provisioning requires real/effective/saved UID 0 and
 untainted original installer entry, independently qualified custody and original
 locks; it cannot masquerade as the existing non-root identity owner. No changing
-UID/GID, setuid wrapper, child handoff, role-selecting flag or online root service.
+UID/GID, setuid wrapper, role-selecting flag or online root service. The
+[2026-10-22 same-identity database worker amendment](database-worker-contract-v1.md)
+permits only fixed database children under each original parent identity; parents
+retain keys/locks and all existing native acceptance gates. Other child handoffs
+remain excluded.
 
 The approved [fixed installer binding](installer-binding-v1.md) maps literal OS
 root to existing literal SQL administrator `postgres`, outside the four application

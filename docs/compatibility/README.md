@@ -77,3 +77,7 @@ Existing native receipts remain unchanged; no durable command is registered.
 The [M2 configured-target/environment-lock source prefix](../testing/M2-storage-admission-prefix.md)
 is private FreeBSD 15.1/amd64 source only. Other hosts refuse; native filesystem/lock
 and actual PostgreSQL storage qualification, commands and durable restart remain open.
+
+The [private M2 database-worker source](../testing/M2-database-worker-source.md)
+is FreeBSD15.1/amd64 only and retains native acceptance gates. Its finite connection
+prefix does not qualify durable provision/start/restart or a steady service lifetime.
