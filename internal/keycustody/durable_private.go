@@ -472,3 +472,16 @@ func (t *durableSealTicket) consume(ctx context.Context, expected secretformat.C
 	}
 	return s.owner != nil && !s.owner.failed.Load() && s.owner.ready && ctx == s.ctx && ctx == s.owner.ctx && privateLive(ctx) && expected == s.expected && s.ordinal > 0 && s.ordinal <= 16777216 && s.ordinal == s.owner.lastOrdinal && expected.WrappingKey == secretformat.ID(s.owner.loaded.Control.ActiveKey.ID)
 }
+
+func privateAttempt(ctx context.Context) (context.Context, context.CancelFunc, error) {
+	if !privateLive(ctx) {
+		return nil, nil, errIdentityOwner
+	}
+	original, _ := ctx.Deadline()
+	limit := time.Now().Add(5 * time.Second)
+	if original.Before(limit) {
+		limit = original
+	}
+	work, cancel := context.WithDeadline(ctx, limit)
+	return work, cancel, nil
+}

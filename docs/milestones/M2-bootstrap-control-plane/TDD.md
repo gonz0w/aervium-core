@@ -635,3 +635,17 @@ adds pure repeated same-owner epochs, fixed request/shutdown bounds, invalid/lat
 transition refusal, exact root18lookup/metadata checks and file write/fsync/close
 ordering/failure retention. These do not execute a native helper, crypto, worker,
 database or actual file publication and do not satisfy first-release acceptance.
+
+The [fixed producer validation](../../testing/M2-fixed-provision-producer-source.md)
+adds pure ordering, every-stage refusal, shared ticket-copy consumption, exact
+reservation/time/commit metadata, cleanup classification and null admission checks.
+Actual generation/credential/crypto/native operations remain unexecuted.
+
+The [connected runtime validation](../../testing/M2-durable-runtime-read-source.md)
+adds inspected pure held STS/TLS stages, audit-before-response, startup/stop/signer
+admission and command-routing checks. `TestDurableStatusPure` covers retained
+profile mutation, original whole-action expiry during cleanup and the distinction
+between successful owner-wrapper cancellation and action expiry. These metadata
+and fake-session checks do not run credential parsing, crypto, listeners or native
+workers. Full IAM/export reconciliation, complete positive material fixtures and
+real durable provisioning/restart remain open.

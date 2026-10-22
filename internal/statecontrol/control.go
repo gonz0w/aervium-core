@@ -76,6 +76,7 @@ type controlState struct {
 	installer        bool
 	session          session
 	fresh            *freshState
+	runtimeRead      *runtimeReadState
 	failed           bool
 	streaming        bool
 	commitEntered    bool
@@ -193,7 +194,7 @@ func (c *Control) executeMode(body func(context.Context) error, streaming bool) 
 		return out, ErrRejected
 	}
 	defer c.operation.Unlock()
-	if c.fresh != nil {
+	if c.fresh != nil || c.runtimeRead != nil {
 		return out, ErrRejected
 	}
 	if c.failed || !live(c.ctx) || !time.Now().Before(c.currentCeiling()) {

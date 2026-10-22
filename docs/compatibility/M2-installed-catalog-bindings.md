@@ -119,3 +119,22 @@ adds private protocol5 same-writer service epochs and the narrow original-root
 identity-observation/file-publication mechanism. Versions1–4 refuse; finite and
 installer bounds remain fixed. Native catalog baseline remains null, activation
 false, and no durable command or real provision/start/restart acceptance is claimed.
+
+The later [fixed original-root producer continuation](../milestones/M2-bootstrap-control-plane/fixed-provision-producer-source-v1.md) implements the
+previously missing generation/guarded-Seal/SQL-commit/profile caller, with a
+same-attempt pre-key empty-store inspection and unchanged finite bounds. Earlier
+checkpoint limitations remain historical evidence. Native activation, full API
+coverage and genuine provision/start/restart acceptance are not supplied by source.
+
+## Connected provision, status and STS source continuation
+
+[Protocol6/source build](../testing/M2-connected-provision-runtime-worker-source-build-2026-10-22.json)
+adds same-attempt pre-key inspection and fixed held STS/TLS transactions; older
+protocols refuse and earlier artifacts remain historical. The actual
+`aervium-ctl` provision/start/status dispatch is connected in source. Finite status
+checks read-only hydration, wrapping-ID availability, clock floor, public certificate
+validity and continuously retained profile binding through positive cleanup; it
+does not require the original bootstrap credential to remain live. Start retains
+one original owner through bounded requests and one shutdown. IAM/export
+reconciliation are still missing, readiness is unavailable, and native acceptance
+remains null. No operational, aggregate or publication hold is cleared.

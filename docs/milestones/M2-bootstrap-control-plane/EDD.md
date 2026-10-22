@@ -412,3 +412,9 @@ and adds the narrow original-root18lookup identity route plus exclusive key/prof
 file mechanism. The original-root fresh producer and durable API/command caller
 remain functional gaps; no detached state/boolean can supply positive COMMIT or
 activation authority. Native catalog acceptance stays null and commands refuse.
+
+The later [fixed original-root producer continuation](fixed-provision-producer-source-v1.md) implements the
+previously missing generation/guarded-Seal/SQL-commit/profile caller, with a
+same-attempt pre-key empty-store inspection and unchanged finite bounds. Earlier
+checkpoint limitations remain historical evidence. Native activation, full API
+coverage and genuine provision/start/restart acceptance are not supplied by source.

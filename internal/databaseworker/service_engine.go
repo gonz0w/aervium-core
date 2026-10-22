@@ -39,7 +39,7 @@ func (p *pgxDatabase) serviceConnections() ([]*pgxDatabase, bool) {
 		return nil, false
 	}
 	f := p.transactions
-	if f.failed || f.uncertain || !f.bound || f.freshPhase != 0 || f.outer == nil || f.bookkeeping == nil || !f.outer.base.serviceIdle() || !f.bookkeeping.base.serviceIdle() || f.outer.failed || f.bookkeeping.failed {
+	if f.failed || f.uncertain || !f.bound || f.freshPhase != 0 || f.readPhase != 0 || f.outer == nil || f.bookkeeping == nil || !f.outer.base.serviceIdle() || !f.bookkeeping.base.serviceIdle() || f.outer.failed || f.bookkeeping.failed {
 		return nil, false
 	}
 	return []*pgxDatabase{p, f.outer.base, f.bookkeeping.base}, true

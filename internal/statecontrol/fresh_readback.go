@@ -7,6 +7,15 @@ import (
 	"reflect"
 )
 
+// FreshReadbackMatches compares detached fixed bootstrap/material fields with
+// the prepared packet. It does not establish COMMIT, original ownership, live
+// time or publication authority. The original producer must separately bind
+// its confirmed watermark and last reservation ordinal; streamed audit history
+// is represented here only by its already validated summary counts/bytes.
+func FreshReadbackMatches(state HydratedState, expected FreshState) bool {
+	return freshReadbackMatches(state, expected)
+}
+
 // Full hydration validates all relations; this additionally binds its concrete
 // persisted bootstrap/ciphertext to the exact prepared packet, catching fixed
 // SQL binding/coercion mistakes rather than accepting another self-consistent

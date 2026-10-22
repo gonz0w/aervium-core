@@ -47,6 +47,12 @@ func (p *databaseProcess) transaction(ctx context.Context, request databaseworke
 
 func (p *databaseProcess) exchangeTransaction(ctx context.Context, request databaseworker.TransactionRequest) (databaseworker.TransactionResult, statecontrol.HydratedState, error) {
 	empty := statecontrol.HydratedState{}
+	if p != nil && request.Action == databaseworker.InspectFresh && (p.installerOwner == nil || p.inspected != nil || p.freshFlow != nil) {
+		return databaseworker.TransactionResult{}, empty, errIdentityOwner
+	}
+	if p != nil && p.installerOwner != nil && request.Action == databaseworker.RegisterFresh && (p.inspected == nil || *p.inspected != request.Binding || p.freshFlow != nil) {
+		return databaseworker.TransactionResult{}, empty, errIdentityOwner
+	}
 	if p != nil && p.freshFlow != nil && request.Action == databaseworker.ReserveAttempt && (p.freshFlow.phase == databaseworker.PrepareFresh || p.freshFlow.done) {
 		return databaseworker.TransactionResult{}, empty, errIdentityOwner
 	}
@@ -80,8 +86,16 @@ func (p *databaseProcess) exchangeTransaction(ctx context.Context, request datab
 		p.closeErr = errIdentityLifetimeShutdown
 		return databaseworker.TransactionResult{}, empty, errIdentityLifetimeShutdown
 	}
+	if request.Action == databaseworker.InspectFresh && p.installerOwner != nil {
+		if p.inspected != nil || p.freshFlow != nil {
+			return databaseworker.TransactionResult{}, empty, errIdentityOwner
+		}
+		binding := request.Binding
+		p.inspected = &binding
+	}
 	if request.Action == databaseworker.RegisterFresh && p.installerOwner != nil {
 		p.freshFlow = &databaseFreshFlow{binding: request.Binding, key: request.Key}
+		p.inspected = nil
 	}
 	return result, state, nil
 }

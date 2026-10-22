@@ -38,6 +38,8 @@ type databaseTransactions struct {
 	registered               bool
 	registration             statecontrol.KeyLifetime
 	freshPhase               FreshAction
+	readPhase                ReadAction
+	inspected                bool // Same original acknowledged pre-key inspection only.
 }
 
 // The tracer selects only compiled statement profiles before sending. It never
@@ -238,7 +240,7 @@ func (p *transactionDatabase) close(ctx context.Context) error {
 func (p *pgxDatabase) transact(ctx context.Context, v TransactionRequest, out io.Writer) error {
 	p.operation.Lock()
 	defer p.operation.Unlock()
-	if !serviceSQLAllowed(ctx) || !databaseStateCatalogAdmitted() || !p.locked || p.failed || !validTransaction(v) || string(v.Binding.Account[:]) != p.plan.values.AccountID || v.Action == RegisterFresh && !p.plan.administrator || v.Action == DiscoverState && p.plan.administrator {
+	if !serviceSQLAllowed(ctx) || !databaseStateCatalogAdmitted() || !p.locked || p.failed || !validTransaction(v) || string(v.Binding.Account[:]) != p.plan.values.AccountID || (v.Action == RegisterFresh || v.Action == InspectFresh) && !p.plan.administrator || v.Action == DiscoverState && p.plan.administrator {
 		return ErrAdmission
 	}
 	if p.transactions == nil {
@@ -252,6 +254,14 @@ func (f *databaseTransactions) run(ctx context.Context, v TransactionRequest, ou
 		return ErrAdmission
 	}
 	if f.failed || f.bound && f.binding != v.Binding {
+		f.failed = true
+		return WriteTransactionResult(out, TransactionResult{Action: v.Action, Code: TransactionRejected})
+	}
+	if (v.Action == InspectFresh && (!f.guard.plan.administrator || f.registered || f.inspected)) || (v.Action == RegisterFresh && (!f.guard.plan.administrator || !f.inspected)) {
+		f.failed = true
+		return WriteTransactionResult(out, TransactionResult{Action: v.Action, Code: TransactionRejected})
+	}
+	if f.readPhase != 0 && v.Action != AdvanceTime {
 		f.failed = true
 		return WriteTransactionResult(out, TransactionResult{Action: v.Action, Code: TransactionRejected})
 	}
@@ -284,6 +294,8 @@ func (f *databaseTransactions) run(ctx context.Context, v TransactionRequest, ou
 	result := TransactionResult{Action: v.Action, Code: TransactionOK}
 	var state statecontrol.HydratedState
 	switch v.Action {
+	case InspectFresh:
+		outcome, e = p.control.InspectFresh()
 	case DiscoverState:
 		result.Binding, outcome, e = statecontrol.DiscoverWriterBinding(ctx, p.base.conn, v.Binding.Account)
 		if e == nil {
@@ -353,6 +365,10 @@ func (f *databaseTransactions) run(ctx context.Context, v TransactionRequest, ou
 		// Original successful operation only: a later read of registered rows or
 		// caller-supplied acknowledgement cannot revive an orphan bootstrap.
 		f.registration, f.registered = v.Key, true
+		f.inspected = false
+	}
+	if result.Code == TransactionOK && v.Action == InspectFresh {
+		f.inspected = true
 	}
 	if result.Code == TransactionOK && v.Action == LoadState {
 		return writeHydratedState(out, &state)
@@ -369,6 +385,18 @@ func liveTransactionOriginal(ctx context.Context, ceiling time.Time) bool {
 func (f *databaseTransactions) close(ctx context.Context) error {
 	if f == nil {
 		return nil
+	}
+	if f.readPhase != 0 {
+		if f.outer == nil || f.outer.control == nil {
+			f.uncertain = true
+		} else {
+			o, e := f.outer.control.AbortRead()
+			if e != nil || o.Commit != statecontrol.RolledBack {
+				f.uncertain = true
+			} else {
+				f.readPhase = 0
+			}
+		}
 	}
 	if f.freshPhase != 0 {
 		if f.outer == nil || f.outer.control == nil {

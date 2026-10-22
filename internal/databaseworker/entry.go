@@ -184,6 +184,21 @@ func serve(ctx context.Context, input io.Reader, output io.Writer, initial local
 			if connection.check(ctx) != nil || !guard() || engine.transact(ctx, transaction, output) != nil || connection.check(ctx) != nil || !guard() || WriteResponse(output, Checked) != nil {
 				return ErrAdmission
 			}
+		case 'R':
+			if !plan.service || !serviceSQLAllowed(ctx) || !databaseStateCatalogAdmitted() || count > MaxChecks-2 {
+				return ErrAdmission
+			}
+			read, err := ReadReadRequest(input)
+			engine, capable := connection.(interface {
+				read(context.Context, ReadRequest, io.Writer) error
+			})
+			if err != nil || !capable || !guard() {
+				return ErrAdmission
+			}
+			count += 2
+			if connection.check(ctx) != nil || !guard() || engine.read(ctx, read, output) != nil || connection.check(ctx) != nil || !guard() || WriteResponse(output, Checked) != nil {
+				return ErrAdmission
+			}
 		case 'F':
 			if plan.service || !serviceSQLAllowed(ctx) {
 				return ErrAdmission

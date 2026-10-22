@@ -520,5 +520,14 @@ The [finite atomic provision source](docs/testing/M2-fresh-provision-source.md) 
 
 The [sustained owner and original-root installer source](docs/milestones/M2-bootstrap-control-plane/service-installer-source-v1.md)
 connects retained restart custody to bounded same-worker service operations and
-adds exclusive installer artifact publication. The fixed fresh producer and
-durable API/command callers remain open; native acceptance and activation refuse.
+adds exclusive installer artifact publication. The [fixed root producer](docs/milestones/M2-bootstrap-control-plane/fixed-provision-producer-source-v1.md)
+now connects actual generation/guarded Seals, staged SQL commit and one-time
+profile delivery source; [held STS reads](docs/milestones/M2-bootstrap-control-plane/durable-runtime-read-source-v1.md)
+use current SQL authority. Native acceptance and activation still refuse.
+
+The connected `aervium-ctl` source now routes provision, read-only compatibility
+status and foreground start through original custody. Status revalidates the
+protected profile through final cleanup without decrypting credentials or advancing
+time. Start routes STS GetCallerIdentity through current SQL authentication and
+audit commit; IAM and export reconciliation remain unfinished, so full readiness
+returns unavailable. Commands still refuse before acquisition at the native gate.

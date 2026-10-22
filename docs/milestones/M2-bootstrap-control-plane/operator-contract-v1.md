@@ -254,3 +254,22 @@ operations and one bounded shutdown. It narrowly permits the original root
 installer's existing fixed18 read-only identity observations before publication.
 Finite provision/status bounds and all native/activation/operational gates stay
 mandatory. This approval grants no live helper, worker, key or database execution.
+
+The later [fixed original-root producer continuation](fixed-provision-producer-source-v1.md) implements the
+previously missing generation/guarded-Seal/SQL-commit/profile caller, with a
+same-attempt pre-key empty-store inspection and unchanged finite bounds. Earlier
+checkpoint limitations remain historical evidence. Native activation, full API
+coverage and genuine provision/start/restart acceptance are not supplied by source.
+
+## Connected command source continuation
+
+The [runtime source](durable-runtime-read-source-v1.md) now connects the adopted
+`aervium-ctl` provision, start and status dispatch, all behind the unchanged false
+native activation gate. Status uses one original five-second read-only observation
+through confirmed cleanup: full stored hydration, held wrapping-ID availability,
+clock floor, current public certificate validity and continuously revalidated
+protected canonical profile/config/environment/CA binding. It neither advances
+time nor decrypts signing secrets, and does not require a legitimately deleted
+bootstrap credential to remain live. Start retains original custody through
+current-state STS identity/audit transactions and one bounded shutdown. IAM and
+export reconciliation are unfinished; full readiness remains unavailable.

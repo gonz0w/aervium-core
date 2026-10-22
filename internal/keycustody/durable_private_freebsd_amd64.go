@@ -14,7 +14,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"slices"
-	"time"
 
 	"github.com/gonz0w/aervium-core/internal/durableendpoint"
 	"github.com/gonz0w/aervium-core/internal/localidentity"
@@ -37,18 +36,7 @@ func (h *nativeHeldControlSources) privateAccount(ctx context.Context) ([12]byte
 	copy(result[:], h.values.AccountID)
 	return result, nil
 }
-func privateAttempt(ctx context.Context) (context.Context, context.CancelFunc, error) {
-	if !privateLive(ctx) {
-		return nil, nil, errIdentityOwner
-	}
-	original, _ := ctx.Deadline()
-	limit := time.Now().Add(5 * time.Second)
-	if original.Before(limit) {
-		limit = original
-	}
-	work, cancel := context.WithDeadline(ctx, limit)
-	return work, cancel, nil
-}
+
 func samePrivateCredentials(a, b localidentity.Credentials) bool {
 	return !a.Tainted && !b.Tainted && a.RealUID != 0 && a.RealUID == a.EffectiveUID && a.RealUID == a.SavedUID && a.RealGID == a.EffectiveGID && a.RealGID == a.SavedGID && a.RealUID == b.RealUID && a.EffectiveUID == b.EffectiveUID && a.SavedUID == b.SavedUID && a.RealGID == b.RealGID && a.EffectiveGID == b.EffectiveGID && a.SavedGID == b.SavedGID && slices.Equal(a.Groups, b.Groups)
 }

@@ -58,6 +58,15 @@ func prepareInstallerPublication(owner *installerStoragePrefix) error {
 	if err != nil {
 		return ownerResult(err)
 	}
+	failure := prepareInstallerPublicationOwned(s, ctx)
+	return ownerResultOrNil(s.lifetime.finish(failure))
+}
+
+// Fixed producer composition under its already-held original lifetime operation.
+func prepareInstallerPublicationOwned(s *installerStorageState, ctx context.Context) error {
+	if !databaseworker.DurableActivationAvailable() || s == nil || s.lifetime == nil || s.lifetime.state == nil || ctx != s.lifetime.state.ctx || s.publisher != nil || !s.identityReady || !s.databaseReady {
+		return errInstallerPublish
+	}
 	failure := s.guard()
 	var uid, gid uint32
 	if failure == nil {
@@ -68,7 +77,7 @@ func prepareInstallerPublication(owner *installerStoragePrefix) error {
 		s.publisher = &installerPublisher{ctx: ctx, guard: s.guardPublicationBase, files: newInstallerPublishFiles(s.storage, &owned, s.initial, uid, gid)}
 		failure = s.publisher.preflight()
 	}
-	return ownerResultOrNil(s.lifetime.finish(failure))
+	return failure
 }
 
 func (p *installerPublisher) preflight() error {

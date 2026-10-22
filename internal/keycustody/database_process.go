@@ -12,6 +12,7 @@ import (
 	"github.com/gonz0w/aervium-core/internal/durableconfig"
 	"github.com/gonz0w/aervium-core/internal/localidentity"
 	"github.com/gonz0w/aervium-core/internal/servicephase"
+	"github.com/gonz0w/aervium-core/internal/statecontrol"
 )
 
 func emptyDatabasePipe(n int, e error) bool {
@@ -70,6 +71,7 @@ type databaseProcess struct {
 	closeErr                 error
 	installerOwner           *installerStorageState
 	freshFlow                *databaseFreshFlow
+	inspected                *statecontrol.Binding
 }
 
 func newHeldDatabaseWorker() heldDatabaseWorker { return &databaseProcess{} }

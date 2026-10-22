@@ -79,3 +79,9 @@ attached to its original finite protocol4 checkpoint.
 
 The [validation scope](../../testing/M2-fresh-provision-source.md) preserves the
 distinction between pure source checks and all unrun product acceptance gates.
+
+The later [fixed original-root producer continuation](fixed-provision-producer-source-v1.md) implements the
+previously missing generation/guarded-Seal/SQL-commit/profile caller, with a
+same-attempt pre-key empty-store inspection and unchanged finite bounds. Earlier
+checkpoint limitations remain historical evidence. Native activation, full API
+coverage and genuine provision/start/restart acceptance are not supplied by source.

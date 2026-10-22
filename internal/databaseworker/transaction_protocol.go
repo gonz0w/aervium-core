@@ -17,6 +17,7 @@ const (
 	ReserveAttempt
 	LoadState
 	DiscoverState
+	InspectFresh
 )
 
 // TransactionRequest contains comparison metadata only. There is no SQL, role,
@@ -39,7 +40,7 @@ func transactionSize(action TransactionAction) int {
 		return 40
 	case ReserveAttempt:
 		return 44
-	case LoadState, DiscoverState:
+	case LoadState, DiscoverState, InspectFresh:
 		return 28
 	default:
 		return 0
@@ -62,7 +63,7 @@ func validTransaction(v TransactionRequest) bool {
 		return v.Key == (statecontrol.KeyLifetime{}) && validTime
 	case ReserveAttempt:
 		return v.Key.ID != ([16]byte{}) && v.Key.Slot == 0 && v.Time == (statecontrol.UTC{})
-	case LoadState, DiscoverState:
+	case LoadState, DiscoverState, InspectFresh:
 		return v.Key == (statecontrol.KeyLifetime{}) && v.Time == (statecontrol.UTC{})
 	}
 	return false

@@ -45,6 +45,18 @@ func TestDatabaseFreshPureRequiresOwnRegistration(t *testing.T) {
 		t.Fatal("orphan registration resumed")
 	}
 	c.result = databaseworker.TransactionResult{Action: databaseworker.RegisterFresh, Code: databaseworker.TransactionOK, Commit: statecontrol.Committed}
+	if _, _, e := p.exchangeTransaction(p.ctx, databaseworker.TransactionRequest{Action: databaseworker.RegisterFresh, Binding: b, Key: q.Key}); e == nil || c.calls != 0 {
+		t.Fatal("registration reached child without own preflight")
+	}
+	c.result = databaseworker.TransactionResult{Action: databaseworker.InspectFresh, Code: databaseworker.TransactionOK, Commit: statecontrol.Committed}
+	if _, _, e := p.exchangeTransaction(p.ctx, databaseworker.TransactionRequest{Action: databaseworker.InspectFresh, Binding: b}); e != nil || p.inspected == nil {
+		t.Fatal("own inspection not retained")
+	}
+	beforeInspectionReplay := c.calls
+	if _, _, e := p.exchangeTransaction(p.ctx, databaseworker.TransactionRequest{Action: databaseworker.InspectFresh, Binding: b}); e == nil || c.calls != beforeInspectionReplay {
+		t.Fatal("own inspection replay reached child")
+	}
+	c.result = databaseworker.TransactionResult{Action: databaseworker.RegisterFresh, Code: databaseworker.TransactionOK, Commit: statecontrol.Committed}
 	if _, _, e := p.exchangeTransaction(p.ctx, databaseworker.TransactionRequest{Action: databaseworker.RegisterFresh, Binding: b, Key: q.Key}); e != nil || p.freshFlow == nil || p.freshFlow.binding != b || p.freshFlow.key != q.Key {
 		t.Fatal("own acknowledged registration not bound")
 	}

@@ -27,6 +27,9 @@ func (c *Control) nextDependency(ctx context.Context) (context.Context, error) {
 		c.dependencyCancel()
 	}
 	d := time.Now().Add(5 * time.Second)
+	if c.runtimeRead != nil && c.runtimeRead.deadline.Before(d) {
+		d = c.runtimeRead.deadline
+	}
 	if c.currentCeiling().Before(d) {
 		d = c.currentCeiling()
 	}

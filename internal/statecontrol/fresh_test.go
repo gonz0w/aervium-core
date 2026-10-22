@@ -447,17 +447,17 @@ func TestFreshPureReadbackBindsExactPreparedBytes(t *testing.T) {
 		t.Fatal(e)
 	}
 	state := HydratedState{Control: RestartControl{Binding: in.Binding, ActiveKey: in.Key, WrappingLifetimes: 1, BootstrapID: in.UserID, BootstrapGeneration: in.UserGeneration, AllocationFloor: in.AllocationFloor}, Principals: []Principal{{ID: in.UserID, Kind: 1, Generation: in.UserGeneration, Name: "bootstrap", Path: "/", ARN: "arn:aws:iam::" + string(in.Binding.Account[:]) + ":user/bootstrap", Created: in.Created, Policies: []InlinePolicy{{Name: "bootstrap-admin", Document: doc}}}}, Credentials: []Credential{{ID: in.AccessKeyID, OwnerID: in.UserID, Kind: 3, Generation: in.KeyGeneration, Status: "Active", Issued: in.Created, Secret: in.Signing}}, Endpoint: EndpointMaterial{Secrets: in.EndpointSecrets, CA: in.Certificates[0].DER, Leaf: in.Certificates[1].DER, Lifetimes: 3, Certificates: 2}, Audit: durableaudit.Summary{Records: 2, PendingRecords: 2, PendingBytes: uint64(len(in.Audit[0].Canonical) + len(in.Audit[1].Canonical))}}
-	if !freshReadbackMatches(state, in) {
+	if !FreshReadbackMatches(state, in) {
 		t.Fatal("literal matching readback refused")
 	}
 	state.Credentials[0].Status = "Inactive"
-	if freshReadbackMatches(state, in) {
+	if FreshReadbackMatches(state, in) {
 		t.Fatal("different valid metadata accepted")
 	}
 	state.Credentials[0].Status = "Active"
 	state.Endpoint.CA = append([]byte(nil), state.Endpoint.CA...)
 	state.Endpoint.CA[0] ^= 1
-	if freshReadbackMatches(state, in) {
+	if FreshReadbackMatches(state, in) {
 		t.Fatal("ciphertext/publicbytes binding drift accepted")
 	}
 }
