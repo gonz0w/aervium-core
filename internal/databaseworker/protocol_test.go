@@ -226,9 +226,22 @@ func TestDatabaseProtocolPrivateEnvironmentAndResponseCaps(t *testing.T) {
 			t.Fatal("roundtrip")
 		}
 	}
-	for _, b := range [][]byte{nil, {'A', 'E', 'D', 'B', 1, 0, 0, 0}, {'A', 'E', 'D', 'B', 1, 1, 1, 0}, {'A', 'E', 'D', 'B', 8, 1, 0, 0}} {
+	for _, b := range [][]byte{nil, {'A', 'E', 'D', 'B', 8, 0, 0, 0}, {'A', 'E', 'D', 'B', 8, 1, 1, 0}} {
 		if _, e := ReadResponse(bytes.NewReader(b)); e != ErrAdmission {
 			t.Fatal("response shape accepted")
+		}
+	}
+	// The admitted v8 wire header is valid. Test every other byte as a
+	// version refusal rather than retaining a formerly unsupported v8 case.
+	for version := 0; version < 256; version++ {
+		b := []byte{'A', 'E', 'D', 'B', byte(version), 1, 0, 0}
+		code, err := ReadResponse(bytes.NewReader(b))
+		if version == 8 {
+			if err != nil || code != Ready {
+				t.Fatal("admitted v8 response refused")
+			}
+		} else if err != ErrAdmission {
+			t.Fatalf("unsupported response version %d accepted", version)
 		}
 	}
 }
