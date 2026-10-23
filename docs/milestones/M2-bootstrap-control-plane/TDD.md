@@ -651,3 +651,14 @@ workers. Full IAM/export reconciliation, complete positive material fixtures and
 real durable provisioning/restart remain open.
 
 The [durable IAM source validation](../../testing/M2-durable-iam-source.md) covers the connected Console IAM projections, mutation stages, exact fixed DML/framing and audit/export composition with inspected pure seams. Real authentication/private material, PostgreSQL, native ownership/cleanup and Console/browser qualification remain unrun.
+
+## Catalog discovery source continuation
+
+The [selected catalog source tests](../../testing/M2-catalog-scope-source.md)
+exercise fixed scope, complete bookkeeping-function fields and all18 ordinary
+tables/156 source columns with intercepted public metadata. Composition tests
+verify one original session/context across all12 statements, final cleanup before
+output and independent validation of both complete selected-family artifacts.
+These cover portions of C01–C14, not full catalog or installed startup acceptance.
+Remaining family extraction, bounded worker profiles and C13 continuity are
+implementation gaps; native SQL/visibility/resource qualification is unrun.

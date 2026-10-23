@@ -120,6 +120,11 @@ and [focused Test Design](docs/milestones/M2-bootstrap-control-plane/catalog-pro
 define the next reviewed symbolic comparison/collection boundary. Two-install
 baseline and drift evidence remain planned; no startup admission is implemented.
 
+The [selected catalog extraction source](docs/testing/M2-catalog-scope-source.md)
+collects schema/database scope, both bookkeeping functions and all18 tables with
+156 columns through one bounded qualification session. Remaining catalog families,
+worker integration, native baseline and installed startup continuity are unfinished.
+
 The [isolated canonical catalog byte layer](docs/testing/M2-catalog-byte-components.md)
 adds focused strict grammar, encoding/digest and structural-budget coverage.
 Native collection, semantic validation and complete baseline admission remain open.

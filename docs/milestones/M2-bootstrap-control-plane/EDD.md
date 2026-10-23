@@ -420,3 +420,13 @@ checkpoint limitations remain historical evidence. Native activation, full API
 coverage and genuine provision/start/restart acceptance are not supplied by source.
 
 The [durable IAM/export source continuation](durable-iam-source-v1.md) connects the existing approved action set, current locked authorization, one-time credential creation, atomic identity/audit transactions and bounded fourth-connection export. It introduces no new schema/trust direction and leaves native activation false and operational qualification unrun.
+
+## Catalog discovery source continuation
+
+The [selected catalog composition](catalog-selected-projection-source-v1.md)
+connects fixed scope discovery, both bookkeeping functions and all18 ordinary
+tables/156 ordered columns in one original prepared session and five-second
+attempt. This implements part of the admitted ten-family collector, without
+changing installed authority. Remaining family mappings, bounded worker transport
+and C13 protected-use composition remain product source work; native profile,
+visibility and resource admission remain separately required.
