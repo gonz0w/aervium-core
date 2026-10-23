@@ -13,6 +13,7 @@ var ErrProtocol = errors.New("invalid operator protocol")
 type Action string
 
 const (
+	Install   Action = "install"
 	Provision Action = "provision"
 	Start     Action = "start"
 	Status    Action = "status"
@@ -33,7 +34,7 @@ func DecodeRequest(args []string, config []byte, environment []string) (*Request
 		return nil, ErrProtocol
 	}
 	action := Action(args[0])
-	if action != Provision && action != Start && action != Status {
+	if action != Install && action != Provision && action != Start && action != Status {
 		return nil, ErrProtocol
 	}
 	if durableconfig.CheckEnvironment(environment) != nil {

@@ -466,3 +466,18 @@ func (p *rootProcess) diagnostics() (int, string, string, error) {
 	s := p.state
 	return s.diagnosticBytes, hex.EncodeToString(s.stdoutHash.Sum(nil)), hex.EncodeToString(s.stderrHash.Sum(nil)), nil
 }
+
+// Called only AFTER the original join callbacks return. It reports local
+// retirement evidence; a detached PID or Wait alone never supplies it.
+func (p *rootProcess) originalRetired() bool {
+	if p == nil {
+		return true
+	}
+	if p.state == nil {
+		return false
+	}
+	s := p.state
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return !s.uncertain && (s.process == nil || s.waitReturned && s.waitReaped && s.stdoutEOF && s.stderrEOF)
+}

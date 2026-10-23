@@ -1,12 +1,14 @@
 # Separate root installation entry — decision proposal
 
-Status: PROPOSED, read-only. Neither option is adopted or implemented. This is a
-future bundled source-design question, not a request to execute an installer,
-create credentials/accounts or alter live security. Core #111/#112/#114.
+Status: APPROVED FOR SOURCE IMPLEMENTATION by the maintainer's explicit approval
+of the separate installer source design. The selected explicit command below is
+being integrated; actual installation, credentials, privilege/security effects,
+root helpers, child/database/native execution, deployment and publication remain
+excluded. This approval does not satisfy native acceptance. Core #111/#112/#114.
 
-## Exact choice and recommendation
+## Selected source choice
 
-Recommend YES to a separate explicit `aervium-ctl install --config <path>` source
+The approved source design selects a separate explicit `aervium-ctl install --config <path>` source
 contract. It would install the already admitted fixed v1 schema into the selected
 existing private PostgreSQL database, using the independently verified original
 root-to-existing-postgres route. Installation remains separate from first-account
@@ -19,7 +21,7 @@ incompatible installation. That leaves an external preparation step in the first
 usable install-to-restart workflow instead of making schema installation a product
 command.
 
-## Proposed narrow source contract
+## Approved narrow source contract
 
 - Require the selected database, four application SQL roles, OS identities,
   authentication route, private directories and lock objects to exist and pass
@@ -45,9 +47,9 @@ command.
   A failure retains partial evidence and ownership when cleanup is uncertain.
   Recovery is an explicit operator inspection/restore decision, never a replay.
 
-Source adoption would require the exact CLI/result/error and fixed installation
-transaction/test mapping, while preserving existing contracts and controls. It
-would not approve any actual root helper, SQL/child execution, credential effect,
+The implementation supplies the exact CLI/result/error and fixed installation
+transaction/test mapping while preserving existing contracts and controls. It
+does not approve any actual root helper, SQL/child execution, credential effect,
 publication, deployment or release. The native catalog/profile and real installation
 acceptance must still pass independently. Other already adopted catalog/source
 work can continue without waiting for this decision.

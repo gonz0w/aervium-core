@@ -35,7 +35,7 @@ func (p transactionProjection) valid() bool {
 		return false
 	}
 	if len(p.columns) == 0 {
-		return p.rows == 0 && (p.tag == "LOCK TABLE" || p.tag == "BEGIN" || p.tag == "COMMIT" || p.tag == "ROLLBACK" || p.tag == "SET" || p.tag == "INSERT 0 1" || p.tag == "UPDATE 1" || p.tag == "DELETE 1")
+		return p.rows == 0 && (installDDLTag(p.tag) || p.tag == "LOCK TABLE" || p.tag == "BEGIN" || p.tag == "COMMIT" || p.tag == "ROLLBACK" || p.tag == "SET" || p.tag == "INSERT 0 1" || p.tag == "UPDATE 1" || p.tag == "DELETE 1")
 	}
 	if p.rows < 1 || p.tag != "SELECT" {
 		return false
@@ -284,4 +284,14 @@ func transactionError(b []byte) bool {
 		tail = next
 	}
 	return len(tail) == 1 && tail[0] == 0 && seen['S'] && seen['C'] && seen['M']
+}
+
+// This is transport shape only. The tracer still admits only compiled schema
+// statements (and ordinary fixed statements) before any outgoing query bytes.
+func installDDLTag(tag string) bool {
+	switch tag {
+	case "CREATE SCHEMA", "CREATE TABLE", "CREATE INDEX", "CREATE FUNCTION", "GRANT", "REVOKE", "ALTER DEFAULT PRIVILEGES", "RESET":
+		return true
+	}
+	return false
 }

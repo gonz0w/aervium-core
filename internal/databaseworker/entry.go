@@ -83,7 +83,7 @@ func serve(ctx context.Context, input io.Reader, output io.Writer, initial local
 		return ErrAdmission
 	}
 	plan, e := readRequest(input, d)
-	if e != nil || !sameCredentials(initial, plan.initial) {
+	if e != nil || (plan.install && !databaseStateCatalogAdmitted()) || !sameCredentials(initial, plan.initial) {
 		return ErrAdmission
 	}
 	guard := func() bool { now, e := capture(); return e == nil && sameCredentials(initial, now) && ctx.Err() == nil }
@@ -137,6 +137,7 @@ func serve(ctx context.Context, input io.Reader, output io.Writer, initial local
 	if !guard() || WriteResponse(output, Ready) != nil {
 		return ErrAdmission
 	}
+	installEntered := false
 	for count := 0; ; {
 		var command [1]byte
 		if _, e = io.ReadFull(input, command[:]); e != nil || !guard() {
@@ -152,7 +153,52 @@ func serve(ctx context.Context, input io.Reader, output io.Writer, initial local
 				return ErrAdmission
 			}
 		}
+		if plan.install && command[0] != 'I' && command[0] != 'C' {
+			return ErrAdmission
+		}
 		switch command[0] {
+		case 'I':
+			if installEntered || !plan.install || !plan.administrator || !databaseStateCatalogAdmitted() || count > MaxChecks-2 {
+				return ErrAdmission
+			}
+			installEntered = true
+			initialDeadline, _ := ctx.Deadline()
+			parseDeadline := minTime(initialDeadline, time.Now().Add(5*time.Second))
+			if !setServiceIO(input, output, parseDeadline, false) {
+				return ErrAdmission
+			}
+			deadline, err := ReadInstallRequest(input, ctx)
+			engine, capable := connection.(interface {
+				install(context.Context, io.Writer) error
+			})
+			if err != nil || !capable || !guard() {
+				return ErrAdmission
+			}
+			work, cancel := context.WithDeadline(ctx, deadline)
+			if !setServiceIO(input, output, deadline, false) {
+				cancel()
+				return ErrAdmission
+			}
+			count += 2
+			failure := connection.check(work)
+			if failure == nil && guard() {
+				failure = engine.install(work, output)
+			} else {
+				failure = ErrAdmission
+			}
+			if failure == nil && guard() {
+				failure = connection.check(work)
+			} else {
+				failure = ErrAdmission
+			}
+			live := work.Err() == nil && time.Now().Before(deadline)
+			cancel()
+			if failure != nil || !live || !guard() || WriteResponse(output, Checked) != nil {
+				return ErrAdmission
+			}
+			if !time.Now().Before(deadline) || !guard() || !setServiceIO(input, output, initialDeadline, false) {
+				return ErrAdmission
+			}
 		case 'V':
 			if !serviceSQLAllowed(ctx) {
 				return ErrAdmission

@@ -103,7 +103,10 @@ func transactionStatement(sql string) (transactionProjection, bool) {
 	if sql == databaseIdentitySQL || sql == databaseInstallerIdentitySQL {
 		return transactionProjection{columns: []transactionColumn{{name: "ok", oid: 16, width: 1}}, rows: 1, tag: "SELECT", status: 'I'}, true
 	}
-	p, ok := statecontrol.ProjectionForStatement(sql)
+	p, ok := statecontrol.SchemaInstallProjection(sql)
+	if !ok {
+		p, ok = statecontrol.ProjectionForStatement(sql)
+	}
 	if !ok || len(p.TxStatuses) != 1 {
 		return transactionProjection{}, false
 	}

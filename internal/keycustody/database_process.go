@@ -62,17 +62,18 @@ type databaseChild interface {
 }
 
 type databaseProcess struct {
-	operation                sync.Mutex
-	closeOnce                sync.Once
-	ctx                      context.Context
-	sources                  databaseSources
-	child                    databaseChild
-	attempted, ready, closed bool
-	closeErr                 error
-	installerOwner           *installerStorageState
-	freshFlow                *databaseFreshFlow
-	inspected                *statecontrol.Binding
-	runtimeBinding           *statecontrol.Binding
+	operation                     sync.Mutex
+	closeOnce                     sync.Once
+	ctx                           context.Context
+	sources                       databaseSources
+	child                         databaseChild
+	attempted, ready, closed      bool
+	closeErr                      error
+	installerOwner                *installerStorageState
+	freshFlow                     *databaseFreshFlow
+	inspected                     *statecontrol.Binding
+	runtimeBinding                *statecontrol.Binding
+	schemaInstall, installEntered bool
 }
 
 func newHeldDatabaseWorker() heldDatabaseWorker { return &databaseProcess{} }
@@ -118,6 +119,9 @@ func (p *databaseProcess) openInstaller(ctx context.Context, config *durableconf
 	}
 	d, _ := ctx.Deadline()
 	packet, err := databaseworker.InstallerRequest(config, initial, binding, d)
+	if p.schemaInstall {
+		packet, err = databaseworker.InstallRequest(config, initial, binding, d)
+	}
 	if err != nil {
 		return errIdentityOwner
 	}

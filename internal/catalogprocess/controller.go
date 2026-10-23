@@ -42,6 +42,7 @@ type controllerState struct {
 	started, failed, targetAttempted, active, observerTaken bool
 	next, openings                                          int
 	full                                                    bool
+	admissionFixture                                        string
 	done, wallDone, terminal                                chan struct{}
 	terminalOnce, finishOnce                                sync.Once
 	stopWall                                                func() bool
@@ -62,7 +63,13 @@ func newHostFullController(ctx context.Context, ops controllerOps) (*fixtureCont
 	return newHostControllerProfile(ctx, ops, true)
 }
 func newHostControllerProfile(ctx context.Context, ops controllerOps, full bool) (*fixtureController, error) {
-	if !liveContext(ctx) || !ops.synthetic || ops.sources == nil || ops.server == nil || ops.target == nil || ops.targetGuard == nil || ops.targetClose == nil || ops.helper == nil || ops.root == nil || ops.absence == nil {
+	if !ops.synthetic {
+		return nil, errClient
+	}
+	return newControllerProfile(ctx, ops, full)
+}
+func newControllerProfile(ctx context.Context, ops controllerOps, full bool) (*fixtureController, error) {
+	if !liveContext(ctx) || ops.sources == nil || ops.server == nil || ops.target == nil || ops.targetGuard == nil || ops.targetClose == nil || ops.helper == nil || ops.root == nil || ops.absence == nil {
 		return nil, errClient
 	}
 	d, _ := ctx.Deadline()
@@ -130,9 +137,16 @@ func (p *fixtureController) run() ([2]catalogroles.Result, error) {
 	e := func() error {
 		defer close(s.done)
 		var e error
-		s.id, e = freshID()
-		if e != nil {
-			return e
+		if s.admissionFixture != "" {
+			if !fixedHex(s.admissionFixture, 32) {
+				return errClient
+			}
+			s.id = s.admissionFixture
+		} else {
+			s.id, e = freshID()
+			if e != nil {
+				return e
+			}
 		}
 		s.sources, e = s.ops.sources(s.ctx)
 		if e != nil || s.sources == nil || s.sources.state.full != s.full || !s.guard(s.ctx, "sources") {
@@ -363,10 +377,17 @@ func (p *fixtureController) finish() ([2]catalogroles.Result, error) {
 		if s.sources != nil && s.sources.guard() != nil {
 			ok = false
 		}
-		if s.targetAttempted && s.ops.targetClose() != nil {
-			ok = false
-		}
-		if s.sources != nil && s.sources.close() != nil {
+		// Native uncertainty keeps original target/source fences owned for
+		// independent outer retirement. Synthetic tests confer no such authority.
+		retired := s.ops.synthetic || s.server.originalRetired()
+		if retired {
+			if s.targetAttempted && s.ops.targetClose() != nil {
+				ok = false
+			}
+			if s.sources != nil && s.sources.close() != nil {
+				ok = false
+			}
+		} else {
 			ok = false
 		}
 		if s.stopWall() {

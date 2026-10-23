@@ -23,6 +23,11 @@ func RunDurableCommand(ctx context.Context, args []string) ([]byte, error) {
 		return nil, errIdentityOwner
 	}
 	switch args[0] {
+	case "install":
+		if e := installInstalled(ctx, args[2]); e != nil {
+			return nil, e
+		}
+		return commandResult("install", "installed", "")
 	case "provision":
 		path, e := provisionInstalled(ctx, args[2])
 		if e != nil {
@@ -46,7 +51,7 @@ func commandShape(args []string) bool {
 	if len(args) != 3 || args[1] != "--config" || len(args[2]) < 2 || len(args[2]) > 1023 || !filepath.IsAbs(args[2]) || filepath.Clean(args[2]) != args[2] {
 		return false
 	}
-	if args[0] != "provision" && args[0] != "start" && args[0] != "status" {
+	if args[0] != "install" && args[0] != "provision" && args[0] != "start" && args[0] != "status" {
 		return false
 	}
 	for _, b := range []byte(args[2]) {
@@ -74,6 +79,10 @@ func commandResult(action, state, path string) ([]byte, error) {
 // Diagnostics are fixed redacted categories. Unknown source/cleanup outcomes
 // never print filesystem/database errors or imply a successful operation.
 func DurableCommandFailure(err error) ([]byte, int) {
+	var installFailure *installOutcomeError
+	if errors.As(err, &installFailure) {
+		return installCommandFailure(err)
+	}
 	f := operatorprotocol.Unavailable
 	if errors.Is(err, operatorprotocol.ErrProtocol) {
 		f = operatorprotocol.InvalidInput

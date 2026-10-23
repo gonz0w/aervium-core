@@ -53,6 +53,7 @@ type pgxDatabase struct {
 	transaction     bool // Fixed child-owned auxiliary connection, never the guard.
 	transactionWire *transactionFrames
 	transactions    *databaseTransactions
+	installation    *databaseInstallation
 	exports         *databaseExports
 	catalog         *databaseCatalog
 }
@@ -70,6 +71,9 @@ func (p *pgxDatabase) role() string {
 }
 
 func backendPlanValid(p databasePlan) bool {
+	if p.install && (!p.administrator || p.service) {
+		return false
+	}
 	if (p.service && p.administrator) || (p.administrator && !p.installer.valid()) || (!p.administrator && p.installer != (InstallerBinding{})) || !credentialShape(p.initial) || !peerName(p.peer) || p.administrator != (p.initial.RealUID == 0) || p.administrator && (p.peer != "root" || p.initial.RealGID != 0) || !p.administrator && p.initial.RealUID != p.values.Owners.WriterUID {
 		return false
 	}
@@ -209,7 +213,7 @@ func (p *pgxDatabase) open(ctx context.Context) (result error) {
 	p.operation.Lock()
 	defer p.operation.Unlock()
 	defer func() { p.failed = p.failed || result != nil }()
-	if p.attempted || p.closing.Load() || ctx == nil || ctx.Err() != nil || !backendPlanValid(p.plan) || !databasePlatform() {
+	if (p.plan.install && !databaseStateCatalogAdmitted()) || p.attempted || p.closing.Load() || ctx == nil || ctx.Err() != nil || !backendPlanValid(p.plan) || !databasePlatform() {
 		return errDatabaseAdmission
 	}
 	p.attempted = true
@@ -228,7 +232,7 @@ func (p *pgxDatabase) open(ctx context.Context) (result error) {
 		}
 		cancel()
 	}()
-	if databaseStateCatalogAdmitted() {
+	if databaseStateCatalogAdmitted() && !p.plan.install {
 		p.transaction, p.transactionWire = true, &transactionFrames{}
 		connection := &transactionDatabase{base: p, wire: p.transactionWire}
 		p.catalog = &databaseCatalog{guard: p, connection: connection, expected: compiledCatalogExpected()}
@@ -454,6 +458,10 @@ func (p *pgxDatabase) close(ctx context.Context) error {
 		p.closing.Store(true)
 		p.operation.Lock()
 		defer p.operation.Unlock()
+		if p.installation != nil && p.installation.close(ctx) != nil {
+			p.closeErr = errDatabaseCleanup
+			return
+		}
 		if p.exports != nil && p.exports.close(ctx) != nil {
 			p.closeErr = errDatabaseCleanup
 			return

@@ -15,7 +15,7 @@ import (
 
 const MaxRequestBytes = 65536
 const DeadlineEnvironment = "AERVIUM_DB_WORKER_DEADLINE_NS"
-const ProtocolVersion = 7
+const ProtocolVersion = 8
 
 type request struct {
 	Version     uint8                     `json:"version"`
@@ -25,6 +25,7 @@ type request struct {
 	Deadline    int64                     `json:"deadline_ns"`
 	Installer   *InstallerBinding         `json:"installer,omitempty"`
 	Service     bool                      `json:"service,omitempty"`
+	Install     bool                      `json:"install,omitempty"`
 }
 
 // WriterRequest only encodes metadata from the parent's separately retained
@@ -61,6 +62,15 @@ func InstallerRequest(config *durableconfig.Config, initial localidentity.Creden
 	return encodeBoundRequest(config, initial, "root", &binding, deadline)
 }
 
+// InstallRequest selects only explicit schema installation on the fixed original
+// root/postgres route. It cannot be combined with writer/service/provision work.
+func InstallRequest(config *durableconfig.Config, initial localidentity.Credentials, binding InstallerBinding, deadline time.Time) ([]byte, error) {
+	if initial.RealUID != 0 || initial.RealGID != 0 || !binding.valid() {
+		return nil, ErrAdmission
+	}
+	return encodeLifecycleMode(config, initial, "root", &binding, deadline, false, true)
+}
+
 func encodeRequest(config *durableconfig.Config, c localidentity.Credentials, peer string, deadline time.Time) ([]byte, error) {
 	return encodeBoundRequest(config, c, peer, nil, deadline)
 }
@@ -70,8 +80,14 @@ func encodeBoundRequest(config *durableconfig.Config, c localidentity.Credential
 }
 
 func encodeLifecycleRequest(config *durableconfig.Config, c localidentity.Credentials, peer string, binding *InstallerBinding, deadline time.Time, service bool) ([]byte, error) {
+	return encodeLifecycleMode(config, c, peer, binding, deadline, service, false)
+}
+func encodeLifecycleMode(config *durableconfig.Config, c localidentity.Credentials, peer string, binding *InstallerBinding, deadline time.Time, service, install bool) ([]byte, error) {
 	v, err := config.Values()
 	if err != nil || !credentialShape(c) || !peerName(peer) || !validDeadline(deadline) {
+		return nil, ErrAdmission
+	}
+	if install && (service || binding == nil || c.RealUID != 0) {
 		return nil, ErrAdmission
 	}
 	if (c.RealUID == 0 && (service || c.RealGID != 0 || peer != "root" || binding == nil || !binding.valid())) || (c.RealUID != 0 && (c.RealUID != v.Owners.WriterUID || binding != nil)) {
@@ -81,7 +97,7 @@ func encodeLifecycleRequest(config *durableconfig.Config, c localidentity.Creden
 	if err != nil {
 		return nil, ErrAdmission
 	}
-	r := request{Version: ProtocolVersion, Config: configBytes, Credentials: c, Peer: peer, Deadline: deadline.UnixNano(), Service: service}
+	r := request{Version: ProtocolVersion, Config: configBytes, Credentials: c, Peer: peer, Deadline: deadline.UnixNano(), Service: service, Install: install}
 	if binding != nil {
 		owned := *binding
 		r.Installer = &owned
@@ -154,11 +170,14 @@ func readRequest(input io.Reader, deadline time.Time) (databasePlan, error) {
 		return databasePlan{}, ErrAdmission
 	}
 	admin := r.Credentials.RealUID == 0
+	if r.Install && (!admin || r.Service) {
+		return databasePlan{}, ErrAdmission
+	}
 	if (admin && (r.Service || r.Credentials.RealGID != 0 || r.Peer != "root" || r.Installer == nil || !r.Installer.valid())) || (!admin && (r.Credentials.RealUID != v.Owners.WriterUID || r.Installer != nil)) {
 		return databasePlan{}, ErrAdmission
 	}
 	r.Credentials.Groups = slices.Clone(r.Credentials.Groups)
-	plan := databasePlan{values: v, initial: r.Credentials, peer: r.Peer, administrator: admin, service: r.Service}
+	plan := databasePlan{values: v, initial: r.Credentials, peer: r.Peer, administrator: admin, service: r.Service, install: r.Install}
 	if r.Installer != nil {
 		plan.installer = *r.Installer
 	}

@@ -167,7 +167,7 @@ func (h *nativeInstalledSource) inspect(n *nativeSourceNode) bool {
 			return false
 		}
 		profile = 1
-		if p.mode == 0555 {
+		if p.mode == 0555 || p.mode == 0755 && fullPGContentPath(p.path) {
 			profile = 2
 		}
 		if p.mode == 0600 || p.kind == "directory" {
@@ -215,7 +215,7 @@ func sourceInspectFS(n *nativeSourceNode, profile int) bool {
 }
 func openNativeInstalledSource(ctx context.Context, p installedSourcePolicy) (installedHeldSource, error) {
 	h := &nativeInstalledSource{ctx: ctx, policy: p}
-	if !liveContext(ctx) || !(installedCustodyPath(p.row.path, p.row.kind) || fullInstalledCustodyPath(p.row.path, p.row.kind) || (p.row.path == childTargetPath || p.row.path == fullChildTargetPath) && p.row.kind == "content") || strings.Contains(p.row.path, "//") {
+	if !liveContext(ctx) || !(installedCustodyPath(p.row.path, p.row.kind) || fullInstalledCustodyPath(p.row.path, p.row.kind) || p.row.kind == "content" && fullPGContentPath(p.row.path) || (p.row.path == childTargetPath || p.row.path == fullChildTargetPath) && p.row.kind == "content") || strings.Contains(p.row.path, "//") {
 		return h, errInstalled
 	}
 	parts := strings.Split(strings.TrimPrefix(p.row.path, "/"), "/")

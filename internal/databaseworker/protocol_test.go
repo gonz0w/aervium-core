@@ -74,7 +74,7 @@ func TestDatabaseProtocolRefusesMalformedOrSubstitutedRequest(t *testing.T) {
 			return append(out, body...)
 		},
 		func(b []byte) []byte {
-			body := bytes.Replace(b[4:], []byte(`"version":7`), []byte(`"version":7,"version":7`), 1)
+			body := bytes.Replace(b[4:], []byte(`"version":8`), []byte(`"version":8,"version":8`), 1)
 			out := make([]byte, 4)
 			binary.BigEndian.PutUint32(out, uint32(len(body)))
 			return append(out, body...)
