@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"strconv"
 	"sync"
 	"time"
 
@@ -62,6 +63,28 @@ var rootProcessRoots = struct {
 
 func (*rootProcess) String() string     { return "[root process redacted]" }
 func (p *rootProcess) GoString() string { return p.String() }
+
+// Construct fixed helper metadata only. This grants no native source, root,
+// credential, route or Start authority; the native owner supplies and rechecks it.
+func rootHelperCommand(kind, peer string, full bool, deadline time.Time) (*exec.Cmd, error) {
+	remaining := time.Until(deadline)
+	if (kind != "owner" && kind != "observer") || (peer != "runtime" && peer != "migrator") || deadline.UnixNano() <= 0 || remaining <= 0 || remaining > 5*time.Second {
+		return nil, errInstalled
+	}
+	var c *exec.Cmd
+	if full && kind == "owner" {
+		c = exec.Command("/usr/local/libexec/aervium-schema-full-owner-v1", peer, strconv.FormatInt(deadline.UnixNano(), 10)) // #nosec G204 G702 -- fixed binary, exact peer enum and positive original <=5s decimal deadline; separate argv/no shell. Native source/root/route and exact Cmd rechecked before Start; see M2-observer-workspace-2026-10-23.md.
+	} else if full {
+		c = exec.Command("/usr/local/libexec/aervium-schema-full-observer-v1", peer, strconv.FormatInt(deadline.UnixNano(), 10)) // #nosec G204 G702 -- fixed binary, exact peer enum and positive original <=5s decimal deadline; separate argv/no shell. Native source/root/route and exact Cmd rechecked before Start; see M2-observer-workspace-2026-10-23.md.
+	} else if kind == "owner" {
+		c = exec.Command("/usr/local/libexec/aervium-schema-role-owner-v1", peer, strconv.FormatInt(deadline.UnixNano(), 10)) // #nosec G204 G702 -- fixed binary, exact peer enum and positive original <=5s decimal deadline; separate argv/no shell. Native source/root/route and exact Cmd rechecked before Start; see M2-observer-workspace-2026-10-23.md.
+	} else {
+		c = exec.Command("/usr/local/libexec/aervium-schema-role-observer-v1", peer, strconv.FormatInt(deadline.UnixNano(), 10)) // #nosec G204 G702 -- fixed binary, exact peer enum and positive original <=5s decimal deadline; separate argv/no shell. Native source/root/route and exact Cmd rechecked before Start; see M2-observer-workspace-2026-10-23.md.
+	}
+	c.Env = []string{"PATH=/usr/bin:/bin", "LANG=C", "LC_ALL=C"}
+	c.Dir = "/"
+	return c, nil
+}
 
 func newRootProcess(ctx context.Context, kind, peer string, ops rootProcessOps) (*rootProcess, error) {
 	return newRootProcessProfile(ctx, kind, peer, ops, false)

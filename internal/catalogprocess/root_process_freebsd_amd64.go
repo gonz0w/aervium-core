@@ -138,18 +138,10 @@ func newNativeRootHelperProfile(ctx context.Context, sources *installedSources, 
 		if current == nil {
 			return nil, errInstalled
 		}
-		var c *exec.Cmd
-		if full && kind == "owner" {
-			c = exec.Command("/usr/local/libexec/aervium-schema-full-owner-v1", peer, strconv.FormatInt(d.UnixNano(), 10)) // #nosec G204 -- fixed full profile path and enum/deadline only; exact revalidation before Start, no shell or supplied executable.
-		} else if full {
-			c = exec.Command("/usr/local/libexec/aervium-schema-full-observer-v1", peer, strconv.FormatInt(d.UnixNano(), 10)) // #nosec G204 -- fixed full profile path and enum/deadline only; exact revalidation before Start, no shell or supplied executable.
-		} else if kind == "owner" {
-			c = exec.Command("/usr/local/libexec/aervium-schema-role-owner-v1", peer, strconv.FormatInt(d.UnixNano(), 10)) // #nosec G204 -- fixed reviewed path, exact runtime/migrator enum and positive original <=5s deadline; no shell or caller path. Revalidated before Start; see M2-catalog-root-processes.md.
-		} else {
-			c = exec.Command("/usr/local/libexec/aervium-schema-role-observer-v1", peer, strconv.FormatInt(d.UnixNano(), 10)) // #nosec G204 -- fixed reviewed path, exact runtime/migrator enum and positive original <=5s deadline; no shell or caller path. Revalidated before Start; see M2-catalog-root-processes.md.
+		c, e := rootHelperCommand(kind, peer, full, d)
+		if e != nil {
+			return nil, e
 		}
-		c.Env = slices.Clone(env)
-		c.Dir = "/"
 		c.SysProcAttr = credential()
 		c.ExtraFiles = []*os.File{current.childFile()}
 		return c, nil
