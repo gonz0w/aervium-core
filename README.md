@@ -174,7 +174,8 @@ adds real host-child/file-pipe/Wait and held-cleanup evidence. Validated frame
 arrival and full native Owner/controller/observer admission remain open.
 
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
-remain open. M2 product persistence has not been implemented.
+remain open. M2 durable workflow source is implemented locally; actual native
+installation, persistence and restart acceptance remain open and activation refuses.
 
 The [private catalog packet boundary](docs/testing/M2-catalog-native-packets.md)
 adds bounded ancillary/credential/descriptor handling, original deadline and
@@ -182,7 +183,10 @@ joined cleanup coverage under the admitted fixture design. Its
 [source-derived native profile](docs/milestones/M2-bootstrap-control-plane/catalog-native-packet-profile-v1.md)
 remains separate from installed helper and measured native ABI/FD admission.
 The [patched-compiler FD candidate](docs/testing/M2-fd-source-rebinding-2026-10-23.md)
-reproduces the next unexecuted measurement artifact; native and containment gates remain open.
+retains its original unexecuted build evidence. The
+[current-source successor](docs/testing/M2-fd-current-source-rebinding-2026-10-23.md)
+rebinds the measurement to the connected source; native execution still requires
+exact candidate publication and separate action-time approval.
 
 The [admitted installed catalog custody/launch contract](docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md)
 combines independent manifest/target expectations, fixed host/FD/process bootstrap
