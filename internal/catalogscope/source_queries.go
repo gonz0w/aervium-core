@@ -4,7 +4,9 @@ package catalogscope
 import (
 	_ "embed"
 	"github.com/gonz0w/aervium-core/internal/catalogroles"
+	"slices"
 	"strings"
+	"sync"
 )
 
 // ColumnSpec is fixed source framing metadata, not server-supplied authority.
@@ -149,19 +151,52 @@ func (q sourceQuery) spec() (QuerySpec, bool) {
 // FullQuerySpec exposes only the compiled complete-source sequence. Installed
 // mode selects one parameterized context query, never a target/SQL override.
 func FullQuerySpec(index int, installed bool) (QuerySpec, bool) {
-	queries := fullQuerySpecs(installed)
+	queries := compiledQuerySpecs(installed)
 	if index < 0 || index >= len(queries) {
 		return QuerySpec{}, false
 	}
-	return queries[index].spec()
+	return detachedQuerySpec(queries[index]), true
+}
+
+// Compile only fixed source metadata once. No observed catalog, target, caller
+// input or admission result enters this private table. Every exported slice is
+// detached so a transport caller cannot alter another query's fixed limits.
+var compiledSourceQueries struct {
+	once     sync.Once
+	profiles [2][]QuerySpec
+}
+
+func compiledQuerySpecs(installed bool) []QuerySpec {
+	compiledSourceQueries.once.Do(func() {
+		var profiles [2][]QuerySpec
+		for mode := range profiles {
+			for _, source := range fullQuerySpecs(mode == 1) {
+				query, ok := source.spec()
+				if !ok {
+					return
+				}
+				profiles[mode] = append(profiles[mode], query)
+			}
+		}
+		compiledSourceQueries.profiles = profiles
+	})
+	if installed {
+		return compiledSourceQueries.profiles[1]
+	}
+	return compiledSourceQueries.profiles[0]
+}
+
+func detachedQuerySpec(query QuerySpec) QuerySpec {
+	query.Columns = slices.Clone(query.Columns)
+	return query
 }
 
 // SpecForStatement is the fixed native pre-decode allowlist. Unknown SQL refuses.
 func SpecForStatement(sql string) (QuerySpec, bool) {
 	for _, installed := range []bool{false, true} {
-		for _, q := range fullQuerySpecs(installed) {
-			if sql == q.sql {
-				return q.spec()
+		for _, q := range compiledQuerySpecs(installed) {
+			if sql == q.SQL {
+				return detachedQuerySpec(q), true
 			}
 		}
 	}
@@ -171,14 +206,15 @@ func SpecForStatement(sql string) (QuerySpec, bool) {
 // Fixed source column names select scalar kinds; this is never fed server names.
 func sourceKinds(names []string, integers, booleans string) string {
 	kinds := make([]byte, len(names))
+	integerFields, booleanFields := strings.Fields(integers), strings.Fields(booleans)
 	for i, n := range names {
 		kinds[i] = 's'
-		for _, v := range strings.Fields(integers) {
+		for _, v := range integerFields {
 			if n == v {
 				kinds[i] = 'i'
 			}
 		}
-		for _, v := range strings.Fields(booleans) {
+		for _, v := range booleanFields {
 			if n == v {
 				kinds[i] = 'b'
 			}

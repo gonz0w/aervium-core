@@ -393,7 +393,10 @@ func ValidateFull(data []byte) error {
 
 // CompareFull validates BOTH complete descriptors and compares exact bytes.
 func CompareFull(expected, observed []byte) error {
-	if ValidateFull(expected) != nil || ValidateFull(observed) != nil || !bytes.Equal(expected, observed) {
+	// Unequal bytes can never match. Equal descriptors have identical syntax
+	// and semantics, so one complete validation proves both without decoding
+	// and re-encoding the same full catalog twice inside the original deadline.
+	if !bytes.Equal(expected, observed) || ValidateFull(expected) != nil {
 		return ErrObservation
 	}
 	return nil

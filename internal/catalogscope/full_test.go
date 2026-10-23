@@ -143,6 +143,12 @@ func TestFullPureSourceQueriesAndLosslessScalars(t *testing.T) {
 		if !ok || found.SQL != q.SQL {
 			t.Fatal("compiled statement missing")
 		}
+		want := q.Columns[0]
+		found.Columns[0] = ColumnSpec{Name: "foreign", MaxBytes: 1 << 30}
+		lookup, _ := SpecForStatement(q.SQL)
+		if lookup.Columns[0] != want {
+			t.Fatal("mutable statement whitelist")
+		}
 		q.Columns[0].Name = "changed"
 		again, _ := FullQuerySpec(i, false)
 		if again.Columns[0].Name == "changed" {
@@ -160,6 +166,13 @@ func TestFullPureSourceQueriesAndLosslessScalars(t *testing.T) {
 	q, _ := FullQuerySpec(0, true)
 	if q.SQL == s00 || q.SQL != installedContextSQL {
 		t.Fatal("fixture target admitted as installed target")
+	}
+	want := q.Columns[0]
+	q.Columns[0] = ColumnSpec{Name: "foreign", MaxBytes: 1 << 30}
+	installed, ok := FullQuerySpec(0, true)
+	fixture, fixtureOK := FullQuerySpec(0, false)
+	if !ok || !fixtureOK || installed.Columns[0] != want || fixture.Columns[0] != want || installed.SQL != installedContextSQL || fixture.SQL != s00 {
+		t.Fatal("installed/fixture source table alias")
 	}
 }
 
@@ -212,7 +225,7 @@ func TestFullPureCompleteCollectionAndBothInputValidation(t *testing.T) {
 		}
 		mutate(m)
 		bad := projectionEncodeTest(t, m)
-		if CompareFull(bad, bad) == nil || CompareFull(r.Bytes, bad) == nil {
+		if CompareFull(bad, bad) == nil || CompareFull(r.Bytes, bad) == nil || CompareFull(bad, r.Bytes) == nil {
 			t.Fatal("invalid matching artifact accepted")
 		}
 	}
