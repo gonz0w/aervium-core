@@ -171,6 +171,8 @@ adds bounded ancillary/credential/descriptor handling, original deadline and
 joined cleanup coverage under the admitted fixture design. Its
 [source-derived native profile](docs/milestones/M2-bootstrap-control-plane/catalog-native-packet-profile-v1.md)
 remains separate from installed helper and measured native ABI/FD admission.
+The [patched-compiler FD candidate](docs/testing/M2-fd-source-rebinding-2026-10-23.md)
+reproduces the next unexecuted measurement artifact; native and containment gates remain open.
 
 The [admitted installed catalog custody/launch contract](docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md)
 combines independent manifest/target expectations, fixed host/FD/process bootstrap
