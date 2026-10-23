@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/gonz0w/aervium-core/internal/catalogroles"
-	"github.com/gonz0w/aervium-core/internal/catalogworker"
 )
 
 const childWorkerPath = "/usr/local/libexec/aervium-schema-role-worker-v1"
@@ -27,6 +26,9 @@ func childWorkerPeer(peer string) string {
 // This command never searches PATH or inherits the environment. Authority still
 // comes from the retained child/parent/source/packet guards, not these strings.
 func childWorkerCommand(ctx context.Context, peer string) (*exec.Cmd, error) {
+	return childWorkerProfileCommand(ctx, peer, false)
+}
+func childWorkerProfileCommand(ctx context.Context, peer string, full bool) (*exec.Cmd, error) {
 	if !inheritedPacketContext(ctx) || childWorkerPeer(peer) == "" {
 		return nil, errClient
 	}
@@ -34,15 +36,26 @@ func childWorkerCommand(ctx context.Context, peer string) (*exec.Cmd, error) {
 	if d.UnixNano() <= 0 {
 		return nil, errClient
 	}
-	c := exec.Command("/usr/local/libexec/aervium-schema-role-worker-v1", childWorkerPeer(peer), strconv.FormatInt(d.UnixNano(), 10)) // #nosec G204 -- fixed admitted path, two-value peer enum and positive original <=5s deadline; no shell, caller path or environment override. See M2-catalog-child-worker.md.
+	path := childWorkerPath
+	if full {
+		path = fullChildWorkerPath
+	}
+	c := exec.Command(path, childWorkerPeer(peer), strconv.FormatInt(d.UnixNano(), 10)) // #nosec G204 -- fixed admitted path, two-value peer enum and positive original <=5s deadline; no shell, caller path or environment override. See M2-catalog-child-worker.md.
 	c.Env = []string{"PATH=/usr/bin:/bin", "LANG=C", "LC_ALL=C"}
 	c.Dir = "/"
 	return c, nil
 }
 
 func childWorkerCommandMatches(c *exec.Cmd, peer string, d time.Time) bool {
-	return c != nil && childWorkerPeer(peer) != "" && c.Err == nil && c.Path == childWorkerPath &&
-		slices.Equal(c.Args, []string{childWorkerPath, childWorkerPeer(peer), strconv.FormatInt(d.UnixNano(), 10)}) &&
+	return childWorkerProfileCommandMatches(c, peer, d, false)
+}
+func childWorkerProfileCommandMatches(c *exec.Cmd, peer string, d time.Time, full bool) bool {
+	path := childWorkerPath
+	if full {
+		path = fullChildWorkerPath
+	}
+	return c != nil && childWorkerPeer(peer) != "" && c.Err == nil && c.Path == path &&
+		slices.Equal(c.Args, []string{path, childWorkerPeer(peer), strconv.FormatInt(d.UnixNano(), 10)}) &&
 		slices.Equal(c.Env, []string{"PATH=/usr/bin:/bin", "LANG=C", "LC_ALL=C"}) && c.Dir == "/" &&
 		len(c.ExtraFiles) == 0 && c.SysProcAttr == nil && c.Cancel == nil && c.WaitDelay == 0
 }
@@ -52,6 +65,9 @@ func childWorkerCommandMatches(c *exec.Cmd, peer string, d time.Time) bool {
 // returned. Keep the registered client until actual Start and post-Start source
 // guards join, even when cancellation expires while a callback is pending.
 func startChildWorker(ctx context.Context, peer string, guard func(context.Context, string) error, h hooks) (*client, error) {
+	return startChildWorkerProfile(ctx, peer, guard, h, false)
+}
+func startChildWorkerProfile(ctx context.Context, peer string, guard func(context.Context, string) error, h hooks, full bool) (*client, error) {
 	if !inheritedPacketContext(ctx) || childWorkerPeer(peer) == "" || guard == nil || h.command == nil || h.start == nil {
 		return nil, errClient
 	}
@@ -62,25 +78,31 @@ func startChildWorker(ctx context.Context, peer string, guard func(context.Conte
 			return nil, errClient
 		}
 		c, e := command()
-		if e != nil || !childWorkerCommandMatches(c, peer, d) || !liveContext(ctx) {
+		if e != nil || !childWorkerProfileCommandMatches(c, peer, d, full) || !liveContext(ctx) {
 			return nil, errClient
 		}
 		return c, nil
 	}
 	h.start = func(c *exec.Cmd) error {
-		if !childWorkerCommandMatches(c, peer, d) || guard(ctx, "before-worker-start") != nil || !liveContext(ctx) || !childWorkerCommandMatches(c, peer, d) {
+		if !childWorkerProfileCommandMatches(c, peer, d, full) || guard(ctx, "before-worker-start") != nil || !liveContext(ctx) || !childWorkerProfileCommandMatches(c, peer, d, full) {
 			return errClient
 		}
 		e := start(c)
 		// Check even an uncertain/failed Start. The client owns any actual
 		// returned process and independently kills/Waits it on failure.
 		g := guard(ctx, "after-worker-start")
-		if e != nil || g != nil || !childWorkerCommandMatches(c, peer, d) || !liveContext(ctx) {
+		if e != nil || g != nil || !childWorkerProfileCommandMatches(c, peer, d, full) || !liveContext(ctx) {
 			return errClient
 		}
 		return nil
 	}
-	c, e := startFramedClient(ctx, h)
+	var c *client
+	var e error
+	if full {
+		c, e = startFullFramedClient(ctx, h)
+	} else {
+		c, e = startFramedClient(ctx, h)
+	}
 	if c == nil || e != nil {
 		return c, errClient
 	}
@@ -112,12 +134,12 @@ func (p *childCustody) collect(start func(context.Context) (*client, error)) (re
 	if e != nil {
 		return result, errClient
 	}
-	session, e := catalogworker.New(p.state.ctx, o)
+	session, e := newFixtureSession(p.state.ctx, o, p.state.full)
 	if e != nil {
 		if session != nil {
 			_ = session.Close()
 		}
 		return result, errClient
 	}
-	return catalogroles.Collect(p.state.ctx, childWorkerPeer(p.state.peer), session)
+	return collectFixtureProfile(p.state.ctx, childWorkerPeer(p.state.peer), session, p.state.full)
 }

@@ -125,6 +125,11 @@ collects schema/database scope, both bookkeeping functions and all18 tables with
 156 columns through one bounded qualification session. Remaining catalog families,
 worker integration, native baseline and installed startup continuity are unfinished.
 
+The [complete catalog/installed source continuation](docs/testing/M2-catalog-installed-source.md)
+connects all ten families, fixed response profiles and original-connection C13
+ordering. Native expectations remain nil and activation false; real install/use/
+restart and all held qualification/publication gates remain open.
+
 The [isolated canonical catalog byte layer](docs/testing/M2-catalog-byte-components.md)
 adds focused strict grammar, encoding/digest and structural-budget coverage.
 Native collection, semantic validation and complete baseline admission remain open.

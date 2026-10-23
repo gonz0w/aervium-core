@@ -8,3 +8,7 @@ import "context"
 func collectNativeChildObserver(context.Context, string) (childObserverResult, error) {
 	return childObserverResult{}, errInstalled
 }
+
+func collectNativeFullChildObserver(context.Context, string) (childObserverResult, error) {
+	return childObserverResult{}, errInstalled
+}

@@ -31,11 +31,11 @@ type transactionProjection struct {
 }
 
 func (p transactionProjection) valid() bool {
-	if p.status != 'I' && p.status != 'T' || p.rows < 0 || p.rows > transactionRows || len(p.columns) > 32 {
+	if p.status != 'I' && p.status != 'T' || p.rows < 0 || p.rows > transactionRows || len(p.columns) > 64 {
 		return false
 	}
 	if len(p.columns) == 0 {
-		return p.rows == 0 && (p.tag == "BEGIN" || p.tag == "COMMIT" || p.tag == "ROLLBACK" || p.tag == "SET" || p.tag == "INSERT 0 1" || p.tag == "UPDATE 1" || p.tag == "DELETE 1")
+		return p.rows == 0 && (p.tag == "LOCK TABLE" || p.tag == "BEGIN" || p.tag == "COMMIT" || p.tag == "ROLLBACK" || p.tag == "SET" || p.tag == "INSERT 0 1" || p.tag == "UPDATE 1" || p.tag == "DELETE 1")
 	}
 	if p.rows < 1 || p.tag != "SELECT" {
 		return false

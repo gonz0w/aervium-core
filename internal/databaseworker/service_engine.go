@@ -26,7 +26,17 @@ func (p *pgxDatabase) currentCeiling() time.Time {
 // Only joined original connections can cross scheduling boundaries. This does
 // not claim native admission or independent server cleanup qualification.
 func (p *pgxDatabase) serviceIdle() bool {
-	if p == nil || p.failed || p.closing.Load() || p.conn == nil || p.conn.IsClosed() || p.conn.PgConn().IsBusy() || p.conn.PgConn().TxStatus() != 'I' || p.transport == nil {
+	if p == nil || p.failed || p.closing.Load() || p.conn == nil || p.conn.IsClosed() || p.conn.PgConn().IsBusy() || p.transport == nil {
+		return false
+	}
+	status := byte('I')
+	if p.catalog != nil && p.catalog.active {
+		if p.catalog.failed || p.catalog.uncertain || !time.Now().Before(p.catalog.deadline) {
+			return false
+		}
+		status = 'T'
+	}
+	if p.conn.PgConn().TxStatus() != status {
 		return false
 	}
 	if p.transaction {
@@ -70,6 +80,9 @@ func (p *pgxDatabase) service(ctx context.Context, v ServiceCommand) (result err
 		return ErrAdmission
 	}
 	var e error
+	if (v.Action == PromoteService || v.Action == EndServiceEpoch) && p.catalog != nil && p.catalog.finish(ctx) != nil {
+		return ErrAdmission
+	}
 	switch v.Action {
 	case PromoteService:
 		e = phase.Promote()
@@ -85,6 +98,13 @@ func (p *pgxDatabase) service(ctx context.Context, v ServiceCommand) (result err
 	if e != nil {
 		return ErrAdmission
 	}
+	return p.prepareServiceConnections(ctx, v, connections)
+}
+
+// The actual scheduler path resets only after the positive new phase/idle proof
+// and BEFORE any C13 queries. Successful collection costs cannot be erased by a
+// later reset, and a failed collection cannot replenish another epoch.
+func (p *pgxDatabase) prepareServiceConnections(ctx context.Context, v ServiceCommand, connections []*pgxDatabase) error {
 	for _, original := range connections {
 		if v.Action == BeginServiceEpoch || v.Action == StopService {
 			if !original.transport.resetServiceBudget() {
@@ -92,6 +112,17 @@ func (p *pgxDatabase) service(ctx context.Context, v ServiceCommand) (result err
 			}
 		}
 		if !original.transport.idle() {
+			return ErrAdmission
+		}
+	}
+	if v.Action == BeginServiceEpoch && p.catalog != nil {
+		work, cancel, err := p.cleanupContext(ctx)
+		if err != nil {
+			return ErrAdmission
+		}
+		err = p.catalog.begin(work)
+		cancel()
+		if err != nil {
 			return ErrAdmission
 		}
 	}

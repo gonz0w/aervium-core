@@ -12,7 +12,19 @@ import (
 // Fixed native providers and driver only. No installed entrypoint or native
 // execution; complete FD/stdio/profile/binary/measurement review remains required.
 func collectNativeChildObserver(ctx context.Context, peer string) (childObserverResult, error) {
-	p, e := newNativeChildCustody(ctx, "observer", peer)
+	return collectNativeChildObserverProfile(ctx, peer, false)
+}
+func collectNativeFullChildObserver(ctx context.Context, peer string) (childObserverResult, error) {
+	return collectNativeChildObserverProfile(ctx, peer, true)
+}
+func collectNativeChildObserverProfile(ctx context.Context, peer string, full bool) (childObserverResult, error) {
+	var p *childCustody
+	var e error
+	if full {
+		p, e = newNativeFullChildCustody(ctx, "observer", peer)
+	} else {
+		p, e = newNativeChildCustody(ctx, "observer", peer)
+	}
 	if e != nil {
 		return childObserverResult{}, errInstalled
 	}

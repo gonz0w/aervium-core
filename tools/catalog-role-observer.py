@@ -122,6 +122,14 @@ CORE = (
     'internal/localidentity/observations.go',
     'internal/localidentity/policy.go',
 )
+# Current production helpers now reference the fixed FULL profile. Preserve the
+# historical explicit test inventory, add only reviewed production/SQL closure.
+CORE = tuple(sorted(set(CORE) | {
+    str(p.relative_to(ROOT))
+    for package in ("catalogbytes", "catalogprocess", "catalogroles", "catalogscope", "catalogwire", "catalogworker", "durableconfig", "localidentity")
+    for p in (ROOT / "internal" / package).rglob("*")
+    if p.is_file() and (p.suffix == ".sql" or (p.suffix == ".go" and not p.name.endswith("_test.go")))
+}))
 
 
 def digest(path):

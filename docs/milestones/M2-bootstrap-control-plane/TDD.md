@@ -662,3 +662,14 @@ output and independent validation of both complete selected-family artifacts.
 These cover portions of C01–C14, not full catalog or installed startup acceptance.
 Remaining family extraction, bounded worker profiles and C13 continuity are
 implementation gaps; native SQL/visibility/resource qualification is unrun.
+
+
+## Complete installed catalog source continuation
+
+The [complete catalog/installed composition](catalog-installed-composition-source-v1.md)
+connects remaining structure/type/privilege families, bounded fixed response
+profiles and C13 original-lock/snapshot/fresh-pre-use ordering. Its
+[focused source checks](../../testing/M2-catalog-installed-source.md) use invented
+public metadata and intercepted links, not SQL/native evidence. The original
+five-second RR span and all native/activation/publication gates remain intact.
+The separate root installation entry is a read-only proposal, not adopted design.

@@ -7,6 +7,7 @@
 package catalogprocess
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io"
@@ -95,7 +96,7 @@ type client struct {
 	waitOK, waitReaped, stdoutEOF, stderrEOF                bool
 	command                                                 int
 	err                                                     error
-	data                                                    [outputBytes]byte
+	data                                                    []byte
 	received, consumed                                      int
 	arrival                                                 outputGuard
 	passive                                                 bool
@@ -143,6 +144,7 @@ func start(ctx context.Context, h hooks, arrival outputGuard, passive bool) (*cl
 	}
 	work, cancel := context.WithCancel(ctx)
 	c := &client{ctx: work, cancel: cancel, deadline: d, h: h, arrival: arrival, passive: passive, changed: make(chan struct{}), startDone: make(chan struct{}), waitDone: make(chan struct{}), outDone: make(chan struct{}), diagnosticDone: make(chan struct{}), watchDone: make(chan struct{})}
+	c.data = newClientOutput(arrival)
 	roots.Lock()
 	if len(roots.held) != 0 {
 		roots.Unlock()
@@ -287,7 +289,7 @@ func (c *client) stdout() {
 	var b [512]byte
 	for {
 		c.mu.Lock()
-		remaining := outputBytes - c.received
+		remaining := len(c.data) - c.received
 		if c.arrival != nil {
 			remaining = c.arrival.Remaining()
 		}
@@ -460,33 +462,21 @@ func (c *client) write(ctx context.Context, b []byte) (int, error) {
 		return 0, e
 	}
 	defer end()
-	expected := byte(0)
 	c.mu.Lock()
-	switch c.command {
-	case 0:
-		expected = '0'
-	case 1:
-		expected = '1'
-	case 2:
-		expected = '2'
-	case 3:
-		expected = '3'
-	case 4:
-		expected = 'C'
-	}
-	armed := c.arrival == nil || c.arrival.CanCommand(expected)
+	expected := c.nextProfileCommand()
+	armed := c.profileCanCommand(expected)
 	c.mu.Unlock()
-	if len(b) != 1 || expected == 0 || b[0] != expected || !armed {
+	if !bytes.Equal(b, expected) || len(expected) == 0 || !armed {
 		c.fail()
 		return 0, errClient
 	}
 	n, e := c.h.write(c.ends[1].file, b)
-	if n != 1 || e != nil {
+	if n != len(expected) || e != nil {
 		c.fail()
 		return 0, errClient
 	}
 	c.mu.Lock()
-	committed := c.arrival == nil || c.arrival.Commit(expected) == nil
+	committed := c.profileCommit(expected)
 	if committed {
 		c.command++
 	}
@@ -494,7 +484,7 @@ func (c *client) write(ctx context.Context, b []byte) (int, error) {
 	c.mu.Unlock()
 	// C's successful write arms closed; close the sole writer before returning.
 	// A close error is sticky even if closed/EOF were observed concurrently.
-	if expected == 'C' && c.ends[1].finish() != nil {
+	if len(expected) == 1 && expected[0] == 'C' && c.ends[1].finish() != nil {
 		c.fail()
 		return 0, errClient
 	}
@@ -502,7 +492,7 @@ func (c *client) write(ctx context.Context, b []byte) (int, error) {
 		c.fail()
 		return 0, errClient
 	}
-	return 1, nil
+	return len(expected), nil
 }
 
 // join confirms only client resources. It is NOT Owner.Finish or a permission
@@ -511,7 +501,7 @@ func (c *client) write(ctx context.Context, b []byte) (int, error) {
 func (c *client) join() error {
 	c.joinOnce.Do(func() {
 		c.mu.Lock()
-		graceful := c.err == nil && (c.command == 5 && !c.passive || c.command == 0 && c.passive && c.ends[1] != nil && c.ends[1].closed.Load())
+		graceful := c.err == nil && (c.command == c.profileCommandCount() && !c.passive || c.command == 0 && c.passive && c.ends[1] != nil && c.ends[1].closed.Load())
 		c.mu.Unlock()
 		if !graceful {
 			c.fail()

@@ -430,3 +430,14 @@ attempt. This implements part of the admitted ten-family collector, without
 changing installed authority. Remaining family mappings, bounded worker transport
 and C13 protected-use composition remain product source work; native profile,
 visibility and resource admission remain separately required.
+
+
+## Complete installed catalog source continuation
+
+The [complete catalog/installed composition](catalog-installed-composition-source-v1.md)
+connects remaining structure/type/privilege families, bounded fixed response
+profiles and C13 original-lock/snapshot/fresh-pre-use ordering. Its
+[focused source checks](../../testing/M2-catalog-installed-source.md) use invented
+public metadata and intercepted links, not SQL/native evidence. The original
+five-second RR span and all native/activation/publication gates remain intact.
+The separate root installation entry is a read-only proposal, not adopted design.

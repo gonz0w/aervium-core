@@ -9,14 +9,14 @@ WITH protected AS (
   SELECT c.reltoastrelid AS oid FROM pg_catalog.pg_class AS c
   WHERE c.relnamespace IN (SELECT oid FROM app) AND c.relkind = 'r' AND c.reltoastrelid <> 0
 ), owned AS (
-  SELECT d.classid, d.objid FROM pg_catalog.pg_shdepend AS d
+  SELECT d.dbid, d.classid, d.objid FROM pg_catalog.pg_shdepend AS d
   WHERE d.refclassid = 'pg_catalog.pg_authid'::pg_catalog.regclass
     AND d.refobjid IN (SELECT oid FROM protected) AND d.deptype = 'o'
-    AND (d.dbid = 0 OR d.dbid = (SELECT oid FROM pg_catalog.pg_database
-      WHERE datname = pg_catalog.current_database()))
 ), forbidden_owner AS (
   SELECT 1 FROM owned AS d
   WHERE NOT (
+    d.dbid = (SELECT oid FROM pg_catalog.pg_database WHERE datname = pg_catalog.current_database())
+    AND (
     (d.classid = 'pg_catalog.pg_namespace'::pg_catalog.regclass AND d.objid IN (SELECT oid FROM app))
     OR (d.classid = 'pg_catalog.pg_class'::pg_catalog.regclass AND EXISTS (
       SELECT 1 FROM pg_catalog.pg_class AS c WHERE c.oid = d.objid AND
@@ -34,6 +34,7 @@ WITH protected AS (
         (a.defaclnamespace = 0 OR a.defaclnamespace IN (SELECT oid FROM app))
         AND a.defaclrole IN (SELECT oid FROM pg_catalog.pg_roles
           WHERE rolname IN ('aervium_storage_owner', 'aervium_bookkeeping_executor'))))
+    )
   )
 ), reserved AS (
   SELECT c.relnamespace AS namespace FROM pg_catalog.pg_class AS c WHERE pg_catalog.starts_with(c.relname::text, 'aervium_')

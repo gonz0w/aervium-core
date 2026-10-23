@@ -58,6 +58,15 @@ func (t transactionTracer) TraceQueryStart(ctx context.Context, _ *pgx.Conn, dat
 		return rejectedTransactionContext(ctx)
 	}
 	profile, ok := transactionStatement(data.SQL)
+	if p.base.catalog != nil || !ok {
+		status := byte('I')
+		if p.base.conn != nil {
+			status = p.base.conn.PgConn().TxStatus()
+		}
+		if candidate, found := catalogStatement(data.SQL, status); found {
+			profile, ok = candidate, true
+		}
+	}
 	if !ok || !p.base.transport.prepareTransaction(profile) {
 		p.wire.reject()
 		p.failed = true
@@ -137,21 +146,30 @@ func (t *databaseTransport) prepareTransaction(profile transactionProjection) bo
 }
 
 func (p *transactionDatabase) open(ctx context.Context, plan databasePlan, binding statecontrol.Binding) error {
+	return p.openWithin(ctx, ctx, plan, binding)
+}
+
+// The owner context/env lease remains original even when a first connection is
+// needed inside a shorter C13 observation. Dial/query work keeps that earlier
+// attempt; it cannot extend either deadline or retain an already cancelled work
+// context as the lifetime of a sustained connection.
+func (p *transactionDatabase) openWithin(ctx, owner context.Context, plan databasePlan, binding statecontrol.Binding) error {
 	if phase := servicephase.From(ctx); phase != nil {
 		state, _, _, live := phase.Snapshot()
 		if !live || state != servicephase.Startup {
 			return ErrAdmission
 		}
 	}
-	if p.base != nil || !backendPlanValid(plan) || ctx == nil || ctx.Err() != nil {
+	if p.base != nil || !backendPlanValid(plan) || ctx == nil || ctx.Err() != nil || owner == nil || owner.Err() != nil {
 		return ErrAdmission
 	}
-	d, ok := ctx.Deadline()
-	if !ok || !validDeadline(d) {
+	d, ok := owner.Deadline()
+	workDeadline, workBound := ctx.Deadline()
+	if !ok || !validDeadline(d) || !workBound || workDeadline.After(d) {
 		return ErrAdmission
 	}
 	p.wire = &transactionFrames{}
-	p.base = &pgxDatabase{plan: plan, lifetime: ctx, deadline: d, transaction: true, transactionWire: p.wire, attempted: true}
+	p.base = &pgxDatabase{plan: plan, lifetime: owner, deadline: d, transaction: true, transactionWire: p.wire, attempted: true}
 	work, cancel, e := stepContext(ctx)
 	if e != nil {
 		return ErrAdmission
@@ -291,6 +309,15 @@ func (f *databaseTransactions) run(ctx context.Context, v TransactionRequest, ou
 		}
 	}
 	p := *selected
+	// C13 may have prepared this original accounted connection for fresh
+	// read-only observations before the first DML binding was known.
+	if p.control == nil && v.Binding.Environment != ([16]byte{}) {
+		if f.guard.plan.administrator {
+			p.control = statecontrol.NewInstaller(ctx, p.base.conn, v.Binding)
+		} else {
+			p.control = statecontrol.NewWriter(ctx, p.base.conn, v.Binding)
+		}
+	}
 	var outcome statecontrol.Outcome
 	var e error
 	result := TransactionResult{Action: v.Action, Code: TransactionOK}

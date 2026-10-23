@@ -55,6 +55,12 @@ func (*nativeInstalledSource) String() string     { return "[native installed so
 func (h *nativeInstalledSource) GoString() string { return h.String() }
 
 func newNativeInstalledSources(ctx context.Context, bundle, seed string) (*installedSources, error) {
+	return newNativeInstalledSourcesProfile(ctx, bundle, seed, false)
+}
+func newNativeFullInstalledSources(ctx context.Context, bundle, seed string) (*installedSources, error) {
+	return newNativeInstalledSourcesProfile(ctx, bundle, seed, true)
+}
+func newNativeInstalledSourcesProfile(ctx context.Context, bundle, seed string, full bool) (*installedSources, error) {
 	if !liveContext(ctx) {
 		return nil, errInstalled
 	}
@@ -62,7 +68,11 @@ func newNativeInstalledSources(ctx context.Context, bundle, seed string) (*insta
 	if e != nil || !(release == "15.1-RELEASE" || strings.HasPrefix(release, "15.1-RELEASE-p")) {
 		return nil, errInstalled
 	}
-	return newInstalledSources(ctx, bundle, seed, installedSourceOps{open: openNativeInstalledSource, root: localidentity.CaptureCredentials, seal: sealNativeInstalledTarget})
+	seal := sealNativeInstalledTarget
+	if full {
+		seal = sealNativeFullInstalledTarget
+	}
+	return newInstalledSourcesProfile(ctx, bundle, seed, installedSourceOps{open: openNativeInstalledSource, root: localidentity.CaptureCredentials, seal: seal}, full)
 }
 func sourceOpenAt(parent int, name string, flags int, mode uint32) (int, error) {
 	if parent < 0 || name == "" || name == "." || name == ".." || strings.ContainsAny(name, "/\x00") {
@@ -171,7 +181,7 @@ func (h *nativeInstalledSource) inspect(n *nativeSourceNode) bool {
 			return false
 		}
 		profile = 3
-	} else if n.path == "/var/run/aervium-schema-role" {
+	} else if sourceTargetNamespace(n.path) {
 		if s.Mode&syscall.S_IFMT != syscall.S_IFDIR || s.Uid != 0 || int64(s.Gid) != h.policy.row.gid || s.Mode&07777 != 0550 {
 			return false
 		}
@@ -205,7 +215,7 @@ func sourceInspectFS(n *nativeSourceNode, profile int) bool {
 }
 func openNativeInstalledSource(ctx context.Context, p installedSourcePolicy) (installedHeldSource, error) {
 	h := &nativeInstalledSource{ctx: ctx, policy: p}
-	if !liveContext(ctx) || !(installedCustodyPath(p.row.path, p.row.kind) || p.row.path == "/var/run/aervium-schema-role/target-v1.json" && p.row.kind == "content") || strings.Contains(p.row.path, "//") {
+	if !liveContext(ctx) || !(installedCustodyPath(p.row.path, p.row.kind) || fullInstalledCustodyPath(p.row.path, p.row.kind) || (p.row.path == childTargetPath || p.row.path == fullChildTargetPath) && p.row.kind == "content") || strings.Contains(p.row.path, "//") {
 		return h, errInstalled
 	}
 	parts := strings.Split(strings.TrimPrefix(p.row.path, "/"), "/")
@@ -326,7 +336,17 @@ func (h *nativeInstalledSource) close() error {
 // recovery/VM destruction; there is no unlink/overwrite/repair/retry operation.
 // Writer close is recorded once and joined before read-only reopening/readiness.
 func sealNativeInstalledTarget(ctx context.Context, gid int64, b []byte) (installedHeldSource, error) {
-	p := installedSourcePolicy{row: installedFile{path: "/var/run/aervium-schema-role/target-v1.json", kind: "content", uid: 0, gid: gid, mode: 0440, bytes: int64(len(b)), links: 1, sha: installedHash(b)}, cap: 8192}
+	return sealNativeInstalledTargetProfile(ctx, gid, b, false)
+}
+func sealNativeFullInstalledTarget(ctx context.Context, gid int64, b []byte) (installedHeldSource, error) {
+	return sealNativeInstalledTargetProfile(ctx, gid, b, true)
+}
+func sealNativeInstalledTargetProfile(ctx context.Context, gid int64, b []byte, full bool) (installedHeldSource, error) {
+	targetPath, namespaceName := childTargetPath, "aervium-schema-role"
+	if full {
+		targetPath, namespaceName = fullChildTargetPath, "aervium-schema-full"
+	}
+	p := installedSourcePolicy{row: installedFile{path: targetPath, kind: "content", uid: 0, gid: gid, mode: 0440, bytes: int64(len(b)), links: 1, sha: installedHash(b)}, cap: 8192}
 	h := &nativeInstalledSource{ctx: ctx, policy: p}
 	if !liveContext(ctx) || gid < 1 || gid > 2147483647 || len(b) < 1 || len(b) > 8192 {
 		return h, errInstalled
@@ -360,7 +380,7 @@ func sealNativeInstalledTarget(ctx context.Context, gid int64, b []byte) (instal
 		}
 	}
 	parent := h.nodes[len(h.nodes)-1]
-	name, e := syscall.BytePtrFromString("aervium-schema-role")
+	name, e := syscall.BytePtrFromString(namespaceName)
 	if e != nil {
 		return h, errInstalled
 	}
@@ -373,11 +393,11 @@ func sealNativeInstalledTarget(ctx context.Context, gid int64, b []byte) (instal
 	if errno != 0 {
 		return h, errInstalled
 	}
-	fd, e = sourceOpenAt(parent.fd, "aervium-schema-role", syscall.O_RDONLY|syscall.O_DIRECTORY, 0)
+	fd, e = sourceOpenAt(parent.fd, namespaceName, syscall.O_RDONLY|syscall.O_DIRECTORY, 0)
 	if e != nil {
 		return h, errInstalled
 	}
-	h.nodes = append(h.nodes, nativeSourceNode{fd: fd, owned: true, path: "/var/run/aervium-schema-role", name: "aervium-schema-role"})
+	h.nodes = append(h.nodes, nativeSourceNode{fd: fd, owned: true, path: "/var/run/" + namespaceName, name: namespaceName})
 	var initial syscall.Stat_t
 	if !liveContext(ctx) || syscall.Fstat(fd, &initial) != nil || initial.Uid != 0 || initial.Mode&syscall.S_IFMT != syscall.S_IFDIR || initial.Mode&07077 != 0 || initial.Flags != 0 || syscall.Fchown(fd, 0, int(gid)) != nil || syscall.Fchmod(fd, 0550) != nil || !h.inspect(&h.nodes[len(h.nodes)-1]) {
 		return h, errInstalled

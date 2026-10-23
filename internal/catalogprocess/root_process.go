@@ -39,13 +39,14 @@ type rootProcessState struct {
 	cancel                                                                context.CancelFunc
 	ops                                                                   rootProcessOps
 	kind, peer                                                            string
+	full                                                                  bool
 	route                                                                 rootLaunchRoute
 	packet                                                                *packetEndpoint
 	ends                                                                  [6]*endpoint
 	process                                                               *os.Process
 	startReturned, waitReturned, waitReaped, waitOK, stdoutEOF, stderrEOF bool
 	failed, uncertain, stopRequested                                      bool
-	data                                                                  [1536]byte
+	data                                                                  []byte
 	used, diagnosticBytes                                                 int
 	stdoutHash, stderrHash                                                hash.Hash
 	startDone, waitDone, outDone, errDone, wallDone                       chan struct{}
@@ -63,6 +64,12 @@ func (*rootProcess) String() string     { return "[root process redacted]" }
 func (p *rootProcess) GoString() string { return p.String() }
 
 func newRootProcess(ctx context.Context, kind, peer string, ops rootProcessOps) (*rootProcess, error) {
+	return newRootProcessProfile(ctx, kind, peer, ops, false)
+}
+func newFullRootProcess(ctx context.Context, kind, peer string, ops rootProcessOps) (*rootProcess, error) {
+	return newRootProcessProfile(ctx, kind, peer, ops, true)
+}
+func newRootProcessProfile(ctx context.Context, kind, peer string, ops rootProcessOps, full bool) (*rootProcess, error) {
 	if !liveContext(ctx) || (kind != "owner" && kind != "observer" && kind != "server") || (kind != "server" && peer != "runtime" && peer != "migrator") || kind == "server" && peer != "" || ops.guard == nil || ops.validate == nil || ops.h.command == nil || ops.h.pipe == nil || ops.h.start == nil || ops.h.wait == nil || ops.h.kill == nil || ops.h.close == nil || ops.h.read == nil || kind != "server" && ops.route == nil || kind == "server" && (ops.route != nil || ops.stop == nil) {
 		return nil, errClient
 	}
@@ -75,7 +82,11 @@ func newRootProcess(ctx context.Context, kind, peer string, ops rootProcessOps) 
 		return nil, errClient
 	}
 	work, cancel := context.WithCancel(ctx)
-	s := &rootProcessState{ctx: work, cancel: cancel, ops: ops, kind: kind, peer: peer, stdoutHash: sha256.New(), stderrHash: sha256.New(), startDone: make(chan struct{}), waitDone: make(chan struct{}), outDone: make(chan struct{}), errDone: make(chan struct{}), wallDone: make(chan struct{})}
+	s := &rootProcessState{ctx: work, cancel: cancel, ops: ops, kind: kind, peer: peer, full: full, stdoutHash: sha256.New(), stderrHash: sha256.New(), startDone: make(chan struct{}), waitDone: make(chan struct{}), outDone: make(chan struct{}), errDone: make(chan struct{}), wallDone: make(chan struct{})}
+	s.data = make([]byte, 1536)
+	if full && kind == "owner" {
+		s.data = make([]byte, fullCandidateBytes)
+	}
 	rootProcessRoots.Lock()
 	if len(rootProcessRoots.held) >= 3 {
 		rootProcessRoots.Unlock()
@@ -226,6 +237,15 @@ func (s *rootProcessState) launch(cmd *exec.Cmd) {
 		s.fail()
 	} else if r != nil {
 		endpoint, e := r.bind(s.ctx, p)
+		if e == nil && endpoint != nil && s.full {
+			endpoint.mu.Lock()
+			if endpoint.counts != [2]int{} || endpoint.bytes != [2]int{} || endpoint.readEOF || endpoint.writeEOF {
+				e = errClient
+			} else {
+				endpoint.full = true
+			}
+			endpoint.mu.Unlock()
+		}
 		s.mu.Lock()
 		s.packet = endpoint
 		s.mu.Unlock()
@@ -251,7 +271,7 @@ func (s *rootProcessState) pump(stderr bool) {
 		if s.kind == "server" {
 			remaining = 131072 - s.diagnosticBytes
 		} else if !stderr {
-			remaining = 1005 - s.used
+			remaining = s.candidateCap() - s.used
 			if s.kind == "observer" {
 				remaining = 1536 - s.used
 			}
@@ -282,7 +302,7 @@ func (s *rootProcessState) pump(stderr bool) {
 		} else if stderr {
 			overflow = n != 0
 		} else {
-			cap := 1005
+			cap := s.candidateCap()
 			if s.kind == "observer" {
 				cap = 1536
 			}
@@ -415,7 +435,7 @@ func (s *rootProcessState) validOutput() bool {
 		_, e := o.Observe(b)
 		return e == nil && o.EOF() == nil && o.Complete()
 	}
-	_, e := rootRoleCandidate(b, s.peer)
+	_, e := s.parseCandidate(b)
 	return e == nil
 }
 func rootRoleCandidate(b []byte, peer string) (catalogroles.Result, error) {
@@ -437,7 +457,7 @@ func (p *rootProcess) candidate() (catalogroles.Result, error) {
 		return catalogroles.Result{}, errCleanup
 	}
 	s := p.state
-	return rootRoleCandidate(bytes.Clone(s.data[:s.used]), s.peer)
+	return s.parseCandidate(bytes.Clone(s.data[:s.used]))
 }
 func (p *rootProcess) diagnostics() (int, string, string, error) {
 	if p == nil || p.state == nil || p.state.kind != "server" || p.join() != nil {

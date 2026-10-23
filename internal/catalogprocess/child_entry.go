@@ -32,8 +32,15 @@ func childToolIndex(kind string) int {
 	return -1
 }
 func (v childEntryObservation) entry(ctx context.Context, kind, peer string) (time.Time, bool) {
+	return v.entryProfile(ctx, kind, peer, false)
+}
+func (v childEntryObservation) entryProfile(ctx context.Context, kind, peer string, full bool) (time.Time, bool) {
+	paths := installedToolPaths
+	if full {
+		paths = fullInstalledToolPaths
+	}
 	i := childToolIndex(kind)
-	if i < 0 || !inheritedPacketContext(ctx) || (peer != "runtime" && peer != "migrator") || v.pid < 1 || v.pid > 2147483647 || v.parent <= 1 || v.parent > 2147483647 || v.parent == v.pid || v.argv[0] != installedToolPaths[i] || v.argv[1] != peer || v.self != installedToolPaths[i] || v.parentExe != installedToolPaths[0] || v.cwd != "/" {
+	if i < 0 || !inheritedPacketContext(ctx) || (peer != "runtime" && peer != "migrator") || v.pid < 1 || v.pid > 2147483647 || v.parent <= 1 || v.parent > 2147483647 || v.parent == v.pid || v.argv[0] != paths[i] || v.argv[1] != peer || v.self != paths[i] || v.parentExe != paths[0] || v.cwd != "/" {
 		return time.Time{}, false
 	}
 	// Environment order has no authority, but duplicates/extra entries do.

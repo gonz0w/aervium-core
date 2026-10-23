@@ -41,6 +41,7 @@ type controllerState struct {
 	results                                                 [2]catalogroles.Result
 	started, failed, targetAttempted, active, observerTaken bool
 	next, openings                                          int
+	full                                                    bool
 	done, wallDone, terminal                                chan struct{}
 	terminalOnce, finishOnce                                sync.Once
 	stopWall                                                func() bool
@@ -55,6 +56,12 @@ var controllerRoots = struct {
 func (*fixtureController) String() string     { return "[fixture controller redacted]" }
 func (p *fixtureController) GoString() string { return p.String() }
 func newHostController(ctx context.Context, ops controllerOps) (*fixtureController, error) {
+	return newHostControllerProfile(ctx, ops, false)
+}
+func newHostFullController(ctx context.Context, ops controllerOps) (*fixtureController, error) {
+	return newHostControllerProfile(ctx, ops, true)
+}
+func newHostControllerProfile(ctx context.Context, ops controllerOps, full bool) (*fixtureController, error) {
 	if !liveContext(ctx) || !ops.synthetic || ops.sources == nil || ops.server == nil || ops.target == nil || ops.targetGuard == nil || ops.targetClose == nil || ops.helper == nil || ops.root == nil || ops.absence == nil {
 		return nil, errClient
 	}
@@ -63,7 +70,7 @@ func newHostController(ctx context.Context, ops controllerOps) (*fixtureControll
 		return nil, errClient
 	}
 	work, cancel := context.WithCancel(ctx)
-	s := &controllerState{ctx: work, cancel: cancel, ops: ops, done: make(chan struct{}), wallDone: make(chan struct{}), terminal: make(chan struct{})}
+	s := &controllerState{ctx: work, cancel: cancel, ops: ops, full: full, done: make(chan struct{}), wallDone: make(chan struct{}), terminal: make(chan struct{})}
 	controllerRoots.Lock()
 	if len(controllerRoots.held) != 0 {
 		controllerRoots.Unlock()
@@ -128,7 +135,7 @@ func (p *fixtureController) run() ([2]catalogroles.Result, error) {
 			return e
 		}
 		s.sources, e = s.ops.sources(s.ctx)
-		if e != nil || !s.guard(s.ctx, "sources") {
+		if e != nil || s.sources == nil || s.sources.state.full != s.full || !s.guard(s.ctx, "sources") {
 			return errCleanup
 		}
 		s.server, e = s.ops.server(s.ctx, s.sources)
@@ -205,7 +212,7 @@ func (p *fixtureController) peer(peer string) error {
 	}
 	owner, e := s.ops.helper(work, s.sources, "owner", peer)
 	s.recordHelper(owner)
-	if e != nil || owner == nil || owner.state.kind != "owner" || owner.state.peer != peer || owner.started() != nil {
+	if e != nil || owner == nil || owner.state.kind != "owner" || owner.state.full != s.full || owner.state.peer != peer || owner.started() != nil {
 		return errCleanup
 	}
 	root := s.ops.root()
@@ -222,7 +229,7 @@ func (p *fixtureController) peer(peer string) error {
 	}
 	binding := bridgeBinding{s.id, attempt, peer, s.target.digest}
 	var dialogue *packetDialogue
-	dialogue, e = newPacketDialogue(work, endpoint, bridgeRoot, binding, ids, func(ctx context.Context, stage string) error {
+	dialogue, e = makeProfileDialogue(work, endpoint, bridgeRoot, binding, ids, func(ctx context.Context, stage string) error {
 		if !s.guard(ctx, stage) {
 			return errCleanup
 		}
@@ -241,7 +248,7 @@ func (p *fixtureController) peer(peer string) error {
 			return errCleanup
 		}
 		return nil
-	})
+	}, nil, s.full)
 	if dialogue != nil {
 		s.mu.Lock()
 		s.wires = append(s.wires, dialogue)
@@ -292,7 +299,7 @@ func (p *fixtureController) observe(ctx context.Context, peer string, binding br
 	}
 	observer, e := s.ops.helper(ctx, s.sources, "observer", peer)
 	s.recordHelper(observer)
-	if e != nil || observer == nil || observer.state.kind != "observer" || observer.state.peer != peer || observer.started() != nil {
+	if e != nil || observer == nil || observer.state.kind != "observer" || observer.state.full != s.full || observer.state.peer != peer || observer.started() != nil {
 		return errCleanup
 	}
 	observer.state.mu.Lock()

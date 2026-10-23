@@ -54,6 +54,7 @@ type pgxDatabase struct {
 	transactionWire *transactionFrames
 	transactions    *databaseTransactions
 	exports         *databaseExports
+	catalog         *databaseCatalog
 }
 
 func newDatabaseConnection(plan databasePlan) databaseConnection {
@@ -227,12 +228,22 @@ func (p *pgxDatabase) open(ctx context.Context) (result error) {
 		}
 		cancel()
 	}()
+	if databaseStateCatalogAdmitted() {
+		p.transaction, p.transactionWire = true, &transactionFrames{}
+		connection := &transactionDatabase{base: p, wire: p.transactionWire}
+		p.catalog = &databaseCatalog{guard: p, connection: connection, expected: compiledCatalogExpected()}
+	}
 	cfg, err := p.driverConfig(work)
 	if err != nil {
 		return errDatabaseAdmission
 	}
+	if p.catalog != nil {
+		cfg.Tracer = transactionTracer{owner: p.catalog.connection.(*transactionDatabase)}
+		cfg.MaxProtocolMessageBodyLen = transactionBodyBytes
+		cfg.BuildFrontend = transactionFrontend(p.catalog.connection.(*transactionDatabase))
+	}
 	p.conn, err = pgx.ConnectConfig(work, cfg)
-	if err != nil || p.conn == nil || p.wire == nil || !p.wire.complete() {
+	if err != nil || p.conn == nil || (p.catalog == nil && (p.wire == nil || !p.wire.complete())) || (p.catalog != nil && !p.transactionWire.complete()) {
 		return errDatabaseAdmission
 	}
 	ok, err = p.identity(work)
@@ -298,6 +309,9 @@ func (p *pgxDatabase) identity(ctx context.Context) (bool, error) {
 }
 
 func (p *pgxDatabase) boolean(ctx context.Context, sql string, args ...any) (bool, error) {
+	if p.catalog != nil {
+		return p.catalog.boolean(ctx, sql, args...)
+	}
 	if p.conn == nil || p.conn.IsClosed() || p.wire == nil || ctx.Err() != nil || p.refreshTimeouts(ctx) != nil || !p.wire.begin() {
 		return false, errDatabaseAdmission
 	}
@@ -395,6 +409,9 @@ func (p *pgxDatabase) tryLock(ctx context.Context) (value bool, result error) {
 	}
 	p.lockUncertain = false
 	p.locked = true
+	if p.catalog != nil && p.catalog.begin(work) != nil {
+		return false, errDatabaseAdmission
+	}
 	if p.closing.Load() {
 		return false, errDatabaseAdmission
 	}
@@ -426,6 +443,9 @@ func (p *pgxDatabase) check(ctx context.Context) (result error) {
 	if err != nil || !valid || ctx.Err() != nil || !p.credentials() || p.closing.Load() {
 		return errDatabaseAdmission
 	}
+	if p.catalog != nil && p.catalog.preuse(work) != nil {
+		return errDatabaseAdmission
+	}
 	return nil
 }
 
@@ -444,6 +464,10 @@ func (p *pgxDatabase) close(ctx context.Context) error {
 			// original lock/custody until process shutdown/recovery.
 			p.closeErr = errDatabaseCleanup
 			return
+		}
+		if p.catalog != nil && p.catalog.finish(ctx) != nil {
+			p.closeErr = errDatabaseCleanup
+			return // Retain the original guard/advisory lock on unknown cleanup.
 		}
 		if p.conn != nil {
 			work, cancel, err := p.cleanupContext(ctx)
