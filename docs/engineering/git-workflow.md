@@ -95,7 +95,14 @@ Enable merge queue only if repository concurrency makes it beneficial; do not ad
 
 ## Bootstrap identity and source headers
 
-Canonical commits and release tags use verified SSH signatures. Git configuration
+Locally created contributor commits use verified SSH signatures. All release
+tags continue to use verified SSH signatures.
+Canonical squash commits created by GitHub use GitHub's verified signature.
+Preserve contributor and final-author DCO trailers in every canonical squash
+commit. Required checks, PR review and branch protections remain mandatory; no
+bypass is authorized.
+
+Git configuration
 is per clone; install the maintainer's signing public key through GitHub Settings
 and load its private key into the local agent. Private keys stay outside the repo.
 DCO trailers are required in addition to signatures, including on squash commits.

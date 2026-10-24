@@ -1,5 +1,11 @@
 # AGENTS.md
 
+Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
+[local project policy](PROJECT.md) and the selected owning work item first.
+No optional profiles are selected. Product/platform rules below are local
+extensions; the method does not choose them. Follow the existing work authority
+and required gates. Recorded owner decisions persist across sessions.
+
 Instructions for coding agents and automated contributors.
 
 1. Read `README.md`, `CONTRIBUTING.md`, and relevant `docs/` before editing.

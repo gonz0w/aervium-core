@@ -24,3 +24,8 @@ Ownership must be explicit for security-sensitive and stateful areas. CODEOWNERS
 ## Changes to governance
 
 Governance changes require a reviewed pull request and should not be bundled with unrelated code.
+
+The [Agent Temper composition](PROJECT.md) records persistent development
+choices and the owner's permission for bounded read-only agent reviews. Existing
+maintainer merge and consequential-action gates remain. Resolve missing or
+conflicting policy through owner Q&A and save the answer before affected work.

@@ -1,5 +1,10 @@
 # Contributing
 
+Use the pinned [method](.agent-temper/METHOD.md) with
+[local project policy](PROJECT.md) and the existing workflow below. Its bounded
+work, persistent decisions and reader-oriented documentation requirements apply
+alongside local contracts; no optional profile or new tracker is activated.
+
 Thank you for contributing.
 
 ## Before opening code changes
