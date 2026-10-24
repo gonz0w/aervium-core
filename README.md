@@ -496,3 +496,10 @@ The [October 16 root packet qualification](docs/testing/M2-native-packet-qualifi
 passes all six admitted cases after fresh clean preparation, including pair-owned
 and final global cleanup. Independent outer teardown/input checks pass. This
 bounded primitive result leaves installed/catalog/runtime/release gates open.
+
+## Development method
+
+Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
+[local project policy](PROJECT.md) and [contribution guide](CONTRIBUTING.md).
+The existing GitHub workflow owns live work; product/platform requirements,
+verification and operational authority remain local to Aervium Core.

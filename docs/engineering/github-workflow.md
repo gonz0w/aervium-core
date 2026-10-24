@@ -182,3 +182,13 @@ before snapshots, resolved ID map, journal and read-back verification. It is an
 operator recovery record, not a runtime dependency or second status database.
 The committed stable index/verification receipt links the migrated outcomes and
 records the migration checks; all subsequent live state belongs to GitHub.
+
+## Portable method and local mapping
+
+[PROJECT.md](../../PROJECT.md) composes the pinned
+[Agent Temper core](../../.agent-temper/METHOD.md) with this local workflow.
+No optional profile is selected. Keep the existing status/priority/phase mapping,
+manual Project synchronization and native parent/blocker relationships. Imported
+example labels never rename local states or create a second queue. Record missing
+policy questions in the owning issue and persist the owner's answer in project
+policy or its canonical decision record before dependent work.
