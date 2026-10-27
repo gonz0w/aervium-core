@@ -7,8 +7,9 @@ coordination and read-only source review. Prior adoption exceptions are expired;
 listed commands do not authorize their execution on this host.
 
 Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
-[local project policy](PROJECT.md) and the selected owning work item first.
-Apply the Codex routing profile selected in PROJECT.md. Product/platform rules below are local
+[local project policy](PROJECT.md), [policy selection](policy.toml), all selected
+modules and the selected owning work item first.
+Apply the Codex routing profile through policy.toml under PROJECT.md. Product/platform rules below are local
 extensions; the method does not choose them. Follow the existing work authority
 and required gates. Recorded owner decisions persist across sessions.
 
@@ -73,25 +74,12 @@ Use the [local task context](docs/engineering/agent-tasks.md) for the compact sh
 packet and repository command/path index. Existing instructions, required reviews
 and source/native execution and acceptance gates remain authoritative.
 
-
 ## Codex routing
 
-Apply the selected `.agent-temper/profiles/codex.md` through PROJECT.md. When
-useful, assign bounded read-only inspection to `temper_workflow`, difficult
-read-only analysis to `temper_analyst`, and separate final review to
-`temper_reviewer`. Assign accepted bounded implementation to
-`temper_implementer` with explicit nonoverlapping file ownership and only
-authorized checks. The owner-approved selection in PROJECT.md records this
-replacement of the earlier read-only-only delegation limit.
-Supply the owning item, applicable policy, source, acceptance, inputs, boundaries
-and checks. Follow recorded fallback/resource limits; the lead verifies evidence
-and owns tracker writes and integration. No role may bypass existing execution,
-review, access or consequential-action gates.
+Read the canonical [routing policy](docs/policy/model-routing.md), including
+assignment boundaries, review separation, fallback and resource limits.
 
 ## Terra product role
 
-Under the routing policy in PROJECT.md, assign accepted bounded product
-documentation, visual inspection, explicitly authorized browser tasks and small
-specified UI fixes to `temper_product`. Keep existing role assignments and all
-local execution/risk/review limits. The lead may select the recorded Sol
-implementer fallback explicitly; missing tools or authority remain blockers.
+Read the canonical [routing policy](docs/policy/model-routing.md), including
+assignment boundaries, review separation, fallback and resource limits.
