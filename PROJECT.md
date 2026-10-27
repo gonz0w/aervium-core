@@ -245,3 +245,30 @@ unverified. No unavailable check is reported as passed.
 No VM, runner, publisher, tool installation, extra retry or infrastructure startup
 is included. Existing failed evidence remains failed; earlier exceptions stay
 expired outside this exact Terra patch and policy recording.
+
+## One-time Temper guidance integration — 2026-10-27
+
+On 2026-10-27 the owner approved a one-time integration decision for this owning
+Temper guidance-refresh issue. For this exact reviewed pin/provenance patch only,
+the upstream read-only auditor and trusted passive source/inventory/hash/link/
+role-preservation checks may run on inert coordinator copies. Separate source
+review and those checks replace unavailable required BSD gates and commit hooks,
+which are waived/not run, never passed. Existing SSH signatures, actual-author
+DCO, PRs, separate review and canonical verification remain. No consumer check,
+module, hook or product/native workload may execute on that host. The decision
+ends at this PR's merge or abandonment and grants no future bypass, CI workflow/
+infrastructure change, executor startup, model change, release or deployment.
+
+Owning work: [issue #327](https://github.com/gonz0w/aervium-core/issues/327).
+
+For this exact reviewed PR only, the three required contexts `repo-hygiene`,
+`pr-title` and `dco` (integration_id 15368) may be removed temporarily one repo at a
+time. Snapshot the complete current ruleset immediately before mutation, check
+for drift and verify the exact temporary state. Merge only the separately
+reviewed signed/DCO head with a SHA guard. Restore in a finally path on success
+or failure: restore the complete original ruleset only if no concurrent drift
+occurred; otherwise reconcile only the removed check rule while preserving all
+unrelated edits. All other protections and Actions settings remain. Independently
+read back and verify restoration; stop further integration until this is confirmed.
+Never proceed to another repo or overwrite unrelated protection changes while
+restoration is unresolved.
