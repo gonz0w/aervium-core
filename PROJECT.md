@@ -133,6 +133,7 @@ The primary chat keeps its current configured model.
 | Role | Model / effort | Local applicability |
 | --- | --- | --- |
 | `temper_workflow` | `gpt-6-luna` / `medium` | Bounded routine read-only inspection, summaries and evidence collection. |
+| `temper_product` | `gpt-6.1-terra` / `medium` | Bounded documentation, visual checks, authorized browser tasks and small specified UI fixes |
 | `temper_implementer` | `gpt-6.1-sol` / `high` | Owner-accepted bounded implementation with explicit nonoverlapping file ownership and authorized checks only. |
 | `temper_analyst` | `gpt-6-astra` / `high` | Difficult bounded read-only analysis or separate complex review. |
 | `temper_reviewer` | `gpt-6.1-sol` / `high` | Separate bounded read-only final source/policy/evidence review. |
@@ -184,3 +185,63 @@ Existing SSH-signed contributor commits, actual-author DCO, PRs, separate review
 and all other protections remain required. This approval ends with that merge.
 It grants no CI infrastructure, product, release, deployment or future bypass
 authority. Native checks and actual runtime model routing remain unverified.
+
+## Terra product routing update — 2026-10-27
+
+The owner authorized this workflow/model-routing update and integration after
+review in [the owning issue](https://github.com/gonz0w/aervium-core/issues/325). Select `temper_product` with
+`gpt-6.1-terra` / `medium` from the recorded upstream pin. This adds product-facing
+work to the selected routes; the existing workflow, implementer, analyst and
+reviewer settings remain unchanged. The local role is
+[temper_product](.codex/agents/temper_product.toml).
+
+Use the product role only for accepted documentation, visual inspection, explicitly
+authorized bounded browser tasks and small UI fixes with specified behavior and
+observable acceptance. Substantial implementation stays with the implementer;
+ambiguous design goes to the analyst. Existing risk, platform, execution and
+separate-review requirements override a routine product assignment. The author
+cannot supply its own required separate review.
+
+For this role only, the lead may explicitly select `temper_implementer` with
+`gpt-6.1-sol` / `high` as the one approved fallback when Terra is unavailable or
+cannot perform the task with available tools. Record that selection and confirm
+capability, tool availability, existing permissions and task/resource limits
+before dispatch. Missing tools are not installed by choosing another model.
+Retain stricter dispatch/risk rules and stop if the fallback is unsuitable. Other
+routes keep their existing fallback policy; no automatic substitution, recursive
+delegation, extra retry or higher limit follows.
+
+Terra requires a supporting client/account; Codex CLI requires 0.159.0 or newer.
+Start a fresh consumer session and inspect actual role/model/effort metadata
+before claiming observed routing. Configuration and source review do not prove
+runtime discovery, model execution or measured quality/cost benefit. These remain
+unverified until observed. This selection changes no primary-chat model, CI,
+hooks, trust, permissions, product/platform or consequential-action authority.
+
+## One-time Terra routing integration decision
+
+On 2026-10-27, Cam approved the reviewed one-time Terra routing integration
+proposal for [this owning issue](https://github.com/gonz0w/aervium-core/issues/325). Separate exact-source review supplies
+acceptance for the declarative workflow/model/provenance patch. Required native
+BSD checks and commit hooks are waived/not run for this patch only; SSH signatures,
+genuine author DCO, PRs and separate review remain. One additional bounded routing
+batch is permitted for this repository, ending at merge or abandonment. This
+decision expires at that PR's merge or abandonment and authorizes no CI
+infrastructure, product, release, deployment, other permission/protection change,
+future bypass or runtime-routing claim.
+
+For this exact reviewed PR, only the three required Actions contexts
+`repo-hygiene`, `pr-title` and `dco` (each integration_id 15368) may be temporarily
+removed one repository at a time. All other rules remain. Take a fresh complete
+original ruleset snapshot before mutation and verify the intended temporary
+state. Compare current state before restoration to detect concurrent changes.
+Restore the complete original immediately on merge or failure; if unrelated
+protection edits occurred, preserve those edits and reconcile restoration of only
+the removed original check rule. Verify restoration readback before any further
+integration; normal unchanged state must exactly match the full original snapshot.
+Do not overwrite unrelated protection edits or continue if restoration is
+unverified. No unavailable check is reported as passed.
+
+No VM, runner, publisher, tool installation, extra retry or infrastructure startup
+is included. Existing failed evidence remains failed; earlier exceptions stay
+expired outside this exact Terra patch and policy recording.
