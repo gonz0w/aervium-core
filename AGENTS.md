@@ -1,8 +1,14 @@
 # AGENTS.md
 
+Current execution boundary: follow PROJECT.md. All repository checks, hooks,
+tests, builds, scanners, formatters and content/document validators run only on
+an admitted appropriate BSD executor. Mac/Linux are limited to trusted source
+coordination and read-only source review. Prior adoption exceptions are expired;
+listed commands do not authorize their execution on this host.
+
 Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
 [local project policy](PROJECT.md) and the selected owning work item first.
-No optional profiles are selected. Product/platform rules below are local
+Apply the Codex routing profile selected in PROJECT.md. Product/platform rules below are local
 extensions; the method does not choose them. Follow the existing work authority
 and required gates. Recorded owner decisions persist across sessions.
 
@@ -15,7 +21,8 @@ Instructions for coding agents and automated contributors.
 5. Do not introduce Linuxulator, Kubernetes, SPA frameworks, or large general-purpose frameworks without an accepted ADR.
 6. Preserve API-first boundaries. The Console must not bypass public/Admin APIs.
 7. Add tests with behavior changes; bug fixes require regression tests where possible.
-8. Run repository checks before proposing completion.
+8. Run repository checks only on an admitted appropriate BSD executor before
+   proposing completion; missing execution remains blocked.
 9. Update documentation and compatibility matrices in the same change when behavior changes.
 10. Deliver a coherent capability or integration outcome per PR. Group related
     approved components, integration/fault tests, documentation and evidence; keep
@@ -65,3 +72,18 @@ perform setup/execution on their behalf while deferred.
 Use the [local task context](docs/engineering/agent-tasks.md) for the compact shared
 packet and repository command/path index. Existing instructions, required reviews
 and source/native execution and acceptance gates remain authoritative.
+
+
+## Codex routing
+
+Apply the selected `.agent-temper/profiles/codex.md` through PROJECT.md. When
+useful, assign bounded read-only inspection to `temper_workflow`, difficult
+read-only analysis to `temper_analyst`, and separate final review to
+`temper_reviewer`. Assign accepted bounded implementation to
+`temper_implementer` with explicit nonoverlapping file ownership and only
+authorized checks. The owner-approved selection in PROJECT.md records this
+replacement of the earlier read-only-only delegation limit.
+Supply the owning item, applicable policy, source, acceptance, inputs, boundaries
+and checks. Follow recorded fallback/resource limits; the lead verifies evidence
+and owns tracker writes and integration. No role may bypass existing execution,
+review, access or consequential-action gates.
