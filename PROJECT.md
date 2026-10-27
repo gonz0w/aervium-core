@@ -2,8 +2,8 @@
 
 Adopt the pinned [Agent Temper method](.agent-temper/METHOD.md) as the portable development
 method. The [source record](.agent-temper/SOURCE.md) identifies the immutable revision and retained
-bytes. **No optional profiles are selected.** Existing local verification and
-GitHub practices remain local extensions; the bundled profiles are inactive.
+bytes. The [Codex routing profile](.agent-temper/profiles/codex.md) is selected. Existing local verification and
+GitHub practices remain local extensions; the GitHub and strict-test-first profiles remain inactive.
 [README](README.md) and the linked approved milestone specifications own product scope. This policy owns development decisions and
 authority; it does not replace those product contracts.
 
@@ -34,7 +34,8 @@ recorded revisions, hashes and content. Temper imposes no OS, toolchain or hosti
 
 ### Verification and review
 
-Foundation checks remain `make check lint test secrets` plus the existing required CI selection. Unknown paths conservatively select full Go quality; this bundle does not waive that selection. Required `repo-hygiene`, `dco`, `pr-title`, signatures and resolved conversations remain. Source/host/cross-build checks cannot close native acceptance.
+On an admitted appropriate BSD executor, foundation checks remain
+`make check lint test secrets` plus the existing required CI selection. Unknown paths conservatively select full Go quality; this bundle does not waive that selection. Required `repo-hygiene`, `dco`, `pr-title`, signatures and resolved conversations remain. Source/host/cross-build checks cannot close native acceptance.
 
 Follow existing behavior-first/regression and PRD/EDD/Test Design obligations
 where they apply. Prose changes use source, link, policy and reader checks; do not
@@ -47,8 +48,9 @@ On 2026-10-24 the owner approved lasting bounded read-only agent reviews of
 accepted work. The lead may assign a finite source/policy/evidence inspection to
 a separate agent and record the reviewer, exact candidate, scope, findings and
 resolution. This replaces any previous blanket no-agent rule for that review
-scope only. It does not authorize delegated implementation, candidate/native
-execution, other-resource control or merging. Self-review remains self-review;
+scope only. The later Codex routing selection extends this allowance only to bounded
+implementation delegation; candidate/native execution, other-resource control
+and merging retain their existing gates. Self-review remains self-review;
 an agent review is not an independent human approval or a GitHub approving review.
 
 ### Decisions and action authority
@@ -98,3 +100,87 @@ and a representative work item from pickup through completion. Owner decisions
 are needed for authority or required-policy changes. Adoption findings belong in
 [the owning item](https://github.com/gonz0w/aervium-core/issues/320); publish a sanitized upstream proposal only with
 appropriate authority. A project-specific requirement is not a universal rule.
+
+
+## Current execution boundary
+
+The owner's current [BSD-only LAB direction](https://github.com/gonz0w/suite-standards/issues/33)
+controls this project. All repository checks, commit hooks, tests, builds,
+scanners, formatters and content/document validators must run on an admitted
+appropriate BSD executor. Mac/Linux may perform trusted source coordination and
+read-only source review; they must not execute these repository checks or
+candidate workloads. A tool command listed below is a required gate, not host
+execution permission. No new executor or runner startup is authorized here.
+The owning [Aervium Core hold](https://github.com/gonz0w/aervium-core/issues/319)
+also remains controlling.
+
+Prior adoption-only host/runner/fixture exceptions are exhausted and do not
+cover this routing update or another candidate. Preserve their results as
+historical observations. Missing BSD validation remains blocked/not run; do not
+reuse an expired exception, bypass a hook, weaken a selector or relabel host
+observations as accepted BSD evidence. This boundary applies to the lead and
+every configured role. New execution admission needs the owner's explicit scope.
+
+## Codex routing selection
+
+On 2026-10-24 the owner explicitly requested the existing Temper adoption update
+and Codex routing selection. This replaces the previous no-optional-profile
+decision for Codex only. The selected profile supplements the method; local
+contracts and execution, access, native, release, deployment and merge gates
+continue to apply. Cam owns changes to this routing selection and its authority.
+The primary chat keeps its current configured model.
+
+| Role | Model / effort | Local applicability |
+| --- | --- | --- |
+| `temper_workflow` | `gpt-6-luna` / `medium` | Bounded routine read-only inspection, summaries and evidence collection. |
+| `temper_implementer` | `gpt-6.1-sol` / `high` | Owner-accepted bounded implementation with explicit nonoverlapping file ownership and authorized checks only. |
+| `temper_analyst` | `gpt-6-astra` / `high` | Difficult bounded read-only analysis or separate complex review. |
+| `temper_reviewer` | `gpt-6.1-sol` / `high` | Separate bounded read-only final source/policy/evidence review. |
+
+Role files live in `.codex/agents/`, outside the immutable bundle. The owner
+explicitly selected model-routed implementation subagents and authorized this
+fleet update on 2026-10-24 so existing adopters are ready. This replaces the earlier
+read-only-only delegation allowance with bounded implementation delegation within
+owner-accepted work and explicit nonoverlapping file ownership. The reason is to
+apply the accepted role routing while the lead retains integration and authority
+decisions. Existing read-only inspection and separate review remain permitted.
+No generalized operational, native, execution or merge authority follows. No role may execute a held candidate, native workload or check.
+A reviewer must not author the change it supplies required separate review for;
+agent review does not supply independent human or GitHub approving review.
+
+The lead owns work selection, tracker writes, integration and returned-evidence
+validation. Supply the issue with discussion, applicable policy, relevant source,
+acceptance, inputs, edit boundaries, checks and stop conditions in each assignment.
+Use at most three concurrent spawned agents, excluding the primary, and honor
+stricter existing resource, WIP and ownership limits. Recursive delegation needs
+a lead assignment; role configuration grants no additional spending or access.
+
+If a selected role/model is unavailable, record the failure and observed settings
+without silent substitution. The lead may perform the bounded work on its current
+model only when existing permission, resource and quality requirements permit;
+otherwise obtain the missing owner decision. Preserve failed evidence and return
+ambiguous scope or repeated failures to the lead.
+
+TOML/source validation establishes configuration only. Actual discovery and
+model/effort routing remain **unverified** until a fresh supporting Codex client
+exercises each applicable role and exposes observed runtime metadata. Record
+client/version, source, requested and observed settings, results and limits in
+the owning update item. Existing chats and agents do not switch models when these
+files change. Do not change project trust, permissions or integrations to make
+a routing check pass; unavailable metadata stays an explicit limitation.
+
+
+## One-time Temper adoption integration exception
+
+On 2026-10-27 (UTC), Cam approved a one-time exception for the Temper
+workflow and model-routing-only update in https://github.com/gonz0w/aervium-core/issues/323.
+Completed separate source/policy review supplies this adoption-only acceptance;
+unavailable native commit hooks are waived for this change. The three unavailable
+required Actions checks (`repo-hygiene`, `pr-title`, `dco`) may be temporarily
+removed one repository at a time to merge the exact reviewed PR head, then
+restored immediately after merge or on failure.
+
+Existing SSH-signed contributor commits, actual-author DCO, PRs, separate review
+and all other protections remain required. This approval ends with that merge.
+It grants no CI infrastructure, product, release, deployment or future bypass
+authority. Native checks and actual runtime model routing remain unverified.

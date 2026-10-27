@@ -1,9 +1,15 @@
 # Contributing
 
+Current execution boundary: follow [PROJECT.md](PROJECT.md#current-execution-boundary).
+Run all checks, hooks, tests, builds, scanners and document validators only on an
+admitted appropriate BSD executor. Mac/Linux are for trusted source coordination
+and read-only source review; prior adoption-only exceptions are exhausted.
+
 Use the pinned [method](.agent-temper/METHOD.md) with
 [local project policy](PROJECT.md) and the existing workflow below. Its bounded
 work, persistent decisions and reader-oriented documentation requirements apply
-alongside local contracts; no optional profile or new tracker is activated.
+alongside local contracts; PROJECT selects Codex routing. GitHub and strict-test-first
+profiles remain inactive; no new tracker is activated.
 
 Thank you for contributing.
 
