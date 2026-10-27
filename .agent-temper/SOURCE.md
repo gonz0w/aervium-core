@@ -5,9 +5,9 @@ This offline bundle supplies this project's portable development method.
 resources, fallback and action authority. GitHub and strict-test-first profiles
 remain inactive; bundled presence does not select a profile.
 
-- Repository: [gonz0w/agent-temper](https://github.com/gonz0w/agent-temper).
-- Revision: `fcfb819f62d1a1091010db1df8fc5b7560cd1b8a`.
-- Tree: `859a643400a9d3c8cf559652d56e7639c7c26b87`.
+Repository: https://github.com/gonz0w/agent-temper
+Revision: `4e6804a2c10be6e9ffc9fd057a7d109dcc167504`
+Tree: `e1e01b407a82f9fc019e967c4f1d56c0db2235a3`
 - Previous adoption: `588698ff019fbde5bfc01f426c02af66c4987b6d`, recoverable in consumer history.
 - Update work: [Terra routing issue](https://github.com/gonz0w/aervium-core/issues/325).
 - Rights: complete upstream [BSD-3-Clause license](LICENSE). Original consumer
@@ -41,3 +41,7 @@ local `.codex/agents/` files are adapted configuration outside this manifest.
 Bundle presence and TOML syntax do not establish actual runtime role/model routing.
 Record fresh-client requested and observed settings separately, or mark routing
 unverified. Preserve existing execution and integration gates.
+
+Current guidance refresh: https://github.com/gonz0w/aervium-core/issues/327. The earlier routing records retain their
+historical scope. This revision changes guidance only; all five local role files
+and existing local authority remain unchanged.
