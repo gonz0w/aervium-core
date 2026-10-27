@@ -87,3 +87,11 @@ Supply the owning item, applicable policy, source, acceptance, inputs, boundarie
 and checks. Follow recorded fallback/resource limits; the lead verifies evidence
 and owns tracker writes and integration. No role may bypass existing execution,
 review, access or consequential-action gates.
+
+## Terra product role
+
+Under the routing policy in PROJECT.md, assign accepted bounded product
+documentation, visual inspection, explicitly authorized browser tasks and small
+specified UI fixes to `temper_product`. Keep existing role assignments and all
+local execution/risk/review limits. The lead may select the recorded Sol
+implementer fallback explicitly; missing tools or authority remain blockers.
