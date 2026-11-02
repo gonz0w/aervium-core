@@ -15,7 +15,7 @@ Verification: Review the affected contracts, links, examples and acceptance agai
 
 ## Verification and review
 
-On an admitted appropriate BSD executor, foundation checks remain
+Under the [execution policy](execution.md#current-execution-boundary), foundation checks remain
 `make check lint test secrets` plus the existing required CI selection. Unknown paths conservatively select full Go quality; this bundle does not waive that selection. Required `repo-hygiene`, `dco`, `pr-title`, signatures and resolved conversations remain. Source/host/cross-build checks cannot close native acceptance.
 
 Follow existing behavior-first/regression and PRD/EDD/Test Design obligations
@@ -38,8 +38,8 @@ an agent review is not an independent human approval or a GitHub approving revie
 
 The unchanged optional helper and its rights/source record are retained in
 [tools/temper/SOURCE.md](../../tools/temper/SOURCE.md). Use its manual command only
-on an already admitted appropriate BSD executor, after confirming the owning
-issue permits the check. Required new-check adoption evidence includes valid
+on a permitted executor under the [execution policy](execution.md#current-execution-boundary),
+after confirming the owning issue permits the check. Required new-check adoption evidence includes valid
 selection and meaningful rejected-selection/failure cases on that permitted
 executor before relying on it. The helper is not connected to CI and does not
 replace existing gates. Its output establishes structural selections only; it

@@ -6,10 +6,10 @@ resources, fallback and action authority. GitHub and strict-test-first profiles
 remain inactive; bundled presence does not select a profile.
 
 Repository: https://github.com/gonz0w/agent-temper
-Revision: `781a4b9f71d002b93bc4ad26669d01a3b37c482e`
-Tree: `9d8db1c9aaafd7d2c3cc7074c3170f66e4a6978e`
+Revision: `5222ac45c9edaa23c188816c7727fc70780a95a8`
+Tree: `7c5b4f351046333be115cc819efe768afea681c1`
 - Previous adoption: `588698ff019fbde5bfc01f426c02af66c4987b6d`, recoverable in consumer history.
-- Update work: [Terra routing issue](https://github.com/gonz0w/aervium-core/issues/325).
+- Historical routing update: [Terra routing issue](https://github.com/gonz0w/aervium-core/issues/325).
 - Rights: complete upstream [BSD-3-Clause license](LICENSE). Original consumer
   licensing, third-party notices and other source pins remain unchanged.
 
@@ -49,3 +49,5 @@ and existing local authority remain unchanged.
 Current modular-policy adoption: https://github.com/gonz0w/aervium-core/issues/329. The selected local modules and manual
 checker are outside this immutable bundle. This adoption preserves existing local
 requirements, historical decisions and all five role files. CI is unchanged.
+
+Current guidance refresh: https://github.com/gonz0w/aervium-core/issues/332

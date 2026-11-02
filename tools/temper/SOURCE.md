@@ -22,8 +22,9 @@ uses the existing issue/review and owner-decision rules in [PROJECT.md](../../PR
 
 ## Manual command and limits
 
-Prerequisites: Python 3.11+ standard library, an already admitted appropriate BSD
-executor, and check authority for the owning issue. Run from the repository root
+Prerequisites: Python 3.11+ standard library, a permitted executor under the
+[execution policy](../../docs/policy/execution.md#current-execution-boundary),
+and check authority for the owning issue. Run from the repository root
 with an explicit review date, for example:
 
 ```sh
@@ -39,8 +40,8 @@ obtain a result.
 
 The [execution policy](../../docs/policy/execution.md) and
 [verification policy](../../docs/policy/verification.md) control this check. This
-command grants no Mac/Linux permission, new host maintenance allowance, retry,
-check-publishing authority or integration exception. Before relying on this new
+command grants no new executor, retry, check-publishing authority or integration
+exception. Before relying on this new
 check, preserve meaningful positive, rejection and failure evidence from a
 permitted executor. Structural success does not prove policy meaning, conflict
 resolution, owner approval, actual routing, source trust, execution authority or

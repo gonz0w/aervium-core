@@ -7,27 +7,38 @@ the existing issue, policy-decision and review process. Its canonical path is
 revision. The sole selection record, [policy.toml](../../policy.toml), records
 prerequisites and declared conflicts. Compatible local obligations apply together.
 
-Source: the former PROJECT.md sections retained below; this extraction
-changes their home, not their requirements. Commands and inline repository paths
-remain relative to the repository root.
+Source: local project policy and the explicit owner decisions below. Commands
+and inline repository paths remain relative to the repository root.
 
 Verification: Establish executor availability and explicit authority before a check; preserve unavailable evidence.
 
 ## Current execution boundary
 
-The owner's current [BSD-only LAB direction](https://github.com/gonz0w/suite-standards/issues/33)
-controls this project. All repository checks, commit hooks, tests, builds,
-scanners, formatters and content/document validators must run on an admitted
-appropriate BSD executor. Mac/Linux may perform trusted source coordination and
-read-only source review; they must not execute these repository checks or
-candidate workloads. A tool command listed below is a required gate, not host
-execution permission. No new executor or runner startup is authorized here.
-The owning [Aervium Core hold](https://github.com/gonz0w/aervium-core/issues/319)
-also remains controlling.
+Owner decision, 2026-10-31, recorded in [issue #332](https://github.com/gonz0w/aervium-core/issues/332#issuecomment-6546240036):
+check execution follows the affected contract. This standing rule supersedes the
+blanket BSD-only restriction for portable checks previously selected here from
+[the earlier LAB direction](https://github.com/gonz0w/suite-standards/issues/33).
+It replaces that active host restriction; it does not renew a historical exception.
 
-Prior adoption-only host/runner/fixture exceptions are exhausted and do not
-cover this routing update or another candidate. Preserve their results as
-historical observations. Missing BSD validation remains blocked/not run; do not
-reuse an expired exception, bypass a hook, weaken a selector or relabel host
-observations as accepted BSD evidence. This boundary applies to the lead and
-every configured role. New execution admission needs the owner's explicit scope.
+Portable documentation, metadata, provenance, source-consistency, syntax, lint
+and secret checks may run on already permitted development hosts. Inspect the
+actual command and its child effects before execution; a composite command that
+runs product or OS-dependent work is not a portable source check. OS-dependent
+behavior and integration use the affected target OS. Release qualification uses
+the declared support matrix. Documentation-only edits do not trigger unrelated
+native qualification; semantic effects, rather than filename alone, select checks.
+
+Existing product targets, executor trust/isolation, native/VM/service/credential,
+signing, CI, hook and merge/publication gates remain binding. This rule admits no
+new executor, runner, VM, installation, service or credential. Required checks and
+executable selectors stay unchanged; prose does not implement a narrower selector,
+waive a composite gate or turn an unavailable required result into a pass.
+Stop affected execution or integration when its required input, authority or gate
+is unavailable. Apply the same boundary to the lead and every configured role.
+
+Historical approvals remain expired and historical results keep their original
+scope. Preserve failed and unavailable evidence, current ownership and attempt
+limits. This decision grants no product, native or runtime-routing acceptance.
+
+The workflow publication/enablement and native limits in [hold #319](https://github.com/gonz0w/aervium-core/issues/319)
+remain binding; only its blanket portable-check host restriction is superseded.
