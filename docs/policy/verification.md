@@ -78,3 +78,56 @@ do not lift executor, publication or native holds. Publication needs an availabl
 admitted executor and exact effects authority, or a separately reviewed explicit
 bootstrap-gate disposition. Required provider checks, signatures, actual-author
 DCO, separate review and per-PR maintainer merge authority remain binding.
+
+## Inactive finite bootstrap proposal
+
+This proposal needs a distinct exact owner activation decision. With repository
+Actions variable `TEMPER_CI_BOOTSTRAP` absent, the original self-hosted labels,
+timeouts, docs/full selection, cache and full CI-change gate remain unchanged.
+Candidate files, labels and PR text cannot activate it. The proposed exception
+uses isolated GitHub-hosted `ubuntu-24.04` jobs only for a same-repository,
+owner-authored PR to main on attempt one while that nonsecret variable is present.
+All Mac listeners stay off. Other events retain their offline self-hosted route;
+a present malformed binding on the hosted route fails before checkout/download,
+never falls back to product work and never supplies skipped-success contexts.
+This is a finite hosted-usage/tool-download proposal, not standing runner admission.
+
+The strict external binding names repository, exact head/base/expected merge tree,
+genuine review reference, nonce, public owner-control `activation_reference` and a UTC
+issued/expiry window of at most one hour. Before checkout, each job reads only
+the fixed public Temper issue 41 comment endpoint, verifies owner `gonz0w` and
+issue identity, and requires one matching actual run ID, attempt one and the three
+fixed job IDs. Before publication, approve the head tree as expected only when
+frozen base is its ancestor; no provider preview exists yet. Before issuing a run
+permit, the controller must GET the actual PR preview commit and Git commit API,
+requiring ordered parents [base, head] and the approved expected tree. Hygiene
+independently proves its executed merge before Python/tool downloads.
+Pending/missing permits may wait at most forty seconds; wrong IDs,
+revocation, malformed data, expired or mismatched inputs fail closed. Each source
+phase and final metadata success rechecks the permit/deadline. URL shape and
+self-consistent hashes do not authenticate a review or confer setter authority.
+
+Hygiene verifies the actual synthetic merge parents, fetched main, approved tree
+and clean source before preparation. It uses immutable pinned setup-python for
+Python 3.14.7 and the unchanged direct `tools/bootstrap-tools.py` development-tool
+bootstrap, never `make tools` or Go bootstrap. It skips the Mac cache, then runs
+real source/lint/secret checks and focused CI regressions with source checks before
+and after. Hosted hygiene is capped at ten minutes, metadata jobs at five minutes,
+and each preparation/check phase at five minutes. First entry needs at least
+eleven minutes remaining for hygiene and six for metadata (job cap plus one
+minute); later phases still reject expiry. Full product/native checks are
+explicitly NOT RUN. Trusted comparison of all nine upstream files, revision/tree
+confirmation, semantic and separate final review remain mandatory before merge.
+Required provider contexts, signatures, actual-author DCO, protections and per-PR
+maintainer merge authority remain binding. Old operational holds are not renewed.
+
+Activation requires an external one-use ledger/controller: one permitted actual
+run per repository, no reopen/rerun or automatic retry, and no later reassignment
+of a consumed grant. Eighteen jobs and 120 job-minutes are the authorized expected
+budget, not a hard provider allocation cap; refused duplicate VMs can still incur
+usage before the first guard. The operator must enforce an absolute deadline,
+cancel only owned run IDs (including queued post-merge pushes), collect completion
+or cancellation and provider teardown evidence, and stop all owned activity before
+revoking the ledger/clearing variables. No startup of a Mac listener is included.
+Preparing or merging this inactive proposal grants no hosted execution, download,
+variable/comment write, publication, merge or other operational permission.

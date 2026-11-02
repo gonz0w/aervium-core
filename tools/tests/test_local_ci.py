@@ -43,8 +43,9 @@ class LocalCITests(unittest.TestCase):
         jobs = workflow['jobs']
         self.assertEqual({job['name'] for job in jobs.values()}, {'repo-hygiene', 'pr-title', 'dco'})
         for job in jobs.values():
-            self.assertEqual(job['runs-on'], ['self-hosted', 'macOS', 'ARM64', 'aervium-local'])
-            guard = job['steps'][0]
+            self.assertEqual(job['runs-on'], "${{ fromJSON(vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '[\"ubuntu-24.04\"]' || '[\"self-hosted\",\"macOS\",\"ARM64\",\"aervium-local\"]') }}")
+            self.assertEqual(job['steps'][0]['name'], 'Validate finite bootstrap metadata')
+            guard = job['steps'][1]
             self.assertEqual(guard['name'], 'Require trusted maintainer candidate')
             self.assertIn('head.repo.full_name == github.repository', guard['env']['TRUSTED_CANDIDATE'])
             self.assertIn('user.login == github.repository_owner', guard['env']['TRUSTED_CANDIDATE'])
@@ -58,7 +59,7 @@ class LocalCITests(unittest.TestCase):
         self.assertTrue(any(step.get('run') == 'make check lint test secrets' for step in jobs['hygiene']['steps']))
         for step in jobs['hygiene']['steps']:
             if step.get('run') in ('make go-tools', 'make go-quality'):
-                self.assertEqual(step['if'], "steps.docs_scope.outputs.scope != 'docs' && steps.profile.outputs.profile != 'foundation'" if step['run'] == 'make go-tools' else "steps.docs_scope.outputs.scope != 'docs' && steps.profile.outputs.profile == 'full'")
+                self.assertEqual(step['if'], "steps.docs_scope.outputs.scope == 'full' && steps.profile.outputs.profile != 'foundation'" if step['run'] == 'make go-tools' else "steps.docs_scope.outputs.scope == 'full' && steps.profile.outputs.profile == 'full'")
 
     def test_deleted_renamed_and_malformed_diffs_fail_closed(self):
         selector = load('ci-profile')
@@ -92,7 +93,7 @@ class LocalCITests(unittest.TestCase):
         steps = workflow['jobs']['hygiene']['steps']
         focused = [step for step in steps if step.get('run') == 'make go-focused']
         self.assertEqual(len(focused), 1)
-        self.assertEqual(focused[0]['if'], "steps.docs_scope.outputs.scope != 'docs' && steps.profile.outputs.profile == 'focused'")
+        self.assertEqual(focused[0]['if'], "steps.docs_scope.outputs.scope == 'full' && steps.profile.outputs.profile == 'focused'")
         self.assertEqual(set(focused[0]['env']), {'CI_EVENT', 'BASE_SHA', 'HEAD_SHA'})
         self.assertEqual(load('ci-profile').plan('workflow_dispatch')['profile'], 'full')
         quality = (ROOT / 'tools/go-quality.sh').read_text()
