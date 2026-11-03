@@ -1,10 +1,7 @@
 # AGENTS.md
 
-Current execution boundary: follow PROJECT.md. All repository checks, hooks,
-tests, builds, scanners, formatters and content/document validators run only on
-an admitted appropriate BSD executor. Mac/Linux are limited to trusted source
-coordination and read-only source review. Prior adoption exceptions are expired;
-listed commands do not authorize their execution on this host.
+Follow the canonical [execution policy](docs/policy/execution.md#current-execution-boundary)
+for portable host checks, target-OS work and unchanged integration gates.
 
 Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
 [local project policy](PROJECT.md), [policy selection](policy.toml), all selected
@@ -22,7 +19,7 @@ Instructions for coding agents and automated contributors.
 5. Do not introduce Linuxulator, Kubernetes, SPA frameworks, or large general-purpose frameworks without an accepted ADR.
 6. Preserve API-first boundaries. The Console must not bypass public/Admin APIs.
 7. Add tests with behavior changes; bug fixes require regression tests where possible.
-8. Run repository checks only on an admitted appropriate BSD executor before
+8. Run required repository checks under the selected execution policy before
    proposing completion; missing execution remains blocked.
 9. Update documentation and compatibility matrices in the same change when behavior changes.
 10. Deliver a coherent capability or integration outcome per PR. Group related
@@ -83,3 +80,21 @@ assignment boundaries, review separation, fallback and resource limits.
 
 Read the canonical [routing policy](docs/policy/model-routing.md), including
 assignment boundaries, review separation, fallback and resource limits.
+
+## Bounded delivery and discoveries
+
+Follow the pinned [workflow](.agent-temper/docs/reference/workflow.md) and
+[verification stopping rules](.agent-temper/docs/reference/verification.md#bound-attempts-and-stop)
+with this project's selected local policies. Name the selected issues, bounded
+outcome, exclusions, lead and integration acceptance in the owning work record.
+Related issues may share one coherent delivery; new findings do not join it
+automatically. Repair current acceptance, link genuine blockers and return
+unrelated bugs or optimizations for milestone prioritization.
+
+Respect the recorded local priority authority, WIP and execution limits; otherwise
+use the workflow defaults. Recheck ownership and remaining acceptance on resumption.
+Finish an accepted batch before pulling optional work. At an attempt limit or
+repeated unexplained failure, preserve evidence and checkpoint/replan rather than
+renewing the attempt or broadening scope. Required checks and action authority
+remain binding. Preserve current branches/work and record any WIP transition;
+no historical exception, new executor, role or permission is activated here.

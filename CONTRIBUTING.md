@@ -1,9 +1,7 @@
 # Contributing
 
-Current execution boundary: follow [PROJECT.md](PROJECT.md#current-execution-boundary).
-Run all checks, hooks, tests, builds, scanners and document validators only on an
-admitted appropriate BSD executor. Mac/Linux are for trusted source coordination
-and read-only source review; prior adoption-only exceptions are exhausted.
+Follow the canonical [execution policy](docs/policy/execution.md#current-execution-boundary)
+when selecting check hosts, affected target-OS coverage and required gates.
 
 Use the pinned [method](.agent-temper/METHOD.md) with
 [local project policy](PROJECT.md) and the existing workflow below. Its bounded
