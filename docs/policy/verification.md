@@ -15,11 +15,27 @@ Verification: Review the affected contracts, links, examples and acceptance agai
 
 ## Verification and review
 
-The closed documentation mapping below is the only narrower CI route. For all
-other input, retain the full-route commands and acceptance in this section.
+Source/host checks and BSD cross-builds cannot close native acceptance. A local
+signed checkpoint is not an admitted delivery or passing provider CI. Existing
+intake, execution, publication and exact-PR merge requirements remain.
 
-Under the [execution policy](execution.md#current-execution-boundary), foundation checks remain
-`make check lint test secrets` plus the existing required CI selection. Unknown paths conservatively select full Go quality; this bundle does not waive that selection. Required `repo-hygiene`, `dco`, `pr-title`, signatures and resolved conversations remain. Source/host/cross-build checks cannot close native acceptance.
+Required combined checks run from the repository root. `make monorepo-source`
+sequentially runs Core, Console and Conformance `check lint secrets`.
+`make monorepo-precommit` runs all three `check secrets` through the one root
+hook. Existing component-local targets retain their meanings.
+
+`make monorepo-full` is the full integration route: Core `check lint test secrets
+go-quality`, Console `check lint test secrets`, then Conformance `check lint test
+secrets go-quality`. Console `test` includes Go format/vet/tests. Foundation
+fixtures and Go quality execute code and subprocesses; inspect/admit their effects
+under the execution policy. Missing tools or a component failure stops success;
+no automatic installation occurs inside these aggregates. Root Go `./...` omits
+nested modules. Local focused helpers do not narrow this required full route.
+
+Only the unchanged root closed documentation allowlist can select the docs
+route. Prefixed component docs, imports, mixed/unknown paths, removals and mode
+changes select full or fail closed. Required `repo-hygiene`, `pr-title`, `dco`,
+signatures, DCO, resolved conversations and separate review remain binding.
 
 Follow existing behavior-first/regression and PRD/EDD/Test Design obligations
 where they apply. Prose changes use source, link, policy and reader checks; do not
@@ -59,10 +75,14 @@ its exact two parents to be the event base and PR head, with the base matching
 fetched main. Classify the complete base-to-executed-merge diff, including modes
 and statuses. Unknown topology or stale/missing inputs retain full work or fail
 closed. Push and manual events do not use the new docs exemption.
-The existing full branch and its previously selected profiles remain unchanged.
+The full branch always runs all three components; local focused helpers cannot
+narrow combined acceptance. Nested component workflows remain inert source.
 
-The docs branch uses admitted cached tools for `make check lint secrets` and
-checks bundle structure and manifest consistency before and after those commands.
+The docs branch uses admitted component-specific cached tools for root
+`make monorepo-source` and
+checks exact repository source, bundle structure and manifest consistency before
+and after those commands. Inspect the root and two component policy manifests
+with three explicit roots; component paths are relative to their own directories.
 It performs no bootstrap, installation, product tests or Go work; missing tools
 fail. This consistency check supplies neither source authentication nor policy
 admission. Before every pin update merges, compare all nine payload files against

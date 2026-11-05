@@ -1,5 +1,12 @@
 # AGENTS.md
 
+Read the [repository root instructions](../AGENTS.md) and
+[root project policy](../PROJECT.md) first. This component lives in `conformance/`;
+its `policy.toml` paths resolve from this directory. Component rules add to root
+requirements and grant no separate waiver, hook scope or integration authority.
+Install hooks only from the repository root; use root aggregate checks for the
+combined candidate.
+
 Follow the canonical [execution policy](docs/policy/execution.md#current-execution-boundary)
 for portable host checks, target-OS work and unchanged integration gates.
 

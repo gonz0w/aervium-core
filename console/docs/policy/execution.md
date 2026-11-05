@@ -1,5 +1,9 @@
 # Execution boundary
 
+Root [project policy](../../../PROJECT.md) governs the combined repository. Core commands run at repository root; Console and Conformance commands run
+in `console/` and `conformance/`. Root aggregate commands cover all three;
+component-local commands do not establish combined acceptance.
+
 This module owns executor admission, host restrictions and source/native execution. It applies to this repository under
 [PROJECT.md](../../PROJECT.md). Owner and change authority: Cam (@gonz0w), through
 the existing issue, policy-decision and review process. Its canonical path is
@@ -7,8 +11,8 @@ the existing issue, policy-decision and review process. Its canonical path is
 revision. The sole selection record, [policy.toml](../../policy.toml), records
 prerequisites and declared conflicts. Compatible local obligations apply together.
 
-Source: local project policy and the explicit owner decisions below. Commands
-and inline repository paths remain relative to the repository root.
+Source: local project policy and the explicit owner decisions below. Commands and inline paths are relative to this component directory unless
+explicitly named as root aggregates. Root policy governs repository-wide actions.
 
 Verification: Establish executor availability and explicit authority before a check; preserve unavailable evidence.
 

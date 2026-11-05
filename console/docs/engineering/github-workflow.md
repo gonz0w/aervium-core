@@ -1,5 +1,13 @@
 # GitHub development workflow
 
+This component is now prepared under the combined repository's
+[root GitHub workflow](../../../docs/engineering/github-workflow.md).
+Root policy, hooks and all-component checks govern repository-wide delivery.
+The retained local issue/PR URLs, milestone IDs and native dependencies below
+remain historical/live authority at their original targets; import does not
+transfer or close them. Component-local workflow recipes are inert source, not
+independently active GitHub configuration.
+
 The [canonical Aervium workflow](https://github.com/gonz0w/aervium-core/blob/main/docs/engineering/github-workflow.md)
 defines issue bodies, labels, manual synchronization, native relationships, signed
 DCO review and acceptance boundaries across the three repositories.

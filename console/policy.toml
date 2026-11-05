@@ -1,3 +1,4 @@
+# Component-local paths resolve from this directory; root PROJECT.md also applies.
 # No standing exception is selected. Finite PROJECT integration decisions require
 # separate approval and expire at their named event; metadata does not renew them.
 # Explicitly adopted by PROJECT.md; this is the sole module-selection record.

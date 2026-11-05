@@ -8,7 +8,7 @@ check:
 
 lint:
 	.tools/bin/shellcheck tools/check-repo.sh tools/bsd-foundation-smoke.sh tools/bsd-native-prepare.sh tools/go.sh tools/bootstrap-go-tools.sh tools/go-quality.sh tools/go-checks.sh .githooks/commit-msg .githooks/pre-commit
-	.tools/bin/actionlint
+	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/bsd-smoke.yml .github/workflows/dependency-review.yml .github/workflows/repository.yml
 
 test:
 	.tools/venv/bin/python3 -m unittest discover -s tools/tests -v
@@ -36,3 +36,35 @@ go-focused:
 
 go-build:
 	sh tools/go.sh build -trimpath -o bin/aervium-dev ./cmd/aervium-dev
+
+# Recipes preserve component order and stop at the first failure, including -j.
+.PHONY: monorepo-source monorepo-precommit monorepo-full monorepo-source-tools monorepo-precommit-tools
+
+monorepo-source-tools:
+	@set -eu; for component in . console conformance; do \
+		for tool in venv/bin/python3 bin/shellcheck bin/actionlint bin/gitleaks; do \
+			test -x "$$component/.tools/$$tool" || { echo "Missing cached tool: $$component/.tools/$$tool" >&2; exit 1; }; \
+		done; \
+	done
+
+monorepo-precommit-tools:
+	@set -eu; for component in . console conformance; do \
+		for tool in venv/bin/python3 bin/gitleaks; do \
+			test -x "$$component/.tools/$$tool" || { echo "Missing cached tool: $$component/.tools/$$tool" >&2; exit 1; }; \
+		done; \
+	done
+
+monorepo-source: monorepo-source-tools
+	$(MAKE) check lint secrets
+	$(MAKE) -C console check lint secrets
+	$(MAKE) -C conformance check lint secrets
+
+monorepo-precommit: monorepo-precommit-tools
+	$(MAKE) check secrets
+	$(MAKE) -C console check secrets
+	$(MAKE) -C conformance check secrets
+
+monorepo-full: monorepo-source-tools
+	$(MAKE) check lint test secrets go-quality
+	$(MAKE) -C console check lint test secrets
+	$(MAKE) -C conformance check lint test secrets go-quality

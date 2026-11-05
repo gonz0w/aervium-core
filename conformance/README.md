@@ -1,5 +1,13 @@
 # Aervium Conformance
 
+This component lives in `conformance/` inside the combined repository. Start with
+[root README](../README.md), [root contributing](../CONTRIBUTING.md), and
+[component guidance](CONTRIBUTING.md). Run component-local commands from
+`conformance/`; use root `make monorepo-source` or execution-gated
+`make monorepo-full` for combined acceptance. Install hooks only once with
+`make hooks` from root. Nested GitHub metadata is [inert source](.github/README.md).
+Historical receipts retain their original inputs and qualify no new cutover.
+
 Live work: [shared private Project](https://github.com/users/gonz0w/projects/4),
 [stable roadmap index](docs/milestones/github-roadmap-index.md) and
 [GitHub workflow](docs/engineering/github-workflow.md).
@@ -10,7 +18,7 @@ inputs retain their original names.
 
 Black-box compatibility and end-to-end test suite for Aervium.
 
-This repository treats both AWS and Aervium as external systems. It must not depend on internal controller packages, database schemas, or privileged host access for compatibility assertions.
+This component treats both AWS and Aervium as external systems. It must not depend on internal controller packages, database schemas, or privileged host access for compatibility assertions.
 
 **Current phase:** M1 identity, user/key/policy and role/session SDK conformance. Design approved in
 [Core PR #4](https://github.com/gonz0w/aervium-core/pull/4).
@@ -58,7 +66,7 @@ C1/C2 claims remain unverified; no AWS setup task is currently requested.
 ## Local identity probe
 
 ```sh
-make tools go-tools hooks
+make tools go-tools
 make check lint test secrets go-quality
 make go-build
 bin/identity-probe -roles -bundle /absolute/path/from/aervium-dev/credentials.json
@@ -418,7 +426,6 @@ is pinned for CI; PyYAML, actionlint, ShellCheck, and Gitleaks have version and 
 
 ```sh
 make tools
-make hooks
 make check lint test secrets
 ```
 

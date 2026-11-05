@@ -1,4 +1,49 @@
-# Local verification and Actions cost control
+# Combined local verification
+
+Read [root CI guidance](../../../docs/engineering/local-ci.md) first.
+
+Run the repository aggregates from the combined root, in order Core → Console →
+Conformance. Already prepared, pinned component tools are required; aggregates
+never install them or attach a cache implicitly.
+
+| Command at root | Work |
+| --- | --- |
+| `make monorepo-source` | All three `check lint secrets`; no product tests |
+| `make monorepo-precommit` | All three `check secrets`; authoritative root hook |
+| `make monorepo-full` | Core full foundation + Go quality, Console full foundation including Go, Conformance full foundation + Go quality |
+
+Each component keeps its own working directory and `.tools`. Any failure stops
+aggregate success; later components are not run after an earlier failure. Install
+hooks only using root `make hooks`; component `make hooks` refuses safely. Every
+Actionlint invocation names its own config and three exact workflow files, with
+that component's pinned ShellCheck on PATH.
+
+The root cache helper accepts an explicit `core`, `console` or `conformance`
+selector under the Core repository identity. Core retains its same-repository
+legacy alias; children have distinct destination namespaces and no sibling
+fallback. Cache attachment is explicit setup, never check success or executor
+admission. Never spoof `GITHUB_REPOSITORY` or link mutable sibling caches.
+
+The full root workflow runs `make monorepo-full` without profile narrowing. The
+unchanged closed root docs allowlist alone selects `make monorepo-source`, with
+exact source verification before and after. Component-prefixed docs/imports,
+unknown or mixed paths, deletions and mode changes remain full or fail closed.
+Nested workflows/Dependabot/templates remain inert. Existing focused helpers are
+available only for explicitly selected local iteration, not combined acceptance.
+
+The full route executes product, fixture, Go/security/network and cross-build
+work and requires effects/executor admission. It was not run by preparing these
+source adaptations. Existing required contexts, source guards, action pins,
+bootstrap machinery, time/resource limits and holds remain. Full runtime and
+aggregate duration are unmeasured. Native qualification separately needs exact
+repository commit, component prefix/tree and consistent transfers/inventories
+before cutover; cross-builds and historical receipts do not supply it.
+
+## Pre-consolidation CI routing (historical reference)
+
+The retained guidance below describes the earlier repository-local workflow.
+Its profile-selection and manual dispatch descriptions do not narrow the
+combined full route above. Existing module-local focused helpers remain local.
 
 Routine Actions jobs run on the maintainer's macOS ARM64 machine with labels
 `self-hosted`, `macOS`, `ARM64`, `aervium-local`. Existing runners also retain the legacy `bsdcloud-local` label during the rename transition. GitHub still owns the checks:

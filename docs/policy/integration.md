@@ -1,5 +1,9 @@
 # Integration and action authority
 
+Root [project policy](../../PROJECT.md) governs the combined repository. Core commands run at repository root; Console and Conformance commands run
+in `console/` and `conformance/`. Root aggregate commands cover all three;
+component-local commands do not establish combined acceptance.
+
 This module owns signing, DCO, review, merge, release and consequential actions. It applies to this repository under
 [PROJECT.md](../../PROJECT.md). Owner and change authority: Cam (@gonz0w), through
 the existing issue, policy-decision and review process. Its canonical path is

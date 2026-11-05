@@ -1,5 +1,9 @@
 # Execution boundary
 
+Root [project policy](../../PROJECT.md) governs the combined repository. Core commands run at repository root; Console and Conformance commands run
+in `console/` and `conformance/`. Root aggregate commands cover all three;
+component-local commands do not establish combined acceptance.
+
 This module owns executor admission, host restrictions and source/native execution. It applies to this repository under
 [PROJECT.md](../../PROJECT.md). Owner and change authority: Cam (@gonz0w), through
 the existing issue, policy-decision and review process. Its canonical path is
@@ -42,3 +46,9 @@ limits. This decision grants no product, native or runtime-routing acceptance.
 
 The workflow publication/enablement and native limits in [hold #319](https://github.com/gonz0w/aervium-core/issues/319)
 remain binding; only its blanket portable-check host restriction is superseded.
+
+Combined source preparation retains [Core #319](https://github.com/gonz0w/aervium-core/issues/319),
+[Console #40](https://github.com/gonz0w/aervium-console/issues/40), and
+[Conformance #146](https://github.com/gonz0w/aervium-conformance/issues/146).
+No consolidation command activates their workflows, starts an executor or closes
+native/browser/reference/performance/release acceptance.

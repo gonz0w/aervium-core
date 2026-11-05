@@ -12,7 +12,7 @@ check:
 
 lint:
 	.tools/bin/shellcheck tools/check-repo.sh tools/bsd-foundation-smoke.sh tools/go.sh .githooks/commit-msg .githooks/pre-commit
-	.tools/bin/actionlint
+	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/bsd-smoke.yml .github/workflows/dependency-review.yml .github/workflows/repository.yml
 
 test:
 	.tools/venv/bin/python3 -m unittest discover -s tools/tests -v
@@ -37,5 +37,5 @@ secrets:
 	.tools/bin/gitleaks dir --redact --no-banner --config .gitleaks.toml .
 
 hooks:
-	git config core.hooksPath .githooks
-	@echo "Git hooks enabled for this clone"
+	@echo "Install the combined repository hooks from its root: make -C .. hooks" >&2
+	@exit 1

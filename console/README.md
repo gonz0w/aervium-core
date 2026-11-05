@@ -1,5 +1,13 @@
 # Aervium Console
 
+This component lives in `console/` inside the combined repository. Start with
+[root README](../README.md), [root contributing](../CONTRIBUTING.md), and
+[component guidance](CONTRIBUTING.md). Run component-local commands from
+`console/`; use root `make monorepo-source` or execution-gated
+`make monorepo-full` for combined acceptance. Install hooks only once with
+`make hooks` from root. Nested GitHub metadata is [inert source](.github/README.md).
+Historical receipts retain their original inputs and qualify no new cutover.
+
 Live work: [shared private Project](https://github.com/users/gonz0w/projects/4),
 [stable roadmap index](docs/milestones/github-roadmap-index.md) and
 [GitHub workflow](docs/engineering/github-workflow.md).
@@ -43,7 +51,6 @@ is pinned for CI; PyYAML, actionlint, ShellCheck, and Gitleaks have version and 
 
 ```sh
 make tools
-make hooks
 make check lint test secrets
 make go-race go-fuzz
 ```

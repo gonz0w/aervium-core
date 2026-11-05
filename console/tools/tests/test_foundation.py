@@ -16,8 +16,10 @@ class FoundationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="aervium-foundation-")
         self.addCleanup(self.temp.cleanup)
-        self.repo = Path(self.temp.name) / "repo"
-        shutil.copytree(SOURCE, self.repo, ignore=shutil.ignore_patterns(".git", ".tools", "__pycache__"))
+        # Parent policy/docs links are part of the combined source contract.
+        # Retain the complete source fixture, then test this component locally.
+        self.repo = Path(self.temp.name) / "repo" / SOURCE.name
+        shutil.copytree(SOURCE.parent, self.repo.parent, ignore=shutil.ignore_patterns(".git", ".tools", "__pycache__"))
         self.git("init", "-b", "main")
         # TemporaryDirectory cleanup must not race detached Git object writers.
         # Local settings also override developer/runner global auto thresholds.

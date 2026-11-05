@@ -9,7 +9,12 @@ authority; it does not replace those product contracts.
 
 ## Policy composition
 
-Adopt root [policy.toml](policy.toml) as the sole module-selection record. It selects
+The [root project policy](../PROJECT.md), selected by [root policy.toml](../policy.toml),
+governs this component. Read it and root AGENTS.md first. This project supplies
+additional component contracts; it cannot weaken root checks, holds or authority.
+
+Adopt component-local [policy.toml](policy.toml) as this component selection record.
+Resolve every selected path from this component directory, separately from root. It selects
 this PROJECT.md entry point, the retained Temper core/Codex profile and the local
 policy modules. Read every selected module before affected work. A file's presence
 is not selection, and a successful structural inspection grants no authority.

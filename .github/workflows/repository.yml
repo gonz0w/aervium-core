@@ -226,43 +226,23 @@ jobs:
             *) echo 'Invalid documentation scope.' >&2; exit 1 ;;
           esac
           printf 'scope=%s\n' "$task_scope" >> "$GITHUB_OUTPUT"
-      - name: Attach verified local tool cache
+      - name: Attach verified local component tool caches
         if: steps.docs_scope.outputs.scope != 'bootstrap'
-        run: python3 tools/ci-cache.py
-      - name: Install pinned development tools
-        if: steps.docs_scope.outputs.scope == 'full'
-        run: make tools
-      - name: Repository checks
-        if: steps.docs_scope.outputs.scope == 'full'
-        run: make check lint test secrets
-      - name: Select verification profile
-        if: steps.docs_scope.outputs.scope == 'full'
-        id: profile
-        env:
-          CI_EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -eu
-          task_profile=$(python3 tools/ci-profile.py)
-          case "$task_profile" in
-            foundation|focused|full) ;;
-            *) echo 'Invalid verification profile.' >&2; exit 1 ;;
-          esac
-          printf 'profile=%s\n' "$task_profile" >> "$GITHUB_OUTPUT"
-      - name: Install pinned Go toolchain and analysis tools
-        if: steps.docs_scope.outputs.scope == 'full' && steps.profile.outputs.profile != 'foundation'
-        run: make go-tools
-      - name: Focused Go regressions and race checks
-        if: steps.docs_scope.outputs.scope == 'full' && steps.profile.outputs.profile == 'focused'
-        env:
-          CI_EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: make go-focused
-      - name: Go checks, fuzzing and BSD cross-builds
-        if: steps.docs_scope.outputs.scope == 'full' && steps.profile.outputs.profile == 'full'
-        run: make go-quality
+          python3 tools/ci-cache.py core
+          python3 tools/ci-cache.py console
+          python3 tools/ci-cache.py conformance
+      - name: Install pinned component development and Go tools
+        if: steps.docs_scope.outputs.scope == 'full'
+        run: |
+          set -eu
+          make tools go-tools
+          make -C console tools
+          make -C conformance tools go-tools
+      - name: Verify all components without profile narrowing
+        if: steps.docs_scope.outputs.scope == 'full'
+        run: make monorepo-full
       - name: Verify documentation with admitted cached tools
         if: steps.docs_scope.outputs.scope == 'docs'
         env:
@@ -274,7 +254,7 @@ jobs:
           test -x .tools/bin/actionlint
           test -x .tools/bin/gitleaks
           .tools/venv/bin/python3 -B tools/ci-docs-scope.py --verify-source
-          make check lint secrets
+          make monorepo-source
           .tools/venv/bin/python3 -B tools/ci-docs-scope.py --verify-source
       - name: Prepare exact Python for finite hosted bootstrap
         if: steps.docs_scope.outputs.scope == 'bootstrap'

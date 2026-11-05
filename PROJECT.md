@@ -1,4 +1,4 @@
-# Aervium Core project policy
+# Aervium project policy
 
 Adopt the pinned [Agent Temper method](.agent-temper/METHOD.md) as the portable development
 method. The [source record](.agent-temper/SOURCE.md) identifies the immutable revision and retained
@@ -9,7 +9,12 @@ authority; it does not replace those product contracts.
 
 ## Policy composition
 
-Adopt root [policy.toml](policy.toml) as the sole module-selection record. It selects
+Adopt root [policy.toml](policy.toml) as the repository-wide module-selection record.
+It explicitly selects [Console](console/PROJECT.md) and
+[Conformance](conformance/PROJECT.md) project entrypoints as well as the Core/root
+policy. Their component-relative manifests add local obligations; evaluate each
+manifest with its own component directory as the root. No component waives root
+policy. Read root instructions before affected component instructions. It selects
 this PROJECT.md entry point, the retained Temper core/Codex profile and the local
 policy modules. Read every selected module before affected work. A file's presence
 is not selection, and a successful structural inspection grants no authority.
@@ -40,6 +45,13 @@ review, status reconciliation and completion. Method adoption does not advance
 product qualification or erase failed/historical results.
 
 ### Local contracts and simplicity
+
+Core stays at root; `console/` and `conformance/` retain their existing module
+paths. Console remains an API-only client and Conformance retains independent
+public API assertions. A shared repository supplies no permission to import Core
+internals, bypass APIs or reuse implementation-derived expected results. The
+[source layout decision](docs/program/REPOSITORY_STRATEGY.md) preserves these
+boundaries and the previous repository rationale.
 
 FreeBSD/OpenBSD base facilities and Go; API-first boundaries and approved PRD/EDD/Test Design admission. Preserve the narrow M2 single-account/writer, loopback TLS/PostgreSQL/local-key scope and custody/native gates. Broader M2 services are not admitted by this method adoption.
 
