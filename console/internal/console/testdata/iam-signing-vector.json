@@ -1,0 +1,6 @@
+{
+  "body": "Action=GetUser&UserName=Lookup%2BUser%3D%40.test&Version=2010-05-08",
+  "body_sha256": "0d6047e1de1cf44d53824a37e810c7a776ff96755da2db9bcce1a6d5ce124462",
+  "canonical_sha256": "fc9435f45d8b04c00399d97aa2f65e9e2724dc4f99d864aa43e73557a81da230",
+  "signature": "622592ab97ad4d7d374be8bfeb854207086e9291b95ee9aa18eaa92bc05fd57b"
+}
