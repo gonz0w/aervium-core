@@ -1,0 +1,5 @@
+# Maintainer ownership; add distinct reviewers as the team grows.
+* @gonz0w
+/.github/ @gonz0w
+/SECURITY.md @gonz0w
+/docs/architecture/ @gonz0w

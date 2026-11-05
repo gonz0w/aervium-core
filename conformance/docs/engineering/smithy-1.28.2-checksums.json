@@ -1,0 +1,14 @@
+{
+  "retrieved_date": "2026-10-08",
+  "verification": "Go module download with sum.golang.org verification; execution evidence is separate",
+  "Path": "github.com/aws/smithy-go",
+  "Version": "v1.28.2",
+  "Sum": "h1:myhcykQcatTul2B/zITjDk203G7t0awUAs1hVry5Bvg=",
+  "GoModSum": "h1:YE2RhdIuDbA5E5bTdciG9KrW3+TiEONeUWCqxX9i1Fc=",
+  "Origin": {
+    "VCS": "git",
+    "URL": "https://github.com/aws/smithy-go",
+    "Hash": "9b28af0b8afffb9debb149a07df6fc40edc6e529",
+    "Ref": "refs/tags/v1.28.2"
+  }
+}

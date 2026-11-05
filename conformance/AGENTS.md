@@ -1,0 +1,85 @@
+# AGENTS.md
+
+Follow the canonical [execution policy](docs/policy/execution.md#current-execution-boundary)
+for portable host checks, target-OS work and unchanged integration gates.
+
+Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
+[local project policy](PROJECT.md), [policy selection](policy.toml), all selected
+modules and the selected owning work item first.
+Apply the Codex routing profile through policy.toml under PROJECT.md. Product/platform rules below are local
+extensions; the method does not choose them. Follow the existing work authority
+and required gates. Recorded owner decisions persist across sessions.
+
+Instructions for coding agents and automated contributors.
+
+1. Read `README.md`, `CONTRIBUTING.md`, and relevant `docs/` before editing.
+2. Do not begin product implementation for a milestone without approved PRD/EDD/TDD documents.
+3. Do not invent future APIs or dependencies not present in the active design.
+4. Prefer FreeBSD/OpenBSD base facilities and Go standard library.
+5. Do not introduce Linuxulator, Kubernetes, SPA frameworks, or large general-purpose frameworks without an accepted ADR.
+6. Preserve API-first boundaries. The Console must not bypass public/Admin APIs.
+7. Add tests with behavior changes; bug fixes require regression tests where possible.
+8. Run required repository checks under the selected execution policy before
+   proposing completion; missing execution remains blocked.
+9. Update documentation and compatibility matrices in the same change when behavior changes.
+10. Keep changes small and coherent; do not perform unrelated cleanup.
+11. Never commit secrets, credentials, private keys, generated cloud tokens, or captured customer data.
+12. Treat research notes as evidence, not architecture, until adopted by an ADR/EDD.
+
+13. Black-box tests may use only documented public APIs/tooling unless the test is explicitly categorized as a lab/operator test.
+14. Never run cost-unbounded AWS reference tests automatically.
+
+## Solo-maintainer review gate
+
+Leave pull requests open for @gonz0w to review and merge. Do not merge a PR unless
+the user explicitly authorizes that PR's merge. The initial solo policy requires
+PRs, signed history, required CI, and resolved conversations; independent
+approving reviews become required when a distinct reviewer joins.
+
+## Issue-driven pickup and evidence
+
+Read [the GitHub workflow](docs/engineering/github-workflow.md) and
+[stable roadmap index](docs/milestones/github-roadmap-index.md). Inspect existing
+PRs and unblocked Ready issues before creating work. Reuse trackers, respect native
+parent/blocker edges, and read approved requirement/design contracts before product
+implementation. Research must remain bounded until adopted by reviewed design.
+
+Manually synchronize one workflow status label, priority, milestone and Project
+Status/Phase/Priority on pickup, PR opening, validation and closure. Use fully
+qualified Refs for broader gates; Closes only when every specific issue criterion
+is satisfied. Merged components do not close native/integration/browser/performance
+or release gates. Preserve failed/skipped/historical evidence and exact revisions.
+
+Use Conventional Commit summaries and `git commit -S -s`; preserve contributor and
+final-author DCO trailers in signed canonical history. Run required repository
+checks and relevant focused verification. Leave PRs open for @gonz0w review/merge.
+AWS comparison and dedicated AMD64 performance remain explicitly deferred; do not
+perform setup/execution on their behalf while deferred.
+
+## Codex routing
+
+Read the canonical [routing policy](docs/policy/model-routing.md), including
+assignment boundaries, review separation, fallback and resource limits.
+
+## Terra product role
+
+Read the canonical [routing policy](docs/policy/model-routing.md), including
+assignment boundaries, review separation, fallback and resource limits.
+
+## Bounded delivery and discoveries
+
+Follow the pinned [workflow](.agent-temper/docs/reference/workflow.md) and
+[verification stopping rules](.agent-temper/docs/reference/verification.md#bound-attempts-and-stop)
+with this project's selected local policies. Name the selected issues, bounded
+outcome, exclusions, lead and integration acceptance in the owning work record.
+Related issues may share one coherent delivery; new findings do not join it
+automatically. Repair current acceptance, link genuine blockers and return
+unrelated bugs or optimizations for milestone prioritization.
+
+Respect the recorded local priority authority, WIP and execution limits; otherwise
+use the workflow defaults. Recheck ownership and remaining acceptance on resumption.
+Finish an accepted batch before pulling optional work. At an attempt limit or
+repeated unexplained failure, preserve evidence and checkpoint/replan rather than
+renewing the attempt or broadening scope. Required checks and action authority
+remain binding. Preserve current branches/work and record any WIP transition;
+no historical exception, new executor, role or permission is activated here.

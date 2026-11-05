@@ -1,0 +1,557 @@
+{
+  "schema": "m1-client-workflows-v1",
+  "passed": true,
+  "cases": [
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "bootstrap-positive-control",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "a-user-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "first-key-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "first-key-identity",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "allowed-read",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "denied-mutation",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "rotation-key-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "distinct-rotation-secret",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "rotation-status-and-nondisclosure",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "inactive-key-rejected",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "rotation-identity",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "rotation-allowed-read",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "cli",
+      "name": "public-cleanup-and-key-revocation",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "b-user-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "issuer-key-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "role-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "user-session-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "user-session-identity",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "user-session-allowed-read",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "user-session-denied-mutation",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "account-session-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "account-session-identity",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "account-session-allowed-read",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "account-session-denied-mutation",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "distinct-trust-path-sessions",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "bootstrap-positive-control",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "a-user-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "first-key-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "first-key-identity",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "allowed-read",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "denied-mutation",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "rotation-key-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "distinct-rotation-secret",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "rotation-status-and-nondisclosure",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "inactive-key-rejected",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "rotation-identity",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "rotation-allowed-read",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-001",
+      "client": "sdk",
+      "name": "public-cleanup-and-key-revocation",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "b-user-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "issuer-key-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "role-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "user-session-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "user-session-identity",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "user-session-allowed-read",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "user-session-denied-mutation",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "account-session-fields",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "account-session-identity",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "account-session-allowed-read",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "account-session-denied-mutation",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "distinct-trust-path-sessions",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "user-real-expiry-clock",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "user-real-expiry-rejected",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "account-real-expiry-clock",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "account-real-expiry-rejected",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "user-real-expiry-clock",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "user-real-expiry-rejected",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "account-real-expiry-clock",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "account-real-expiry-rejected",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "cli",
+      "name": "public-resource-cleanup",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "public-resource-cleanup",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "operator",
+      "name": "all-public-cleanup",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "sdk",
+      "name": "only-bootstrap-remains",
+      "passed": true
+    },
+    {
+      "id": "M1-CLIENT-002",
+      "client": "operator",
+      "name": "fixture-and-forward-cleanup",
+      "passed": true
+    }
+  ],
+  "expiry_observations": [
+    {
+      "client": "cli",
+      "trust": "user",
+      "duration_seconds": 900,
+      "issued_before_utc": "2026-10-07T14:52:08.920309+00:00",
+      "expiration_utc": "2026-10-07T15:07:14.191520+00:00",
+      "observed_utc": "2026-10-07T15:08:04.823380+00:00",
+      "elapsed_monotonic_seconds": 955.895,
+      "identity_error": "ExpiredTokenException",
+      "read_error": "ExpiredTokenException"
+    },
+    {
+      "client": "cli",
+      "trust": "account",
+      "duration_seconds": 900,
+      "issued_before_utc": "2026-10-07T14:52:37.832771+00:00",
+      "expiration_utc": "2026-10-07T15:07:43.069272+00:00",
+      "observed_utc": "2026-10-07T15:08:19.276665+00:00",
+      "elapsed_monotonic_seconds": 941.436,
+      "identity_error": "ExpiredTokenException",
+      "read_error": "ExpiredTokenException"
+    },
+    {
+      "client": "sdk",
+      "trust": "user",
+      "duration_seconds": 900,
+      "issued_before_utc": "2026-10-07T14:53:02.780840+00:00",
+      "expiration_utc": "2026-10-07T15:08:02.786963+00:00",
+      "observed_utc": "2026-10-07T15:08:31.723256+00:00",
+      "elapsed_monotonic_seconds": 928.934,
+      "identity_error": "ExpiredTokenException",
+      "read_error": "ExpiredTokenException"
+    },
+    {
+      "client": "sdk",
+      "trust": "account",
+      "duration_seconds": 900,
+      "issued_before_utc": "2026-10-07T14:53:02.815295+00:00",
+      "expiration_utc": "2026-10-07T15:08:02.821475+00:00",
+      "observed_utc": "2026-10-07T15:08:31.743292+00:00",
+      "elapsed_monotonic_seconds": 928.92,
+      "identity_error": "ExpiredTokenException",
+      "read_error": "ExpiredTokenException"
+    }
+  ],
+  "cli_version": "2.37.7",
+  "sdk_versions": "root v1.47.1 / IAM v1.64.1 / STS v1.51.1 / credentials v1.20.6",
+  "server_sha256": "70ee7a96b764b00638649f6a0eecff9c96a9034a1f47cd846877ee111ee78856",
+  "sdk_binary_sha256": "fe58f0b8aa712f1a6fe491a0ee753d95055099c0ced826eb501ebce9d9d20b77",
+  "workflow_source_sha256": "b0ad46cc92b1e2998d9f167fcfd2cab0ecdf692acc2b625da0d215e356a16981",
+  "scope": "local developer fixture; no AWS reference calls",
+  "qualification": {
+    "schema": "m1-cli-isolation-v1",
+    "passed": true,
+    "cases": {
+      "firewall-denials-observed": true,
+      "deny-other-loopback-listener": true,
+      "deny-host-gateway": true,
+      "deny-dns-tcp": true,
+      "deny-dns-udp": true,
+      "deny-metadata": true,
+      "deny-external": true,
+      "deny-ipv6-loopback": true,
+      "forbidden-listener-uncontacted": true,
+      "staging-keys-inaccessible": true,
+      "pinned-cli-version": true,
+      "verified-tls-endpoint-19443": true,
+      "verified-tls-endpoint-19444": true,
+      "wrong-ca-rejects": true,
+      "redirect-does-not-succeed": true,
+      "redirect-listener-uncontacted": true,
+      "wall-clock-kill": true,
+      "output-overflow-kill": true,
+      "descendant-kill": true,
+      "core-dumps-disabled": true,
+      "private-input-modes": true,
+      "fresh-environment": true,
+      "private-input-cleanup": true,
+      "synthetic-credential-binding": true,
+      "redirect-served-once": true,
+      "overall-deadline": true,
+      "vm-and-forward-stopped": true,
+      "private-run-cleanup": true
+    },
+    "image_sha256": "6a81c37564db9b1ee84e141922625e1d7c5b389b99bb3c572e0243607d5bb4d2",
+    "cli_archive_sha256": "7fccf7854f9f02ad81d6fc28e01098bdf48c72d1aa931eeb36784b8893e0ae14",
+    "guest_helper_sha256": "f74de24af85cb5ea501c201570933973b48a1268a18c9c8e05fe4feb5e61a201",
+    "host_helper_sha256": "ca5ad9ed8260db7933b2e92a9c4740f2cd4cef580682f55c0f32c6e9d4112b72",
+    "qemu_version": "QEMU emulator version 11.1.1",
+    "qemu_sha256": "25afcb2986e4a0f2c567de17273f55de3c99792b78a07c99e923bb62024c088f",
+    "scope": "synthetic qualification only; no fixture credentials or AWS calls",
+    "guest_environment_sha256": "c0b3fff1cc39a7a14ae22f8ded0028cdf90fcea66cefb6ac729c6446d8d45320",
+    "guest_kernel": "6.8.0-142-generic",
+    "guest_packages": [
+      "iptables\t1.8.10-3ubuntu2",
+      "nftables\t1.0.9-1ubuntu0.1",
+      "openssh-server\t1:9.6p1-3ubuntu13.19",
+      "python3\t3.12.3-0ubuntu2.1"
+    ]
+  },
+  "recorded_on": "2026-10-07",
+  "core_commit": "34a0f0635980f5dd1a2b07cf21cf7cf5d189d3fc",
+  "conformance_sources": {
+    "implementation_commit": "47ff9417c30c22e4f806d67f59a6d16df17c14d7",
+    "baseline": "8188b89f5bd4669185a54f061f971fd9f22f7e0b",
+    "files": {
+      "tools/client-workflows.py": {
+        "sha256": "b0ad46cc92b1e2998d9f167fcfd2cab0ecdf692acc2b625da0d215e356a16981",
+        "git_blob": "efbcea11e9ca1bc0b6c02059df26474630e56d5b"
+      },
+      "tools/cli-guest.py": {
+        "sha256": "f74de24af85cb5ea501c201570933973b48a1268a18c9c8e05fe4feb5e61a201",
+        "git_blob": "041f0b5880e0758d684fb2b3fac9ee4220f3513d"
+      },
+      "tools/cli-vm.py": {
+        "sha256": "ca5ad9ed8260db7933b2e92a9c4740f2cd4cef580682f55c0f32c6e9d4112b72",
+        "git_blob": "fd8267f950fa2f4751a0d4dddf6bf727b807651b"
+      },
+      "cmd/client-workflow/main.go": {
+        "sha256": "703c420a74227f2993a7af9bf4418f639a8f2e0d3e5ed7c202e04dcab95bf208",
+        "git_blob": "449939797c112849f96a3db8e6c26f8dc99212fd"
+      },
+      "cmd/client-workflow/main_test.go": {
+        "sha256": "db08ed2a8aecaa6e0edad7e3621802eec23e97e1f0681d8f2f821dd4f46fec56",
+        "git_blob": "fe93906b1481594a67d4b0739ef6340215dad973"
+      },
+      "tools/tests/test_client_workflows.py": {
+        "sha256": "a5ef9be8b5bcf1df74fdd0f87fcea3cbc2eb5b7a0c20c8f92742a991d59b62dc",
+        "git_blob": "eba07a0c712b9e414a4085dc6c3352484c485f27"
+      },
+      "tools/tests/test_cli_isolation.py": {
+        "sha256": "9edc0bfa42a795044df45d54d06601e1ac4e5689a8ef31bc0fb3a033c9dc070f",
+        "git_blob": "3c0e1067d463c9fdbfc75443a08b9e177e88d247"
+      },
+      "go.mod": {
+        "sha256": "36abf4603fc5d5ce575c57476052a2d7a64689e95ec0948464359c6f8a569848",
+        "git_blob": "4e2e0c3867f7f0bc3969ac0878ad89af7eb3db6a"
+      },
+      "go.sum": {
+        "sha256": "429a278860367c8285c33d221b3b58b47bdc504f1f7d928bbfbcaaa6463df1f6",
+        "git_blob": "dc21f29e8ec355b93d1ef2bbd58a94369491ae91"
+      }
+    }
+  },
+  "source_status": "Implementation and exact source bytes qualified before maintainer PR review; evidence/docs additions do not extend this result to other implementation bytes.",
+  "topology": {
+    "core": "macOS arm64 developer fixture",
+    "sdk": "macOS arm64 official Go SDK",
+    "cli": "Ubuntu 24.04 Linux x86_64 under QEMU TCG",
+    "endpoints": [
+      "https://127.0.0.1:19443",
+      "https://127.0.0.1:19444"
+    ],
+    "guest_resources": {
+      "cpus": 2,
+      "memory_mib": 2048
+    }
+  },
+  "build_provenance": {
+    "toolchain": "go1.27.1",
+    "core_vcs_revision": "34a0f0635980f5dd1a2b07cf21cf7cf5d189d3fc",
+    "core_vcs_modified": false,
+    "sdk_vcs_revision": "8188b89f5bd4669185a54f061f971fd9f22f7e0b",
+    "sdk_vcs_modified": true,
+    "sdk_source_binding": "SDK binary built from these new source/lock files before implementation commit; VCS metadata honestly records the merged baseline plus modified marker. Exact qualified bytes match signed implementation commit 47ff9417c30c22e4f806d67f59a6d16df17c14d7."
+  },
+  "limits": [
+    "Private isolated CLI risk exception remains PR #94; native/vendored gaps and CLI advisories are unresolved.",
+    "Source-bound local workflow result awaiting maintainer review; not full M1/C1/C2 acceptance.",
+    "No AWS reference, dedicated performance, native BSD CLI or final native/fuzz acceptance.",
+    "Synthetic control fault regressions do not imply every fault was injected into a live guest."
+  ]
+}

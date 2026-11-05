@@ -1,0 +1,306 @@
+{
+  "review_date": "2026-10-15",
+  "owner": "gonz0w",
+  "toolchain": "go1.27.2",
+  "platform": "darwin/arm64",
+  "source_base": "89c87ae8d9e06c0bb6a63a9a314b462bbfd7f369",
+  "upstream_release_commits": {
+    "aws_sdk_all_four_direct_module_tags": "c8f4a4457aa933bd6c8ce60bc2ca2a0599b77478",
+    "smithy_go": "d1674d5cae602456a2d026e44fb4e434893e7012"
+  },
+  "selected_module_count": 14,
+  "linked_module_count": 10,
+  "modules": [
+    {
+      "path": "github.com/aws/aws-sdk-go-v2",
+      "version": "v1.47.3",
+      "sum": "h1:HRoT/MkNi3bjO5xF4dCzLzvVmkvRGHj3/cLINDnJejk=",
+      "go_mod_sum": "h1:xSl+OSI5ZUw6bSMupWc218zE5Pl+65MCCu3ySWFY99A=",
+      "linked_by_commands": true,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/credentials",
+      "version": "v1.20.9",
+      "sum": "h1:SNO55PnWhaDafsOcv16lCA0kdoFMl/YlegWoVsU02s0=",
+      "go_mod_sum": "h1:+2reOTRtdD3VSBqpRDNwrZIYy8yMCYa7oK3WKTJ/I1I=",
+      "linked_by_commands": true,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/feature/ec2/imds",
+      "version": "v1.20.3",
+      "sum": "h1:gr3b87OLB29jymWPzp/CAyXwQRJVE+sC4Wm0qBIKHsk=",
+      "go_mod_sum": "h1:BRjf4L/Yx2hY54o+ZibPbLJyMMeSwqYQXwcJfqW66a8=",
+      "linked_by_commands": false,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/internal/configsources",
+      "version": "v1.5.6",
+      "sum": "h1:CqL8NN3p4I0JTwwV5MEoatIl4Y2amZ2X9dRD+0hbRL0=",
+      "go_mod_sum": "h1:exdJ32hMqXl0Wyo6NwqEC5yIhtua3+PDaKE8P29m4qE=",
+      "linked_by_commands": true,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/internal/endpoints/v2",
+      "version": "v2.8.6",
+      "sum": "h1:FpBq24TG6WVSObTNhQOv7Q0088rounUUlwn3zlNItkM=",
+      "go_mod_sum": "h1:ONzdPVYC95oBOu0VWNEsKEntcoemP3xVKjT+qWml1s4=",
+      "linked_by_commands": true,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/internal/v4a",
+      "version": "v1.5.6",
+      "sum": "h1:Qmn60RWuk9+bd2ddvJJqwf3Cpac3VvGMOdbGemtUhX4=",
+      "go_mod_sum": "h1:h/YJhe4AVyQxEUMluph10iqV7mjajH7A9L+BHF5ppis=",
+      "linked_by_commands": true,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/service/iam",
+      "version": "v1.64.4",
+      "sum": "h1:28xB3Sghdz+BOBpar3ksuZ6vdoGRxmcgowF/TRxvgsI=",
+      "go_mod_sum": "h1:3GrYbh2yqFzIvvRkkSvMaCSxgVyCKTR/Sd+1381K7HM=",
+      "linked_by_commands": true,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding",
+      "version": "v1.13.21",
+      "sum": "h1:e6YW5uME30TkrElR+4/xcY7NB6CCj2dcv7vtmGXhfhQ=",
+      "go_mod_sum": "h1:obpHAMP693+f3/A8PkLhIqfK1C+NWWn8zXzqD3OH520=",
+      "linked_by_commands": true,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/service/internal/presigned-url",
+      "version": "v1.14.6",
+      "sum": "h1:LHHdobjo5le1sjJdolitV7uVvYg3wkaeM1Ju2fDgeZQ=",
+      "go_mod_sum": "h1:CBGB0evAiaMD3Lk4wPO7LQCcCZLuhzL5Qf/wfEUHQ5w=",
+      "linked_by_commands": true,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/service/signin",
+      "version": "v1.10.4",
+      "sum": "h1:tvpDjuUvgKURf3Yk4hOaGbZ4QdY+070OWcA5d6LUv2A=",
+      "go_mod_sum": "h1:3ibVKg5Ng82Zby8++jELTD2nHxiPk2DJRLEeW/LKp8M=",
+      "linked_by_commands": false,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/service/sso",
+      "version": "v1.38.4",
+      "sum": "h1:ChCtagixSFOxltv0o6E3NT8F7ksvZtZGPwUBynO5Nmk=",
+      "go_mod_sum": "h1:+FEO9jrVMpc9oN3CdAxJbtlQEu3z8UddDPSedpeM3PY=",
+      "linked_by_commands": false,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/service/ssooidc",
+      "version": "v1.43.4",
+      "sum": "h1:j6c+HA4AoS0EBEjArPjavFEBrucJEryfrQU0TffmACk=",
+      "go_mod_sum": "h1:RhghaXUk9q66VtOQUX1FdPddQuHnqQZzbB0fEYXmPRA=",
+      "linked_by_commands": false,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/service/sts",
+      "version": "v1.51.4",
+      "sum": "h1:OKEfbf2tcfsF2pBk/S9QqNpo6alaAtiBs4hysCsBjPw=",
+      "go_mod_sum": "h1:mCd6qGo9b8hTtfjgsmNkFlzwjyce4owd7HDVFnCLXhM=",
+      "linked_by_commands": true,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE.txt",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "github.com/aws/smithy-go",
+      "version": "v1.28.5",
+      "sum": "h1:OqbqKtzY9NUnr2yAe9+hiTdFb20tNaK/lI0PMOGXX9k=",
+      "go_mod_sum": "h1:YE2RhdIuDbA5E5bTdciG9KrW3+TiEONeUWCqxX9i1Fc=",
+      "linked_by_commands": true,
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "license_sha256": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b"
+    }
+  ],
+  "changed_runtime_source": [
+    {
+      "path": "github.com/aws/aws-sdk-go-v2",
+      "old_version": "v1.47.1",
+      "version": "v1.47.3",
+      "changed_files": [
+        ".changelog/5fba1a1236534c2ca5aee123020cabe7.json",
+        ".github/workflows/codegen.yml",
+        "CHANGELOG.md",
+        "SMITHY_GO_CODEGEN_VERSION",
+        "aws/go_module_metadata.go",
+        "ci-find-smithy-go.sh",
+        "go.mod",
+        "go.sum",
+        "modman.toml"
+      ]
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/credentials",
+      "old_version": "v1.20.6",
+      "version": "v1.20.9",
+      "changed_files": [
+        "CHANGELOG.md",
+        "go.mod",
+        "go.sum",
+        "go_module_metadata.go"
+      ]
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/internal/configsources",
+      "old_version": "v1.5.4",
+      "version": "v1.5.6",
+      "changed_files": [
+        "CHANGELOG.md",
+        "go.mod",
+        "go.sum",
+        "go_module_metadata.go"
+      ]
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/internal/endpoints/v2",
+      "old_version": "v2.8.4",
+      "version": "v2.8.6",
+      "changed_files": [
+        "CHANGELOG.md",
+        "go.mod",
+        "go.sum",
+        "go_module_metadata.go"
+      ]
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/internal/v4a",
+      "old_version": "v1.5.4",
+      "version": "v1.5.6",
+      "changed_files": [
+        "CHANGELOG.md",
+        "go.mod",
+        "go.sum",
+        "go_module_metadata.go"
+      ]
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/service/iam",
+      "old_version": "v1.64.1",
+      "version": "v1.64.4",
+      "changed_files": [
+        "CHANGELOG.md",
+        "deserializers.go",
+        "go.mod",
+        "go.sum",
+        "go_module_metadata.go"
+      ]
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding",
+      "old_version": "v1.13.19",
+      "version": "v1.13.21",
+      "changed_files": [
+        "CHANGELOG.md",
+        "go.mod",
+        "go.sum",
+        "go_module_metadata.go"
+      ]
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/service/internal/presigned-url",
+      "old_version": "v1.14.4",
+      "version": "v1.14.6",
+      "changed_files": [
+        "CHANGELOG.md",
+        "go.mod",
+        "go.sum",
+        "go_module_metadata.go"
+      ]
+    },
+    {
+      "path": "github.com/aws/aws-sdk-go-v2/service/sts",
+      "old_version": "v1.51.1",
+      "version": "v1.51.4",
+      "changed_files": [
+        "CHANGELOG.md",
+        "deserializers.go",
+        "go.mod",
+        "go.sum",
+        "go_module_metadata.go"
+      ]
+    },
+    {
+      "path": "github.com/aws/smithy-go",
+      "old_version": "v1.28.2",
+      "version": "v1.28.5",
+      "changed_files": [
+        "CHANGELOG.md",
+        "go_module_metadata.go",
+        "traits/traits.go",
+        "transport/http/middleware_close_response_body.go",
+        "transport/http/middleware_close_response_body_test.go",
+        "transport/http/protocol/internal/httpbinding/deserializer.go",
+        "transport/http/protocol/internal/httpbinding/deserializer_test.go",
+        "transport/http/protocol/internal/json/error_message_test.go",
+        "transport/http/protocol/internal/json/shape_deserializer.go",
+        "transport/http/url.go",
+        "transport/http/url_test.go"
+      ]
+    }
+  ],
+  "candidate_inputs_sha256": {
+    "go.mod": "8527c94b4f72834b932aebb7c6f814f81db60025ff62d3df4f79fa8de67be2b3",
+    "go.sum": "c8a7e8f1a12bdf898752f88129c7d0182071737992294ff86d01c4d37f7bf979",
+    "testdata/sdk-vectors.json": "73a95ba7ed4efe95ae872a9cd5da32ceee22e99d3a93a40c6edd09d670884eb2"
+  },
+  "local_public_probe": {
+    "core_revision": "980cceaf5d30aa8953968dccbb14773c2c78a96c",
+    "command": "python3 tools/run-local-probe.py --roles --diagnostics --server <clean-Core-bin>/aervium-dev",
+    "passed": true,
+    "case_count": 180,
+    "failed_case_names": [],
+    "audit_redaction": true,
+    "audit_attempt_result_pairs": true,
+    "shutdown_and_fixture_cleanup": true,
+    "report_sha256": "f4da47382f357884872bda6ef9b38a6251f12d289d770e624604d39c2d2ca629"
+  },
+  "signing_vectors": {
+    "count": 6,
+    "unchanged": true
+  },
+  "limits": [
+    "Full exact-head CI results recorded in replacement PR; this file does not assert a CI pass.",
+    "No new native BSD, extended fuzz, CLI VM, personal testing, performance, AWS or release acceptance.",
+    "Historical qualification receipts retain their original revisions and dependency pins."
+  ]
+}

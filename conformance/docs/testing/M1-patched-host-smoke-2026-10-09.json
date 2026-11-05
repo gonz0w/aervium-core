@@ -1,0 +1,943 @@
+{
+  "passed": true,
+  "cases": 180,
+  "case_inventory_matches_reviewed_report": true,
+  "binaries": {
+    "bsdcloud-dev": {
+      "sha256": "af2f45f5aaafd078e025a5f9c07994ac60cd2840d825075d3dfe5c3b1ab8ba3b",
+      "source_sha": "5a92996215e3ee5371206a87c87c5547f5bc9cdf",
+      "go": "1.27.2",
+      "vcs_modified": false
+    },
+    "identity-probe": {
+      "sha256": "4431a6fb4ac4a15a19f06866bc6b5480a369e64f7bc280d35d57735be5cbe385",
+      "source_sha": "d6755fb25f7c5937afcae13a2a82acc28c340704",
+      "go": "1.27.2",
+      "vcs_modified": false
+    }
+  },
+  "aws_calls": 0,
+  "qualification_scope": "focused host guide demonstration, not personal maintainer or native acceptance",
+  "recorded_on": "2026-10-09",
+  "case_outcomes": [
+    {
+      "id": "STS-IDENTITY-001",
+      "name": "official-sdk-post",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-001",
+      "name": "signed-get",
+      "passed": true
+    },
+    {
+      "id": "IAM-SIGV4-002",
+      "name": "unsigned",
+      "passed": true
+    },
+    {
+      "id": "IAM-SIGV4-002",
+      "name": "body-tamper",
+      "passed": true
+    },
+    {
+      "id": "IAM-SIGV4-002",
+      "name": "wrong-service",
+      "passed": true
+    },
+    {
+      "id": "IAM-SIGV4-002",
+      "name": "wrong-region",
+      "passed": true
+    },
+    {
+      "id": "IAM-SIGV4-003",
+      "name": "expired-request",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-002",
+      "name": "duplicate-action",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-002",
+      "name": "unsupported-action",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-002",
+      "name": "iam-routing",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "create-user-fields",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "case-insensitive-read-stable-id",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "duplicate-user",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "invalid-user-name",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "missing-user",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "omitted-name-bootstrap",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "filtered-user-list",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "invalid-page-size",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "corrupt-marker",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "create-user-key",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-001",
+      "name": "implicit-deny",
+      "passed": true
+    },
+    {
+      "id": "STS-IDENTITY-001",
+      "name": "created-user-identity",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "put-user-policy",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-001",
+      "name": "exact-resource-allow",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "omitted-name-list-keys",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-001",
+      "name": "policy-self-escalation-denied",
+      "passed": true
+    },
+    {
+      "id": "IAM-ISOLATION-001",
+      "name": "other-resource-denied",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "encoded-policy-roundtrip",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "missing-user-policy",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-002",
+      "name": "malformed-replacement-rejected",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-002",
+      "name": "previous-policy-preserved",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-001",
+      "name": "put-explicit-deny",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-001",
+      "name": "deny-overrides-allow",
+      "passed": true
+    },
+    {
+      "id": "STS-IDENTITY-001",
+      "name": "get-caller-bypasses-policy-deny",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "first-policy-page",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "last-policy-page",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "wrong-action-marker",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "list-missing-user-policies",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "delete-user-policy",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "delete-missing-user-policy",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "omitted-name-second-key-rotation",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "two-key-limit",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "first-key-page",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "last-key-page",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "list-missing-user-keys",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "delete-conflict",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "omitted-name-disable-key",
+      "passed": true
+    },
+    {
+      "id": "IAM-SIGV4-003",
+      "name": "inactive-key-authentication-rejected",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "invalid-key-status",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "reactivate-key",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "reactivated-key-works",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "omitted-name-delete-key",
+      "passed": true
+    },
+    {
+      "id": "IAM-SIGV4-003",
+      "name": "deleted-key-authentication-rejected",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "delete-missing-key",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "wire-key-list-does-not-repeat-secret",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-001",
+      "name": "signed-iam-get",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-002",
+      "name": "empty-user-field-rejected",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-002",
+      "name": "duplicate-user-field-rejected",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-002",
+      "name": "unsupported-create-field-rejected",
+      "passed": true
+    },
+    {
+      "id": "IAM-KEY-001",
+      "name": "rotation-key-cleanup",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "last-policy-cleanup",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "delete-clean-user",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "delete-missing-user",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "recreate-user-new-id",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "recreate-does-not-revive-key",
+      "passed": true
+    },
+    {
+      "id": "IAM-USER-001",
+      "name": "finalizer-cleanup",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "create-trusted-user",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "create-user-key",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "create-modeled-role",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "role-fields-and-encoded-trust",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "case-insensitive-role-stable-id",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "duplicate-role",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "missing-role",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "invalid-role-name",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "wildcard-trust-rejected",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "cross-account-trust-rejected",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "unknown-user-trust-rejected",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "service-trust-rejected",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "default-role-fields",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "first-role-page",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "last-role-page",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "wrong-role-filter-marker",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "role-page-bounds",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "corrupt-role-marker",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "direct-user-trust-without-identity-allow",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "modeled-session-credentials",
+      "passed": true
+    },
+    {
+      "id": "STS-IDENTITY-001",
+      "name": "issued-session-identity",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "repeated-name-distinct-credentials",
+      "passed": true
+    },
+    {
+      "id": "IAM-SIGV4-003",
+      "name": "missing-token-rejected",
+      "passed": true
+    },
+    {
+      "id": "IAM-SIGV4-003",
+      "name": "wrong-token-rejected",
+      "passed": true
+    },
+    {
+      "id": "IAM-SIGV4-003",
+      "name": "foreign-session-token-rejected",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-001",
+      "name": "session-implicit-deny",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "put-role-policy-read",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "put-role-policy-second",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "session-current-policy-allow",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "encoded-role-policy-roundtrip",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "first-role-policy-page",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "last-role-policy-page",
+      "passed": true
+    },
+    {
+      "id": "IAM-PAGE-001",
+      "name": "wrong-target-role-policy-marker",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-002",
+      "name": "unsupported-role-policy-rejected",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-002",
+      "name": "failed-role-policy-preserved",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "put-explicit-role-deny",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "live-role-deny-overrides-allow",
+      "passed": true
+    },
+    {
+      "id": "STS-IDENTITY-001",
+      "name": "session-identity-bypasses-action-deny",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "delete-role-policy",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "removed-deny-affects-live-session",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "role-chaining-rejected",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "session-omitted-getuser-rejected",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "session-omitted-key-user-rejected",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "role-user-resource-policy",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "explicit-user-role-operation",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "deactivate-source-user-key",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "inactive-source-cannot-assume",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "source-deactivation-keeps-issued-session",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "reactivate-source-user-key",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "invalid-duration-899",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "invalid-duration-7201",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "invalid-duration-43201",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "valid-duration",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "valid-duration",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "replace-trust-with-root",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "root-trust-needs-identity-allow",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "grant-root-delegation-permission",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "root-trust-with-identity-allow",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "replace-direct-trust",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "install-user-assume-deny",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "identity-deny-overrides-direct-trust",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "remove-user-assume-deny",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "install-trust-deny",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "trust-deny-overrides-identity-allow",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "install-external-id-condition",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "missing-external-id-denied",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "wrong-external-id-denied",
+      "passed": true
+    },
+    {
+      "id": "STS-TRUST-001",
+      "name": "matching-external-id-allowed",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-002",
+      "name": "invalid-trust-replacement-rejected",
+      "passed": true
+    },
+    {
+      "id": "IAM-POLICY-002",
+      "name": "failed-trust-replacement-preserved",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-002",
+      "name": "unsupported-session-field-Policy",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-002",
+      "name": "unsupported-session-field-SerialNumber",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-002",
+      "name": "unsupported-session-field-Tags.member.1.Key",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-002",
+      "name": "unsupported-session-field-SourceIdentity",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-002",
+      "name": "iam-listener-rejects-sts-action",
+      "passed": true
+    },
+    {
+      "id": "M1-QUERY-001",
+      "name": "raw-role-get-namespace-and-id",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "role-delete-conflict",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "delete-trusted-user",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "recreate-trusted-user-new-id",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "recreated-user-key",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "recreated-user-cannot-inherit-trust",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "rebind-trust-to-new-user",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "explicit-rebound-trust-works",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "role-policy-cleanup-read",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "role-policy-cleanup-second",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "role-policy-cleanup-user-read",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "missing-role-policy",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "delete-missing-role-policy",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "delete-clean-role",
+      "passed": true
+    },
+    {
+      "id": "STS-SESSION-001",
+      "name": "deleted-role-invalidates-session",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "recreated-role-new-id",
+      "passed": true
+    },
+    {
+      "id": "IAM-ID-001",
+      "name": "recreated-role-does-not-revive-session",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "delete-other-role",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "delete-missing-role",
+      "passed": true
+    },
+    {
+      "id": "IAM-ROLE-001",
+      "name": "public-fixture-cleanup",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-iam-health-schema",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-sts-health-schema",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-health-polls-not-query-requests",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-signed-request-correlation",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-authentication-rejection",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-create-key",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-quota-denial",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-create-role",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-issue-session",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-session-identity",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-iam-live-counts-and-redaction",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-iam-completed-counts",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-sts-live-counts-and-redaction",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-sts-completed-counts",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-health-rejects-post",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-health-rejects-get",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-public-cleanup-restores-counts",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-runtime-audit-redaction",
+      "passed": true
+    },
+    {
+      "id": "M1-AUDIT-001",
+      "name": "operator-runtime-audit-attempt-result-pairs",
+      "passed": true
+    }
+  ],
+  "strict_TLS_health": {
+    "passed": true,
+    "core_sha": "5a92996215e3ee5371206a87c87c5547f5bc9cdf",
+    "go_version": "1.27.2",
+    "strict_tls_verification_enabled": true,
+    "checks": {
+      "iam_strict_tls_health": true,
+      "iam_wrong_hostname_rejected": true,
+      "iam_untrusted_CA_rejected": true,
+      "iam_documented_curl_health": true,
+      "sts_strict_tls_health": true,
+      "sts_wrong_hostname_rejected": true,
+      "sts_untrusted_CA_rejected": true,
+      "sts_documented_curl_health": true,
+      "protected_fixture_removed": true
+    },
+    "aws_calls": 0,
+    "scope": "exact merged host developer TLS and guide health checks"
+  }
+}

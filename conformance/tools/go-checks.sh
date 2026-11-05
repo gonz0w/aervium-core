@@ -1,0 +1,16 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-3-Clause
+set -eu
+task_unformatted=$(find cmd internal -name '*.go' -exec .tools/go/bin/gofmt -l {} +)
+if [ -n "$task_unformatted" ]; then
+    printf 'Run gofmt on:\n%s\n' "$task_unformatted" >&2
+    exit 1
+fi
+sh tools/go.sh run ./cmd/signing-vectors > .tools/generated-sdk-vectors.json
+cmp testdata/sdk-vectors.json .tools/generated-sdk-vectors.json
+sh tools/go.sh mod verify
+sh tools/go.sh vet ./...
+sh tools/go.sh build ./...
+sh tools/go.sh run-tool staticcheck ./...
+sh tools/go.sh run-tool govulncheck ./...
+sh tools/go.sh run-tool gosec -quiet ./cmd/... ./internal/...
