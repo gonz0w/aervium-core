@@ -1,0 +1,609 @@
+{
+  "reviewed_on": "2026-10-07",
+  "status": "proposed-isolated-use-do-not-execute-before-review-and-control-qualification",
+  "owner": "gonz0w",
+  "scope": "Private, disposable Linux x86_64 client VM; two local M1 IAM/STS workflows only. No CLI or installer execution performed.",
+  "artifact": {
+    "expected_version": "2.37.7",
+    "platform": "linux_x86_64",
+    "url": "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.37.7.zip",
+    "sha256": "7fccf7854f9f02ad81d6fc28e01098bdf48c72d1aa931eeb36784b8893e0ae14",
+    "signature_url": "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.37.7.zip.sig",
+    "signature_sha256": "e3a78cfa3596d255db6afc68f1fc00a1cfec3b0a07c641014b679a80d511af46",
+    "signature_verified": true,
+    "signer_fingerprint": "FB5DB77FD5C118B80511ADA8A6310ACC4672475C",
+    "public_key_sha256": "279541b6dd1c831a260ee0f9fb71d63bbcc14ebc4bf62c605336e86c11d4eefb",
+    "public_key_source": "https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html",
+    "third_party_licenses_sha256": "85fce11752b3b8364fb549cdb585657296043c3896251e7809095b2f58d584cd",
+    "executable_sha256": {
+      "aws/dist/aws": "cbfe7108631a8b59b00592d9b29aa89975f6cb06237eebcad4ace69fcfb921ca",
+      "aws/dist/aws_completer": "0149f49e347583023e2034875a8d6f0285636d3d0978c5804ad034a47b64581a"
+    },
+    "native_library_filenames": [
+      "aws/dist/libpython3.14.so.1.0",
+      "aws/dist/_ruamel_yaml.cpython-314-x86_64-linux-gnu.so",
+      "aws/dist/_awscrt.abi3.so",
+      "aws/dist/liblzma.so.5",
+      "aws/dist/libbz2.so.1",
+      "aws/dist/libz.so.1",
+      "aws/dist/libffi.so.6",
+      "aws/dist/libreadline.so.6",
+      "aws/dist/libtinfo.so.5",
+      "aws/dist/libuuid.so.1",
+      "aws/dist/libsqlite3.so"
+    ]
+  },
+  "source": {
+    "commit": "fffdb0dc11add582b4451374e03fdd885ca75240",
+    "files": {
+      "awscli/botocore/httpsession.py": {
+        "sha256": "19bb87f1073a571b32e1d51331db19d8a71021134bf76f2250b109941169f55d",
+        "git_blob": "dcddba5ae90f9b6dc3795ef00bdfa8e3a999bcca",
+        "bytes": 18902
+      },
+      "awscli/botocore/endpoint.py": {
+        "sha256": "cde0fb2989079568881960163437a153ae53a3e4212a006b4ddfdb02fa9acb2e",
+        "git_blob": "90eeb4590c0721790f80f1bed7abe5470c4d46d3",
+        "bytes": 17335
+      },
+      "awscli/botocore/awsrequest.py": {
+        "sha256": "d5f31fd4687e7ca8e7732fec342d97fe45c6ed8791f2bc03f9aa3c94555093ee",
+        "git_blob": "759befc02430c0e4524c37cb9ba1807c285803fd",
+        "bytes": 22863
+      },
+      "awscli/botocore/utils.py": {
+        "sha256": "0034c5d6603353bb0e296f0e681afa3e1f6d6359d647dd2c7122f5a4eef30cce",
+        "git_blob": "041bb29c046e130116f4ea1533f1a891d59f2577",
+        "bytes": 156800
+      },
+      "awscli/botocore/credentials.py": {
+        "sha256": "5ebbc23d4bd72aa632ce3288d0936ca2297431c9b9255f4b56989688e27a18db",
+        "git_blob": "d30a3d492a84f37331520e4c7a217234daf1901c",
+        "bytes": 99431
+      },
+      "awscli/botocore/data/iam/2010-05-08/service-2.json": {
+        "sha256": "15c70eaeb15bda321fbf0e9a0db35036d67c6ccd34d38acbcad3a086b89251c5",
+        "git_blob": "2a7b4c985c626c4fc2f5e4e0f0cfdac1ef800810",
+        "bytes": 750921
+      },
+      "awscli/botocore/data/sts/2011-06-15/service-2.json": {
+        "sha256": "d97a08aa49223dee070009624c1d70f5b6af6ccc43220cc30ff566d5f02f3c0b",
+        "git_blob": "ecdcb1848c76c9df4e39b7a5810b520b928967fa",
+        "bytes": 135379
+      }
+    }
+  },
+  "latest_tag_check": {
+    "tag": "2.37.10",
+    "commit": "819fae80e541afd140d087ed9019065c1198a300",
+    "portable_lock_sha256": "58441a2aeb976c1af828b999d1680f8608b50496aafe385dc4efbdb00cdcaf44",
+    "portable_lock_git_blob": "589952037d3126efb7e5d84076f37d97c106970a",
+    "urllib3": "2.6.3",
+    "setuptools": "unpinned",
+    "decision": "Retain approved 2.37.7 pin; latest source lock is byte-identical, not evidence of a fixed official artifact."
+  },
+  "lock_review": {
+    "checked_on": "2026-10-07",
+    "database": "https://api.osv.dev/v1/querybatch",
+    "scope": "pinned upstream portable-exe Python package lock only; excludes native libraries and unversioned vendored code",
+    "results": [
+      {
+        "name": "altgraph",
+        "version": "0.17.5",
+        "vulnerabilities": []
+      },
+      {
+        "name": "awscrt",
+        "version": "0.37.0",
+        "vulnerabilities": []
+      },
+      {
+        "name": "colorama",
+        "version": "0.4.6",
+        "vulnerabilities": []
+      },
+      {
+        "name": "distro",
+        "version": "1.8.0",
+        "vulnerabilities": []
+      },
+      {
+        "name": "docutils",
+        "version": "0.19",
+        "vulnerabilities": []
+      },
+      {
+        "name": "importlib-metadata",
+        "version": "7.1.0",
+        "vulnerabilities": []
+      },
+      {
+        "name": "jmespath",
+        "version": "1.0.1",
+        "vulnerabilities": []
+      },
+      {
+        "name": "macholib",
+        "version": "1.16.4",
+        "vulnerabilities": []
+      },
+      {
+        "name": "packaging",
+        "version": "26.3",
+        "vulnerabilities": []
+      },
+      {
+        "name": "prompt-toolkit",
+        "version": "3.0.51",
+        "vulnerabilities": []
+      },
+      {
+        "name": "pyinstaller",
+        "version": "6.19.0",
+        "vulnerabilities": []
+      },
+      {
+        "name": "pyinstaller-hooks-contrib",
+        "version": "2026.7",
+        "vulnerabilities": []
+      },
+      {
+        "name": "python-dateutil",
+        "version": "2.9.0",
+        "vulnerabilities": []
+      },
+      {
+        "name": "ruamel-yaml",
+        "version": "0.19.1",
+        "vulnerabilities": []
+      },
+      {
+        "name": "ruamel-yaml-clib",
+        "version": "0.2.15",
+        "vulnerabilities": []
+      },
+      {
+        "name": "six",
+        "version": "1.17.0",
+        "vulnerabilities": []
+      },
+      {
+        "name": "urllib3",
+        "version": "2.6.3",
+        "vulnerabilities": [
+          {
+            "id": "GHSA-8988-9cw3-xx77",
+            "modified": "2026-10-01T17:55:53.793608Z"
+          },
+          {
+            "id": "GHSA-gh4c-6fx4-qh6g",
+            "modified": "2026-10-01T17:55:40.608255Z"
+          },
+          {
+            "id": "GHSA-mf9v-mfxr-j63j",
+            "modified": "2026-09-10T03:51:06.409994Z"
+          },
+          {
+            "id": "GHSA-qccp-gfcp-xxvc",
+            "modified": "2026-09-10T03:50:47.272765Z"
+          },
+          {
+            "id": "GHSA-vxq7-64xx-v4gw",
+            "modified": "2026-10-01T17:55:57.514829Z"
+          },
+          {
+            "id": "PYSEC-2026-141",
+            "modified": "2026-05-20T09:19:20.983812Z"
+          },
+          {
+            "id": "PYSEC-2026-142",
+            "modified": "2026-05-20T09:19:21.038869Z"
+          },
+          {
+            "id": "PYSEC-2026-4175",
+            "modified": "2026-10-01T17:45:18.542387Z"
+          },
+          {
+            "id": "PYSEC-2026-4176",
+            "modified": "2026-10-01T17:45:18.545924Z"
+          },
+          {
+            "id": "PYSEC-2026-4177",
+            "modified": "2026-10-01T17:45:18.336090Z"
+          }
+        ]
+      },
+      {
+        "name": "wcwidth",
+        "version": "0.2.14",
+        "vulnerabilities": []
+      },
+      {
+        "name": "zipp",
+        "version": "3.23.1",
+        "vulnerabilities": []
+      }
+    ]
+  },
+  "static_inventory": {
+    "method": "ZIP members read as bytes; ELF magic identified. PyInstaller CArchive/PYZ decoded with struct/zlib/marshal; code objects disassembled without import, exec, eval, or invoking artifact binaries.",
+    "non_directory_zip_members": 7590,
+    "elf_members": [
+      {
+        "path": "aws/dist/aws",
+        "bytes": 9001072,
+        "sha256": "cbfe7108631a8b59b00592d9b29aa89975f6cb06237eebcad4ace69fcfb921ca"
+      },
+      {
+        "path": "aws/dist/aws_completer",
+        "bytes": 9001336,
+        "sha256": "0149f49e347583023e2034875a8d6f0285636d3d0978c5804ad034a47b64581a"
+      },
+      {
+        "path": "aws/dist/libpython3.14.so.1.0",
+        "bytes": 43204064,
+        "sha256": "4a8c64960f20110d164a047987ffcf7b557c8a3ccf7dc6d8f47d055d1d41baa7"
+      },
+      {
+        "path": "aws/dist/_ruamel_yaml.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 2721720,
+        "sha256": "cff7e0bd40153df09437092e516ad04be1bde0aa86fe6e96b26ae865b3238578"
+      },
+      {
+        "path": "aws/dist/_awscrt.abi3.so",
+        "bytes": 11924424,
+        "sha256": "93511e22fb3c35a3ea896d74f61e9f4d1b47bf4f04e2d34e263e1d39c6db780d"
+      },
+      {
+        "path": "aws/dist/liblzma.so.5",
+        "bytes": 157440,
+        "sha256": "004595caeadc46cef395bcd75452e6208926f91622ab6537bc5aa14cee9dd890"
+      },
+      {
+        "path": "aws/dist/libbz2.so.1",
+        "bytes": 68192,
+        "sha256": "a273e5044bbdaedf9c361c080e5d0005bba17465036f4418546abb30e93cb444"
+      },
+      {
+        "path": "aws/dist/libz.so.1",
+        "bytes": 90160,
+        "sha256": "4e3ca1c7bba1a94c25710fd51a3c4f219f459768cc948dcada941ad1431c0fbb"
+      },
+      {
+        "path": "aws/dist/libffi.so.6",
+        "bytes": 32328,
+        "sha256": "af4ed7088fc6c9dd07628ba47534746412c051a4864189fb9308be5b8c1b2308"
+      },
+      {
+        "path": "aws/dist/libreadline.so.6",
+        "bytes": 285136,
+        "sha256": "2c5f7b8d6d8a257f08a05f931d6f2c0806dacb368755083f203149ea45222140"
+      },
+      {
+        "path": "aws/dist/libtinfo.so.5",
+        "bytes": 174576,
+        "sha256": "10270e321971666a3b27de37b591122ea1182fcf9e0aad250f82d5c8c399c346"
+      },
+      {
+        "path": "aws/dist/libuuid.so.1",
+        "bytes": 20064,
+        "sha256": "f64cda11e1ee1edff303fb180a894f30de1944991a60d7234f88ae6918c062eb"
+      },
+      {
+        "path": "aws/dist/libsqlite3.so",
+        "bytes": 1834304,
+        "sha256": "87a5017f52d0b691793e295352cf8089d412c84446dd73c3c08a15230d03e52d"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/fcntl.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 59864,
+        "sha256": "37af4d3900b2dc7c54f717a17d2b9c4a1cb3c8d454d7fc842fe150c9e22490fe"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/resource.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 61904,
+        "sha256": "49a948e0b98e11500483fbc7ae976b5d03eca51edd12fe26dc061bb28535d42e"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_lzma.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 263016,
+        "sha256": "489f5b8f8bbb54f72b0309be7b779ff521a600ab7b3f1d8988878ae29eb254a8"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_bz2.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 104760,
+        "sha256": "77f00e78326deb515967a25db98b1a7ede8d6ee802d0e5caa38523696f3a0877"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_pickle.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 824680,
+        "sha256": "f56827478097937bba8012745b6d916c71895393a4616ad8ee67186851dc1c43"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/binascii.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 204648,
+        "sha256": "2b71d755bb77a2a9b29780a116b196d92872fb1664649223a7e91494470cb3f2"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/array.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 324368,
+        "sha256": "da27896b0d89143e14a0d4dc968731f000ecda34a1daa1994b19b067d0542773"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_socket.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 548768,
+        "sha256": "972550e7571a166060fb147e1d4c8863b7f4e811138d1006b75c5b7f2e4609c9"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_statistics.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 27800,
+        "sha256": "c432966260c970570074c1181a9856119fce1f773ea91e32cbb64306f5fda22c"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_decimal.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 2656672,
+        "sha256": "72f4d3f4472cd252e55c5ee03bf17faede120692a07e8a37b016eed0b6c20372"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_hashlib.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 7132856,
+        "sha256": "4b1644a7f187008ce47425888fb5ee76f879a0218f70f4c36ba6536c7eb98547"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_sha3.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 363488,
+        "sha256": "996a1e8067e1013af3a4a907d8b145d129f8dc2ee957b70323d79ac72481251e"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_blake2.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 1659648,
+        "sha256": "b96a93e499fd9d6d3f629e6e0ea021cccdc04fb4d93f6f0d933c8cb0a4336dac"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_md5.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 152816,
+        "sha256": "1a84192c54cc9a061f2d0cbb811ac56ab36cbf456b641d5939a681c91c8620f5"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_sha1.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 129560,
+        "sha256": "eb697caf4043b0e529743d6abe507c73c351d45a42671d091030821173d7a180"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_sha2.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 1881768,
+        "sha256": "7fd79f7ee5cb64cf772796e95c3aa58e443c9a41a21c0fff0bfce925bf2c158f"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_random.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 68800,
+        "sha256": "dd814a154a076b75e99bcae9c021eaa7782b1b175dcc69d04633998c493d5a13"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_bisect.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 114208,
+        "sha256": "774d3a0ff7d104bb38c034e7a27776279fa6477a03dccd5996da05962183adca"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/unicodedata.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 950112,
+        "sha256": "ac07472c3405ac5f5280f5caf9ac9243fe2d1e9a57410e9bec36b42e585306a8"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_ctypes.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 1366848,
+        "sha256": "d69fd28d02f86a90867cf1d5988136fb113a1c89c5e68063f03f82745b04ebe5"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_csv.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 195312,
+        "sha256": "45083069457bd9510b98bdaaf4f0fff3d4a23e94e02dab753122c20171d27583"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_json.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 364832,
+        "sha256": "767d1937af4b4be21fafbcda0a99b557cfd7d915ed8a9ef70828b34c538fa9b0"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/syslog.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 54408,
+        "sha256": "04e5da5e3888fe1d2ff82d288622e20d8d070a93d1c5c2d1692d00892b6ed0ea"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_queue.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 71424,
+        "sha256": "b6fe67ea86f3bd1a970bd8e5741c5cd717b1c1dd6fbcd0fb95a51549bfa2cd31"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_asyncio.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 607888,
+        "sha256": "5432253cee980a15d77710aebb6a39c16b2207335923409dcb75bedd0d1350f9"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_ssl.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 8862152,
+        "sha256": "eeeb693f0cb3e2443798c5df9af2e75f6bb12f23a396a353e921d8da47cba763"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_interpqueues.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 176024,
+        "sha256": "d1fcf7c6ffaf1b691707f6a60c831ba1520018ce8fc644c04660bd66ed6fb2bd"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/mmap.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 246800,
+        "sha256": "8fa42a8e80d9c8d6252a5600679488e14be7dc6bd3a343841f51885cc23a7106"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_posixshmem.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 27968,
+        "sha256": "0f36768d1967dfab52276f46e1ffe3ceb7c4973824790ff25de671e6d8db7888"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_hmac.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 3877536,
+        "sha256": "403149be7866b101652f6e387d1afa8cab823c62d61e49664e6fc2d3330e2f9a"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_multiprocessing.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 81088,
+        "sha256": "21af5d08369fabe9fb2d5438ce902d08f8a9b38a58dbb54e284883f337e5929a"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/pyexpat.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 1359464,
+        "sha256": "9c9e4a5d6255db3c54b2d2563e967af60349aad7aa71362cab444c949611cdc2"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_interpreters.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 164472,
+        "sha256": "e3b28b3cc41a85cd790900e54e725a4f93b98e91a09c952e94c43b7f0727639c"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/termios.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 79256,
+        "sha256": "976ff906b70c3a6f3fe1844cf14a9371822a6263ca63fdb13d510715c03cdbb0"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/readline.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 157072,
+        "sha256": "440b41bbb937bef38e8edc5df48ffd47f44461332e8f4788d4da4279ce44477b"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_multibytecodec.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 239872,
+        "sha256": "579b10761c44c6c6367844a04d653cf4f13db8799e372fb6ff140cf67273ed28"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_codecs_jp.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 335744,
+        "sha256": "b2dc44379c172277778c2bb1fd8216927557ade66d9f30d9552318da5bf82414"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_codecs_kr.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 182648,
+        "sha256": "d2683922270c05dbf3fcb5d90063268caa9a75c51ff86ad6b91e3d089022fcbc"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_codecs_iso2022.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 122592,
+        "sha256": "8999f72421b94c4d4f85e58bc2b65457b5815ef5b07cab4e0c9f1c2e8fc2302b"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_codecs_cn.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 198144,
+        "sha256": "e335470b64cd6bbb26b5dd4e2f3ba5bd11ec3d5f6dc52b4dd9c9d48210bea4a4"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_codecs_tw.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 144784,
+        "sha256": "0807763cb9a6cd00fcd94cf27b7b823189457e6ae45e6388f4182441c4ffb74a"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_codecs_hk.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 204704,
+        "sha256": "bc35fab365d3dec53dc64688edcaf0f206f11b7fb37127cd59eff774dc15f1e3"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_heapq.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 100024,
+        "sha256": "d34931987e6c79b45b1350b8d50e98e9385313957ef4cb5c1ed6d33d997a3c0f"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_uuid.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 20992,
+        "sha256": "084f0a0968a489fe4867a521000c1df018ec7c059d21be2fd94a4154ad04db34"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_elementtree.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 666168,
+        "sha256": "dcb21296af87712888f5bcdda26cd8e96371cccb822f1dfdeef5fa49a10b9fc9"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_sqlite3.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 1014256,
+        "sha256": "646ba8fc5de66181a37b36ee0b2fbb7f523b6b34aa1148fd18b52eef31df86ff"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_struct.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 293056,
+        "sha256": "1684f0367869c079ffb9803ef9fa2f81f666e7734eaf55a05e2d8b65cd4ec423"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/zlib.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 284000,
+        "sha256": "291490a5e16dcf64dd40b0f83aeaf7b3bfd9781274d56d17a8b81fac34c28e6b"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/grp.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 62240,
+        "sha256": "c22632c3fc59cf1bd23ffa5120e4d59b9580ba655fb95dea34b44ddb229be15b"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/math.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 521440,
+        "sha256": "1c62a01e81aabd436ccde72be1ca62545df2307a2f462f7254fc0e1cad5f8551"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/select.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 228648,
+        "sha256": "aea25713e249e78e8d8f8db870098569eb9571a396c3000a909479df131d969d"
+      },
+      {
+        "path": "aws/dist/python3.14/lib-dynload/_posixsubprocess.cpython-314-x86_64-linux-gnu.so",
+        "bytes": 123912,
+        "sha256": "2761e7dc12c7bfce8ad50750d16cf2b11a4e839cb0cf72040763981030451340"
+      }
+    ],
+    "pyz_module_count": 1251,
+    "reviewed_pyz_modules": {
+      "awscli": {
+        "sha256": "e1405e9133ab6644b622ae213117980d6d640b8dd9065d8f84ab7d50244b0f0c",
+        "bytes": 4065
+      },
+      "urllib3._version": {
+        "sha256": "e3a0d592b82b77e6a32de879c154f049c4c8e2e9dc471613ebfb5fed58993c0b",
+        "bytes": 1242
+      },
+      "awscrt": {
+        "sha256": "681cb6f2e8d90f11d02083b1e874bbd0f04b0d1dc362832212333b5e2cb28849",
+        "bytes": 1426
+      },
+      "ruamel.yaml": {
+        "sha256": "7851d5cc7d3dfc8ec41d3a7ad9396cbee41443be0918c584d46c1244e83379f1",
+        "bytes": 1683
+      },
+      "awscli.botocore.httpsession": {
+        "sha256": "10ec8152b4f4b4a1f4d6876fa825cb3b399c70688a6189ae40884582badf4655",
+        "bytes": 20831
+      },
+      "awscli.botocore.awsrequest": {
+        "sha256": "54170af1c06a85f6a111a41feb9f91e75cc347e07ea2c4e7e1be65ac73c5241e",
+        "bytes": 25666
+      }
+    },
+    "version_observations": {
+      "awscli": "2.37.7 module constant",
+      "urllib3": "2.6.3 in urllib3._version module constant",
+      "awscrt": "0.37.0 module constant",
+      "ruamel.yaml": "0.19.1 module constant",
+      "setuptools": "version module uses metadata lookup with unknown fallback; exact bundled version unresolved"
+    },
+    "native_printable_version_candidates": {
+      "libpython3.14.so.1.0": "3.14.6",
+      "liblzma.so.5": "5.2.2",
+      "libz.so.1": "1.2.7",
+      "libsqlite3.so": "3.53.4",
+      "_ruamel_yaml.cpython-314-x86_64-linux-gnu.so": "0.1.7"
+    },
+    "native_version_limit": "Printable candidates are identification leads, not authenticated patch/build provenance or CVE clearance; remaining native and vendored versions are unresolved."
+  },
+  "limits": [
+    "Official signature and hashes authenticate the artifact, not a complete SBOM or source-to-binary build proof.",
+    "The 19-package query excludes unresolved setuptools, its vendored modules, native libraries and statically linked code.",
+    "Decompression is disabled in inspected transport, but AWSResponse.content still calls raw.stream; malformed chunk-size line exposure is retained.",
+    "License notices are retained unchanged; stale labels and complete native/vendored license coverage remain unresolved.",
+    "No general installation, redistribution, AWS reference use, native BSD CLI support, dedicated AMD64 performance or M1/C1/C2 acceptance is approved or established.",
+    "Execution requires human review of the isolated-use scope followed by recorded positive and negative qualification of every mandatory control in the companion document."
+  ]
+}

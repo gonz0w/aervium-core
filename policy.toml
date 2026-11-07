@@ -60,3 +60,17 @@ path = "docs/policy/decision-history.md"
 owner = "Cam (@gonz0w)"
 requires = ["integration"]
 conflicts = []
+
+[[modules]]
+id = "console-project"
+path = "console/PROJECT.md"
+owner = "Cam (@gonz0w)"
+requires = ["project"]
+conflicts = []
+
+[[modules]]
+id = "conformance-project"
+path = "conformance/PROJECT.md"
+owner = "Cam (@gonz0w)"
+requires = ["project"]
+conflicts = []

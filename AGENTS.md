@@ -1,5 +1,12 @@
 # AGENTS.md
 
+This root governs the combined Aervium repository. Core lives at `.`, Console at
+`console/`, and independent Conformance at `conformance/`. Read root instructions
+first, then the affected component's `AGENTS.md` and selected project policy.
+Root `policy.toml` explicitly selects both component project entrypoints;
+component rules add obligations and cannot waive root gates. Keep the three Go
+modules and existing API-only/black-box architecture boundaries.
+
 Follow the canonical [execution policy](docs/policy/execution.md#current-execution-boundary)
 for portable host checks, target-OS work and unchanged integration gates.
 

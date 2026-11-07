@@ -1,0 +1,52 @@
+name: BSD foundation smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      allow_hosted:
+        description: Explicitly authorize billable GitHub-hosted BSD execution
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  freebsd:
+    name: freebsd-foundation-smoke
+    if: inputs.allow_hosted == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Native FreeBSD shell checks
+        uses: vmactions/freebsd-vm@c46abacb49f09938ca4e1702d15d836285d694cc # v1.5.9
+        with:
+          release: '15.1'
+          arch: amd64
+          copyback: false
+          prepare: pkg install -y git
+          run: sh tools/bsd-foundation-smoke.sh FreeBSD
+
+  openbsd:
+    name: openbsd-foundation-smoke
+    if: inputs.allow_hosted == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Native OpenBSD shell checks
+        uses: vmactions/openbsd-vm@5f7b2c933b8846a138361d6843c52af4bef5d945 # v1.4.8
+        with:
+          release: '7.9'
+          arch: amd64
+          copyback: false
+          prepare: pkg_add git
+          run: sh tools/bsd-foundation-smoke.sh OpenBSD

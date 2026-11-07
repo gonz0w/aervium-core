@@ -1,0 +1,63 @@
+# Component-local paths resolve from this directory; root PROJECT.md also applies.
+# No standing exception is selected. Finite PROJECT integration decisions require
+# separate approval and expire at their named event; metadata does not renew them.
+# Explicitly adopted by PROJECT.md; this is the sole module-selection record.
+# Markdown owns rules and authority; order is not precedence.
+schema_version = 1
+exceptions = []
+
+[[modules]]
+id = "temper-core"
+path = ".agent-temper/METHOD.md"
+owner = "Agent Temper contributors"
+requires = []
+conflicts = []
+
+[[modules]]
+id = "project"
+path = "PROJECT.md"
+owner = "Cam (@gonz0w)"
+requires = ["temper-core"]
+conflicts = []
+
+[[modules]]
+id = "execution"
+path = "docs/policy/execution.md"
+owner = "Cam (@gonz0w)"
+requires = ["project"]
+conflicts = []
+
+[[modules]]
+id = "verification"
+path = "docs/policy/verification.md"
+owner = "Cam (@gonz0w)"
+requires = ["execution"]
+conflicts = []
+
+[[modules]]
+id = "integration"
+path = "docs/policy/integration.md"
+owner = "Cam (@gonz0w)"
+requires = ["verification"]
+conflicts = []
+
+[[modules]]
+id = "temper-codex"
+path = ".agent-temper/profiles/codex.md"
+owner = "Agent Temper contributors"
+requires = ["temper-core"]
+conflicts = []
+
+[[modules]]
+id = "model-routing"
+path = "docs/policy/model-routing.md"
+owner = "Cam (@gonz0w)"
+requires = ["temper-codex", "integration"]
+conflicts = []
+
+[[modules]]
+id = "decision-history"
+path = "docs/policy/decision-history.md"
+owner = "Cam (@gonz0w)"
+requires = ["integration"]
+conflicts = []

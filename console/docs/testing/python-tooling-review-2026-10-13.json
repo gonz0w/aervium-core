@@ -1,0 +1,758 @@
+{
+  "date": "2026-10-13",
+  "repository": "gonz0w/aervium-console",
+  "base_commit": "c80d82e4e9e626865299e3a6400b84ac0a3487ab",
+  "issue": "https://github.com/gonz0w/aervium-console/issues/22",
+  "coordinating_gate": "https://github.com/gonz0w/aervium-core/issues/76",
+  "scope": "selected macOS ARM64 development/CI interpreter and source/input reachability inventory; proposed bounded disposition, no fixed-interpreter/native/full security claim",
+  "inputs": {
+    ".python-version": "922fe0c3de073b01988e23348ea184456161678c5e329e6f34be89be24383f93",
+    "tools/requirements-ci.txt": "ba9cda3816893aef2685822438e7cdbb7dc563b1ce9bd8e6166b5c475da3ad5f",
+    "tools/pins.json": "e463112c3820300a81857c822a293e9d30cabdeb3363624a6d15dbaca702d00f",
+    "tools/bootstrap-tools.py": "f12a68da2cf6c73c46618378cffbd61f236f906bcf7cfe597d1268c44a484fd5",
+    "tools/ci-cache.py": "b822d267b321d6f76ffc2feb68062f3c9d4c58c2585decc96127b775e436ae4a",
+    ".github/workflows/repository.yml": "021fadfc0721b918356377d8318f787bbe459321b1083ac7784268f2993aa599"
+  },
+  "owned_source_inventory": {
+    "base": "c80d82e4e9e626865299e3a6400b84ac0a3487ab",
+    "python_source_count": 7,
+    "sources": [
+      {
+        "file": "tools/bootstrap-tools.py",
+        "sha256": "f12a68da2cf6c73c46618378cffbd61f236f906bcf7cfe597d1268c44a484fd5",
+        "imports": [
+          "hashlib",
+          "io",
+          "json",
+          "pathlib",
+          "pathlib.Path",
+          "platform",
+          "subprocess",
+          "tarfile",
+          "urllib.request"
+        ],
+        "embedded_literal_imports": [],
+        "dynamic_loading_or_execution": [],
+        "subprocess_sites": [
+          {
+            "line": 47,
+            "operation": "subprocess.run",
+            "command_head": "dynamic/trusted construction"
+          },
+          {
+            "line": 46,
+            "operation": "subprocess.run",
+            "command_head": "python3"
+          }
+        ]
+      },
+      {
+        "file": "tools/check-dco.py",
+        "sha256": "3c93b6667d72f5d7d1b6eb84c0e5ec6c42489eb894dced34f6a7d04ab21af803",
+        "imports": [
+          "re",
+          "subprocess",
+          "sys"
+        ],
+        "embedded_literal_imports": [],
+        "dynamic_loading_or_execution": [],
+        "subprocess_sites": [
+          {
+            "line": 18,
+            "operation": "subprocess.check_output",
+            "command_head": "git"
+          },
+          {
+            "line": 20,
+            "operation": "subprocess.check_output",
+            "command_head": "git"
+          },
+          {
+            "line": 13,
+            "operation": "subprocess.check_output",
+            "command_head": "git"
+          }
+        ]
+      },
+      {
+        "file": "tools/check-repo.py",
+        "sha256": "5390f7e2d694aaabda78d29d9a43b478aa84029e5b505e4c1b0a1e06eb750cc8",
+        "imports": [
+          "json",
+          "pathlib",
+          "pathlib.Path",
+          "re",
+          "subprocess",
+          "sys",
+          "tomllib",
+          "urllib.parse",
+          "urllib.parse.unquote",
+          "yaml"
+        ],
+        "embedded_literal_imports": [],
+        "dynamic_loading_or_execution": [],
+        "subprocess_sites": [
+          {
+            "line": 119,
+            "operation": "subprocess.run",
+            "command_head": "git"
+          },
+          {
+            "line": 121,
+            "operation": "subprocess.run",
+            "command_head": "dynamic/trusted construction"
+          }
+        ]
+      },
+      {
+        "file": "tools/ci-cache.py",
+        "sha256": "b822d267b321d6f76ffc2feb68062f3c9d4c58c2585decc96127b775e436ae4a",
+        "imports": [
+          "os",
+          "pathlib",
+          "pathlib.Path",
+          "platform"
+        ],
+        "embedded_literal_imports": [],
+        "dynamic_loading_or_execution": [],
+        "subprocess_sites": []
+      },
+      {
+        "file": "tools/ci-profile.py",
+        "sha256": "fd8788f580d40c184c11bc17a82e551bf31aa52031e60b0f0717fece0277661d",
+        "imports": [
+          "os",
+          "pathlib",
+          "pathlib.PurePosixPath",
+          "re",
+          "subprocess"
+        ],
+        "embedded_literal_imports": [],
+        "dynamic_loading_or_execution": [],
+        "subprocess_sites": []
+      },
+      {
+        "file": "tools/tests/test_foundation.py",
+        "sha256": "ea25444f4f227a7162e78035575f59b230c22dfd87fc4987057b2e905a6b2172",
+        "imports": [
+          "os",
+          "pathlib",
+          "pathlib.Path",
+          "shutil",
+          "subprocess",
+          "sys",
+          "tempfile",
+          "unittest",
+          "unittest.mock"
+        ],
+        "embedded_literal_imports": [],
+        "dynamic_loading_or_execution": [],
+        "subprocess_sites": [
+          {
+            "line": 32,
+            "operation": "subprocess.run",
+            "command_head": "dynamic/trusted construction"
+          }
+        ]
+      },
+      {
+        "file": "tools/tests/test_local_ci.py",
+        "sha256": "91b53108b6f314b7b9234ee3a085558ff296d56e13dd31b016159142952ddd3f",
+        "imports": [
+          "importlib.util",
+          "pathlib",
+          "pathlib.Path",
+          "subprocess",
+          "tempfile",
+          "unittest",
+          "unittest.mock",
+          "unittest.mock.Mock",
+          "yaml"
+        ],
+        "embedded_literal_imports": [],
+        "dynamic_loading_or_execution": [
+          {
+            "line": 16,
+            "operation": "importlib.util.spec_from_file_location"
+          },
+          {
+            "line": 18,
+            "operation": "spec.loader.exec_module"
+          }
+        ],
+        "subprocess_sites": [
+          {
+            "line": 50,
+            "operation": "subprocess.run",
+            "command_head": "sh"
+          },
+          {
+            "line": 53,
+            "operation": "subprocess.run",
+            "command_head": "sh"
+          },
+          {
+            "line": 116,
+            "operation": "subprocess.run",
+            "command_head": "git"
+          },
+          {
+            "line": 117,
+            "operation": "subprocess.run",
+            "command_head": "git"
+          }
+        ]
+      }
+    ],
+    "mail_imports": []
+  },
+  "local_runtime": {
+    "python_version": "3.14.7",
+    "implementation": "CPython",
+    "platform": "Darwin/arm64",
+    "macOS": "27.0",
+    "base_executable_sha256": "87d4df53fd91304be5bac391fb204643c36b7df2023c04a0953bcbc7d4fdf634",
+    "base_executable_bytes": 34640,
+    "linked_framework_files": [
+      {
+        "name": "Python",
+        "sha256": "b112695af23f5e46d84a7c4ef6057603b70b94aacc32e9d548808c2875759d47"
+      },
+      {
+        "name": "libpython3.14.dylib",
+        "sha256": "b112695af23f5e46d84a7c4ef6057603b70b94aacc32e9d548808c2875759d47"
+      }
+    ],
+    "standard_mail_modules": {
+      "poplib": {
+        "sha256": "527e714523264093910a0a0b1a55c6583f952835c89061537fc40ad98c347056"
+      },
+      "imaplib": {
+        "sha256": "16bf4662d7c2096fe8c8f7e9f0241dc500b160f30d8c5f9cbfe8db705960e6c3"
+      }
+    },
+    "venv_system_site_packages": false,
+    "user_site_enabled": false,
+    "site_pth_files": [],
+    "installed_distributions": [
+      {
+        "name": "PyYAML",
+        "version": "6.0.3",
+        "hashed_RECORD_entries_verified": 25,
+        "unhashed_generated_or_record_entries": 19,
+        "verified_file_manifest_sha256": "2b331be6de6f31045169473a4a6db50b3a7442abab27b40ef1d0082f977f68eb",
+        "metadata_sha256": "03c3b415ed38d09faedc49360e930769b40c58f68585e6de00e2e4916a858d34",
+        "native_extensions": [
+          {
+            "file": "yaml/_yaml.cpython-314-darwin.so",
+            "sha256": "35b28ba8dc677e24bcd7c1fc1706b1960f173bb97497c3573a527b45aed12107"
+          }
+        ]
+      },
+      {
+        "name": "pip",
+        "version": "26.2.1",
+        "hashed_RECORD_entries_verified": 480,
+        "unhashed_generated_or_record_entries": 405,
+        "verified_file_manifest_sha256": "ac4ce376f34ada29d0da82f645e5e22b801283973f0fd186cb878078518fee8e",
+        "metadata_sha256": "b24017be6015980d95415353ffb2aef504d616ad6015833a1671d8fd3e7dea84",
+        "native_extensions": []
+      }
+    ]
+  },
+  "CI_cache_runtime": {
+    "python_version": "3.14.7",
+    "implementation": "CPython",
+    "platform": "Darwin/arm64",
+    "macOS": "27.0",
+    "base_executable_sha256": "87d4df53fd91304be5bac391fb204643c36b7df2023c04a0953bcbc7d4fdf634",
+    "base_executable_bytes": 34640,
+    "linked_framework_files": [
+      {
+        "name": "Python",
+        "sha256": "b112695af23f5e46d84a7c4ef6057603b70b94aacc32e9d548808c2875759d47"
+      },
+      {
+        "name": "libpython3.14.dylib",
+        "sha256": "b112695af23f5e46d84a7c4ef6057603b70b94aacc32e9d548808c2875759d47"
+      }
+    ],
+    "standard_mail_modules": {
+      "poplib": {
+        "sha256": "527e714523264093910a0a0b1a55c6583f952835c89061537fc40ad98c347056"
+      },
+      "imaplib": {
+        "sha256": "16bf4662d7c2096fe8c8f7e9f0241dc500b160f30d8c5f9cbfe8db705960e6c3"
+      }
+    },
+    "venv_system_site_packages": false,
+    "user_site_enabled": false,
+    "site_pth_files": [],
+    "installed_distributions": [
+      {
+        "name": "PyYAML",
+        "version": "6.0.3",
+        "hashed_RECORD_entries_verified": 25,
+        "unhashed_generated_or_record_entries": 19,
+        "verified_file_manifest_sha256": "2b331be6de6f31045169473a4a6db50b3a7442abab27b40ef1d0082f977f68eb",
+        "metadata_sha256": "03c3b415ed38d09faedc49360e930769b40c58f68585e6de00e2e4916a858d34",
+        "native_extensions": [
+          {
+            "file": "yaml/_yaml.cpython-314-darwin.so",
+            "sha256": "35b28ba8dc677e24bcd7c1fc1706b1960f173bb97497c3573a527b45aed12107"
+          }
+        ]
+      },
+      {
+        "name": "pip",
+        "version": "26.2.1",
+        "hashed_RECORD_entries_verified": 480,
+        "unhashed_generated_or_record_entries": 405,
+        "verified_file_manifest_sha256": "eb6fe086ae9fbe15f697fcd60fd85847796cf56b10366aa84f14539ccd4594ee",
+        "metadata_sha256": "b24017be6015980d95415353ffb2aef504d616ad6015833a1671d8fd3e7dea84",
+        "native_extensions": []
+      }
+    ]
+  },
+  "bare_host_runtime": {
+    "python_version": "3.14.7",
+    "base_executable_sha256": "87d4df53fd91304be5bac391fb204643c36b7df2023c04a0953bcbc7d4fdf634",
+    "stdlib_mail_sha256": {
+      "poplib": "527e714523264093910a0a0b1a55c6583f952835c89061537fc40ad98c347056",
+      "imaplib": "16bf4662d7c2096fe8c8f7e9f0241dc500b160f30d8c5f9cbfe8db705960e6c3"
+    },
+    "user_site_enabled": true,
+    "user_site_directory_exists": false,
+    "startup_customizations_already_loaded": [
+      "sitecustomize"
+    ],
+    "installed_global_distributions": [
+      [
+        "mlx",
+        "0.32.1"
+      ],
+      [
+        "ndiff",
+        "7.991"
+      ],
+      [
+        "pip",
+        "26.2.1"
+      ],
+      [
+        "wheel",
+        "0.47.0"
+      ]
+    ],
+    "scope": "Bare python3 invokes cache/bootstrap/selector/DCO scripts; third-party foundation parser and tests use the audited venv. Owner-controlled environment and site policy remain a trust limitation.",
+    "startup_customization": {
+      "artifact": "Homebrew stdlib/sitecustomize.py",
+      "sha256": "cbf9d8d0f07943b63ed5e5983e2b33d91fadc54251e66df7eb7c31f1b816b5d6",
+      "imports": [
+        "os",
+        "re",
+        "site",
+        "sys"
+      ],
+      "behavior": "prefix and site path adjustments, including addsitedir; owner-controlled global/user site remains a trust boundary"
+    },
+    "global_pth_files": []
+  },
+  "wheel_verification": [
+    {
+      "package": "PyYAML",
+      "version": "6.0.3",
+      "archive_sha256": "34d5fcd24b8445fadc33f9cf348c1047101756fd760b4dacb5c3e99755703310",
+      "source_basis": "hash-admitted PyPI wheel",
+      "repo_version_pin": true,
+      "installed_wheel_files_verified_except_generated_RECORD": 23,
+      "contexts": [
+        "core/local",
+        "core/CI",
+        "conformance/local",
+        "conformance/CI",
+        "console/local",
+        "console/CI"
+      ],
+      "file_manifest_sha256": "461a8a75a1bf3eb509a58be841d9ec71b12c4a51757f2a1fc98f1bd4b459c440"
+    },
+    {
+      "package": "pip",
+      "version": "26.2.1",
+      "archive_sha256": "d1ed59c9ed0f3c6ecbf35bc1abc5c6f70dc9a2bf09bda843925bf9c3eb64175c",
+      "source_basis": "observed Homebrew interpreter ensurepip bundle; not byte-identical to official CPython or PyPI whole wheel",
+      "repo_version_pin": false,
+      "installed_wheel_files_verified_except_generated_RECORD": 475,
+      "contexts": [
+        "core/local",
+        "core/CI",
+        "conformance/local",
+        "conformance/CI",
+        "console/local",
+        "console/CI"
+      ],
+      "file_manifest_sha256": "20cbfd18e8017ddf5e86a21a87529689253dd71edcfc4a5ec7c107f61d218522",
+      "retained_PyPI_comparison_differences": {
+        "WHEEL": "flit generator 3.12.0 versus 4.0.2",
+        "METADATA": "format 2.4 versus 2.5 and Import-Name: pip"
+      },
+      "all_PyPI_code_and_notice_files_match": true,
+      "PyPI_archive_sha256": "71138adf1f4ca900cdb7d289c21b7494329f2332b6d85f0e1c42108c0384ed3e",
+      "official_CPython_bundle_sha256": "71138adf1f4ca900cdb7d289c21b7494329f2332b6d85f0e1c42108c0384ed3e",
+      "vendor_rebuild_metadata_provenance": "observed, not independently build-qualified; re-audit if changed"
+    }
+  ],
+  "upstream_basis": {
+    "CPython_tag": "v3.14.7",
+    "commit": "823f0323ee6ec1402088b73bce1a38473cac36dc",
+    "files": {
+      "Lib/poplib.py": "527e714523264093910a0a0b1a55c6583f952835c89061537fc40ad98c347056",
+      "Lib/imaplib.py": "16bf4662d7c2096fe8c8f7e9f0241dc500b160f30d8c5f9cbfe8db705960e6c3"
+    },
+    "PRs": [
+      {
+        "url": "https://github.com/python/cpython/pull/143924",
+        "merged": true,
+        "merge_commit_sha": "b234a2b67539f787e191d2ef19a7cbdce32874e7",
+        "base": "main"
+      },
+      {
+        "url": "https://github.com/python/cpython/pull/143922",
+        "merged": true,
+        "merge_commit_sha": "6262704b134db2a4ba12e85ecfbd968534f28b45",
+        "base": "main"
+      }
+    ]
+  },
+  "memory_only_advisory_observation": {
+    "POP_CRLF_reaches_memory_sink": true,
+    "IMAP_CRLF_argument_rejected": true,
+    "network_connections": 0,
+    "scope": "memory-only installed-source observation; not complete IMAP API/version qualification or a fixed POP interpreter"
+  },
+  "instrumented_foundation_imports": {
+    "exit_code": 0,
+    "observed_module_names": [
+      "__future__",
+      "__main__",
+      "_abc",
+      "_ast",
+      "_asyncio",
+      "_bisect",
+      "_bz2",
+      "_codecs",
+      "_collections",
+      "_collections_abc",
+      "_colorize",
+      "_contextvars",
+      "_datetime",
+      "_frozen_importlib",
+      "_frozen_importlib_external",
+      "_functools",
+      "_heapq",
+      "_imp",
+      "_interpreters",
+      "_io",
+      "_json",
+      "_locale",
+      "_lzma",
+      "_opcode",
+      "_opcode_metadata",
+      "_operator",
+      "_posixsubprocess",
+      "_py_warnings",
+      "_random",
+      "_signal",
+      "_sitebuiltins",
+      "_socket",
+      "_sre",
+      "_ssl",
+      "_stat",
+      "_string",
+      "_struct",
+      "_thread",
+      "_tokenize",
+      "_types",
+      "_warnings",
+      "_weakref",
+      "_weakrefset",
+      "_winapi",
+      "_wmi",
+      "_zstd",
+      "abc",
+      "annotationlib",
+      "argparse",
+      "ast",
+      "asyncio",
+      "asyncio.base_events",
+      "asyncio.base_futures",
+      "asyncio.base_subprocess",
+      "asyncio.base_tasks",
+      "asyncio.constants",
+      "asyncio.coroutines",
+      "asyncio.events",
+      "asyncio.exceptions",
+      "asyncio.format_helpers",
+      "asyncio.futures",
+      "asyncio.graph",
+      "asyncio.locks",
+      "asyncio.log",
+      "asyncio.mixins",
+      "asyncio.protocols",
+      "asyncio.queues",
+      "asyncio.runners",
+      "asyncio.selector_events",
+      "asyncio.sslproto",
+      "asyncio.staggered",
+      "asyncio.streams",
+      "asyncio.subprocess",
+      "asyncio.taskgroups",
+      "asyncio.tasks",
+      "asyncio.threads",
+      "asyncio.timeouts",
+      "asyncio.transports",
+      "asyncio.trsock",
+      "asyncio.unix_events",
+      "atexit",
+      "base64",
+      "binascii",
+      "bisect",
+      "builtins",
+      "bz2",
+      "codecs",
+      "codeop",
+      "collections",
+      "collections.abc",
+      "compression",
+      "compression._common",
+      "compression._common._streams",
+      "compression.zstd",
+      "compression.zstd._zstdfile",
+      "concurrent",
+      "concurrent.futures",
+      "concurrent.futures._base",
+      "contextlib",
+      "contextvars",
+      "copy",
+      "copyreg",
+      "dataclasses",
+      "datetime",
+      "difflib",
+      "dis",
+      "encodings",
+      "encodings.aliases",
+      "encodings.utf_8",
+      "enum",
+      "errno",
+      "fcntl",
+      "fnmatch",
+      "functools",
+      "genericpath",
+      "gettext",
+      "glob",
+      "grp",
+      "heapq",
+      "importlib",
+      "importlib._abc",
+      "importlib.machinery",
+      "importlib.util",
+      "inspect",
+      "io",
+      "ipaddress",
+      "itertools",
+      "json",
+      "json.decoder",
+      "json.encoder",
+      "json.scanner",
+      "keyword",
+      "linecache",
+      "locale",
+      "logging",
+      "lzma",
+      "marshal",
+      "math",
+      "msvcrt",
+      "nt",
+      "ntpath",
+      "opcode",
+      "operator",
+      "os",
+      "os.path",
+      "pathlib",
+      "pathlib._os",
+      "pkgutil",
+      "platform",
+      "posix",
+      "posixpath",
+      "pprint",
+      "pwd",
+      "random",
+      "re",
+      "re._casefix",
+      "re._compiler",
+      "re._constants",
+      "re._parser",
+      "reprlib",
+      "runpy",
+      "select",
+      "selectors",
+      "shutil",
+      "signal",
+      "site",
+      "sitecustomize",
+      "socket",
+      "ssl",
+      "stat",
+      "string",
+      "struct",
+      "subprocess",
+      "sys",
+      "tempfile",
+      "test_foundation",
+      "test_local_ci",
+      "textwrap",
+      "threading",
+      "time",
+      "token",
+      "tokenize",
+      "tomllib",
+      "tomllib._parser",
+      "tomllib._re",
+      "traceback",
+      "types",
+      "unittest",
+      "unittest.case",
+      "unittest.loader",
+      "unittest.main",
+      "unittest.mock",
+      "unittest.result",
+      "unittest.runner",
+      "unittest.signals",
+      "unittest.suite",
+      "unittest.util",
+      "urllib",
+      "urllib.parse",
+      "warnings",
+      "weakref",
+      "yaml",
+      "yaml._yaml",
+      "yaml.composer",
+      "yaml.constructor",
+      "yaml.cyaml",
+      "yaml.dumper",
+      "yaml.emitter",
+      "yaml.error",
+      "yaml.events",
+      "yaml.loader",
+      "yaml.nodes",
+      "yaml.parser",
+      "yaml.reader",
+      "yaml.representer",
+      "yaml.resolver",
+      "yaml.scanner",
+      "yaml.serializer",
+      "yaml.tokens",
+      "zipimport",
+      "zlib"
+    ],
+    "mail_names": [],
+    "blocked_imports": [],
+    "instrumentation": "Temporary owner-controlled sitecustomize import audit hook, propagated to inheriting Python subprocesses; deliberate test environments that replace Python env and native/operator/network workflows are outside observed coverage."
+  },
+  "static_graph": {
+    "authoritative_shared_graph": "aervium-core/docs/testing/python-tooling-import-graph-2026-10-13.json",
+    "sha256": "5c26702d713d45993e1f381b79e362cf47dfe42f95e31cb3b9c13b14745281cc",
+    "nodes": 806,
+    "native_extensions": 49,
+    "mail_nodes": [],
+    "optional_or_owned_symbols": [
+      "datetime.datetime",
+      "datetime.timezone",
+      "http.server.BaseHTTPRequestHandler",
+      "http.server.ThreadingHTTPServer",
+      "operator_audit",
+      "operator_audit.audit_checks",
+      "pathlib.Path",
+      "pathlib.PurePosixPath",
+      "types.SimpleNamespace",
+      "unittest.mock.Mock",
+      "unittest.mock.patch",
+      "urllib.parse.quote",
+      "urllib.parse.unquote"
+    ],
+    "unresolved_transitive_declarations_count": 2458,
+    "optional_external_root_candidates": [
+      "HTMLParser",
+      "IPython",
+      "OpenSSL",
+      "StringIO",
+      "__builtin__",
+      "__main__",
+      "__pypy__",
+      "_abcoll",
+      "_manylinux",
+      "_typeshed",
+      "android",
+      "attr",
+      "backports",
+      "cgi",
+      "cryptography",
+      "distutils",
+      "dummy_thread",
+      "dummy_threading",
+      "filelock",
+      "h2",
+      "htmlentitydefs",
+      "httplib",
+      "ipywidgets",
+      "java",
+      "jnius",
+      "js",
+      "keyring",
+      "pyodide",
+      "redis",
+      "setuptools",
+      "socks",
+      "thread",
+      "typing_extensions",
+      "urllib2",
+      "urlparse",
+      "usercustomize",
+      "vms_lib",
+      "win32evtlog",
+      "win32evtlogutil",
+      "xmlrpclib"
+    ]
+  },
+  "method": "Parse all tracked Python including embedded literal scripts; conservatively resolve selected stdlib/site-package sources and hash native extensions. Inspect fixed local dynamic-loader targets and subprocess boundaries. Verify six venv RECORDs and independent wheel/code bytes. Trace fixture import events with temporary sitecustomize guard. Ordinary uninstrumented checks remain separate. This is not exhaustive dynamic/confinement proof.",
+  "audit_helper_sha256": {
+    "mail-memory-check.py": "4bac3d913f425226bee6aef1a218a93926c2341f3bfb48b9c714220979c66db4",
+    "write-evidence.py": "fdffa8721c0d5b675e5de28eee20bcd79e0088ecd1c6d3213daf0fd743ec72e8",
+    "write-child-docs.py": "84e22718a05ad18a0d922b018378b1b75819352207b01ffb724e65baf968e53b",
+    "run-import-lane.py": "f76c687ece09ac9f0ea1d04f8d04a2f41d32edd792be0f7b489c38b85bf5e97b",
+    "runtime-inventory.py": "f877a3a9d77ad6b8f7edde0e945d935f488fc97d3ea89b3062eea3da1afaee49",
+    "finish-wheel-verification.py": "9f23fdc2d5b04ba4cb5da75295922010388db3649e5804c824067565f91bb521",
+    "verify-wheels.py": "2377cbf800035b7e84f649a1a8760bc37b58e096f5a1217a46c509ab95205550",
+    "upstream-v3.14.7-imaplib.py": "16bf4662d7c2096fe8c8f7e9f0241dc500b160f30d8c5f9cbfe8db705960e6c3",
+    "upstream-v3.14.7-poplib.py": "527e714523264093910a0a0b1a55c6583f952835c89061537fc40ad98c347056",
+    "static-inventory.py": "398a62ad3bed0906a0adb654d3d398cb0bef65a85e26443f5e2f87e1822e09f6",
+    "import-hook/sitecustomize.py": "594d2895618bcbb70cdbd8cdc34ec1e8be81e933e7a4642f97889b0fc1970fb6"
+  },
+  "logs": {
+    "console-instrumented-tests.log": "0912b8fee974218c5486f1d39b315bc71592de891554ac0896965eec1252f9cf",
+    "console-foundation.log": "4ec3193b8aef11eccddd6260ac9c2cfba73f6e010837c31de21f147429ea265f"
+  },
+  "foundation_check": "PASS: make check lint test secrets; ordinary uninstrumented fixture checks; final receipt annotations rechecked by hooks/exact-head CI",
+  "remaining": [
+    "maintainer review of proposed bounded use; no interpreter/module/workflow pin change or scanner suppression",
+    "native/hosted helper and guest/CLI dependency graphs not freshly executed or qualified",
+    "bare owner-controlled startup paths and vendor pip metadata rebuild are separate trust/provenance limits",
+    "native C-extension/internal dynamic imports are not proven by Python AST/import-event sampling",
+    "retain inherited Python/Expat advisory failures, null native claims and builder-upkeep gate before VM use"
+  ],
+  "native_executed": false,
+  "AWS_calls": false,
+  "installed_or_enabled_services": false,
+  "historical_failure_preserved": false,
+  "candidate_binding": "Byte-bound source/artifact/log evidence; signed delivery commit and required CI linked in repository PR. Receipt excludes its own recursive hash."
+}

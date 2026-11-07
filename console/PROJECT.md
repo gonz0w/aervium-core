@@ -1,0 +1,152 @@
+# Aervium Console project policy
+
+Adopt the pinned [Agent Temper method](.agent-temper/METHOD.md) as the portable development
+method. The [source record](.agent-temper/SOURCE.md) identifies the immutable revision and retained
+bytes. Use the adopted profiles through [policy.toml](policy.toml). The GitHub and strict-test-first profiles remain inactive; existing local work and verification rules still apply.
+[README](README.md) and the linked approved milestone specifications own product scope. This policy owns development decisions and
+authority; it does not replace those product contracts.
+
+## Policy composition
+
+The [root project policy](../PROJECT.md), selected by [root policy.toml](../policy.toml),
+governs this component. Read it and root AGENTS.md first. This project supplies
+additional component contracts; it cannot weaken root checks, holds or authority.
+
+Adopt component-local [policy.toml](policy.toml) as this component selection record.
+Resolve every selected path from this component directory, separately from root. It selects
+this PROJECT.md entry point, the retained Temper core/Codex profile and the local
+policy modules. Read every selected module before affected work. A file's presence
+is not selection, and a successful structural inspection grants no authority.
+The manifest is a map to canonical rules; it contains no replacement policy prose.
+
+Cam (@gonz0w) owns policy selections and consequential changes. Local module
+identity is the consumer revision containing its bytes; retained upstream source
+identity remains in [.agent-temper/SOURCE.md](.agent-temper/SOURCE.md). Existing
+local contracts and authority remain binding. No conflict or active exception is
+declared by this extraction. Expired decisions remain labeled history below.
+Use the existing issue/review process for changes, with the owner's decision where
+required; an unresolved conflict stops dependent work.
+
+The checker source/rights and approved-executor manual command are recorded in
+[tools/temper/SOURCE.md](tools/temper/SOURCE.md). This selection grants no host
+maintenance allowance, check waiver, retry, executor startup or CI change.
+
+### Work authority and finite delivery
+
+GitHub Issues and the existing shared Project are the sole live-work authority. The [local workflow](docs/engineering/github-workflow.md) records exact status/priority/phase mappings and native parent/blocker relationships. Git documents hold design, decisions, stable roadmap links and executed evidence, not a second queue.
+
+Select accepted, bounded work before implementation. Name its owner, outcome,
+non-goals, acceptance, dependencies, verification and effects. Keep the approach,
+discoveries and continuation in that work record. A broad milestone or unresolved
+proposal is not permission to implement. Preserve pending broader acceptance when
+a component merges. Follow the [existing workflow](docs/engineering/github-workflow.md) for selection,
+review, status reconciliation and completion. Method adoption does not advance
+product qualification or erase failed/historical results.
+
+### Local contracts and simplicity
+
+Independent Go/server-rendered HTML/CSS/HTMX API client. Authorization and validation stay server/API-side; no direct database, bhyve, ZFS, PF or private audit access. Preserve browser/accessibility and native integration acceptance.
+
+Keep current languages, tools, dependencies and support decisions at their
+canonical local paths. Use the smallest implementation that meets current
+acceptance, safety, recovery and accessibility requirements. A new language,
+service, dependency or abstraction needs a present benefit and maintenance-cost
+justification; significant direction changes need an owner decision. Preserve
+existing immutable Suite/tool/source pins and approved exceptions. The consumer
+source revision binds these local extensions; external sources retain their own
+recorded revisions, hashes and content. Temper imposes no OS, toolchain or hosting.
+
+### Verification and review
+
+Read the canonical [policy section](docs/policy/verification.md#verification-and-review).
+
+### Decisions and action authority
+
+Read the canonical [policy section](docs/policy/integration.md#decisions-and-action-authority).
+
+### Documentation for readers
+
+Use the [documentation reference](.agent-temper/docs/reference/documentation.md)
+for reader-oriented structure and original STE-informed plain-English procedures.
+Do not claim formal ASD-STE100 compliance or reproduce its dictionary. Put the
+result, prerequisites, working directory and meaningful recovery in task guides;
+use consistent terms and synthetic examples. Separate reference from explanation
+when readers benefit, without creating empty sections or duplicate documents.
+
+README explains purpose, maturity and navigation; agent instructions provide entry
+routes; contribution guidance explains delivery; this policy records decisions.
+Product/user documentation owns supported behavior and setup/recovery. Decisions
+explain tradeoffs; evidence retains actual source-bound observations. Keep live
+work in its authority above. Preserve the existing installed/manual and browser
+accessibility requirements, and distinguish proposed setup from executed support.
+
+### Maintenance of the method
+
+Use the existing work/review process for pin or extension updates, exceptions and
+removal. Review semantic changes, compatibility, source retention, links/licenses
+and a representative work item from pickup through completion. Owner decisions
+are needed for authority or required-policy changes. Adoption findings belong in
+[the owning item](https://github.com/gonz0w/aervium-console/issues/41); publish a sanitized upstream proposal only with
+appropriate authority. A project-specific requirement is not a universal rule.
+
+## Codex model routing
+
+Read the canonical [policy section](docs/policy/model-routing.md#codex-model-routing).
+
+## One-time Temper adoption integration exception
+
+Read the canonical [policy section](docs/policy/decision-history.md#one-time-temper-adoption-integration-exception). This decision is retained as expired history; it grants no current allowance.
+
+## Terra product routing update — 2026-10-27
+
+Read the canonical [policy section](docs/policy/model-routing.md#terra-product-routing-update--2026-10-27).
+
+## One-time Terra routing integration decision
+
+Read the canonical [policy section](docs/policy/decision-history.md#one-time-terra-routing-integration-decision). This decision is retained as expired history; it grants no current allowance.
+
+## One-time Temper guidance integration — 2026-10-27
+
+Read the canonical [policy section](docs/policy/decision-history.md#one-time-temper-guidance-integration--2026-10-27). This decision is retained as expired history; it grants no current allowance.
+
+## Current execution boundary
+
+Read the canonical [execution boundary](docs/policy/execution.md#current-execution-boundary).
+
+## One-time modular-policy integration — 2026-10-27
+
+On 2026-10-27 the owner approved a one-time integration decision for this owning
+modular-policy/checker adoption issue. For this exact separately reviewed patch,
+the unchanged upstream checker, its inert synthetic contract cases, the upstream
+read-only adoption auditor and trusted passive source/inventory/hash/link/role
+checks may run on inert coordinator copies. No consumer module, existing validator,
+hook, example command or product/native workload may execute there. No native
+preimplementation red was run; exact reviewed upstream source plus meaningful
+post-install positive/rejection evidence and separate source review substitute
+for that missing adoption history. The checker behavior is not modified.
+
+For this patch only, those source/configuration observations and separate review
+replace unavailable mandatory BSD repository gates and commit hooks, which are
+waived/not run, never passed. Existing SSH signatures, genuine author DCO, PRs,
+separate review, manual title/DCO/signature checks and canonical verification remain.
+Horvium's old pin-specific validator is not repaired or qualified by this decision.
+Any base/head/source drift stops affected integration for renewed source review.
+For this owning issue only, one temporary additional source-adoption WIP lane may
+coexist with held/Review work; existing caps and native/product lanes otherwise
+remain. This lane ends at this PR's merge or abandonment.
+The decision ends at that same event; retain it as expired history thereafter. It is a finite integration allowance outside the standing selected
+policy, and grants no future bypass, other WIP, retries, guest/runner startup,
+tool installation, CI workflow/infrastructure change, model change, release,
+deployment, key/trust change or control of unrelated work.
+
+For this exact reviewed PR only, the three required contexts `repo-hygiene`,
+`pr-title` and `dco` (integration_id 15368) may be removed temporarily one repo at a
+time. Snapshot the complete current ruleset immediately before mutation, check
+for drift and verify the exact temporary state. Merge only the separately
+reviewed signed/DCO head with a SHA guard. Restore in a finally path on success
+or failure: restore the complete original ruleset only if no concurrent drift
+occurred; otherwise reconcile only the removed check rule while preserving all
+unrelated edits. All other protections and Actions settings remain. Independently
+read back and verify restoration; stop further integration until this is confirmed.
+Never proceed to another repo or overwrite unrelated protection changes while
+restoration is unresolved.

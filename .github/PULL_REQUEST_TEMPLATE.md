@@ -11,6 +11,12 @@ criterion of that specific issue is met. Link IDs, approved PRD/EDD/Test Design,
 contracts and ADRs; identify any design review still needed. A coherent PR may
 address multiple bounded issues; map each issue to its acceptance/evidence. -->
 
+## Affected components
+
+<!-- Name Core, Console and Conformance effects, including unchanged components.
+Report each required component result separately; an early failure leaves later
+components NOT RUN. Keep public-client and black-box boundaries independent. -->
+
 ## Validation
 
 <!-- Actual checks, exact candidate revisions and receipt links. Distinguish

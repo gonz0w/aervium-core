@@ -1,0 +1,6 @@
+{
+  "body": "Action=GetRole&RoleName=Lookup%2BRole%3D%40.test&Version=2010-05-08",
+  "body_sha256": "549d1cac0130fcedfd2210cfb21aa351de656d904a236b6e152f0aa96f5d19b2",
+  "canonical_sha256": "ea6855c1eac715a3f1e99991487eedf73c372a4866bdb5fd5fbe679f1bf16c4e",
+  "signature": "f499a8b6501682b6ce6ed9a2894441e1283ff0dc45ed4f2efa8624a2c69f98c2"
+}

@@ -1,0 +1,113 @@
+{
+  "version": "go1.27.3",
+  "reviewed_at": "2026-10-24",
+  "owning_issue": "https://github.com/gonz0w/aervium-conformance/issues/149",
+  "failed_candidate": "87682f4b5de3ec0e29275dde0790c1ae6a5907cb",
+  "failed_ci": "https://github.com/gonz0w/aervium-conformance/actions/runs/40125352133",
+  "advisory": "GO-2026-6809",
+  "metadata": {
+    "feed": {
+      "url": "https://go.dev/dl/?mode=json&include=all",
+      "final_url": "https://go.dev/dl/?mode=json&include=all",
+      "sha256": "6b83804b8dd2d6052bb93cc03e4aba2ddee834f82c15f7bf8faacf5f91825950"
+    },
+    "advisory": {
+      "url": "https://vuln.go.dev/ID/GO-2026-6809.json",
+      "final_url": "https://vuln.go.dev/ID/GO-2026-6809.json",
+      "sha256": "67d1ae42283683c4fe26081cb174da0b945370d846ebafce11bedd14c1b99151"
+    }
+  },
+  "artifacts": {
+    "darwin_arm64": {
+      "url": "https://go.dev/dl/go1.27.3.darwin-arm64.tar.gz",
+      "sha256": "dd3908cf20959d798c1e06ebe5b72213f0505ce01373b40ce3110975a6cd99c2"
+    },
+    "freebsd_amd64": {
+      "url": "https://go.dev/dl/go1.27.3.freebsd-amd64.tar.gz",
+      "sha256": "c15c88d07d6b2d2db5df7b65d9b9c73d631ac4e787da04e2bef2a5b6952c2cbb"
+    },
+    "freebsd_arm64": {
+      "url": "https://go.dev/dl/go1.27.3.freebsd-arm64.tar.gz",
+      "sha256": "cca2dd0aa1cf6df18df55762ee9fe6ee31c77ebcfc51e8c635d333e14aa9e2c1"
+    },
+    "linux_amd64": {
+      "url": "https://go.dev/dl/go1.27.3.linux-amd64.tar.gz",
+      "sha256": "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40"
+    },
+    "openbsd_amd64": {
+      "url": "https://go.dev/dl/go1.27.3.openbsd-amd64.tar.gz",
+      "sha256": "8b16704326759ee5bc8aded3852bbcbf6ea96daa93033e696d6e4dc63f041644"
+    }
+  },
+  "darwin_archive": {
+    "url": "https://go.dev/dl/go1.27.3.darwin-arm64.tar.gz",
+    "final_url": "https://dl.google.com/go/go1.27.3.darwin-arm64.tar.gz",
+    "sha256": "dd3908cf20959d798c1e06ebe5b72213f0505ce01373b40ce3110975a6cd99c2"
+  },
+  "darwin_executable_checks_before_execution": [
+    {
+      "path": "bin/go",
+      "sha256": "aa355b078a81158d418079a3f8c776719eb99cc6f527e39ffa3250c66566aafb",
+      "strict_exit": 0,
+      "team": "EQHXZ8M8AV"
+    },
+    {
+      "path": "bin/gofmt",
+      "sha256": "798718e7bde7980be3a0c3649876fea538a56b5195ad32bfb2499aab0c6e2b7c",
+      "strict_exit": 0,
+      "team": "EQHXZ8M8AV"
+    },
+    {
+      "path": "pkg/tool/darwin_arm64/asm",
+      "sha256": "4165876f4b0a389293cd05392c09ef197f36111edf5b6146e870a05dd3c26a90",
+      "strict_exit": 0,
+      "team": "EQHXZ8M8AV"
+    },
+    {
+      "path": "pkg/tool/darwin_arm64/cgo",
+      "sha256": "760acaf7db58f40a72482017209148a55636e62e95bc40f5df446382adf44513",
+      "strict_exit": 0,
+      "team": "EQHXZ8M8AV"
+    },
+    {
+      "path": "pkg/tool/darwin_arm64/compile",
+      "sha256": "4d0bd4c1880e3d575827a72ac66b0f117b31da0aff1fe44f03a54c7ffb3c8ae3",
+      "strict_exit": 0,
+      "team": "EQHXZ8M8AV"
+    },
+    {
+      "path": "pkg/tool/darwin_arm64/cover",
+      "sha256": "0ebf757bd94a933dd64a04612726d3cb2aae28ff3c6f97f9cb61537a404b5fda",
+      "strict_exit": 0,
+      "team": "EQHXZ8M8AV"
+    },
+    {
+      "path": "pkg/tool/darwin_arm64/fix",
+      "sha256": "9d4be7410db959769d80ce8ab973b0fd6d64245312d28ee439f20ce51acbadaf",
+      "strict_exit": 0,
+      "team": "EQHXZ8M8AV"
+    },
+    {
+      "path": "pkg/tool/darwin_arm64/link",
+      "sha256": "9674eaf9854e44afd7331046d14429f914bf9838f48e9ed77793e0686e45d4b2",
+      "strict_exit": 0,
+      "team": "EQHXZ8M8AV"
+    },
+    {
+      "path": "pkg/tool/darwin_arm64/preprofile",
+      "sha256": "16d53ec08b996bbe7744e6085e765c6e773e65afdb6dcf208fd7ae553f3f0b8a",
+      "strict_exit": 0,
+      "team": "EQHXZ8M8AV"
+    },
+    {
+      "path": "pkg/tool/darwin_arm64/vet",
+      "sha256": "505e339103e7bb0d2514ff39decee8647664dc593fcb8bb052e33d39b6a03cf3",
+      "strict_exit": 0,
+      "team": "EQHXZ8M8AV"
+    }
+  ],
+  "other_platforms": "official metadata checked; no artifact download or native execution",
+  "module_requirements_and_sums": "unchanged",
+  "historical_evidence": "retained unchanged; no old qualification promoted",
+  "verification_contract": "rebuild locked analyzers and run unchanged full required CI on signed candidate; record actual outcomes in issue/PR"
+}

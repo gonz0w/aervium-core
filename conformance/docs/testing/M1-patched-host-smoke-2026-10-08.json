@@ -1,0 +1,31 @@
+{
+  "reviewed_on": "2026-10-08",
+  "passed": true,
+  "source_revisions": {
+    "core": "7ebefb9da34c0d0238f4fd341aa939b5935aacb5",
+    "conformance": "ba5e438079f5bea9737f0c7220f1d146ef3728db"
+  },
+  "go_version": "go1.27.2",
+  "host_archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
+  "build_provenance": {
+    "core": {
+      "binary_sha256": "d4ca65be8be4bde19f12740759d317c3b43e7e346fbf06863cac040baca43a75",
+      "vcs_modified": false,
+      "vcs_revision": "7ebefb9da34c0d0238f4fd341aa939b5935aacb5"
+    },
+    "conformance": {
+      "binary_sha256": "a25fd6fd43ee4c834da3e0b86d147bc676bd9b6eab231d0c776299b34c5bd33e",
+      "vcs_modified": false,
+      "vcs_revision": "ba5e438079f5bea9737f0c7220f1d146ef3728db"
+    }
+  },
+  "sdk_operator_audit_cases_passed": 180,
+  "exact_case_inventory_preserved": true,
+  "strict_python_tls": true,
+  "wrong_hostname_rejected": true,
+  "untrusted_ca_rejected": true,
+  "curl_explicit_ca_health": true,
+  "fixture_cleanup": true,
+  "live_aws_calls": 0,
+  "scope": "signed clean patched host smoke; native/client/fuzz/final-candidate gates separate"
+}

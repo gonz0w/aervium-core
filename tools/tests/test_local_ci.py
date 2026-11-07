@@ -56,10 +56,11 @@ class LocalCITests(unittest.TestCase):
                                       capture_output=True)
             self.assertEqual(accepted.returncode, 0)
         self.assertNotIn('if', jobs['hygiene'])
-        self.assertTrue(any(step.get('run') == 'make check lint test secrets' for step in jobs['hygiene']['steps']))
+        self.assertTrue(any(step.get('run') == 'make monorepo-full' for step in jobs['hygiene']['steps']))
+        self.assertFalse(any(step.get('id') == 'profile' for step in jobs['hygiene']['steps']))
         for step in jobs['hygiene']['steps']:
-            if step.get('run') in ('make go-tools', 'make go-quality'):
-                self.assertEqual(step['if'], "steps.docs_scope.outputs.scope == 'full' && steps.profile.outputs.profile != 'foundation'" if step['run'] == 'make go-tools' else "steps.docs_scope.outputs.scope == 'full' && steps.profile.outputs.profile == 'full'")
+            if step.get('run') == 'make monorepo-full':
+                self.assertEqual(step['if'], "steps.docs_scope.outputs.scope == 'full'")
 
     def test_deleted_renamed_and_malformed_diffs_fail_closed(self):
         selector = load('ci-profile')
@@ -69,32 +70,32 @@ class LocalCITests(unittest.TestCase):
             self.assertEqual(selector.plan('pull_request', 'a' * 40, 'b' * 40, run)['profile'], 'full')
 
     def test_selector_errors_or_invalid_output_cannot_skip_go_checks(self):
+        # Required routing now validates docs/full/bootstrap; Core's local focus
+        # selector is not an input to the combined full route.
         workflow = yaml.safe_load((ROOT / '.github/workflows/repository.yml').read_text())
-        step = next(step for step in workflow['jobs']['hygiene']['steps'] if step.get('id') == 'profile')
+        step = next(step for step in workflow['jobs']['hygiene']['steps'] if step.get('id') == 'docs_scope')
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'tools').mkdir()
             output = root / 'output'
-            script = root / 'tools/ci-profile.py'
-            for source, succeeds in (("raise SystemExit(1)", False),
-                                     ("print('unexpected')", False),
-                                     ("print('full')", True), ("print('focused')", True),
-                                     ("print('foundation')", True)):
+            script = root / 'tools/ci-docs-scope.py'
+            for source, succeeds in (("raise SystemExit(1)", False), ("print('unexpected')", False),
+                                     ("print('focused')", False), ("print('foundation')", False),
+                                     ("print('full')", True), ("print('docs')", True)):
                 script.write_text(source)
                 output.write_text('')
                 result = subprocess.run(['sh', '-c', step['run']], cwd=root, capture_output=True,
-                                        env={**os.environ, 'GITHUB_OUTPUT': str(output)})
+                                        env={**os.environ, 'GITHUB_OUTPUT': str(output)}, timeout=10)
                 self.assertEqual(result.returncode == 0, succeeds)
                 if not succeeds:
                     self.assertEqual(output.read_text(), '')
 
-    def test_focused_workflow_remains_inside_required_hygiene(self):
+    def test_full_workflow_keeps_focused_helpers_local(self):
         workflow = yaml.safe_load((ROOT / '.github/workflows/repository.yml').read_text())
         steps = workflow['jobs']['hygiene']['steps']
         focused = [step for step in steps if step.get('run') == 'make go-focused']
-        self.assertEqual(len(focused), 1)
-        self.assertEqual(focused[0]['if'], "steps.docs_scope.outputs.scope == 'full' && steps.profile.outputs.profile == 'focused'")
-        self.assertEqual(set(focused[0]['env']), {'CI_EVENT', 'BASE_SHA', 'HEAD_SHA'})
+        self.assertEqual(focused, [])
+        self.assertTrue(any(step.get('run') == 'make monorepo-full' for step in steps))
         self.assertEqual(load('ci-profile').plan('workflow_dispatch')['profile'], 'full')
         quality = (ROOT / 'tools/go-quality.sh').read_text()
         self.assertIn('sh tools/go-checks.sh', quality)
@@ -188,6 +189,7 @@ class LocalCITests(unittest.TestCase):
             root = Path(temporary) / 'checkout'
             root.mkdir()
             version = cache.platform.python_version()
+            (root / 'go.mod').write_text('module github.com/gonz0w/aervium-core\n')
             (root / '.python-version').write_text(version + '\n')
             tool_cache = Path(temporary) / 'cache'
             legacy = tool_cache / 'bsdcloud' / 'bsdcloud-core' / (cache.platform.system() + '-' + cache.platform.machine() + '-' + version)
@@ -198,9 +200,8 @@ class LocalCITests(unittest.TestCase):
                 self.assertEqual((root / '.tools').resolve(), legacy.resolve())
                 self.assertEqual((root / '.tools/keep').read_text(), 'verified-cache')
                 (root / '.tools').unlink()
-            cache.attach(root, tool_cache, 'gonz0w/aervium-console')
-            self.assertNotEqual((root / '.tools').resolve(), legacy.resolve())
-            self.assertFalse((root / '.tools/keep').exists())
+            with self.assertRaises(ValueError):
+                cache.attach(root, tool_cache, 'gonz0w/aervium-console')
             for repository in ('other/aervium-core', 'gonz0w/aervium-core/extra', 'gonz0w/unknown'):
                 with self.assertRaises(ValueError):
                     cache.attach(root, tool_cache, repository)
@@ -210,6 +211,7 @@ class LocalCITests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / 'checkout'
             root.mkdir()
+            (root / 'go.mod').write_text('module github.com/gonz0w/aervium-core\n')
             (root / '.python-version').write_text(cache.platform.python_version() + '\n')
             (root / '.tools').mkdir()
             with self.assertRaises(ValueError):
@@ -225,6 +227,7 @@ class LocalCITests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / 'checkout'
             root.mkdir()
+            (root / 'go.mod').write_text('module github.com/gonz0w/aervium-core\n')
             (root / '.python-version').write_text(cache.platform.python_version() + '\n')
             cache.attach(root, Path(temporary) / 'cache', 'gonz0w/aervium-core')
             sentinel = (root / '.tools').resolve() / 'keep'
@@ -233,6 +236,7 @@ class LocalCITests(unittest.TestCase):
             subprocess.run(['git', 'clean', '-ffdx'], cwd=root, capture_output=True, check=True)
             self.assertFalse((root / '.tools').is_symlink())
             self.assertEqual(sentinel.read_text(), 'cached')
+            (root / 'go.mod').write_text('module github.com/gonz0w/aervium-core\n')
             (root / '.python-version').write_text(cache.platform.python_version() + '\n')
             cache.attach(root, Path(temporary) / 'cache', 'gonz0w/aervium-core')
             self.assertEqual((root / '.tools/keep').read_text(), 'cached')

@@ -1,5 +1,12 @@
 # CI/CD Plan
 
+For the combined repository, use the current [local verification guide](local-ci.md)
+and [verification policy](../policy/verification.md). Root `make monorepo-source`
+covers all three source gates and admitted full work uses `make monorepo-full`.
+The old focused/profile and standalone-repository descriptions below are retained
+reference, not permission to narrow current combined acceptance. Native workflows
+and old bootstrap receipts grant no new execution or publication authority.
+
 ## Philosophy
 
 CI should provide fast feedback first, then progressively more expensive confidence. Release automation must be reproducible and minimally privileged.

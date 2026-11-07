@@ -1,4 +1,23 @@
-# Aervium Core
+# Aervium
+
+Aervium combines an AWS-compatible control plane and BSD infrastructure
+orchestration with an API-only Console and independent Conformance suite.
+
+| Component | Source and guide | Go module |
+| --- | --- | --- |
+| Core | [Root source and design](docs/README.md) | `github.com/gonz0w/aervium-core` |
+| Console | [console/](console/README.md) | `github.com/gonz0w/aervium-console` |
+| Conformance | [conformance/](conformance/README.md) | `github.com/gonz0w/aervium-conformance` |
+
+Start with [contributing](CONTRIBUTING.md), [local verification](docs/engineering/local-ci.md)
+and the [source layout decision](docs/program/REPOSITORY_STRATEGY.md).
+From root, `make monorepo-source` checks all components with already prepared
+pinned tools; `make monorepo-full` also runs execution-gated product/fixture work.
+Install one hook with root `make hooks`. Nested GitHub metadata is
+[retained inert source](.github/README.md). This layout establishes no completed
+cutover, deployed beta or new native/browser/reference/performance/release claim.
+
+## Core scope and existing evidence
 
 Live work: [shared private Project](https://github.com/users/gonz0w/projects/4),
 [stable roadmap index](docs/milestones/github-roadmap-index.md) and

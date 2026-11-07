@@ -1,38 +1,76 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-"""Attach a scoped local cache, retaining the same repository's pre-rename cache."""
+"""Attach an explicitly selected component cache within the Core namespace."""
+import argparse
 import os
 import platform
 from pathlib import Path
 
-REPOSITORIES = {name: name for name in
-                ('aervium-core', 'aervium-conformance', 'aervium-console')}
-REPOSITORIES.update({name.replace('aervium', 'bsdcloud'): name
-                     for name in tuple(REPOSITORIES)})
+REPOSITORIES = {'aervium-core', 'bsdcloud-core'}
+COMPONENTS = {'core': '', 'console': 'console', 'conformance': 'conformance'}
 
 
-def attach(root, tool_cache, repository):
+def contained_directory(path, base):
+    """Refuse redirected namespaces, including links to a sibling cache."""
+    if path.resolve() != path or not path.is_relative_to(base):
+        raise ValueError('cache namespace must be contained without symlink redirection')
+    if path.exists() and not path.is_dir():
+        raise ValueError('cache destination must be a directory')
+
+
+def module_identity(checkout, component):
+    manifest = checkout / 'go.mod'
+    expected = 'module github.com/gonz0w/aervium-' + component
+    if manifest.is_symlink() or not manifest.is_file() or manifest.read_text().splitlines()[:1] != [expected]:
+        raise ValueError('component module identity mismatch')
+
+
+def attach(root, tool_cache, repository, component='core'):
     owner, separator, name = repository.partition('/')
     if owner != 'gonz0w' or separator != '/' or name not in REPOSITORIES:
-        raise ValueError('unrecognized repository')
-    version = (root / '.python-version').read_text().strip()
+        raise ValueError('combined repository must use its Core identity')
+    if component not in COMPONENTS:
+        raise ValueError('unknown component')
+    root = Path(root)
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError('checkout root must be a real directory')
+    root = root.resolve()
+    module_identity(root, 'core')
+    checkout = root / COMPONENTS[component]
+    if checkout.is_symlink() or checkout.resolve() != checkout or not checkout.is_dir():
+        raise ValueError('component checkout must be a contained real directory')
+    module_identity(checkout, component)
+    version_file = checkout / '.python-version'
+    if version_file.is_symlink() or not version_file.is_file():
+        raise ValueError('component Python pin must be a regular file')
+    version = version_file.read_text().strip()
     if platform.python_version() != version:
         raise ValueError('install the exact .python-version on the local runner')
-    canonical = REPOSITORIES[name]
+    base = Path(tool_cache).resolve()
     profile = platform.system() + '-' + platform.machine() + '-' + version
-    destination = tool_cache.resolve() / 'aervium' / canonical / profile
-    legacy = tool_cache.resolve() / 'bsdcloud' / canonical.replace('aervium', 'bsdcloud') / profile
-    # Reuse only the explicit alias of this repository, never a sibling's cache.
-    if not destination.exists() and legacy.is_dir():
+    if any('/' in value or '\\' in value or value in ('', '.', '..') for value in (platform.system(), platform.machine(), version)):
+        raise ValueError('invalid platform cache profile')
+    namespace = base / 'aervium' / 'aervium-core'
+    destination = namespace / profile if component == 'core' else namespace / 'components' / component / profile
+    contained_directory(destination, base)
+    legacy = base / 'bsdcloud' / 'bsdcloud-core' / profile
+    # Only Core retains its own pre-rename alias. Children have no sibling fallback.
+    if component == 'core' and not destination.exists() and legacy.exists():
+        contained_directory(legacy, base)
         destination = legacy
-    destination.mkdir(parents=True, exist_ok=True, mode=0o700)
-    link = root / '.tools'
-    if link.is_symlink() and link.resolve() == destination:
-        return
+    link = checkout / '.tools'
+    if link.is_symlink() and link.resolve() == destination and destination.is_dir():
+        return destination
     if link.exists() or link.is_symlink():
         raise ValueError('checkout must clean .tools before attaching the cache')
+    destination.mkdir(parents=True, exist_ok=True, mode=0o700)
+    contained_directory(destination, base)
     link.symlink_to(destination, target_is_directory=True)
+    return destination
 
 
 if __name__ == '__main__':
-    attach(Path.cwd(), Path(os.environ['RUNNER_TOOL_CACHE']), os.environ['GITHUB_REPOSITORY'])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('component', choices=tuple(COMPONENTS))
+    args = parser.parse_args()
+    attach(Path.cwd(), Path(os.environ['RUNNER_TOOL_CACHE']), os.environ['GITHUB_REPOSITORY'], args.component)

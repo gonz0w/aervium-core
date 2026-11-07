@@ -1,5 +1,20 @@
 # GitHub development workflow
 
+The combined source repository keeps Core at root, Console in `console/` and
+Conformance in `conformance/`. Their API-only and independent black-box boundaries
+remain. Repository-wide delivery uses root policy, one root hook and the
+[component aggregates](local-ci.md). A full change must pass all three module
+gates; root Go `./...` is insufficient. Component-prefixed docs and imports do not
+enter the closed root documentation exemption.
+
+The shared Project remains live-work authority. Historical component issue/PR
+URLs and milestone/native relationships remain valid in their original
+repositories until an explicitly reviewed tracking cutover. Do not transfer,
+close, duplicate or repin them merely because source was imported. The source
+layout and local checkpoints do not constitute completed intake or cutover.
+The repository-boundary wording below retains its original cross-repository
+history; current source batches also identify every affected component.
+
 The [shared private Project](https://github.com/users/gonz0w/projects/4) owns live
 work across Core, Console and Conformance. The [roadmap index](../milestones/github-roadmap-index.md)
 provides stable issue and milestone links. Git remains authoritative for approved

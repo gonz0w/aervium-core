@@ -16,3 +16,23 @@ updates:
     directory: "/tools/go-tools"
     schedule:
       interval: weekly
+  - package-ecosystem: pip
+    directory: "/console/tools"
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: "/conformance/tools"
+    schedule:
+      interval: weekly
+  - package-ecosystem: gomod
+    directory: "/console"
+    schedule:
+      interval: weekly
+  - package-ecosystem: gomod
+    directory: "/conformance"
+    schedule:
+      interval: weekly
+  - package-ecosystem: gomod
+    directory: "/conformance/tools/go-tools"
+    schedule:
+      interval: weekly

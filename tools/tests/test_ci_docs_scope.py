@@ -25,7 +25,7 @@ class WorkflowTests(unittest.TestCase):
     def test_docs_route_excludes_composites(self):
         steps = workflow()['jobs']['hygiene']['steps']
         composites = [step for step in steps if step.get('run', '').startswith(
-            ('make tools', 'make go-', 'make check lint test'))]
+            ('make tools', 'make go-', 'make check lint test', 'make monorepo-full'))]
         self.assertTrue(composites, 'keep the original full branch')
         for step in composites:
             with self.subTest(step=step['name']):
@@ -45,7 +45,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(selected['env']['CI_EXPECTED_SHA'], '${{ github.sha }}')
         docs = [step for step in steps if step.get('if') == "steps.docs_scope.outputs.scope == 'docs'"]
         self.assertEqual(len(docs), 1)
-        self.assertIn('make check lint secrets', docs[0]['run'])
+        self.assertIn('make monorepo-source', docs[0]['run'])
         self.assertEqual(docs[0]['run'].count('--verify-source'), 2)
         self.assertNotIn('make tools', docs[0]['run'])
         self.assertNotIn('make test', docs[0]['run'])
@@ -100,7 +100,8 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(self.scope.raw_scope(self.record(status='A', old='000000')), 'docs')
 
     def test_unsafe_unknown_mixed_and_executable_inputs_are_full(self):
-        for name in ('docs/new.md', 'docs/evidence.json', 'tools/new.md', 'tools/temper/check_policy.py',
+        for name in ('console/README.md', 'conformance/README.md', 'console/docs/policy/verification.md',
+                     'conformance/.agent-temper/METHOD.md', 'console/tools/check-repo.py', 'docs/new.md', 'docs/evidence.json', 'tools/new.md', 'tools/temper/check_policy.py',
                      'tools/ci-docs-scope.py', 'tools/tests/test_ci_docs_scope.py',
                      '.github/workflows/repository.yml', 'policy.toml', '.codex/agents/temper_product.toml',
                      'go.mod', 'internal/new.go', '../README.md', '/README.md', 'docs//policy/verification.md'):

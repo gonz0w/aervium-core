@@ -3,3 +3,15 @@
 /.github/ @gonz0w
 /SECURITY.md @gonz0w
 /docs/architecture/ @gonz0w
+
+# Component ownership is retained under the same maintainer.
+/console/ @gonz0w
+/console/.github/ @gonz0w
+/console/SECURITY.md @gonz0w
+/console/docs/architecture/ @gonz0w
+/console/templates/ @gonz0w
+/console/static/ @gonz0w
+/conformance/ @gonz0w
+/conformance/.github/ @gonz0w
+/conformance/SECURITY.md @gonz0w
+/conformance/docs/architecture/ @gonz0w

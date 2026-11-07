@@ -1,5 +1,18 @@
 # Contributing
 
+The combined repository is governed by root policy and one root hook. Read affected component project policies as well as root policy.
+Core lives at `.`, Console at `console/`, and Conformance at `conformance/`.
+From root, run `make hooks` once and `make monorepo-source` with already prepared
+component tools. `make monorepo-precommit` is the root hook's source/secret gate.
+The required full route is root `make monorepo-full`, admitted separately because
+it runs product and subprocess fixtures. Component-local commands below retain
+their local meanings and cannot establish combined acceptance. Do not install a
+component hook or assume root Go tests include child modules. See
+[verification](docs/policy/verification.md) and
+[local checks](docs/engineering/local-ci.md). Source preparation, local
+checkpoints and old bootstrap receipts grant no publication, native or merge
+permission. Keep historical tracker URLs/evidence and all remaining gates.
+
 Follow the canonical [execution policy](docs/policy/execution.md#current-execution-boundary)
 when selecting check hosts, affected target-OS coverage and required gates.
 

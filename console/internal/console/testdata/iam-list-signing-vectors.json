@@ -1,0 +1,34 @@
+[
+  {
+    "action": "ListUsers",
+    "marker": "",
+    "body": "Action=ListUsers&MaxItems=50&PathPrefix=%2Fteam%2B%25%3D%2F&Version=2010-05-08",
+    "body_sha256": "6f3eb5172c0527c930ff53d0472df2ca0d846a8042e59d7f4b7c9eecee77e00c",
+    "canonical_sha256": "263c4b627ced8c871442f9c713511ddb0694b980187694a5ad831208a77b7587",
+    "signature": "8210081a833f325457808436ab75410396a5101272959d1d619b7a3a4005a2dd"
+  },
+  {
+    "action": "ListUsers",
+    "marker": " next+%= ",
+    "body": "Action=ListUsers&Marker=+next%2B%25%3D+&MaxItems=50&PathPrefix=%2Fteam%2B%25%3D%2F&Version=2010-05-08",
+    "body_sha256": "541b619733029b228cb2105d4699615b2aa5653dc4b839d1df20381a28b93aa6",
+    "canonical_sha256": "53591b394874169f2c3186956c6897f2efc85922058ab582c56c5ae8b42759e9",
+    "signature": "425bb94b338a82ec5eb79d77a08cc1207c3d06ba6e0f49c41354d3d055b5d0cb"
+  },
+  {
+    "action": "ListRoles",
+    "marker": "",
+    "body": "Action=ListRoles&MaxItems=50&PathPrefix=%2Fteam%2B%25%3D%2F&Version=2010-05-08",
+    "body_sha256": "f9e5ccff7942624d68ee6b8723e088421a56f0d2bed45ce450fc0f5fb6cc4eed",
+    "canonical_sha256": "afb73ed3958427ecd0e74d974cc76344b19030f0790cd71ed72e8ac83e9b9570",
+    "signature": "645022374f2cfe4a6821857d164f4d12a99cfd7f30cd33192bfd46bb4cc1aa51"
+  },
+  {
+    "action": "ListRoles",
+    "marker": " next+%= ",
+    "body": "Action=ListRoles&Marker=+next%2B%25%3D+&MaxItems=50&PathPrefix=%2Fteam%2B%25%3D%2F&Version=2010-05-08",
+    "body_sha256": "42c339545bdd6515a3e5e3a99333e0f733e30c2a19efebc2feb9e934671512cb",
+    "canonical_sha256": "f9e00c0aeb5375356f1d54298fdc30630f810094fbb13a3cf87f2b245d42bb42",
+    "signature": "a636cb47cf2881dbceb87e30023e8c4446e268338791610d4c3ebf4b5afd01f3"
+  }
+]
