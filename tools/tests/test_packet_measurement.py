@@ -29,7 +29,7 @@ class PacketCandidateTests(unittest.TestCase):
         tool.write_text(json.dumps({'artifacts': {'darwin_arm64': {'sha256': 'a' * 64}}}))
         self.pin = {'schema': 'aervium-native-packet-measurement-v1', 'source_commit': 'b' * 40,
                     'source_inventory': {n: P.digest(self.root / n) for n in P.FIXED},
-                    'toolchain': {'version': 'go1.27.3', 'host': 'darwin/arm64', 'archive_sha256': 'a' * 64,
+                    'toolchain': {'version': 'go1.27.4', 'host': 'darwin/arm64', 'archive_sha256': 'a' * 64,
                                   'verified_files': 1, 'tree_sha256': 'c' * 64, 'go_sha256': 'd' * 64},
                     'generated': {}, 'build_argv': P.BUILD, 'target': 'freebsd/amd64', 'cgo_enabled': False,
                     'artifact': {'name': P.NAME, 'bytes': self.artifact.stat().st_size, 'sha256': P.digest(self.artifact)},
@@ -58,7 +58,7 @@ class PacketCandidateTests(unittest.TestCase):
             with self.assertRaises(ValueError): P.validate(pin, self.artifact)
 
     def test_changed_missing_foreign_alias_source_and_toolchain_refused(self):
-        for action in ('changed', 'missing', 'escape', 'alias', 'toolchain'):
+        for action in ('changed', 'missing', 'escape', 'alias', 'toolchain', 'old-version'):
             pin = copy.deepcopy(self.pin)
             if action == 'changed': pin['source_inventory']['go.mod'] = '0' * 64
             if action == 'missing': del pin['source_inventory'][P.PLAN]
@@ -66,6 +66,7 @@ class PacketCandidateTests(unittest.TestCase):
             if action == 'alias':
                 path = self.root / 'alias'; path.symlink_to(self.artifact); pin['source_inventory']['alias'] = P.digest(self.artifact)
             if action == 'toolchain': pin['toolchain']['archive_sha256'] = '0' * 64
+            if action == 'old-version': pin['toolchain']['version'] = 'go1.27.3'
             with self.subTest(action=action), self.assertRaises(ValueError): P.validate(pin, self.artifact)
 
     def test_binary_mutation_and_symlink_refused(self):

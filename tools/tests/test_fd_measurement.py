@@ -30,7 +30,7 @@ class FDCandidateTests(unittest.TestCase):
         self.artifact = self.root / 'artifact.test'; self.artifact.write_bytes(b'INDEPENDENT SYNTHETIC ARTIFACT')
         self.pin = {'schema': 'aervium-native-fd-measurement-v1', 'source_commit': 'b' * 40,
                     'source_inventory': {n: F.digest(self.root / n) for n in F.FIXED},
-                    'toolchain': {'version': 'go1.27.3', 'host': 'darwin/arm64', 'archive_sha256': 'a' * 64,
+                    'toolchain': {'version': 'go1.27.4', 'host': 'darwin/arm64', 'archive_sha256': 'a' * 64,
                                   'verified_files': 1, 'tree_sha256': 'c' * 64, 'go_sha256': 'd' * 64},
                     'generated': {'testmain_sha256': 'e' * 64}, 'build_argv': F.BUILD, 'build_environment': F.BUILD_ENV,
                     'target': 'freebsd/amd64', 'cgo_enabled': False,
@@ -55,12 +55,13 @@ class FDCandidateTests(unittest.TestCase):
             with self.assertRaises(ValueError): F.validate(p, self.artifact)
 
     def test_changed_alias_missing_and_escaped_inputs(self):
-        for action in ('source', 'missing', 'escape', 'compiler', 'testmain', 'binary', 'binary-alias'):
+        for action in ('source', 'missing', 'escape', 'compiler', 'old-version', 'testmain', 'binary', 'binary-alias'):
             p = copy.deepcopy(self.pin); artifact = self.artifact
             if action == 'source': p['source_inventory']['go.mod'] = '0' * 64
             if action == 'missing': del p['source_inventory'][F.PLAN]
             if action == 'escape': p['source_inventory']['../foreign'] = '0' * 64
             if action == 'compiler': p['toolchain']['archive_sha256'] = '0' * 64
+            if action == 'old-version': p['toolchain']['version'] = 'go1.27.3'
             if action == 'testmain': p['generated']['testmain_sha256'] = 'not a digest'
             if action == 'binary': p['artifact']['sha256'] = '0' * 64
             if action == 'binary-alias': artifact = self.root / 'alias'; artifact.symlink_to(self.artifact)
