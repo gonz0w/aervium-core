@@ -1,0 +1,223 @@
+# SPDX-License-Identifier: BSD-3-Clause
+"""Core #316 fixed LC04 stage, public metadata/fakes only; all effects intercepted."""
+import copy
+import importlib.util
+import json
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+SPEC = importlib.util.spec_from_file_location('catalog_collection', Path(__file__).parents[1] / 'catalog-collection.py')
+C = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(C)
+
+
+def candidate(peer, descriptor):
+    return C._wire(dict(kind='candidate', peer=peer, sha256=C._hash(C._wire(descriptor)), slice=descriptor))
+
+
+class CollectionPure(unittest.TestCase):
+    def test_absent_independent_profile_before_any_effect(self):
+        custody = SimpleNamespace(run=Mock(side_effect=AssertionError('process effect')))
+        with patch.object(C, '_file', side_effect=AssertionError('filesystem effect')):
+            with self.assertRaisesRegex(ValueError, 'not admitted'):
+                C.load(Path('/unused/artifacts'), custody, Path('/unused/signers'))
+        custody.run.assert_not_called()
+
+    def test_original_live_handle_and_config_not_metadata_alias(self):
+        process = SimpleNamespace(poll=lambda: None)
+        config = Path('/unused/original-config')
+        custody = SimpleNamespace(work=Path('/unused'), children=[process], terminal=False, deadline=200.)
+        guest = SimpleNamespace(config=config, custody=custody)
+        lease = dict(process=process, config=config, port=20000, setup_key=custody.work/'rotated.key', preparation={})
+        with patch.object(C.time, 'monotonic', return_value=100.):
+            C._lease(guest, lease)
+            for field, value in (('process', SimpleNamespace(poll=lambda: None)),
+                                 ('config', Path(str(config))), ('port', True), ('setup_key', Path('/unused/foreign'))):
+                wrong = dict(lease, **{field: value})
+                with self.subTest(field=field), self.assertRaises(ValueError): C._lease(guest, wrong)
+            custody.terminal = True
+            with self.assertRaises(ValueError): C._lease(guest, lease)
+
+    def test_complete_envelope_canonical_hash_order_and_bounds(self):
+        descriptor = dict(profile='pg18.6-complete-catalog-source-v1', projection_contract=1,
+                          families={k: [] for k in C.FAMILIES})
+        raw = candidate('runtime', descriptor) + candidate('migrator', descriptor)
+        self.assertEqual(C._candidates(raw), (C._wire(descriptor), C._wire(descriptor)))
+        wrong = copy.deepcopy(descriptor); del wrong['families']['columns']
+        for value in (raw[:-1], raw+raw, raw.replace(b'runtime', b'migrator', 1),
+                      raw.replace(b'"sha256":"', b'"sha256":"0', 1),
+                      candidate('runtime', wrong)+candidate('migrator', descriptor),
+                      raw.replace(b'"projection_contract":1', b'"projection_contract":1.0', 1),
+                      raw.replace(b'"projection_contract":1', b'"projection_contract":true', 1),
+                      raw.replace(b'"projection_contract":1', b'"projection_contract":1,"projection_contract":1', 1),
+                      raw.replace(b'{"kind"', b'{ "kind"', 1)):
+            with self.subTest(value=value[:60]), self.assertRaises(ValueError): C._candidates(value)
+        with patch.object(C, 'OUTPUT_CAP', len(raw)-1), self.assertRaises(ValueError): C._candidates(raw)
+        with self.assertRaises(ValueError): C._object(b'{"a":'+b'['*20+b']'*20+b'}', 100)
+
+    def test_fixed_setup_has_no_process_recovery_or_hidden_product_install(self):
+        self.assertIn('server=$!', C.SETUP)
+        self.assertIn('kill -INT "$server"; wait "$server"', C.SETUP)
+        self.assertIn('trap \'abort\' EXIT HUP INT TERM', C.SETUP)
+        self.assertIn('abort() { trap - EXIT HUP INT TERM; stop; exit 1; }', C.SETUP)
+        self.assertIn('stopped=1; kill -INT', C.SETUP)
+        self.assertLess(C.SETUP.index('chmod 0400'), C.SETUP.index('/usr/local/bin/psql'))
+        self.assertNotIn('pg_ctl', C.SETUP)
+        self.assertNotIn('killall', C.SETUP)
+        self.assertNotIn('pkill', C.SETUP)
+        self.assertNotIn('aervium-ctl', C.SETUP)
+        self.assertNotIn('cat /etc/pwd.db', C.SETUP)
+
+    def test_checked_in_invented_full_descriptor_transport(self):
+        # Source data only; explicitly NOT an observed native installation.
+        fixture = json.loads((C.ROOT/'internal/databaseworker/testdata/catalog-invented-public.json').read_bytes())
+        self.assertEqual(fixture['notice'], 'INVENTED PUBLIC SOURCE METADATA; NOT A NATIVE PROFILE OR AUTHORITY')
+        descriptor = fixture['descriptor']
+        raw = candidate('runtime', descriptor)+candidate('migrator', descriptor)
+        self.assertEqual(C._candidates(raw), (C._wire(descriptor), C._wire(descriptor)))
+
+    def test_setup_authentication_removed_before_collection_entry(self):
+        with patch.object(C, '_command', return_value=b'') as command:
+            C._restrict(object(), b'opaque test placeholder; no key parser')
+        script = command.call_args.args[1]
+        self.assertLess(script.index(': > /root/.ssh/authorized_keys'), script.index('/usr/sbin/sshd -T'))
+        self.assertLess(script.index('/usr/sbin/sshd -T'), script.index('test ! -s /root/.ssh/authorized_keys'))
+        self.assertLess(script.index('test ! -s /root/.ssh/authorized_keys'), script.index('cat > /root/.ssh/authorized_keys'))
+        self.assertLess(script.index('cat > /root/.ssh/authorized_keys'), script.index('/usr/sbin/service sshd reload'))
+
+    def test_nonqualified_root_groups_refuse_before_metadata_acquisition(self):
+        rows = [b'0\n0\n0 1\n', b'101\n201\n201 301 302\n',
+                b'102\n202\n202 301 302\n', b'103\n203\n203 302\n',
+                b'aerviumctl:*:301:aervium,aervium_migrate\n',
+                b'aerviumdb:*:302:aervium,aervium_migrate,postgres\n']
+        with patch.object(C, '_command', side_effect=rows) as command:
+            with self.assertRaisesRegex(ValueError, 'root/group profile'): C._seed(object(), None, {})
+        self.assertEqual(command.call_count, 6)
+        self.assertFalse(any('stat ' in c.args[1] for c in command.call_args_list))
+
+    def test_postsetup_sources_match_reviewed_pins_not_current_observations(self):
+        dependency_raw = (C.ROOT/C.DEPS).read_bytes()
+        deps = C._object(dependency_raw, 4 << 20, receipt=True)
+        profile = dict(dependency_receipt_sha256=C._hash(dependency_raw),
+                       **{k:{'sha256':'f'*64, 'bytes':1} for k in ('launch_env','sshd','login_shell')})
+        pin = C._Pin(profile, (), (b'public binary',)*4, b'public bundle', b'', Path('/unused'))
+        expected = {'/usr/local/bin/'+r['name']:(r['sha256'],r['bytes']) for r in deps['executable_hashes']}
+        expected.update({r['path']:(r['sha256'],r['bytes']) for r in deps['linked_library_hashes']})
+        expected.update({p:(C._hash(b'public binary'),len(b'public binary')) for p in C.PATHS})
+        expected.update({p:('f'*64,1) for p in ('/usr/bin/env','/usr/sbin/sshd','/bin/sh')})
+        expected.update({C.SHARE+'/launch-v1.json':(C._hash(b'public bundle'),len(b'public bundle')), C.SHARE+'/seed-v1.json':(C._hash(b'public seed'),len(b'public seed'))})
+        raw = ('\n'.join(v for p in sorted(expected) for v in (expected[p][0],str(expected[p][1])))+'\n').encode()
+        with patch.object(C, '_file', return_value=dependency_raw), patch.object(C, '_command', return_value=raw) as command:
+            C._postsetup(object(), pin, b'public seed')
+            self.assertEqual(command.call_args.args[1].count('sha256 -q '), 34)
+            self.assertEqual(command.call_args.args[1].count('stat -f %z '), 34)
+        with patch.object(C, '_file', return_value=dependency_raw), patch.object(C, '_command', return_value=raw.replace(b'f', b'e', 1)):
+            with self.assertRaisesRegex(ValueError, 'substitution'): C._postsetup(object(), pin, b'public seed')
+
+    def run_stage(self, fault=None):
+        events, calls = [], []
+        now = [100.]
+        work = Path('/unused')
+        process = SimpleNamespace(poll=lambda: None)
+        config = Path('/unused/original-config')
+        key = Mock(spec=Path); key.__str__ = Mock(return_value='/unused/collection.key')
+        setup = work/'rotated.key'
+        prep = {'final_inventory_sha256': C._hash(json.dumps({'packages': 'fixed'}, sort_keys=True).encode())}
+        custody = SimpleNamespace(work=work, children=[process], terminal=False, deadline=150.)
+        guest = SimpleNamespace(custody=custody, config=config,
+                                inventory=lambda: {'packages': 'fixed'},
+                                audit=lambda **kwargs: events.append(('audit', kwargs)) or {'clean': True})
+        lease = dict(process=process, config=config, port=20000, setup_key=setup, preparation=prep)
+        pin = C._Pin(None, (), (b'public-binary',)*4, b'public-bundle', b'public-SQL', Path('/unused/artifacts'))
+        descriptor = dict(profile='pg18.6-complete-catalog-source-v1', projection_contract=1,
+                          families={k: [] for k in C.FAMILIES})
+        output = candidate('runtime', descriptor)+candidate('migrator', descriptor)
+        def run(argv, **kwargs):
+            calls.append((argv, kwargs)); events.append(('channel' if len(calls)==2 else 'revocation',))
+            if fault == 'revocation' and len(calls)==1: return 0, b'', b''
+            if len(calls)==1:
+                return 255, b'', b'Connection refused\n' if fault == 'transport' else b'root@127.0.0.1: Permission denied (publickey).\r\n'
+            if fault == 'late': now[0] = 131.
+            return 0, output, b'bad' if fault == 'stderr' else b''
+        custody.run = run
+        def command(_guest, script, data=None, seconds=120):
+            self.assertIs(script, C.SETUP); self.assertIs(_guest, guest)
+            events.append(('setup',))
+            if fault == 'setup': raise ValueError('intercepted')
+            return b''
+        def stage(_guest, path, raw, mode):
+            events.append(('stage', path, mode))
+            if fault == 'stage': raise ValueError('intercepted')
+        def seed(*args): events.append(('seed',)); return b'public-seed'
+        def restrict(*args): events.append(('restrict',))
+        def fixture_id(_):
+            if fault == 'generation-delay': now[0] += .4
+            return b'public-fixture!!'
+        def validate(*_):
+            events.append(('validate',))
+            if fault == 'late-validation' and events.count(('validate',)) == 2:
+                now[0] = 131.
+        actual_hash = C._hash
+        def digest(raw):
+            if fault == 'late-hash' and events.count(('validate',)) == 2:
+                now[0] = 131.
+            return actual_hash(raw)
+        collection_config = Path('/unused/collection_ssh_config')
+        with patch.object(C, 'validate', side_effect=validate), \
+                patch.object(C, '_command', side_effect=command), patch.object(C, '_stage', side_effect=stage), \
+                patch.object(C, '_seed', side_effect=seed), \
+                patch.object(C, '_collection_key', return_value=(key, object())), \
+                patch.object(C, '_collection_config', return_value=(collection_config, Path('/unused/collection_known_hosts'), b'public-host-metadata')), \
+                patch.object(C, '_restrict', side_effect=restrict), \
+                patch.object(C, '_postsetup', side_effect=lambda *_: events.append(('postsetup-pins',))), \
+                patch.object(C, '_file', return_value=b'public-host-metadata'), \
+                patch.object(Path, 'unlink', side_effect=lambda *_: events.append(('discard-setup',))), \
+                patch.object(C.time, 'monotonic', side_effect=lambda: now[0]), \
+                patch.object(C.time, 'time_ns', side_effect=lambda:int(now[0]*1e9)), \
+                patch.object(C, '_hash', side_effect=digest), \
+                patch.object(C.os, 'urandom', side_effect=fixture_id):
+            try: result, error = C.execute(guest, pin.directory, pin, lease), None
+            except ValueError as e: result, error = None, e
+        return result, error, events, calls
+
+    def test_same_lease_stage_order_and_original_channel_deadlines(self):
+        result, error, events, calls = self.run_stage()
+        self.assertIsNone(error)
+        kinds = [e[0] for e in events]
+        self.assertLess(kinds.index('setup'), kinds.index('stage'))
+        self.assertLess(kinds.index('seed'), kinds.index('restrict'))
+        self.assertLess(kinds.index('audit'), kinds.index('restrict'))
+        self.assertLess(kinds.index('postsetup-pins'), kinds.index('restrict'))
+        self.assertLess(kinds.index('restrict'), kinds.index('revocation'))
+        self.assertLess(kinds.index('revocation'), kinds.index('discard-setup'))
+        self.assertLess(kinds.index('discard-setup'), kinds.index('channel'))
+        self.assertEqual(calls[1][0], ['ssh', '-F', '/unused/collection_ssh_config', '-T', 'freebsd'])
+        self.assertEqual(calls[1][1]['deadline'], 130.)
+        self.assertEqual(calls[1][1]['stdin_deadline'], 101.)
+        frame = json.loads(calls[1][1]['data'])
+        self.assertEqual(frame['deadline_unix_ns'], 130_000_000_000)
+        self.assertFalse(result['native_catalog'])
+        self.assertIsNone(result['installed_tool_admission'])
+        self.assertIn('pending outer teardown', result['scope'])
+
+    def test_admission_generation_delay_cannot_renew_serialized_wall(self):
+        result, error, _, calls = self.run_stage('generation-delay')
+        self.assertIsNone(error); self.assertIsNotNone(result)
+        frame = json.loads(calls[1][1]['data'])
+        self.assertLessEqual(frame['deadline_unix_ns'], 130_000_000_000)
+        self.assertGreater(frame['deadline_unix_ns'], 129_999_999_990)
+        self.assertEqual(calls[1][1]['deadline'], 130.)
+
+    def test_failed_setup_transition_channel_or_late_response_never_returns_candidates(self):
+        for fault in ('setup', 'stage', 'revocation', 'transport', 'stderr', 'late', 'late-validation', 'late-hash'):
+            with self.subTest(fault=fault):
+                result, error, events, calls = self.run_stage(fault)
+                self.assertIsNone(result); self.assertIsNotNone(error)
+                if fault in ('setup', 'stage'): self.assertEqual(calls, [])
+                if fault in ('revocation', 'transport'): self.assertEqual(len(calls), 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

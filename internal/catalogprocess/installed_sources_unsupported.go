@@ -9,3 +9,7 @@ import "context"
 func newNativeInstalledSources(context.Context, string, string) (*installedSources, error) {
 	return nil, errInstalled
 }
+
+func newNativeFullInstalledSources(context.Context, string, string) (*installedSources, error) {
+	return nil, errInstalled
+}

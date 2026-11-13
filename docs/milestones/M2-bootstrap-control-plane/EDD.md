@@ -24,6 +24,10 @@ held-config/key composition and focused portable tests alongside #106 native
 qualification; its acceptance dependency and all later command gates remain.
 No real key access or new native execution is authorized. It does not replace the
 account-row transaction contract or admit DDL/operator state writes.
+The [2026-10-22 approved source architecture](database-worker-contract-v1.md) adds
+fixed same-identity database workers for installer/postgres and writer/runtime,
+with parent-retained custody and positive connection/process/pipe joins. It
+authorizes no actual child/DB/native execution or command enablement.
 
 One FreeBSD service owner runs one control-plane writer and a dedicated local
 PostgreSQL database. Offline operator actions and the writer share an exclusive
@@ -377,3 +381,63 @@ bootstrap-state classification under the admitted operator contract. It reuses
 durableconfig/secretformat, supplies no owner/operation callback or actual COMMIT
 proof, and registers no command. Classification/serialization cannot replace the
 required installer binding or native custody/SQL/crypto/profile/runtime gates.
+
+The [original-root installer source refinement](installer-admission-source-v1.md)
+separately composes original root/config/target/environment-lock custody and
+specifies bounded current-cluster collector inputs. The writer still refuses root;
+complete native cluster/auth/worker and durable state/command admission remain open.
+
+The [native installer collector and worker source](installer-native-collector-v1.md)
+adds concrete retained-source and original kernel process checks, protocol2
+installer native binding, shared cleanup and frozen dependency budgets. Pure
+source/composition checks and cross-builds supply no native or durable acceptance.
+
+## Durable control transaction source continuation
+
+The [fixed registration/time/reservation and restart control adapter](durable-control-transactions-v1.md)
+implements concrete SQL from the adopted schema and ordering contracts. It adds
+no persistent format or trust choice. Its source-only continuation does not admit
+actual DML, key creation, worker execution or commands. The dedicated advisory
+guard remains separate; detached control metadata cannot provide live time,
+Seal authority, full state hydration or readiness. Native catalog acceptance
+remains null and activation refuses.
+
+The [bounded restart source composition](durable-restart-composition-v1.md) connects fixed transaction-worker routing with complete locked state/audit/endpoint hydration. Its protocol3 framing is validated before driver prefetch; detached results grant no parent key/time/custody authority. Null native acceptance and command refusal remain. Steady service ownership is adopted by the later source-only amendment below; native acceptance remains open.
+
+The [finite atomic first-account source](fresh-provision-source-v1.md) connects original-registration-bound staged creation and complete locked readback to the fixed worker. All parent crypto/publication, native acceptance and parent producer/API composition gates remain explicit.
+
+The [approved sustained owner/root-installer source amendment](service-installer-source-v1.md)
+retains the original worker and three connections across bounded operation epochs,
+and adds the narrow original-root18lookup identity route plus exclusive key/profile
+file mechanism. The original-root fresh producer and durable API/command caller
+remain functional gaps; no detached state/boolean can supply positive COMMIT or
+activation authority. Native catalog acceptance stays null and commands refuse.
+
+The later [fixed original-root producer continuation](fixed-provision-producer-source-v1.md) implements the
+previously missing generation/guarded-Seal/SQL-commit/profile caller, with a
+same-attempt pre-key empty-store inspection and unchanged finite bounds. Earlier
+checkpoint limitations remain historical evidence. Native activation, full API
+coverage and genuine provision/start/restart acceptance are not supplied by source.
+
+The [durable IAM/export source continuation](durable-iam-source-v1.md) connects the existing approved action set, current locked authorization, one-time credential creation, atomic identity/audit transactions and bounded fourth-connection export. It introduces no new schema/trust direction and leaves native activation false and operational qualification unrun.
+
+## Catalog discovery source continuation
+
+The [selected catalog composition](catalog-selected-projection-source-v1.md)
+connects fixed scope discovery, both bookkeeping functions and all18 ordinary
+tables/156 ordered columns in one original prepared session and five-second
+attempt. This implements part of the admitted ten-family collector, without
+changing installed authority. Remaining family mappings, bounded worker transport
+and C13 protected-use composition remain product source work; native profile,
+visibility and resource admission remain separately required.
+
+
+## Complete installed catalog source continuation
+
+The [complete catalog/installed composition](catalog-installed-composition-source-v1.md)
+connects remaining structure/type/privilege families, bounded fixed response
+profiles and C13 original-lock/snapshot/fresh-pre-use ordering. Its
+[focused source checks](../../testing/M2-catalog-installed-source.md) use invented
+public metadata and intercepted links, not SQL/native evidence. The original
+five-second RR span and all native/activation/publication gates remain intact.
+The separate root installation entry is a read-only proposal, not adopted design.

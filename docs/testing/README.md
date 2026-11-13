@@ -106,3 +106,23 @@ complete catalog/runtime and release acceptance remain separate.
 The [configured-target/environment-lock source prefix](M2-storage-admission-prefix.md)
 implements the private filesystem/ownership prefix before database admission;
 portable lifecycle checks do not qualify its native target/lock or durable workflow.
+
+The [fixed same-identity database worker source](M2-database-worker-source.md)
+records the connected custody/connection/guard/cleanup source path and the distinct
+unrun native and shared-host aggregate gates.
+
+The [original-root installer custody continuation](M2-installer-admission-source.md)
+records the separate source lifetime and native collector input formats, with
+aggregate/publication holds and remaining durable/native gates explicit.
+
+The [retained native installer/worker source](M2-installer-native-composition.md) connects original
+root/config/targets to cluster/process/auth/socket guards and the fixed worker.
+Native qualification, complete catalog and durable provision/restart remain open.
+
+The [durable control transaction source](M2-durable-control-transactions.md) records
+concrete fixed SQL and typed row/commit fault coverage toward provision/restart,
+with complete hydration, worker routing and native/aggregate acceptance still open.
+
+The [bounded restart composition scope](M2-durable-restart-composition.md) separates pure hydration/worker/parent-routing evidence from unrun native, SQL, positive certificate/private-open and usable-product acceptance.
+
+The [finite atomic provision source scope](M2-fresh-provision-source.md) records staged transaction, bounded command and pure fixture coverage while preserving all unrun durable/native/crypto and aggregate/publication gates.

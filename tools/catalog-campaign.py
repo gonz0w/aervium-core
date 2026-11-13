@@ -225,19 +225,26 @@ def supervise(argv, directory, *, clock=time.monotonic, launch=subprocess.Popen,
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode', choices=('prepare', 'measure-packet', 'measure-fd'))
+    p.add_argument('mode', choices=('prepare', 'measure-packet', 'measure-fd', 'collect-full'))
     p.add_argument('--measurement-artifact', type=Path)
+    p.add_argument('--collection-artifacts', type=Path)
     p.add_argument('--images', type=Path, required=True)
     p.add_argument('--packages', type=Path, required=True)
     p.add_argument('--private-output', type=Path, required=True)
     p.add_argument('--allowed-signers', type=Path, required=True)
     a = p.parse_args()
+    if (a.mode in ('measure-packet', 'measure-fd')) != (a.measurement_artifact is not None):
+        p.error('measurement artifact is required only for a selected primitive mode')
+    if (a.mode == 'collect-full') != (a.collection_artifacts is not None):
+        p.error('collection artifacts are required only for explicit collect-full mode')
     argv = [sys.executable, '-I', '-B', str(Path(__file__).with_name('catalog-builder.py')), a.mode,
             '--images', str(a.images.resolve()), '--packages', str(a.packages.resolve()),
             '--private-output', str(a.private_output.resolve()/'worker'),
             '--allowed-signers', str(a.allowed_signers.resolve())]
     if a.measurement_artifact is not None:
         argv += ['--measurement-artifact', str(a.measurement_artifact.resolve())]
+    if a.collection_artifacts is not None:
+        argv += ['--collection-artifacts', str(a.collection_artifacts.resolve())]
     if not supervise(argv, a.private_output)['passed']:
         raise SystemExit('Catalog campaign failed; retained custody/evidence, no retry or acceptance.')
 

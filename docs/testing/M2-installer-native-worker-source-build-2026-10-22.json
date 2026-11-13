@@ -1,0 +1,38 @@
+{
+  "format": "aervium-db-worker-source-build",
+  "version": 1,
+  "base": "202fa9e1068231929f4621674ce0ae7e52620983",
+  "private_protocol_version": 2,
+  "go": "1.27.3",
+  "go_binary_sha256": "aa355b078a81158d418079a3f8c776719eb99cc6f527e39ffa3250c66566aafb",
+  "target": {
+    "GOOS": "freebsd",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0"
+  },
+  "command": "GOOS=freebsd GOARCH=amd64 GOAMD64=v1 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/aervium-db-worker-installer-freebsd-amd64 ./cmd/aervium-db-worker",
+  "binary_sha256": "cb0bda32ab63212684892b51344b9493b273e95ba3a6d8931516eecf58be50df",
+  "binary_bytes": 14423921,
+  "sources": {
+    "cmd/aervium-db-worker/main.go": "ed1af6fa69e3739618bd95814d0d7ed9ca271bea545ffc099fbe5c556b4ce46e",
+    "go.mod": "51d6fa3be303122efaac34507217e44b4e8a14c9f68146ec0a965a7856962221",
+    "go.sum": "6d004c33e563d56b43ea4ad3e531010ed74cf2ff446867cc51746fb403e847a3",
+    "internal/databaseworker/database_backend.go": "01278ccd8921618d1b7759649eacb34dd17825843747f2574f54cb51eed29927",
+    "internal/databaseworker/database_backend_freebsd_amd64.go": "3fae32e0a6a40e9c57080866dac39a7af61e8fc5128a8df4640bfb80c5eee2c4",
+    "internal/databaseworker/database_backend_unsupported.go": "1827bcb69122deca682eb4da13035326915ee65a754166689cc3935e7b919c01",
+    "internal/databaseworker/database_peer.go": "d5ab3f14547d64010638eeb55af2116753ae5c1b009f6dff5f0b9382511fb546",
+    "internal/databaseworker/entry.go": "9a72b1be2422705528d7855e93d000ea9b3d30e4c5998509282bf3054b863612",
+    "internal/databaseworker/plan.go": "ae4d9c395f01cb64d09281cb70a2ee8935f3f50da2f93c795c60413b38067da7",
+    "internal/databaseworker/protocol.go": "3dd9adfeea7fbb2f7725357e14ee61e7e9c362d03cbfb7946a5e75a11ae44d98"
+  },
+  "previous_worker_sha256": "a36fa5f56222d509f69e10a07e352f96f4b60d209aa05631e54df9fca56f933d",
+  "previous_worker_manifest": "M2-database-worker-source-build-2026-10-22.json",
+  "installed": "NOT_INSTALLED",
+  "executed": "NOT_RUN",
+  "native_collection_database_or_child": "NOT_RUN",
+  "native_qualification": "NOT_RUN",
+  "installer_source_path": "CONNECTED: retained original root/config/targets/native cluster/process/auth sources and fixed worker; NOT_QUALIFIED",
+  "durable_workflow": "NOT_IMPLEMENTED: complete catalog/storage/backend/key/clock/state/command/service gates remain",
+  "aggregate_checks_and_publication": "HELD: four prior Conformance fixture groups have unverified retirement; no waiver"
+}

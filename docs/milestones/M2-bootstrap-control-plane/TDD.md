@@ -604,3 +604,72 @@ The approved [fixed installer binding](installer-binding-v1.md) adds
 root-to-existing-postgres route, literal HBA database scope, inherited routing,
 original credential cuts and separate native/SQL/source/process/cluster metadata.
 These do not run a peer login, open native targets or qualify OP-N01/02/07.
+
+The [2026-10-22 approved fixed database-worker source contract and focused test design](database-worker-contract-v1.md)
+adds the same-identity SQL-child lifetime boundary. Pure protocol/owner/driver checks
+and cross-compilation do not satisfy the native ownership/catalog/cluster or durable
+provision/start/restart criteria; shared-host aggregate execution remains held.
+
+The [installer custody source tests](../../testing/M2-installer-admission-source.md)
+cover original root metadata, config snapshot timing, source/lock ordering, late
+cancellation, partial/Busy cleanup and uncertain-close retention using pure seams.
+Cluster byte vectors and cross-compilation supply no native or durable acceptance.
+
+The [native installer collector and worker source](installer-native-collector-v1.md)
+adds concrete retained-source and original kernel process checks, protocol2
+installer native binding, shared cleanup and frozen dependency budgets. Pure
+source/composition checks and cross-builds supply no native or durable acceptance.
+
+The [durable control transaction source validation](../../testing/M2-durable-control-transactions.md)
+covers fixed registration/time/attempt SQL and account-locked restart control rows,
+including exact commit/rollback acknowledgements and terminal uncertainty. Pure
+fixtures supply no native SQL, full state/audit hydration, worker wire/cleanup,
+private crypto/time or command acceptance; existing T3/T4/T5/T7 gates remain open.
+
+The [bounded restart source validation](../../testing/M2-durable-restart-composition.md) adds inspected pure hydration, audit, endpoint refusal, transaction framing/prefetch and parent-routing checks. Positive full certificate/private-open and real provision/restart remain unrun; compilation supplies no native or service acceptance.
+
+The [finite atomic provision source validation](../../testing/M2-fresh-provision-source.md) covers fixed staged SQL, acknowledgement/rollback semantics and worker/parent routing with pure seams. Full positive admitted-certificate provision/restart, actual database/native execution and runtime acceptance remain unrun.
+
+The [sustained owner/root publication source validation](../../testing/M2-service-installer-source.md)
+adds pure repeated same-owner epochs, fixed request/shutdown bounds, invalid/late
+transition refusal, exact root18lookup/metadata checks and file write/fsync/close
+ordering/failure retention. These do not execute a native helper, crypto, worker,
+database or actual file publication and do not satisfy first-release acceptance.
+
+The [fixed producer validation](../../testing/M2-fixed-provision-producer-source.md)
+adds pure ordering, every-stage refusal, shared ticket-copy consumption, exact
+reservation/time/commit metadata, cleanup classification and null admission checks.
+Actual generation/credential/crypto/native operations remain unexecuted.
+
+The [connected runtime validation](../../testing/M2-durable-runtime-read-source.md)
+adds inspected pure held STS/TLS stages, audit-before-response, startup/stop/signer
+admission and command-routing checks. `TestDurableStatusPure` covers retained
+profile mutation, original whole-action expiry during cleanup and the distinction
+between successful owner-wrapper cancellation and action expiry. These metadata
+and fake-session checks do not run credential parsing, crypto, listeners or native
+workers. Full IAM/export reconciliation, complete positive material fixtures and
+real durable provisioning/restart remain open.
+
+The [durable IAM source validation](../../testing/M2-durable-iam-source.md) covers the connected Console IAM projections, mutation stages, exact fixed DML/framing and audit/export composition with inspected pure seams. Real authentication/private material, PostgreSQL, native ownership/cleanup and Console/browser qualification remain unrun.
+
+## Catalog discovery source continuation
+
+The [selected catalog source tests](../../testing/M2-catalog-scope-source.md)
+exercise fixed scope, complete bookkeeping-function fields and all18 ordinary
+tables/156 source columns with intercepted public metadata. Composition tests
+verify one original session/context across all12 statements, final cleanup before
+output and independent validation of both complete selected-family artifacts.
+These cover portions of C01–C14, not full catalog or installed startup acceptance.
+Remaining family extraction, bounded worker profiles and C13 continuity are
+implementation gaps; native SQL/visibility/resource qualification is unrun.
+
+
+## Complete installed catalog source continuation
+
+The [complete catalog/installed composition](catalog-installed-composition-source-v1.md)
+connects remaining structure/type/privilege families, bounded fixed response
+profiles and C13 original-lock/snapshot/fresh-pre-use ordering. Its
+[focused source checks](../../testing/M2-catalog-installed-source.md) use invented
+public metadata and intercepted links, not SQL/native evidence. The original
+five-second RR span and all native/activation/publication gates remain intact.
+The separate root installation entry is a read-only proposal, not adopted design.

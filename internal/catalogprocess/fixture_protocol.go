@@ -107,6 +107,7 @@ type bridgeMachine struct {
 	half           [2]bool
 	deadline       time.Time
 	phase, command int
+	full           bool
 	pid            int64
 	failed, closed bool
 	packet         func(bridgeDirection, []byte) []byte
@@ -147,7 +148,7 @@ func (m *bridgeMachine) accept(dir bridgeDirection, data []byte, identity bridge
 	if dir > bridgeOwner || !m.liveLocked() || m.half[dir] || !m.identities[dir].same(identity) {
 		return reject()
 	}
-	if len(data) == 0 || len(data) > bridgePacketBytes || m.counts[dir] >= bridgePackets || len(data) > bridgeLifetimeBytes-m.bytes[dir] {
+	if len(data) == 0 || len(data) > bridgePacketBytes || m.counts[dir] >= m.packetCap() || len(data) > m.byteCap()-m.bytes[dir] {
 		return reject()
 	}
 	m.bytes[dir] += len(data)
@@ -193,7 +194,7 @@ func (m *bridgeMachine) accept(dir bridgeDirection, data []byte, identity bridge
 	}
 	switch m.phase {
 	case 0:
-		if dir != bridgeRoot || kind != "admit" || len(v) != 7 || v["target_sha256"] != m.binding.target || !deadline() {
+		if dir != bridgeRoot || kind != "admit" || len(v) != m.admitFields() || !m.admitProfile(v) || v["target_sha256"] != m.binding.target || !deadline() {
 			return reject()
 		}
 		m.phase = 1
@@ -205,17 +206,17 @@ func (m *bridgeMachine) accept(dir bridgeDirection, data []byte, identity bridge
 		m.pid = pid
 		m.phase = 2
 	case 2:
-		if dir != bridgeOwner || kind != "permit" || len(v) != 7 || m.command >= 5 || v["command"] != string("0123C"[m.command]) || !deadline() {
+		if dir != bridgeOwner || kind != "permit" || len(v) != 7 || m.command >= m.commandCap() || v["command"] != m.commandLabelAt(m.command) || !deadline() {
 			return reject()
 		}
 		m.phase = 3
 	case 3:
-		if dir != bridgeRoot || kind != "permitted" || len(v) != 7 || v["command"] != string("0123C"[m.command]) || !deadline() {
+		if dir != bridgeRoot || kind != "permitted" || len(v) != 7 || v["command"] != m.commandLabelAt(m.command) || !deadline() {
 			return reject()
 		}
 		m.command++
 		m.phase = 2
-		if m.command == 5 {
+		if m.command == m.commandCap() {
 			m.phase = 4
 		}
 	case 4:
@@ -253,6 +254,9 @@ func (m *bridgeMachine) message(dir bridgeDirection, kind string, extra map[stri
 	}
 	identity := m.identities[dir]
 	m.mu.Unlock()
+	if m.full && kind == "admit" {
+		v["profile"] = int64(2)
+	}
 	b, e := catalogbytes.Encode(v, bridgeLimits)
 	if e != nil {
 		m.fail()
@@ -298,5 +302,5 @@ func (m *bridgeMachine) effective(ctx context.Context) (context.Context, context
 func (m *bridgeMachine) complete() bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	return m.liveLocked() && m.phase == 6 && m.half[0] && m.half[1] && m.counts == [2]int{7, 7}
+	return m.liveLocked() && m.phase == 6 && m.half[0] && m.half[1] && m.counts == [2]int{m.commandCap() + 2, m.commandCap() + 2}
 }

@@ -28,6 +28,7 @@ type childBootstrapState struct {
 	bound                              packetBoundWatch
 	endpoint                           *packetEndpoint
 	peer, target, fixture              string
+	full                               bool
 	ids                                [2]bridgeIdentity
 	guard                              func(context.Context, string) error
 	wire                               *packetDialogue
@@ -54,6 +55,9 @@ func newChildBootstrap(ctx context.Context, endpoint *packetEndpoint, peer, targ
 // Native child composition compares the held target's fixture after the root
 // packet authenticates it. The older component has no target file expectation.
 func newChildBootstrapFixture(ctx context.Context, endpoint *packetEndpoint, peer, target, fixture string, ids [2]bridgeIdentity, guard func(context.Context, string) error) (*childBootstrap, error) {
+	return newChildBootstrapProfile(ctx, endpoint, peer, target, fixture, ids, guard, false)
+}
+func newChildBootstrapProfile(ctx context.Context, endpoint *packetEndpoint, peer, target, fixture string, ids [2]bridgeIdentity, guard func(context.Context, string) error, full bool) (*childBootstrap, error) {
 	if fixture != "" && !fixedHex(fixture, 32) {
 		return nil, errClient
 	}
@@ -62,7 +66,7 @@ func newChildBootstrapFixture(ctx context.Context, endpoint *packetEndpoint, pee
 	}
 	d, _ := ctx.Deadline()
 	endpoint.mu.Lock()
-	ok := endpoint.liveLocked() && endpoint.identity.same(ids[0]) && endpoint.counts == [2]int{} && endpoint.bytes == [2]int{} && !endpoint.readEOF && !endpoint.writeEOF && !d.After(endpoint.deadline)
+	ok := endpoint.full == full && endpoint.liveLocked() && endpoint.identity.same(ids[0]) && endpoint.counts == [2]int{} && endpoint.bytes == [2]int{} && !endpoint.readEOF && !endpoint.writeEOF && !d.After(endpoint.deadline)
 	endpoint.mu.Unlock()
 	if !ok {
 		return nil, errClient
@@ -71,7 +75,7 @@ func newChildBootstrapFixture(ctx context.Context, endpoint *packetEndpoint, pee
 		ids[i].groups = slices.Clone(ids[i].groups)
 	}
 	work, cancel := context.WithCancel(ctx)
-	s := &childBootstrapState{ctx: work, cancel: cancel, endpoint: endpoint, peer: peer, target: target, fixture: fixture, ids: ids, guard: guard, wallDone: make(chan struct{}), deadline: d}
+	s := &childBootstrapState{ctx: work, cancel: cancel, endpoint: endpoint, peer: peer, target: target, fixture: fixture, full: full, ids: ids, guard: guard, wallDone: make(chan struct{}), deadline: d}
 	childBootstrapRoots.Lock()
 	childBootstrapRoots.held[s] = struct{}{}
 	childBootstrapRoots.Unlock()
@@ -134,8 +138,11 @@ func (s *childBootstrapState) first(observer bool) ([]byte, bridgeBinding, conte
 		return reject()
 	}
 	keys := 7
+	if s.full {
+		keys++
+	}
 	if observer {
-		keys = 8
+		keys++
 	}
 	b := bridgeBinding{installedText(v["fixture_id"]), installedText(v["attempt_id"]), s.peer, s.target}
 	seq, ok := number(v, "seq")
@@ -144,7 +151,15 @@ func (s *childBootstrapState) first(observer bool) ([]byte, bridgeBinding, conte
 	if s.fixture != "" && b.fixture != s.fixture {
 		return reject()
 	}
-	if len(v) != keys || !b.valid() || v["kind"] != "admit" || v["peer"] != s.peer || v["target_sha256"] != s.target || !ok || seq != 0 || !bounded || ns <= 0 || ns > deadline.UnixNano() {
+	profile := false
+	if s.full {
+		n, ok := number(v, "profile")
+		profile = ok && n == 2
+	} else {
+		_, present := v["profile"]
+		profile = !present
+	}
+	if !profile || len(v) != keys || !b.valid() || v["kind"] != "admit" || v["peer"] != s.peer || v["target_sha256"] != s.target || !ok || seq != 0 || !bounded || ns <= 0 || ns > deadline.UnixNano() {
 		return reject()
 	}
 	pid := int64(0)
@@ -197,12 +212,12 @@ func (p *childBootstrap) owner(start func(context.Context) (*client, error)) (*p
 	// The dialogue retains its own original/tightened watches. Do not cancel
 	// this admitted parent context until the bootstrap's final close.
 	s.admitCancel = cancel
-	w, e := makePacketDialogue(work, s.endpoint, bridgeOwner, b, s.ids, func(ctx context.Context, stage string) error {
+	w, e := makeProfileDialogue(work, s.endpoint, bridgeOwner, b, s.ids, func(ctx context.Context, stage string) error {
 		if !s.check(ctx, stage) {
 			return errClient
 		}
 		return nil
-	}, data)
+	}, data, s.full)
 	s.mu.Lock()
 	s.wire = w
 	s.mu.Unlock()

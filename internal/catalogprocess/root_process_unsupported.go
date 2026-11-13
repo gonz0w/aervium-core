@@ -8,3 +8,7 @@ import "context"
 func newNativeRootHelper(context.Context, *installedSources, string, string) (*rootProcess, error) {
 	return nil, errInstalled
 }
+
+func newNativeFullRootHelper(context.Context, *installedSources, string, string) (*rootProcess, error) {
+	return nil, errInstalled
+}

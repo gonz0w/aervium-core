@@ -12,14 +12,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "tools/qualification/catalog-role-worker"
-CORE = (
-    "internal/catalogbytes/bytes.go", "internal/catalogroles/roles.go",
-    "internal/catalogroles/query_text.go", "internal/catalogroles/queries/r00.sql",
-    "internal/catalogroles/queries/r01.sql", "internal/catalogroles/queries/r02.sql",
-    "internal/catalogroles/queries/r03.sql", "internal/catalogwire/wire.go",
-    "internal/catalogwire/transport.go", "internal/catalogworker/frames.go",
-    "internal/catalogworker/session.go",
-)
+# Explicit package set; copies current production source/embedded SQL only.
+# Historical worker receipts remain bound to their recorded source inventory.
+CORE = tuple(sorted(str(p.relative_to(ROOT))
+    for package in ("catalogbytes", "catalogroles", "catalogwire", "catalogworker", "catalogscope")
+    for p in (ROOT / "internal" / package).rglob("*")
+    if p.is_file() and (p.suffix == ".sql" or (p.suffix == ".go" and not p.name.endswith("_test.go")))))
+
 
 
 def digest(path):
