@@ -1,25 +1,25 @@
 {
-  "version": "go1.27.3",
+  "version": "go1.27.4",
   "artifacts": {
     "darwin_arm64": {
-      "url": "https://go.dev/dl/go1.27.3.darwin-arm64.tar.gz",
-      "sha256": "dd3908cf20959d798c1e06ebe5b72213f0505ce01373b40ce3110975a6cd99c2"
+      "url": "https://go.dev/dl/go1.27.4.darwin-arm64.tar.gz",
+      "sha256": "91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4"
     },
     "freebsd_amd64": {
-      "url": "https://go.dev/dl/go1.27.3.freebsd-amd64.tar.gz",
-      "sha256": "c15c88d07d6b2d2db5df7b65d9b9c73d631ac4e787da04e2bef2a5b6952c2cbb"
+      "url": "https://go.dev/dl/go1.27.4.freebsd-amd64.tar.gz",
+      "sha256": "063e079bf195da4bc2a1f424be26f20a57d64e0b7cc951cab943e6341a4ec0d3"
     },
     "freebsd_arm64": {
-      "url": "https://go.dev/dl/go1.27.3.freebsd-arm64.tar.gz",
-      "sha256": "cca2dd0aa1cf6df18df55762ee9fe6ee31c77ebcfc51e8c635d333e14aa9e2c1"
+      "url": "https://go.dev/dl/go1.27.4.freebsd-arm64.tar.gz",
+      "sha256": "73a3ee5f5e17a67d3ae7ccd8d06c6d4e7d59cfd1bed86427bf2d42c0bd3a6701"
     },
     "linux_amd64": {
-      "url": "https://go.dev/dl/go1.27.3.linux-amd64.tar.gz",
-      "sha256": "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40"
+      "url": "https://go.dev/dl/go1.27.4.linux-amd64.tar.gz",
+      "sha256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840"
     },
     "openbsd_amd64": {
-      "url": "https://go.dev/dl/go1.27.3.openbsd-amd64.tar.gz",
-      "sha256": "8b16704326759ee5bc8aded3852bbcbf6ea96daa93033e696d6e4dc63f041644"
+      "url": "https://go.dev/dl/go1.27.4.openbsd-amd64.tar.gz",
+      "sha256": "cb3b5da893614c4814c096052d7bc538d6743a33ddee3df06e060e1d3a7f7020"
     }
   }
 }

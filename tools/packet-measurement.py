@@ -108,7 +108,7 @@ def build(output, archive):
     def invoke(args):
         return subprocess.run([str(go), *args], cwd=ROOT, env=env, check=True, capture_output=True, timeout=300).stdout
     version = invoke(['version']).decode().strip()
-    if version != 'go version go1.27.3 darwin/arm64':
+    if version != 'go version go1.27.4 darwin/arm64':
         raise ValueError('packet compiler version mismatch')
     paths = set(FIXED); generated = {}
     for pkg in objects(invoke(['list', '-deps', '-test', '-json', './internal/catalogprocess'])):
@@ -160,7 +160,7 @@ def validate(pin, artifact):
     tc = pin['toolchain']
     expected = json.loads((ROOT / 'tools/go-artifacts.json').read_text())['artifacts']['darwin_arm64']['sha256']
     if (set(tc) != {'version', 'host', 'archive_sha256', 'verified_files', 'tree_sha256', 'go_sha256'}
-            or tc['version'] != 'go1.27.3' or tc['host'] != 'darwin/arm64' or tc['archive_sha256'] != expected
+            or tc['version'] != 'go1.27.4' or tc['host'] != 'darwin/arm64' or tc['archive_sha256'] != expected
             or type(tc['verified_files']) is not int or tc['verified_files'] <= 0
             or not re.fullmatch('[0-9a-f]{64}', tc['tree_sha256'])
             or not re.fullmatch('[0-9a-f]{64}', tc['go_sha256'])):

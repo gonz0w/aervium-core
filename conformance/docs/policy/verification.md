@@ -89,7 +89,7 @@ and after those commands. Inspect the root and two component policy manifests
 with three explicit roots; component paths are relative to their own directories.
 It performs no bootstrap, installation, product tests or Go work; missing tools
 fail. This consistency check supplies neither source authentication nor policy
-admission. Before every pin update merges, compare all nine payload files against
+admission. Before every pin update merges, compare all ten payload files against
 a trusted immutable upstream export and independently confirm the declared
 revision and tree. Source/license/provenance, semantic compatibility and separate
 final review remain mandatory; CI consistency does not replace or waive them.
@@ -140,7 +140,7 @@ and after. Hosted hygiene is capped at ten minutes, metadata jobs at five minute
 and each preparation/check phase at five minutes. First entry needs at least
 eleven minutes remaining for hygiene and six for metadata (job cap plus one
 minute); later phases still reject expiry. Full product/native checks are
-explicitly NOT RUN. Trusted comparison of all nine upstream files, revision/tree
+explicitly NOT RUN. Trusted comparison of all ten upstream files, revision/tree
 confirmation, semantic and separate final review remain mandatory before merge.
 Required provider contexts, signatures, actual-author DCO, protections and per-PR
 maintainer merge authority remain binding. Old operational holds are not renewed.

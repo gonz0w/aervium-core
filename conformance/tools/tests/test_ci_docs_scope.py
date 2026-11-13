@@ -94,6 +94,16 @@ class ScopeTests(unittest.TestCase):
     def record(self, path='README.md', status='M', old='100644', new='100644'):
         return (f':{old} {new} ' + ('0' if status == 'A' else 'a') * 40 + ' ' + 'b' * 40 + f' {status}\0{path}\0').encode()
 
+    def test_current_template_has_exact_lifecycle_inventory(self):
+        self.assertIn('docs/reference/artifact-lifecycle.md', self.scope.PAYLOAD_PATHS)
+        self.assertEqual(len(self.scope.PAYLOAD_PATHS), 10)
+        self.assertEqual(self.scope.raw_scope(self.record(
+            '.agent-temper/docs/reference/artifact-lifecycle.md')), 'docs')
+        self.assertEqual(self.scope.raw_scope(self.record('tools/ci-docs-scope.py')), 'full')
+        for prefix in ('console/', 'conformance/'):
+            self.assertEqual(self.scope.raw_scope(self.record(
+                prefix + '.agent-temper/docs/reference/artifact-lifecycle.md')), 'full')
+
     def test_exact_docs_paths_and_regular_additions(self):
         for name in self.scope.DOC_PATHS:
             self.assertEqual(self.scope.raw_scope(self.record(name)), 'docs', name)

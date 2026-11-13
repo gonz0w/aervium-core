@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAYLOAD_PATHS = (
     'LICENSE',
     'METHOD.md',
+    'docs/reference/artifact-lifecycle.md',
     'docs/reference/documentation.md',
     'docs/reference/extensions.md',
     'docs/reference/verification.md',
@@ -260,7 +261,7 @@ def select(root, event, base, head, expected, base_ref, run=git):
 def verify_bundle(root):
     """Check structure and manifest consistency only, never source admission.
 
-    Every pin update still needs trusted immutable-export comparison of all nine
+    Every pin update still needs trusted immutable-export comparison of all ten
     payloads, revision/tree confirmation, semantic review and separate final review
     before merge. Self-consistent hashes cannot establish those requirements.
     """

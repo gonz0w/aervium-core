@@ -117,7 +117,7 @@ def graph(workspace, output):
 
 
 def verify(workspace, output):
-    if invoke(workspace, "version", capture=True).strip() != "go version go1.27.3 " + invoke(workspace, "env", "GOHOSTOS", capture=True).strip() + "/" + invoke(workspace, "env", "GOHOSTARCH", capture=True).strip():
+    if invoke(workspace, "version", capture=True).strip() != "go version go1.27.4 " + invoke(workspace, "env", "GOHOSTOS", capture=True).strip() + "/" + invoke(workspace, "env", "GOHOSTARCH", capture=True).strip():
         raise ValueError("worker toolchain pin mismatch")
     invoke(workspace, "mod", "download", "all")
     invoke(workspace, "mod", "verify")
