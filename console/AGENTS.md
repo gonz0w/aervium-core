@@ -95,3 +95,11 @@ repeated unexplained failure, preserve evidence and checkpoint/replan rather tha
 renewing the attempt or broadening scope. Required checks and action authority
 remain binding. Preserve current branches/work and record any WIP transition;
 no historical exception, new executor, role or permission is activated here.
+
+## Artifact lifecycle
+
+Apply the pinned [artifact lifecycle](.agent-temper/docs/reference/artifact-lifecycle.md)
+guidance alongside existing local authority. Account for temporary outputs before
+allocation, keep bounded compact evidence and finish owned cleanup on exit.
+Generated caches, VM images and test artifacts do not belong in Git history.
+This guidance grants no new destructive, credential, security or native authority.
