@@ -2,7 +2,10 @@
 
 **Review state:** installed PostgreSQL 18.7 verification passed on the
 verification-only guest. The refreshed signed descriptor binding is ready for
-review. Native descriptor validation remains pending.
+review. Review of the later #322 fix found stale compiled-test inputs and a p5
+probe entry predicate against the verified p7 runtime. The exact p7 correction
+requires a new signed source/build binding below. Native descriptor validation
+remains pending.
 
 ## Trigger
 
@@ -103,9 +106,28 @@ with CGO disabled using independently created caches and the authenticated Go
 The artifact is 10,167,145 bytes with SHA-256
 `28eea19c3ebeefa18b99f2243318029b9f78db88546e9ccf63179df7e0d28b8c`, identical to the previous artifact. The new pin
 binds 211 source inputs, including the runtime receipt and its selector.
-The original guest invocation and success criteria retain their scope.
+The original guest invocation and success criteria retain their scope. This
+binding is historical after the later #322 compiled-test cleanup change; its
+211-input inventory no longer matches that descendant's complete source.
 
 Retain the signed source anchor and its final reviewed descendant together so
 future preboot verification can check Git ancestry and archived source bytes.
 The existing descriptor case results remain NOT_RUN. A fresh native attempt
 requires separate approval after maintainer review and integration.
+
+## Descriptor readiness correction
+
+The current source selects only `15.1-RELEASE-p7`, matching the verified runtime
+receipt, through the actual existing `kern.osrelease` syscall. A portable exact
+release predicate rejects older/newer/other/malformed versions and errors even
+with the expected release. Root, environment, unjailed status, layout, stdio,
+descriptor ownership, deadlines, case output and cleanup predicates are unchanged.
+The Test Design and measurement plan carry this exact proposed profile; no native
+case has run under it.
+
+A compiled-test drift regression changes an additional selected Go test input
+after pinning it and requires refusal before signature/custody or guest calls.
+The refreshed signed source must include that regression, the p7 predicate and
+the #322 cleanup repair in two independent offline builds and a descendant pin.
+Keep earlier source/artifact and failed-check evidence at their original scope.
+Runner 22 stays offline and descriptor validation stays NOT_RUN during preparation.

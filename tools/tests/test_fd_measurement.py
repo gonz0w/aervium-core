@@ -92,6 +92,25 @@ class FDCandidateTests(unittest.TestCase):
         with patch.object(F.subprocess, 'check_output', return_value=b' M source\n'), patch.object(F.H, 'toolchain', side_effect=AssertionError('compiler authenticated after dirty refusal')):
             with self.assertRaises(ValueError): F.build(self.root / 'build', self.root / 'unused.tar.gz')
 
+    def test_changed_compiled_test_refuses_before_custody_or_guest(self):
+        # Go includes other package tests in this binary even when the native
+        # selector will not run them. A signed ancestor cannot excuse drift.
+        name = 'internal/catalogprocess/child_worker_test.go'
+        path = self.root / name
+        path.write_bytes(b'original compiled test')
+        self.pin['source_inventory'][name] = F.digest(path)
+        (self.root / F.PIN).write_text(json.dumps(self.pin))
+        F.validate(self.pin, self.artifact)
+        path.write_bytes(b'changed compiled test')
+        calls = []
+        class Custody:
+            def run(inner, args):
+                calls.append(args)
+                raise AssertionError('changed compiled test reached custody')
+        with self.assertRaisesRegex(ValueError, 'FD source mismatch'):
+            F.load(self.artifact, Custody(), self.root / 'signers')
+        self.assertEqual(calls, [])
+
     def guest(self, mode='good'):
         outer = self
         class Guest:
