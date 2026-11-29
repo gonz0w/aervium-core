@@ -2,10 +2,8 @@
 
 **Review state:** installed PostgreSQL 18.7 verification passed on the
 verification-only guest. The refreshed signed descriptor binding is ready for
-review. Review of the later #322 fix found stale compiled-test inputs and a p5
-probe entry predicate against the verified p7 runtime. The exact p7 correction
-requires a new signed source/build binding below. Native descriptor validation
-remains pending.
+review. The later #322 input drift and p5/p7 entry mismatch are corrected in
+the new source/build binding below. Native descriptor validation remains pending.
 
 ## Trigger
 
@@ -131,3 +129,27 @@ The refreshed signed source must include that regression, the p7 predicate and
 the #322 cleanup repair in two independent offline builds and a descendant pin.
 Keep earlier source/artifact and failed-check evidence at their original scope.
 Runner 22 stays offline and descriptor validation stays NOT_RUN during preparation.
+
+## Refreshed p7 source and build evidence
+
+Signed source anchor `dae851bd8b23f6060fcfdfbb25f2049372d0433d` contains the exact p7 correction and the
+#322 cleanup fix. Two independent fresh-cache offline compile-only builds with
+the authenticated Go 1.27.4 toolchain produced identical candidate manifests and
+FreeBSD/amd64 binaries: 10,187,607 bytes, SHA-256
+`9b68e8601d2840f91d4f805fc329588fb99c5890dfd71afc7f2040ddf3c3a7b7`.
+The refreshed descendant pin covers all 211 selected inputs, including both
+changed FD test files, the compiled child-worker test, the new drift regression,
+the measurement plan/Test Design and the verified 18.7 runtime receipt. All
+current source hashes match. The prior `6a9b6ddd`/`edc2d193` binding remains
+historical; none of its evidence is relabeled as execution of this candidate.
+
+The release regression first failed against the old p5 predicate, then passed
+ordinary and race runs with exact p7. All nine focused portable FD regressions,
+three-component source/lint/secrets checks and normal signed/DCO hooks passed.
+A static vulnerability scan of the new binary found no vulnerabilities.
+Separate source review found no actionable findings; final pin/evidence review
+and required provider checks apply to the descendant. The successful provider
+run 46303280249 belongs to `8eff49f`, before this correction. New-head provider
+checks remain pending while runner 22 stays offline. Maintainer review/integration
+and a separate exact action-time decision still precede descriptor execution.
+All six descriptor cases remain NOT_RUN; no guest or PostgreSQL was started.
