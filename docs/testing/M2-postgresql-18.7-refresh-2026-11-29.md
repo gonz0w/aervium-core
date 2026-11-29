@@ -1,7 +1,7 @@
 # PostgreSQL 18.7 source refresh for the FreeBSD descriptor campaign
 
-**Review state:** source inputs verified. The custom runtime archives and their
-installed verification evidence are pending a separately approved FreeBSD build.
+**Review state:** both custom archives are built and their package manifests
+are verified. Final installed verification and the clean audit are still pending.
 The descriptor campaign remains blocked at its final audit gate.
 
 ## Trigger
@@ -41,31 +41,51 @@ These are different packages from the admitted custom runtime. Their hashes
 and manifest comparison in the source lock are rejection evidence only.
 Stock or unbuilt custom package hashes cannot stand in for installed evidence.
 
-## Remaining work before a runtime pin can be reviewed
+## Custom build results
 
-1. In a separately approved disposable FreeBSD/amd64 package-build
-   environment, verify the complete locked Ports tree and source archive.
-   Start from the
-   [admitted custom profile](../milestones/M2-bootstrap-control-plane/dependency-native-admission-2026-10-10.md).
-   Select base OpenSSL. Enable SSL and client LIBEDIT, and disable DEBUG,
-   DOCS, DTRACE, GSSAPI, LDAP, LLVM, LZ4, NLS, OPTIMIZED_CFLAGS, PAM,
-   TZDATA, XML and ZSTD where the port exposes them. Keep the server's
-   unconditional ICU dependency. Verify actual options and dependency
-   closure with private Ports options, work and package directories.
-2. Produce and hash both custom package archives. Record the input and
-   output provenance, effective configuration, archive manifests and
-   notices. Check actual installed executable and library hashes and a
-   fresh full installed-package audit in an approved fixture before
-   proposing runtime admission. Keep ICU and libedit pins unchanged
-   unless the new evidence requires a separately reviewed change. Keep
-   the historical 18.6 receipt immutable.
-3. Review the new archive, executable and library pins at the descriptor
-   campaign's preparation boundary. The builder is part of the descriptor
-   binary's bound source inventory, so a change to it also requires two
-   clean matching builds and a new signed candidate receipt. The separate
-   PostgreSQL holder and installed-catalog contracts retain their own
-   native admission gates. Require review, merge and fresh approval
-   before invoking the descriptor campaign again.
+The approved build-only session ran on a disposable FreeBSD/amd64 guest.
+The installed kernel, running kernel and userland all matched
+`15.1-RELEASE-p7`. Both archives were compiled from the pinned Ports tree
+and 18.7 source archive. The guest installed each package with rc scripts
+disabled for manifest inspection. Independent archive reads and SHA-256
+checks confirmed the exact client and server manifests, versions, options
+and dependencies. The source copyright file was byte-identical to 18.6.
 
-This patch pins sources for the replacement package build. It changes no
-active package, binary, audit rule or qualification gate.
+| Package | Archive bytes | SHA-256 |
+| --- | ---: | --- |
+| `postgresql18-client-18.7.pkg` | 3,065,356 | `bc580f1c4889418ff4f8c0441e8a3b215e3b6735adcb0f203257380d134ee8fc` |
+| `postgresql18-server-18.7.pkg` | 4,682,047 | `2224f8cc7c8e9cf8e61f7abc46cfb07329e64f941dd3430fd11fe6083be28678` |
+
+After package collection, the removal dry-run returned a leading
+`Updating database digests format: .. done` status line. The existing
+strict parser refused the unexpected line before any removal. An offline
+comparison confirmed that the remaining output contains exactly the 36
+planned name/version pairs. The final installed executable and library
+capture and clean package audit were NOT_RUN. The campaign did not pass
+its verification phase. The guest stopped, and independent checks
+confirmed retired processes, a closed loopback endpoint, removed temporary
+authentication, and unchanged inputs and baseline.
+
+Build worker receipt SHA-256
+`87cf74b1369fc4b0d3a070e47d690a6b2d61ded5c135e80fbacbc9a86212fe32`.
+Build campaign receipt SHA-256
+`21f5add40f54427a3f4cf87f020697a63df18e1d92097fd8a256f79d6c9342fd`.
+PostgreSQL was not started. All descriptor cases remain NOT_RUN.
+
+## Remaining work before runtime admission
+
+Reuse the exact built archives in an approved verification-only disposable
+guest. Check the final installed four-package set, installed executable and
+loader-library hashes, and require a fresh clean full package audit. Skip
+the compiler and build dependencies. Preserve the historical 18.6 receipt
+and retain ICU/libedit pins unless evidence calls for a separate change.
+
+Review replacement runtime and installed hashes at the descriptor preparation
+boundary. A change to the bound builder inputs needs two clean matching
+descriptor binary builds and a new signed candidate receipt. The installed
+catalog and PostgreSQL holder keep their separate native admission gates.
+Review and merge the refreshed candidate before requesting a descriptor
+validation attempt.
+
+This patch records and pins the built archive outputs for review.
+It changes no active runtime, binary, audit rule or qualification gate.
