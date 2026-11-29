@@ -1,0 +1,179 @@
+{
+  "schema": "aervium-postgresql-build-source-lock-v1",
+  "status": "source_inputs_verified_custom_build_not_run",
+  "source_base": "73a2c1e5d6db8b492b845406ed751c5480136022",
+  "historical_runtime_receipt": {
+    "path": "docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json",
+    "sha256":
+      "c616324b777220fa1e40d58995d9011e8838492d02b5cc0c3e41edd539bec9df"
+  },
+  "advisory": "https://vuxml.freebsd.org/freebsd/1a672925-de93-11f1-9824-6cc21735f730.html",
+  "ports": {
+    "commit": "2a103181c62154cfffab45d3bcf6c608045a444c",
+    "tree": "8c60fe26dce263fdfc950406546f401037301b53",
+    "selected_inputs": {
+      "databases/postgresql18-client/Makefile":
+        "ffd5a6d5e17650a47821c4894becc691e18c9018d48ce3d692632e1a6b1d0384",
+      "databases/postgresql18-server/Makefile":
+        "786b15cd49e6fa8ff2452808fce66b7335d2d151405b09c8af1a38618582338b",
+      "databases/postgresql18-server/distinfo":
+        "d56b4499678f8a926377ef0be20899c3537853eb55e0a840b5d047d71a46df83",
+      "databases/postgresql19-server/Makefile":
+        "2e4137611c0389a1f255a95a422e5dd44b473d5b65f3ccdf96c254036025fa28"
+    }
+  },
+  "postgresql_source": {
+    "version": "18.7",
+    "url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2",
+    "sha256":
+      "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd",
+    "bytes": 23155657
+  },
+  "proposed_custom_packages": {
+    "postgresql18-client": {
+      "origin": "databases/postgresql18-client",
+      "version": "18.7",
+      "arch": "freebsd:15:x86:64",
+      "required_build_options": {
+        "DEBUG": "off",
+        "DOCS": "off",
+        "GSSAPI": "off",
+        "LIBEDIT": "on",
+        "NLS": "off",
+        "OPTIMIZED_CFLAGS": "off",
+        "PAM": "off",
+        "SSL": "on",
+        "ZSTD": "off"
+      },
+      "required_runtime_dependencies": {
+        "libedit": {
+          "origin": "devel/libedit",
+          "version": "3.1.20260512,1"
+        }
+      },
+      "stock_comparison": {
+        "url": "https://pkg.freebsd.org/FreeBSD:15:amd64/latest/All/postgresql18-client-18.7.pkg",
+        "bytes": 3923894,
+        "sha256":
+          "8c78886024e429a7c72461067f6eddba3d9e36d55fe91452d3319bfa8823b134",
+        "options": {
+          "DEBUG": "off",
+          "DOCS": "on",
+          "GSSAPI": "off",
+          "LIBEDIT": "off",
+          "NLS": "on",
+          "OPTIMIZED_CFLAGS": "off",
+          "PAM": "off",
+          "SSL": "on",
+          "ZSTD": "on"
+        },
+        "dependencies": {
+          "gettext-runtime": {
+            "origin": "devel/gettext-runtime",
+            "version": "1.0_1"
+          },
+          "readline": {
+            "origin": "devel/readline",
+            "version": "8.3.6"
+          },
+          "zstd": {
+            "origin": "archivers/zstd",
+            "version": "1.5.7_2"
+          }
+        },
+        "disposition": "rejected: options and runtime dependencies differ from admitted custom profile"
+      },
+      "custom_archive": null
+    },
+    "postgresql18-server": {
+      "origin": "databases/postgresql18-server",
+      "version": "18.7",
+      "arch": "freebsd:15:x86:64",
+      "required_build_options": {
+        "DEBUG": "off",
+        "DOCS": "off",
+        "DTRACE": "off",
+        "GSSAPI": "off",
+        "LDAP": "off",
+        "LLVM": "off",
+        "LZ4": "off",
+        "NLS": "off",
+        "OPTIMIZED_CFLAGS": "off",
+        "PAM": "off",
+        "SSL": "on",
+        "TZDATA": "off",
+        "XML": "off",
+        "ZSTD": "off"
+      },
+      "required_runtime_dependencies": {
+        "icu": {
+          "origin": "devel/icu",
+          "version": "76.1,1"
+        },
+        "postgresql18-client": {
+          "origin": "databases/postgresql18-client",
+          "version": "18.7"
+        }
+      },
+      "stock_comparison": {
+        "url": "https://pkg.freebsd.org/FreeBSD:15:amd64/latest/All/postgresql18-server-18.7.pkg",
+        "bytes": 16386681,
+        "sha256":
+          "6e6faa6cdbfa0c71941c4487ddb08607f3603940d89c4435862f0bd31ef07f4f",
+        "options": {
+          "DEBUG": "off",
+          "DOCS": "on",
+          "DTRACE": "off",
+          "GSSAPI": "off",
+          "LDAP": "off",
+          "LLVM": "on",
+          "LZ4": "on",
+          "NLS": "on",
+          "OPTIMIZED_CFLAGS": "off",
+          "PAM": "off",
+          "SSL": "on",
+          "TZDATA": "off",
+          "XML": "on",
+          "ZSTD": "on"
+        },
+        "dependencies": {
+          "gettext-runtime": {
+            "origin": "devel/gettext-runtime",
+            "version": "1.0_1"
+          },
+          "icu": {
+            "origin": "devel/icu",
+            "version": "76.1,1"
+          },
+          "liblz4": {
+            "origin": "archivers/liblz4",
+            "version": "1.11.1,1"
+          },
+          "libxml2": {
+            "origin": "textproc/libxml2",
+            "version": "2.15.4"
+          },
+          "llvm19": {
+            "origin": "devel/llvm19",
+            "version": "19.1.7_5"
+          },
+          "postgresql18-client": {
+            "origin": "databases/postgresql18-client",
+            "version": "18.7"
+          },
+          "zstd": {
+            "origin": "archivers/zstd",
+            "version": "1.5.7_2"
+          }
+        },
+        "disposition": "rejected: options and runtime dependencies differ from admitted custom profile"
+      },
+      "custom_archive": null
+    }
+  },
+  "unchanged_runtime_packages": {
+    "icu": "76.1,1",
+    "libedit": "3.1.20260512,1"
+  },
+  "native_validation": "NOT_RUN"
+}
