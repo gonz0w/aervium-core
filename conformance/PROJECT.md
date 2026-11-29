@@ -7,6 +7,25 @@ GitHub practices remain local extensions; the GitHub and strict-test-first profi
 [README](README.md) and the linked approved milestone specifications own product scope. This policy owns development decisions and
 authority; it does not replace those product contracts.
 
+## Stage-specific guidance
+
+Keep [policy.toml](policy.toml) as the sole declaration of selected
+modules and dependencies. Directory presence does not select a module. Read the owning work record
+and the [method entry](.agent-temper/METHOD.md#start-here). Follow the
+[reading paths](.agent-temper/docs/reference/workflow.md#find-the-guidance-for-your-next-step)
+and applicable local requirements before each action. Read any governing
+prerequisites and current exceptions before relying on their scope.
+Use the sections of the local rules that govern the action.
+
+| Before this action | Local policy |
+| --- | --- |
+| Select or resume work | [Work authority and finite delivery](#work-authority-and-finite-delivery) |
+| Resolve permissions or review | [Decisions and action authority](#decisions-and-action-authority) |
+| Apply an optional role | [Model routing](docs/policy/model-routing.md) |
+| Choose an executor or run a check | [execution](docs/policy/execution.md) |
+| Plan or run verification | [verification](docs/policy/verification.md) |
+| Review, integrate, or prepare a release | [integration and release](docs/policy/integration.md) |
+
 ## Policy composition
 
 The [root project policy](../PROJECT.md), selected by [root policy.toml](../policy.toml),
@@ -16,7 +35,8 @@ additional component contracts; it cannot weaken root checks, holds or authority
 Adopt component-local [policy.toml](policy.toml) as this component selection record.
 Resolve every selected path from this component directory, separately from root. It selects
 this PROJECT.md entry point, the retained Temper core/Codex profile and the local
-policy modules. Read every selected module before affected work. A file's presence
+policy modules. Use the [stage-specific guidance](#stage-specific-guidance) before work.
+Linked local contracts retain their existing applicability. A file's presence
 is not selection, and a successful structural inspection grants no authority.
 The manifest is a map to canonical rules; it contains no replacement policy prose.
 

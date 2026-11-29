@@ -10,9 +10,9 @@ modules and existing API-only/black-box architecture boundaries.
 Follow the canonical [execution policy](docs/policy/execution.md#current-execution-boundary)
 for portable host checks, target-OS work and unchanged integration gates.
 
-Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
-[local project policy](PROJECT.md), [policy selection](policy.toml), all selected
-modules and the selected owning work item first.
+Read the pinned [Agent Temper method](.agent-temper/METHOD.md#start-here),
+[local reading route](PROJECT.md#stage-specific-guidance),
+and the selected owning work item first.
 Apply the Codex routing profile through policy.toml under PROJECT.md. Product/platform rules below are local
 extensions; the method does not choose them. Follow the existing work authority
 and required gates. Recorded owner decisions persist across sessions.
