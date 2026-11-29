@@ -1,8 +1,8 @@
 # PostgreSQL 18.7 source refresh for the FreeBSD descriptor campaign
 
-**Review state:** both custom archives are built and their package manifests
-are verified. Final installed verification and the clean audit are still pending.
-The descriptor campaign remains blocked at its final audit gate.
+**Review state:** installed PostgreSQL 18.7 verification passed on the
+verification-only guest. The proposed descriptor runtime receipt is ready for
+review. The descriptor candidate and its native validation remain pending.
 
 ## Trigger
 
@@ -72,20 +72,27 @@ Build campaign receipt SHA-256
 `21f5add40f54427a3f4cf87f020697a63df18e1d92097fd8a256f79d6c9342fd`.
 PostgreSQL was not started. All descriptor cases remain NOT_RUN.
 
+## Installed runtime verification
+
+The first verification-only guest accepted the rotated SSH key, then a banner
+exchange timeout stopped the session before package installation. Cleanup and
+archive custody passed. The approved retry used bounded replay solely for that
+pre-command handshake failure. It confirmed matching FreeBSD kernel, userland
+and amd64 ABI, installed the two retained PostgreSQL archives with pinned ICU
+and libedit, verified the package set and installed manifests, and passed package
+dependency and checksum checks. The guest ran no compiler or PostgreSQL service.
+
+The [proposed runtime receipt](../milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json)
+records 6 installed executable hashes, 19
+resolved loader entries, and the final audit over 504
+installed packages. The audit fetched VuXML at `2026-11-29T18:37:15Z`
+and exited zero with no findings. The executable hashes were independently
+matched against the retained archives. Teardown and input custody passed.
+
 ## Remaining work before runtime admission
 
-Reuse the exact built archives in an approved verification-only disposable
-guest. Check the final installed four-package set, installed executable and
-loader-library hashes, and require a fresh clean full package audit. Skip
-the compiler and build dependencies. Preserve the historical 18.6 receipt
-and retain ICU/libedit pins unless evidence calls for a separate change.
-
-Review replacement runtime and installed hashes at the descriptor preparation
-boundary. A change to the bound builder inputs needs two clean matching
-descriptor binary builds and a new signed candidate receipt. The installed
-catalog and PostgreSQL holder keep their separate native admission gates.
-Review and merge the refreshed candidate before requesting a descriptor
-validation attempt.
-
-This patch records and pins the built archive outputs for review.
-It changes no active runtime, binary, audit rule or qualification gate.
+Review the proposed runtime receipt for the descriptor preparation path. A
+change to bound builder inputs requires a new signed candidate receipt and two
+clean matching descriptor binary builds. The existing builder, historical 18.6
+receipt and six descriptor case results retain their current scope. Descriptor
+validation remains pending separate approval.

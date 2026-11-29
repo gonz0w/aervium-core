@@ -1,6 +1,6 @@
 {
   "schema": "aervium-postgresql-build-source-lock-v1",
-  "status": "custom_archives_verified_runtime_admission_pending",
+  "status": "installed_runtime_verified_descriptor_admission_pending",
   "source_base": "73a2c1e5d6db8b492b845406ed751c5480136022",
   "historical_runtime_receipt": {
     "path": "docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json",
@@ -222,5 +222,37 @@
       "87cf74b1369fc4b0d3a070e47d690a6b2d61ded5c135e80fbacbc9a86212fe32",
     "campaign_receipt_sha256":
       "21f5add40f54427a3f4cf87f020697a63df18e1d92097fd8a256f79d6c9342fd"
+  },
+  "verification_evidence": {
+    "receipt": "docs/milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json",
+    "source_candidate": "e3332d24a7d50cf6974ecfc545c99159b3b99f29",
+    "platform": [
+      "15.1-RELEASE-p7",
+      "15.1-RELEASE-p7",
+      "15.1-RELEASE-p7",
+      "FreeBSD:15:amd64"
+    ],
+    "installed_package_count": 504,
+    "verification_helper_sha256":
+      "1b514a2323ab17e57ddfcef3cf3aac0ff1566795acfd4a8c493bfcef7b3da6bb",
+    "worker_receipt_sha256":
+      "f5a13b0e820f31f52c92ab79e15698eade9a5210d694563df4a9062f62caa0ac",
+    "campaign_receipt_sha256":
+      "385ba5e96f9814e1c66f3fa4c6e31a6e8e7de8673325716a870036a739a7ad48",
+    "sanitized_evidence_sha256":
+      "b48e11b352f12071109215da7d76709f02a48ea3066758f87cab0d7663a4fe4b",
+    "audit": {
+      "exit": 0,
+      "report_sha256":
+        "2504c56cb8d1e9fb4f4c5ce1edf88ba58f23d830e2e7813d6a918099d820ff69",
+      "vuxml_sha256":
+        "0461d9c8a7a961d347eeea7638bff463074478e80f7bdaeddc7231900b679329",
+      "fetched_at": "2026-11-29T18:37:15Z",
+      "clean": true
+    },
+    "teardown": "PASS",
+    "input_custody": "PASS",
+    "postgresql_started": false,
+    "descriptor_validation": "NOT_RUN"
   }
 }
