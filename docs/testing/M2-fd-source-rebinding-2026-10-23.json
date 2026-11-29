@@ -1,0 +1,51 @@
+{
+  "schema": "aervium.fd-source-binding-builds/v1",
+  "qualification_source": "f918733407fda5f7c65f73082eddbd49e1bf4644",
+  "source_inventory_files": 115,
+  "source_inventory_sha256": "0cc23bba250ebcc5670c2a9334467dc12b2afc19b53c76aa8a1e856d915170d7",
+  "candidate_sha256": "488a20664a71b15dd1e9f23afb0a8d042fd44d2794bdb43056f23450d47e6e65",
+  "complete_candidate_metadata_equal": true,
+  "independent_exclusive_offline_builds": 2,
+  "artifact_bytes_equal": true,
+  "artifact": {
+    "name": "catalog-native-fd-measurement-freebsd-amd64.test",
+    "bytes": 9352104,
+    "sha256": "bef697df9253b5ed1afebbcdb9846703b969802d5ea5a1713d1485b5b70800b6"
+  },
+  "toolchain": {
+    "version": "go1.27.3",
+    "host": "darwin/arm64",
+    "archive_sha256": "dd3908cf20959d798c1e06ebe5b72213f0505ce01373b40ce3110975a6cd99c2",
+    "verified_files": 15657,
+    "tree_sha256": "06e42fbe20136074626d2bf8d0ba941f4b23d9c2a263f5490485f71d0dcb13f7",
+    "go_sha256": "aa355b078a81158d418079a3f8c776719eb99cc6f527e39ffa3250c66566aafb"
+  },
+  "generated": {
+    "testmain_sha256": "e949703537204f97b9557e971447a0e022dc515bbfed41659464e1519ecd464f"
+  },
+  "checks": {
+    "focused_host_only_fixture_tests": {
+      "count": 7,
+      "result": "PASS",
+      "log_sha256": "d6e45674901550e6eaf4d9c2bd28559570e2d182ef38a4ca4eb265de2ffbe8b9"
+    },
+    "actual_crossbuilt_binary_vulnerability_scan": {
+      "result": "No vulnerabilities found.",
+      "log_sha256": "3016e51e4eac0d421674d2128bbbdefb2924b4646e0c14a1ab034977ad73fae5"
+    }
+  },
+  "superseded_unexecuted_candidate": {
+    "source_commit": "1e9668d344b3ea51e52fd8f14a02edc018569ee4",
+    "artifact_sha256": "6897053d5f56843ff98638aac685cba2da8b08210ce85d9055c1230a87be683f",
+    "toolchain": "go1.27.2",
+    "preservation": "Original pin, build records, binaries and all failed/unrun native evidence retained in their original sources; no old result promoted."
+  },
+  "native_executed": false,
+  "native_result": null,
+  "installed_tool_admission": null,
+  "holds": [
+    "No native/worker/database/credential/security execution or configuration.",
+    "Historical unknown fixture retirement still holds aggregate fixtures, required CI and publication.",
+    "Exact source/build/pin review and merge plus separately approved same-lease native packet remain required."
+  ]
+}

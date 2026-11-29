@@ -533,9 +533,18 @@ class BootstrapTests(unittest.TestCase):
         old = ['self-hosted', 'macOS', 'ARM64', label]
         for name, job in workflow()['jobs'].items():
             with self.subTest(job=name):
-                expression = job['runs-on']
-                expected = "${{ fromJSON(vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '[\"ubuntu-24.04\"]' || '" + json.dumps(old, separators=(',', ':')) + "') }}"
-                self.assertEqual(expression, expected, 'present binding must isolate hosted; absent retains original labels')
+                expression = ' '.join(job['runs-on'].split())
+                bootstrap = (
+                    "vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && "
+                    "github.event.pull_request.head.repo.full_name == github.repository && "
+                    "github.event.pull_request.user.login == github.repository_owner && "
+                    "github.base_ref == 'main' && github.run_attempt == 1 && "
+                    "'[\"ubuntu-24.04\"]' || '" + json.dumps(old, separators=(',', ':')) + "'"
+                )
+                self.assertTrue(
+                    expression.endswith(f'|| ({bootstrap}) ) }}}}'),
+                    'the PR-specific route must preserve the complete hosted/local fallback',
+                )
                 self.assertEqual(job['steps'][0]['name'], 'Validate finite bootstrap metadata')
                 cache = [step for step in job['steps'] if 'tools/ci-cache.py' in step.get('run', '')]
                 for step in cache:

@@ -1,0 +1,359 @@
+{
+  "schema": "aervium-fd-runtime-receipt-v1",
+  "scope": "descriptor preparation proposal from one verification-only session",
+  "source_lock": "docs/milestones/M2-bootstrap-control-plane/dependency-postgresql-18.7-source-lock.json",
+  "source_candidate": "e3332d24a7d50cf6974ecfc545c99159b3b99f29",
+  "platform": [
+    "15.1-RELEASE-p7",
+    "15.1-RELEASE-p7",
+    "15.1-RELEASE-p7",
+    "FreeBSD:15:amd64"
+  ],
+  "installed_package_count": 504,
+  "verification_helper_sha256":
+    "1b514a2323ab17e57ddfcef3cf3aac0ff1566795acfd4a8c493bfcef7b3da6bb",
+  "worker_receipt_sha256":
+    "f5a13b0e820f31f52c92ab79e15698eade9a5210d694563df4a9062f62caa0ac",
+  "campaign_receipt_sha256":
+    "385ba5e96f9814e1c66f3fa4c6e31a6e8e7de8673325716a870036a739a7ad48",
+  "sanitized_evidence_sha256":
+    "b48e11b352f12071109215da7d76709f02a48ea3066758f87cab0d7663a4fe4b",
+  "audit": {
+    "exit": 0,
+    "report_sha256":
+      "2504c56cb8d1e9fb4f4c5ce1edf88ba58f23d830e2e7813d6a918099d820ff69",
+    "vuxml_sha256":
+      "0461d9c8a7a961d347eeea7638bff463074478e80f7bdaeddc7231900b679329",
+    "fetched_at": "2026-11-29T18:37:15Z",
+    "clean": true
+  },
+  "teardown": "PASS",
+  "input_custody": "PASS",
+  "postgresql_started": false,
+  "descriptor_validation": "NOT_RUN",
+  "runtime_packages": [
+    {
+      "name": "postgresql18-client",
+      "origin": "databases/postgresql18-client",
+      "version": "18.7",
+      "arch": "freebsd:15:x86:64",
+      "options": {
+        "DEBUG": "off",
+        "DOCS": "off",
+        "GSSAPI": "off",
+        "LIBEDIT": "on",
+        "NLS": "off",
+        "OPTIMIZED_CFLAGS": "off",
+        "PAM": "off",
+        "SSL": "on",
+        "ZSTD": "off"
+      },
+      "deps": {
+        "libedit": {
+          "origin": "devel/libedit",
+          "version": "3.1.20260512,1"
+        }
+      },
+      "shlibs_required": [
+        "libc.so.7",
+        "libcrypto.so.35",
+        "libedit.so.0",
+        "libm.so.5",
+        "libssl.so.35",
+        "libthr.so.3",
+        "libz.so.6"
+      ]
+    },
+    {
+      "name": "postgresql18-server",
+      "origin": "databases/postgresql18-server",
+      "version": "18.7",
+      "arch": "freebsd:15:x86:64",
+      "options": {
+        "DEBUG": "off",
+        "DOCS": "off",
+        "DTRACE": "off",
+        "GSSAPI": "off",
+        "LDAP": "off",
+        "LLVM": "off",
+        "LZ4": "off",
+        "NLS": "off",
+        "OPTIMIZED_CFLAGS": "off",
+        "PAM": "off",
+        "SSL": "on",
+        "TZDATA": "off",
+        "XML": "off",
+        "ZSTD": "off"
+      },
+      "deps": {
+        "icu": {
+          "origin": "devel/icu",
+          "version": "76.1,1"
+        },
+        "postgresql18-client": {
+          "origin": "databases/postgresql18-client",
+          "version": "18.7"
+        }
+      },
+      "shlibs_required": [
+        "libc.so.7",
+        "libcrypto.so.35",
+        "libexecinfo.so.1",
+        "libicui18n.so.76",
+        "libicuuc.so.76",
+        "libm.so.5",
+        "libpq.so.5",
+        "libssl.so.35",
+        "libthr.so.3",
+        "libz.so.6"
+      ]
+    },
+    {
+      "name": "icu",
+      "origin": "devel/icu",
+      "version": "76.1,1",
+      "arch": "freebsd:15:x86:64",
+      "options": {},
+      "deps": {},
+      "shlibs_required": [
+        "libc++.so.1",
+        "libc.so.7",
+        "libcxxrt.so.1",
+        "libgcc_s.so.1",
+        "libm.so.5",
+        "libthr.so.3"
+      ]
+    },
+    {
+      "name": "libedit",
+      "origin": "devel/libedit",
+      "version": "3.1.20260512,1",
+      "arch": "freebsd:15:x86:64",
+      "options": {},
+      "deps": {},
+      "shlibs_required": [
+        "libc.so.7",
+        "libncursesw.so.9",
+        "libtinfow.so.9"
+      ]
+    }
+  ],
+  "package_archive_hashes": [
+    {
+      "name": "postgresql18-client-18.7.pkg",
+      "sha256":
+        "bc580f1c4889418ff4f8c0441e8a3b215e3b6735adcb0f203257380d134ee8fc",
+      "bytes": 3065356
+    },
+    {
+      "name": "postgresql18-server-18.7.pkg",
+      "sha256":
+        "2224f8cc7c8e9cf8e61f7abc46cfb07329e64f941dd3430fd11fe6083be28678",
+      "bytes": 4682047
+    },
+    {
+      "name": "icu-76.1,1.pkg",
+      "sha256":
+        "1d2e5c46df697a1fbf1f7046baf11d3d88360e8a7dd106f6b1005bce12da69c6",
+      "bytes": 13629466
+    },
+    {
+      "name": "libedit-3.1.20260512,1.pkg",
+      "sha256":
+        "41d73e88bf0e3ebc0ba6c7c44a3072864cf940e098401334ed88a78224351d2c",
+      "bytes": 158755
+    }
+  ],
+  "executable_hashes": [
+    {
+      "name": "postgres",
+      "sha256":
+        "570c035cad01c5607cb377d1f2eafb6f05ff5624550dc099a888525b7e22c35d",
+      "bytes": 9769744
+    },
+    {
+      "name": "psql",
+      "sha256":
+        "e951efca34b589645774085ac75be116a3e132e34758aec1f7d52437de2fb402",
+      "bytes": 683792
+    },
+    {
+      "name": "pg_dump",
+      "sha256":
+        "efaf5057f6ec54085c3a275c7fa639cb183239198fd484168d53668536556d90",
+      "bytes": 476232
+    },
+    {
+      "name": "pg_restore",
+      "sha256":
+        "dbe26cd066906d2672167d12270ccae853be9b009e34111ea6c6d26fa92bd5b5",
+      "bytes": 233296
+    },
+    {
+      "name": "initdb",
+      "sha256":
+        "2eebfab061fe86a5227d58dfec82124fbd30620d23c0e99507da9fd7894688e6",
+      "bytes": 169496
+    },
+    {
+      "name": "pg_ctl",
+      "sha256":
+        "bf799d0fc43d97678a06bd2a00dc7c608a531bb9ee92277c03991d132c0613f9",
+      "bytes": 73536
+    }
+  ],
+  "linked_library_hashes": [
+    {
+      "path": "/lib/libc++.so.1",
+      "canonical": "/lib/libc++.so.1",
+      "sha256":
+        "6a7313890db59d32abba032a37d42cc66b93c76d789081c7c2d6322eddbaa0d2",
+      "owner": "FreeBSD-clibs-15.1p4",
+      "bytes": 1010608
+    },
+    {
+      "path": "/lib/libc.so.7",
+      "canonical": "/lib/libc.so.7",
+      "sha256":
+        "f03522018fd59409ab73cfc79dee207a87aa64cf56f2b3ec2659ccddda99d108",
+      "owner": "FreeBSD-clibs-15.1p4",
+      "bytes": 2075688
+    },
+    {
+      "path": "/lib/libcrypto.so.35",
+      "canonical": "/lib/libcrypto.so.35",
+      "sha256":
+        "8d289b5222ff6f32a1d5d3338b07f64d7b145dc34060fd8effa83413d4601177",
+      "owner": "FreeBSD-openssl-lib-15.1p7",
+      "bytes": 6296400
+    },
+    {
+      "path": "/lib/libcxxrt.so.1",
+      "canonical": "/lib/libcxxrt.so.1",
+      "sha256":
+        "a0ff512599a163ba61cddf9a841992e189ef577904a7ae7900c4afdad67df5ed",
+      "owner": "FreeBSD-clibs-15.1p4",
+      "bytes": 105944
+    },
+    {
+      "path": "/lib/libelf.so.2",
+      "canonical": "/lib/libelf.so.2",
+      "sha256":
+        "140dfd94736fe24aff93c342ccf1b04536f11d3e42e4d76fd711bb405dbb029e",
+      "owner": "FreeBSD-runtime-15.1p7",
+      "bytes": 102328
+    },
+    {
+      "path": "/lib/libgcc_s.so.1",
+      "canonical": "/lib/libgcc_s.so.1",
+      "sha256":
+        "85bc49d2239e51377b66109bbf8fa7485592f96744fb25a5aad7500a989d8526",
+      "owner": "FreeBSD-clibs-15.1p4",
+      "bytes": 132672
+    },
+    {
+      "path": "/lib/libm.so.5",
+      "canonical": "/lib/libm.so.5",
+      "sha256":
+        "e2e305ba93b76670df4373a7665a0a56daa9e1913715694cdf4d0b5e7becbcfb",
+      "owner": "FreeBSD-clibs-15.1p4",
+      "bytes": 237384
+    },
+    {
+      "path": "/lib/libncursesw.so.9",
+      "canonical": "/lib/libncursesw.so.9",
+      "sha256":
+        "3e0a17c9aa4b80479ceb51a01cfdfb36676af3cd737929cbe4fd743ecacc38b6",
+      "owner": "FreeBSD-ncurses-lib-15.1",
+      "bytes": 220896
+    },
+    {
+      "path": "/lib/libsys.so.7",
+      "canonical": "/lib/libsys.so.7",
+      "sha256":
+        "22c8b6035a5b7c3b91c258ab53b087b0c1b3c9baf800714d591172cd60f3a1e8",
+      "owner": "FreeBSD-clibs-15.1p4",
+      "bytes": 111392
+    },
+    {
+      "path": "/lib/libthr.so.3",
+      "canonical": "/lib/libthr.so.3",
+      "sha256":
+        "0dec1f746d9415c86dff7d719e6b55208e5e007bc1543ddd17e1e8e810c05537",
+      "owner": "FreeBSD-clibs-15.1p4",
+      "bytes": 127768
+    },
+    {
+      "path": "/lib/libtinfow.so.9",
+      "canonical": "/lib/libtinfow.so.9",
+      "sha256":
+        "bcb1cb1c4b80e33364070631c0929bcd21a235712b31e2ad22436ec71f2c7588",
+      "owner": "FreeBSD-ncurses-lib-15.1",
+      "bytes": 263776
+    },
+    {
+      "path": "/lib/libz.so.6",
+      "canonical": "/lib/libz.so.6",
+      "sha256":
+        "6cff47739a1ba1d179adf0eeb3756c28de135f6b3473d661b3bc1d94a8fa1c35",
+      "owner": "FreeBSD-zlib-15.1",
+      "bytes": 102728
+    },
+    {
+      "path": "/usr/lib/libexecinfo.so.1",
+      "canonical": "/usr/lib/libexecinfo.so.1",
+      "sha256":
+        "0fecec3af8710eb1fa76c16ecc3e61665a041e2cee4194d27af9ee37fd0eec90",
+      "owner": "FreeBSD-libexecinfo-15.1",
+      "bytes": 11680
+    },
+    {
+      "path": "/usr/lib/libssl.so.35",
+      "canonical": "/usr/lib/libssl.so.35",
+      "sha256":
+        "d1dcd095d8603d3698c8ac4bb0039bb8d063fea9c35fc6d575c5f08fc1de7ab4",
+      "owner": "FreeBSD-openssl-lib-15.1p7",
+      "bytes": 1058040
+    },
+    {
+      "path": "/usr/local/lib/libedit.so.0",
+      "canonical": "/usr/local/lib/libedit.so.0.0.78",
+      "sha256":
+        "81048da108236920922ffa6d97d570b2928ef25ae5f0c6fedbe33e7237989a9b",
+      "owner": "libedit-3.1.20260512,1",
+      "bytes": 215592
+    },
+    {
+      "path": "/usr/local/lib/libicudata.so.76",
+      "canonical": "/usr/local/lib/libicudata.so.76.1",
+      "sha256":
+        "56374545411eb3aabf5e118c5adad999c7f21ffc7e631889689019ebfcbff019",
+      "owner": "icu-76.1,1",
+      "bytes": 1520
+    },
+    {
+      "path": "/usr/local/lib/libicui18n.so.76",
+      "canonical": "/usr/local/lib/libicui18n.so.76.1",
+      "sha256":
+        "5c8aed70d25809fb28dcf3b5667aa3bd6debeb7c2d8b439cfd7dda36fea0b000",
+      "owner": "icu-76.1,1",
+      "bytes": 3689600
+    },
+    {
+      "path": "/usr/local/lib/libicuuc.so.76",
+      "canonical": "/usr/local/lib/libicuuc.so.76.1",
+      "sha256":
+        "65451b0b045452788c5961a3d224a85e902a705f12c6a872907714ad35e681b9",
+      "owner": "icu-76.1,1",
+      "bytes": 2217576
+    },
+    {
+      "path": "/usr/local/lib/libpq.so.5",
+      "canonical": "/usr/local/lib/libpq.so.5",
+      "sha256":
+        "7c53e263e62ee6435a74203d1d7b42705eaf34a3ba5e1898383170fd82cdf7e9",
+      "owner": "postgresql18-client-18.7",
+      "bytes": 373984
+    }
+  ]
+}

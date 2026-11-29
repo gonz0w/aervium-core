@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PIN = 'docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json'
 PLAN = 'docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-plan-v1.md'
+RUNTIME_RECEIPT = 'docs/milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json'
 NAME = 'catalog-native-fd-measurement-freebsd-amd64.test'
 GUEST = '/var/tmp/aervium-catalog-preparation/' + NAME
 ARGS = ['-test.run=^TestNativeFDMeasurement$', '-test.timeout=25s', '--', 'aervium-native-fd-measurement-v1']
@@ -28,7 +29,7 @@ FIXED = ('internal/catalogprocess/fd_table.go', 'internal/catalogprocess/fd_tabl
          'internal/catalogprocess/fd_measurement_exec_test.go', 'internal/catalogprocess/fd_measurement_freebsd_amd64_test.go',
          'tools/catalog-role-observer.py', '.go-version', 'go.mod', 'LICENSE', 'tools/go-artifacts.json', 'tools/fd-measurement.py',
          'tools/packet-measurement.py', 'tools/catalog-builder.py', 'tools/catalog-campaign.py', 'tools/tests/test_catalog_campaign.py', 'tools/tests/test_fd_measurement.py',
-         'tools/local-bsd.py', 'tools/native-evidence.py', 'tools/local-bsd-images.json', PLAN,
+         'tools/local-bsd.py', 'tools/native-evidence.py', 'tools/local-bsd-images.json', PLAN, RUNTIME_RECEIPT,
          'docs/engineering/native-builder-upkeep-v1.md',
          'docs/milestones/M2-bootstrap-control-plane/catalog-fd-measurement-test-design-v1.md')
 CAP = 32 << 20

@@ -1,133 +1,444 @@
 {
   "schema": "aervium-native-fd-measurement-v1",
-  "source_commit": "1e9668d344b3ea51e52fd8f14a02edc018569ee4",
+  "source_commit": "00f370a3924b0da015ff22eee7d5577d8934fcf3",
   "source_inventory": {
-    ".go-version": "6c075150045fda9bac31bb93cf5a0a0bc91622a75c1f10fb2971e6f994c6d4d6",
-    "LICENSE": "8af2dac0e17eeb9bb69ef3394210598687028b89c80de34a4179e39d7cec8021",
-    "docs/engineering/native-builder-upkeep-v1.md": "ceb7ec02094bbe82530a720fecf90e4849c80c98b10c7ae5145ac5e8c02649b3",
-    "docs/milestones/M2-bootstrap-control-plane/catalog-fd-measurement-test-design-v1.md": "7bf73082f09afd6e237f1f0e8805af8bed43a27c1a957406b7963c649258a068",
-    "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-plan-v1.md": "85c3513b983e6ae9a21874497677ee5f99647c92709d33d025c0878e8120b32b",
-    "go.mod": "e80c65ec9e392be7fe5e3616aa061af81e3abefdc0535247cf70c64c1e671485",
-    "internal/catalogbytes/bytes.go": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
-    "internal/catalogbytes/bytes_test.go": "b79fc6a802a638393cbeb6bd03cbb654762d9fe774359e1ace1153bf12bffaf5",
-    "internal/catalogprocess/arrival_test.go": "b0c24f470d28fae3a82b388a06513ff15f5d40ca800c868aec47098f1a41fc63",
-    "internal/catalogprocess/child_bootstrap.go": "b8a643fa4f48d33c52a22f016a531f10968ac97e9acf959059e35b35f4d6de2f",
-    "internal/catalogprocess/child_bootstrap_test.go": "a7bd578cb3b5e0597b2467dffcef9536402253cd1a21a166eea0097dfd00d2c8",
-    "internal/catalogprocess/child_custody.go": "c67c2034b1b44a1a1a347e7f4d84888969c2dbc4758f02ecaea41bbd02e9321a",
-    "internal/catalogprocess/child_custody_freebsd_amd64.go": "aa1a373f61243bc2da8a2804fe6dd76910f1de0b571092b46143b7e0fc6996ee",
-    "internal/catalogprocess/child_custody_test.go": "23bb530cb1f4dd4dbd2f54ba14b565b453ed48ccbaea01669e4774ead71788ec",
-    "internal/catalogprocess/child_entry.go": "d5f522f19815d0711afa81f6d996c0de8c82eda6246da9b5f23c700d38bd8051",
-    "internal/catalogprocess/child_entry_freebsd_amd64.go": "171ddfd81b9f16d32c887f0a6db0d550659700d7261030b3e927616cfa1e0b22",
-    "internal/catalogprocess/child_entry_freebsd_amd64_test.go": "6a3b054708f62ba080e9eef1d874939e5af20084600a3b24f07883b2a29898b7",
-    "internal/catalogprocess/child_observer.go": "7b8c1cfce7e314997e7cc85b9c9d2bfa70f29b117f389add8bb83c2757d463d2",
-    "internal/catalogprocess/child_observer_test.go": "8e121d00ddde5c005b17ddac2b1d1843eb1f919a0856bc55a2ef0bcbd369f338",
-    "internal/catalogprocess/child_sources.go": "ffe54a6d14e18afb0c898d6662289ef27ed1ace4c7beaaeb585fd35fdd5220f3",
-    "internal/catalogprocess/child_sources_test.go": "9570228da4eeffab8d84b01c0e676a6563665d160cd85b3c4aece53271da340b",
-    "internal/catalogprocess/child_worker.go": "e82c290863c1870cdcdc7767e086c7318d54916f3237d4fb6b4e15182628242f",
-    "internal/catalogprocess/child_worker_freebsd_amd64.go": "5edb223dc1e7998312551a41c8af9c03bea7de99d13e1a795b2f34badbf3a483",
-    "internal/catalogprocess/child_worker_test.go": "3f3f12163da9cb269870b1d94e6ccdf22aeaf90031f3b9d02af9cc2cfe1c7f43",
-    "internal/catalogprocess/client.go": "6d4ae8d45376fcd7c4a9dc35f4b7d6d2d11caa9744dbe1f38659908ef2c2c3da",
-    "internal/catalogprocess/client_test.go": "cc40d81c7233babd7c3bd9fe5857f2e7d9811a85c04c2a5863d061b3dc14f5d0",
-    "internal/catalogprocess/controller.go": "7374d9f4e9af0100773b2c4fac39c4d40b652783b58a86ec4d638df356df03c4",
-    "internal/catalogprocess/controller_schedule_test.go": "7e3e11767a62c3857cf90415d225f2d67c7f3917ca34a67a0bf693ceee99d51a",
-    "internal/catalogprocess/controller_test.go": "6153c7a4af25e789827aa792409c6c9447fd22d77f5c098a7baff9f895463b3b",
-    "internal/catalogprocess/fd_measurement_exec_test.go": "6e26ec3d241f1dbe898674f79192ad2f3a89e5aa8e4e7a8903846588d8ceb37d",
-    "internal/catalogprocess/fd_measurement_freebsd_amd64_test.go": "2d69838dc8ffcb3ec9026698400abea64207071e7539b518a8a665ae2d8b89ee",
-    "internal/catalogprocess/fd_measurement_gate_test.go": "a5ecfd27ebfcb2579c0a4b82aa036058968a3d05095abdf8a7543a82e182fb0c",
-    "internal/catalogprocess/fd_table.go": "870f60bf6bb14ed0cbfb5704867947780f2b8cba59e4006d0f38c143d73ffe80",
-    "internal/catalogprocess/fd_table_freebsd_amd64.go": "ab5beaa309bd1fb3d5526f4a6e804a0cc4554c41f77a3559117c8c927cf35a8f",
-    "internal/catalogprocess/fd_table_test.go": "fdb36f0abd6fe3043e50a548d8c05182acdaf0dfc60f418506f00b1535b2722f",
-    "internal/catalogprocess/fd_table_unsupported.go": "0d08a8cd9c3bc4574d2e4aa5aff478018fc3bf5970ed1eb7055f544c0109c725",
-    "internal/catalogprocess/fd_table_unsupported_test.go": "3224c1b8c37ac605ac55fe18c7dd8c0a27e83a5b7cd99935ded3db56f38e9e68",
-    "internal/catalogprocess/fixture.go": "fc17ae41d36b1b2d23e64b88ddd04a6a7afe891ffc6d8324c717953e41f8d1a9",
-    "internal/catalogprocess/fixture_owner.go": "4139133392a5a1cd45cb12b9edae4f36c19dfa594ad4e2953df537d0a39eef8e",
-    "internal/catalogprocess/fixture_protocol.go": "a1e25fc64651a0c212b51199c154b8219ab825da1b735aeeba0bce0ff42bd5ba",
-    "internal/catalogprocess/fixture_protocol_test.go": "792fa8071a8c090738bc255c89eec5b3666e70d9d8ca67f64c1f6a7cb3f10ee7",
-    "internal/catalogprocess/fixture_test.go": "3747aaea9865230e3c7862227766e3459694d444bc5f58b9995b96f8493d9f1c",
-    "internal/catalogprocess/inherited_packet.go": "242bf74d472ea7ccead023360c5bb161e50633bdf404b17690330ebde3e9ede8",
-    "internal/catalogprocess/inherited_packet_freebsd_amd64.go": "3711e8c39bc336e55288ca0d930d1ba772d281b2ee039dc852457e5fe7152c22",
-    "internal/catalogprocess/inherited_packet_freebsd_amd64_test.go": "d86e6d07ec38f09f9951e2371b562f1a69ec81fdfa7057709415c95d0652f9f4",
-    "internal/catalogprocess/inherited_packet_test.go": "1ce08343932ba1123994d77c5edcf0c964812d0899279d8540d9be12ff776a45",
-    "internal/catalogprocess/installed_bytes.go": "9c9f1b0c50e4dbb5726d7ea2625b502201b403f3804d8241ad673bdd064c1265",
-    "internal/catalogprocess/installed_seed.go": "6500534aeedbc9d39f436cde00f803b65ed9b207d879a67eb063bfb87c52780e",
-    "internal/catalogprocess/installed_sources.go": "6ae639a5e0fad4a93f26b8785d852254b86d453660a764ab7c8facafeabd3299",
-    "internal/catalogprocess/installed_sources_freebsd_amd64.go": "0c708aa48606047765fa6a20fb0fc742548c0d4a23294c03b8a1958c4e8d8798",
-    "internal/catalogprocess/installed_sources_freebsd_amd64_test.go": "d2e92b895b56fb3d552d4bc917766b8783fabbd91bc9cd7620dc7b7b478bbdee",
-    "internal/catalogprocess/installed_sources_test.go": "46963a826a813dcd2af2756ae5dee9962398d90e6722ae268c9c25f1a47d68e3",
-    "internal/catalogprocess/installed_stream.go": "42701c5ce29d0f44ba11486d6f9017cd9a17db4e8db6efafc64dbf58c263b000",
-    "internal/catalogprocess/installed_target.go": "1c340ee2a62763e3de4833fb53f0650c31233bdc62012abc7ee6df1dd14524ea",
-    "internal/catalogprocess/installed_test.go": "62e7a3f38ba9461ae48563e46816a9938d942316b133bb3f6aa5bc81eee3bdb9",
-    "internal/catalogprocess/observer.go": "62713436f2860d977d491aecd5b51fffe6d958df5f4ed0e0e0210264519953f9",
-    "internal/catalogprocess/observer_admission.go": "deca8097486e76f9dda4ecd9db795fefdb2a09edcf9df9a68e117902bdc9d3d3",
-    "internal/catalogprocess/observer_socket.go": "abef69aa35a2fa475caddee9cdf1dcf18f9dafc17946d7663c288fd38a698352",
-    "internal/catalogprocess/observer_socket_freebsd_amd64.go": "4e8f38be8280f0541d6cbbb7fa44596ca4a656e9282a39fd1c6dcf72ff31e8ce",
-    "internal/catalogprocess/observer_socket_freebsd_amd64_test.go": "f84741188f09ca90c6c93f5ca302671d852369696c68825247e25e0986d38229",
-    "internal/catalogprocess/observer_socket_test.go": "7afb9503731e30c7f55ee3cf5c69dab736fe405b3acbd37c7906e83ab570cbdc",
-    "internal/catalogprocess/packet_ancillary.go": "ceb5f5915bbabd4f0ba93038dc6f3ff4d9badc4c2c30b71ee85d5494cfad8339",
-    "internal/catalogprocess/packet_ancillary_test.go": "24e6d55b061a8c651e4a3c7c78fcaa5a643b67481c4edbfa37009accf758946d",
-    "internal/catalogprocess/packet_dialogue.go": "514104d2f0e38a043385cc108ac2fda315f11dd5c606003045f68f044f8e5762",
-    "internal/catalogprocess/packet_dialogue_test.go": "ddb6e835e7e05d7f8910852909195531bb8743008de234d5ae4cd4cf930e3a60",
-    "internal/catalogprocess/packet_endpoint.go": "85e440fce70792c5479d7f07fbbf958de534d38378c6244818e79c614847171c",
-    "internal/catalogprocess/packet_endpoint_test.go": "e84b4468b6bbd7e1d4c44e88c8fae89a237ae2c3378e3f1e1c2cfd5818d5d0f5",
-    "internal/catalogprocess/packet_measurement_freebsd_amd64_test.go": "74fb2ebfc9e06fa133657fd96fa6fe394591672b4a979dd50856d5ec1684c9d4",
-    "internal/catalogprocess/packet_measurement_gate_test.go": "d33469ebf1f53adbd8b525ece39cb45ca3ec72a83829fe2cf3f08a63d47e0dbc",
-    "internal/catalogprocess/packet_native_freebsd_amd64.go": "5ed20ebf3f026bb03927e1b0d33bc44a3f1c2706ef5b67a21436aa0151c08f01",
-    "internal/catalogprocess/packet_native_freebsd_amd64_test.go": "cd5868b31b2876471595a7c02adb54f758fac8c45e16838c9328b64ded401b32",
-    "internal/catalogprocess/packet_original.go": "e2437f584603b795922f5092734c78464a022e04001ce09ba0474a3c3af909f5",
-    "internal/catalogprocess/packet_owner.go": "68c1fda99e923c89acab5e82fd658cef85fd955c63e759481e3882f2f1a8593d",
-    "internal/catalogprocess/root_process.go": "252b15c707bbe9ee2a080f4560334bf48797b648a638c029d55f0365fc5f40f9",
-    "internal/catalogprocess/root_process_freebsd_amd64.go": "6f5fb210abfc7d57f6cfe7d3e0bf27326a619759bb1c86681200c0d86d9574fe",
-    "internal/catalogprocess/root_process_test.go": "cc2946ae80ae5f7b5b94167089df240601ba3ec65263d0a7239eb9f438933fd9",
-    "internal/catalogroles/queries/r00.sql": "664267d043c0dd6476c076f0638b53b3cec4a60a01e623a99040bd0d46b8ccd9",
-    "internal/catalogroles/queries/r01.sql": "cf4895c86261eb71caf80427676568c2fc72cd31a9823d9aa76301ea5d54f432",
-    "internal/catalogroles/queries/r02.sql": "1c09840ed2b2ef26f7f354cbb77096f44dbf6610e1abe4f14a76ccbed65c779e",
-    "internal/catalogroles/queries/r03.sql": "4d9cdf4f89cf19b9d8530596dfdf4d3b3a79c06a33c95d1968ec140014435fa5",
-    "internal/catalogroles/query_text.go": "1faa931f51c6fa2fc6c1b49a965a45bdc405c1af502e3a70e66bf51cf043b51f",
-    "internal/catalogroles/roles.go": "01cbc03463a72c58f9da8445f71d8153070df52cb7e079c784b4c2fb694a4432",
-    "internal/catalogroles/roles_test.go": "bd2609c8dbcdc5565695ee32943006b824c0be53bb493541e02daf8694020ae8",
-    "internal/catalogworker/arrival.go": "8e173c4525225a5db81c923eb79864f2ebc12be0358091843f35efda1e58b847",
-    "internal/catalogworker/arrival_test.go": "3eea45e9e42dede4380c72554daff8f8b1c5e45c5918babe65e4cfd14a8760a1",
-    "internal/catalogworker/frames.go": "8eb4dc5e6cdd8c47e5e0f6b838c7e6cb72e28b761bb6dbe270a500af2925abf2",
-    "internal/catalogworker/session.go": "a9ddb42396b9295edb047427aec1d5e4b8f7c9298052e595a76dda63a27d9f34",
-    "internal/catalogworker/session_test.go": "6d0fa5bd3f2edfcb7e5976bdfe0b487ef9ccb7aeae1b819711012b84f56acf19",
-    "internal/durableconfig/config.go": "e6cbfc174e8b57fbdb731d2bd0262ed517578a13f3c9f0cd22f39055142d163e",
-    "internal/durableconfig/config_test.go": "e7eec2d8bcab97e345584b06040d07987b84eb90f70fe6b12f07f478c906f94d",
-    "internal/durableconfig/targets.go": "49a361f22ab1c07e948db85dcff625a8cdc90ae2e2e361069657441561311d43",
-    "internal/localidentity/capture.go": "9b17d6d95341a704642b281be08b0ad8f9215cc587947da2d8d6a6701593a00d",
-    "internal/localidentity/capture_freebsd_amd64.go": "b43bad0bcca9b90e0384760302b657a3316ab521eaa784f0220b53d2dbf82f82",
-    "internal/localidentity/capture_freebsd_amd64_test.go": "906f4b988021dcfd61d4c6200dcf14ca293fc1c4c124fca46ff7732d0adf43f5",
-    "internal/localidentity/capture_test.go": "a56f5a87025570399cf18009f36267cd4fab4a04a0830184175d4596863b4de6",
-    "internal/localidentity/catalog_test.go": "572c4f5a9361513a6765f106d1cd422d476a8b112154eadd439cebe34238f309",
-    "internal/localidentity/fuzz_test.go": "5707135577e8d3f973a99166b464ba222c62b1566843ace15ac157fd8bdb7957",
-    "internal/localidentity/inventory.go": "a759b728630b5ec2b8f0698af4e28695a5a7d1a690e061b0c5fab454c4fc23b3",
-    "internal/localidentity/inventory_test.go": "36f3e3ad7ed51adb8e0b12b7fbb6b7d03502bfae1d35d1a6c169b1cd4bf44ca0",
-    "internal/localidentity/observation_plan_test.go": "550d3740031e63fb1e8ebe0c601de9e73a22b3cfc96f216479d0347be843b7a3",
-    "internal/localidentity/observations.go": "9bdf142e459d75d35a5267dd576081880e6ddf1e299b7b7199e101516792625c",
-    "internal/localidentity/observations_test.go": "b00cdceb1c28e94e495261b60b9127b409a690583cf4a11321a2d9e8bdae0185",
-    "internal/localidentity/policy.go": "c3c3f8ed30758ec46f77f6c98509b10d575c72f23211ebef853518caa4c8ca8b",
-    "internal/localidentity/policy_test.go": "b94e49524443265e6b40427edfa0d402b5636d1fef5055a15abeaf010cd89186",
-    "tools/catalog-builder.py": "576241d14c0ffad66b7ffeef5667971e4d4a23bc426fd3ccd5dbd8a65c3ea569",
-    "tools/catalog-campaign.py": "db4542f4beda272d4abd21b665dfe0117b6ac595b531eae7ad0ca00c8e87c628",
-    "tools/catalog-role-observer.py": "4b67475995a3a2eea718ed0a4480753904d1456722afceb17d1da0f887af8b0e",
-    "tools/fd-measurement.py": "c8b0a77e5c9ca89e7f44d9e2de08fa77df7a290dd43f5eddf25d4966128b6deb",
-    "tools/go-artifacts.json": "dcef028a766edad9a8c702f9813330a484c6d168c5a3ec2af73645bc6ff84125",
-    "tools/local-bsd-images.json": "21325cbab5f2acf195b0696a5fca171a03253a7342ddc3e9fc4c469d9746a3a4",
-    "tools/local-bsd.py": "8f8d27292f48f795e70df94dd33115673ef5449ef4787683691f0cb40ce8507b",
-    "tools/native-evidence.py": "c1608b6cd716bda37ff3f373112108f1c528eda888e79849ece6dc188bd9212a",
-    "tools/packet-measurement.py": "a70711430892187bf51c77d7acc71ddfb234f3c16d56aefa67614df728594cd9",
-    "tools/tests/test_catalog_campaign.py": "03483a731d940bf88aadb1a9b52a282428fca98a980781137fe9ef7a2153fcd9",
-    "tools/tests/test_fd_measurement.py": "0c5eff31c7247abede69e31a2fe82ccf8f542efe995097775f37b9a7e2b9e853"
+    ".go-version":
+      "8aaa0ceebbb8c07a5ee02836f7c2a290165924c9ada2b5c7b9b92f361a28a553",
+    "LICENSE":
+      "8af2dac0e17eeb9bb69ef3394210598687028b89c80de34a4179e39d7cec8021",
+    "docs/engineering/native-builder-upkeep-v1.md":
+      "ceb7ec02094bbe82530a720fecf90e4849c80c98b10c7ae5145ac5e8c02649b3",
+    "docs/milestones/M2-bootstrap-control-plane/catalog-fd-measurement-test-design-v1.md":
+      "b304ddd4cf5ac6e4ca5cd21aa5fce26098b0d9fd773b3d2a5b2a08053eafbc60",
+    "docs/milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json":
+      "c0ab9f1ecfeb24831708f13e0e07795e0b5b0550cc61c8d945bb5da8fe4a25fd",
+    "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-plan-v1.md":
+      "7c185d399ad46b192a0f9f2756dd9997adc8f7ff90ed534c70487982f654be80",
+    "go.mod":
+      "dde22936d05ea6dfa5543c4aa845e19750c0bb4c4a655d6f57e13196c947b5a8",
+    "internal/catalogbytes/bytes.go":
+      "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578",
+    "internal/catalogbytes/bytes_test.go":
+      "b79fc6a802a638393cbeb6bd03cbb654762d9fe774359e1ace1153bf12bffaf5",
+    "internal/catalogprocess/arrival_test.go":
+      "b0c24f470d28fae3a82b388a06513ff15f5d40ca800c868aec47098f1a41fc63",
+    "internal/catalogprocess/child_bootstrap.go":
+      "85659a273b5368a4a892ccf9e192468d9b347ac807f2775dee9a93fac2030566",
+    "internal/catalogprocess/child_bootstrap_test.go":
+      "a7bd578cb3b5e0597b2467dffcef9536402253cd1a21a166eea0097dfd00d2c8",
+    "internal/catalogprocess/child_custody.go":
+      "39e7371d968d707e7094006f461ed5f8c4e72d500d0918448eaf14763cec0347",
+    "internal/catalogprocess/child_custody_freebsd_amd64.go":
+      "aa1a373f61243bc2da8a2804fe6dd76910f1de0b571092b46143b7e0fc6996ee",
+    "internal/catalogprocess/child_custody_test.go":
+      "23bb530cb1f4dd4dbd2f54ba14b565b453ed48ccbaea01669e4774ead71788ec",
+    "internal/catalogprocess/child_entry.go":
+      "67dfccce8adc40b9103adf5d4cce2ca29669d96f85910529d4eeb0be68bd90d4",
+    "internal/catalogprocess/child_entry_freebsd_amd64.go":
+      "2d1ecaf707480457be1e93af665f2ed0768ac19e4875c9817ccc7924204a6352",
+    "internal/catalogprocess/child_entry_freebsd_amd64_test.go":
+      "6a3b054708f62ba080e9eef1d874939e5af20084600a3b24f07883b2a29898b7",
+    "internal/catalogprocess/child_full_freebsd_amd64.go":
+      "4978abf16a58e0efc49338952d91ce04c02dc8b72c15473ad0d2dbe97c33b6be",
+    "internal/catalogprocess/child_observer.go":
+      "7b8c1cfce7e314997e7cc85b9c9d2bfa70f29b117f389add8bb83c2757d463d2",
+    "internal/catalogprocess/child_observer_test.go":
+      "8e121d00ddde5c005b17ddac2b1d1843eb1f919a0856bc55a2ef0bcbd369f338",
+    "internal/catalogprocess/child_sources.go":
+      "fcc8dd0250d5819ea1e33206805e6efebbd66468b74c834930e50afa7a422087",
+    "internal/catalogprocess/child_sources_test.go":
+      "9570228da4eeffab8d84b01c0e676a6563665d160cd85b3c4aece53271da340b",
+    "internal/catalogprocess/child_worker.go":
+      "0ef2315f744b1b0bbb03c498028b59a4f445646054fdd90a6b6fcfcfafd0ace5",
+    "internal/catalogprocess/child_worker_freebsd_amd64.go":
+      "5edb223dc1e7998312551a41c8af9c03bea7de99d13e1a795b2f34badbf3a483",
+    "internal/catalogprocess/child_worker_test.go":
+      "e3fe272e7f5a8a9459d3039ffde466c17c3c354c6d176772cb09636f5b271113",
+    "internal/catalogprocess/client.go":
+      "2dadfb04490194e80f95ae3bb4529a82b3c58de83fe6fdad4b31d89d7c6c9da0",
+    "internal/catalogprocess/client_test.go":
+      "cc40d81c7233babd7c3bd9fe5857f2e7d9811a85c04c2a5863d061b3dc14f5d0",
+    "internal/catalogprocess/controller.go":
+      "85a7a8446f7039d4a8aca2bb9aff3e2d68fcebbaccbcc8ac8a9bbe6ac648e5fc",
+    "internal/catalogprocess/controller_schedule_test.go":
+      "7e3e11767a62c3857cf90415d225f2d67c7f3917ca34a67a0bf693ceee99d51a",
+    "internal/catalogprocess/controller_test.go":
+      "6153c7a4af25e789827aa792409c6c9447fd22d77f5c098a7baff9f895463b3b",
+    "internal/catalogprocess/fd_measurement_exec_test.go":
+      "6e26ec3d241f1dbe898674f79192ad2f3a89e5aa8e4e7a8903846588d8ceb37d",
+    "internal/catalogprocess/fd_measurement_freebsd_amd64_test.go":
+      "a5389f075b1b31ca943227cccf8e2a6873aae4ff4428c245d4af4899a3691700",
+    "internal/catalogprocess/fd_measurement_gate_test.go":
+      "17ee100183f645841a6af3ede4262e3146c76ed89872e19a32ce71bb3c270a82",
+    "internal/catalogprocess/fd_table.go":
+      "870f60bf6bb14ed0cbfb5704867947780f2b8cba59e4006d0f38c143d73ffe80",
+    "internal/catalogprocess/fd_table_freebsd_amd64.go":
+      "ab5beaa309bd1fb3d5526f4a6e804a0cc4554c41f77a3559117c8c927cf35a8f",
+    "internal/catalogprocess/fd_table_test.go":
+      "fdb36f0abd6fe3043e50a548d8c05182acdaf0dfc60f418506f00b1535b2722f",
+    "internal/catalogprocess/fd_table_unsupported.go":
+      "0d08a8cd9c3bc4574d2e4aa5aff478018fc3bf5970ed1eb7055f544c0109c725",
+    "internal/catalogprocess/fd_table_unsupported_test.go":
+      "3224c1b8c37ac605ac55fe18c7dd8c0a27e83a5b7cd99935ded3db56f38e9e68",
+    "internal/catalogprocess/fixture.go":
+      "b5515aabd23b0fb49c3d31f508ac2872f67ef48c3c295462e0c4dc5ef70ddd41",
+    "internal/catalogprocess/fixture_owner.go":
+      "b6ca69fedd0713c631c61d3bdece2a04aab81267ae9e37484df2aee207d9755f",
+    "internal/catalogprocess/fixture_protocol.go":
+      "678c9dcb043b34803894412cc5ea3e918f82421542acd371623024fb03fcf7e6",
+    "internal/catalogprocess/fixture_protocol_test.go":
+      "792fa8071a8c090738bc255c89eec5b3666e70d9d8ca67f64c1f6a7cb3f10ee7",
+    "internal/catalogprocess/fixture_test.go":
+      "3747aaea9865230e3c7862227766e3459694d444bc5f58b9995b96f8493d9f1c",
+    "internal/catalogprocess/full_controller.go":
+      "10d04dd3ad1c36eb9ab6e86a2cce84a108176eba60f39f2b4dae1641bd393f8f",
+    "internal/catalogprocess/full_controller_entry.go":
+      "9fd17757b974cadf331134f97989d79456b699b6d9a678d9f72b7c28b86fa9c6",
+    "internal/catalogprocess/full_controller_entry_freebsd_amd64.go":
+      "adcde3f4cb5bc60e1f187105939b3c8d11e943dc7d578dc1a0c41c65844213f7",
+    "internal/catalogprocess/full_controller_test.go":
+      "7da1492526b0a7642f2deb1f9f29ecd3a6230ec7e3718e3a0eeba3889233cb12",
+    "internal/catalogprocess/full_entry.go":
+      "a22c0c840b3e3539b359ca3c50f96404af72aa323b8cf081719218307457a317",
+    "internal/catalogprocess/full_entry_freebsd_amd64.go":
+      "23d6b193111196c7f7c3efbc0b4d817f8b6923081045da96a0702644bf3a2521",
+    "internal/catalogprocess/full_entry_test.go":
+      "f690c63d5c157b0c87a1b3032d3f7038451185cd3b7536b797f18aeeaa3a92ae",
+    "internal/catalogprocess/full_installed.go":
+      "8516412def53bbf5015e96b6fcb562ae5d8e0b36cdea6b0bed035ff34d49260f",
+    "internal/catalogprocess/full_installed_test.go":
+      "f4ecc11732da4c21743dba4d7eb549fee71739bf7385d4875677ca0120d77b1e",
+    "internal/catalogprocess/full_postgres.go":
+      "52e716d54931661fd569a5f9c527510f369da7d4f11877869095cb176a09a5d4",
+    "internal/catalogprocess/full_postgres_freebsd_amd64.go":
+      "4c99bd4891e3aef67d3f060515e78e2e6842f820ff1de49506fa615191492ea2",
+    "internal/catalogprocess/full_postgres_freebsd_amd64_test.go":
+      "b561fb53e778a5fa1947d056dab53f01a4f253a69cb38f9b77f6cc8cfeeb42b3",
+    "internal/catalogprocess/full_postgres_pins.go":
+      "c4730e9f0363476a7c9dd92380e74b5098bb2f210a1c1786cc7589c3bd83afb3",
+    "internal/catalogprocess/full_profile.go":
+      "7eb6add509cb0c1ccadab0636b5b30b222002edb57592df8bb87469b13c9a17f",
+    "internal/catalogprocess/full_profile_test.go":
+      "c8b2e2c2922dd55667cf8ace3427ed1acd2e23e851772ce384820d5a0b943c25",
+    "internal/catalogprocess/full_root_freebsd_amd64_test.go":
+      "d2eac782e39437c4a013831ab7a01dfcbe28dfa97c1d86b1b566cf0bd3318c9f",
+    "internal/catalogprocess/inherited_packet.go":
+      "d5ada682b5931540a86f57959071294465258f9646d8847e93e77b0b3e5895b7",
+    "internal/catalogprocess/inherited_packet_freebsd_amd64.go":
+      "3711e8c39bc336e55288ca0d930d1ba772d281b2ee039dc852457e5fe7152c22",
+    "internal/catalogprocess/inherited_packet_freebsd_amd64_test.go":
+      "d86e6d07ec38f09f9951e2371b562f1a69ec81fdfa7057709415c95d0652f9f4",
+    "internal/catalogprocess/inherited_packet_test.go":
+      "1ce08343932ba1123994d77c5edcf0c964812d0899279d8540d9be12ff776a45",
+    "internal/catalogprocess/installed_bytes.go":
+      "9c9f1b0c50e4dbb5726d7ea2625b502201b403f3804d8241ad673bdd064c1265",
+    "internal/catalogprocess/installed_seed.go":
+      "6500534aeedbc9d39f436cde00f803b65ed9b207d879a67eb063bfb87c52780e",
+    "internal/catalogprocess/installed_sources.go":
+      "ff34b65f92321aaa3c120d37026373b46099d734e1f885dfa9e565cafe64154b",
+    "internal/catalogprocess/installed_sources_freebsd_amd64.go":
+      "27f98d75b1647a97bcdf0f2b58cb314ee187ba5f57c67f2a99256d86d2b37192",
+    "internal/catalogprocess/installed_sources_freebsd_amd64_test.go":
+      "d2e92b895b56fb3d552d4bc917766b8783fabbd91bc9cd7620dc7b7b478bbdee",
+    "internal/catalogprocess/installed_sources_test.go":
+      "46963a826a813dcd2af2756ae5dee9962398d90e6722ae268c9c25f1a47d68e3",
+    "internal/catalogprocess/installed_stream.go":
+      "42701c5ce29d0f44ba11486d6f9017cd9a17db4e8db6efafc64dbf58c263b000",
+    "internal/catalogprocess/installed_target.go":
+      "1c340ee2a62763e3de4833fb53f0650c31233bdc62012abc7ee6df1dd14524ea",
+    "internal/catalogprocess/installed_test.go":
+      "62e7a3f38ba9461ae48563e46816a9938d942316b133bb3f6aa5bc81eee3bdb9",
+    "internal/catalogprocess/observer.go":
+      "62713436f2860d977d491aecd5b51fffe6d958df5f4ed0e0e0210264519953f9",
+    "internal/catalogprocess/observer_admission.go":
+      "e7295b85bffb664d8e63880835123fe225c3b7372a6f213e544e10236fb163b3",
+    "internal/catalogprocess/observer_socket.go":
+      "abef69aa35a2fa475caddee9cdf1dcf18f9dafc17946d7663c288fd38a698352",
+    "internal/catalogprocess/observer_socket_freebsd_amd64.go":
+      "4e8f38be8280f0541d6cbbb7fa44596ca4a656e9282a39fd1c6dcf72ff31e8ce",
+    "internal/catalogprocess/observer_socket_freebsd_amd64_test.go":
+      "f84741188f09ca90c6c93f5ca302671d852369696c68825247e25e0986d38229",
+    "internal/catalogprocess/observer_socket_test.go":
+      "7afb9503731e30c7f55ee3cf5c69dab736fe405b3acbd37c7906e83ab570cbdc",
+    "internal/catalogprocess/packet_ancillary.go":
+      "ceb5f5915bbabd4f0ba93038dc6f3ff4d9badc4c2c30b71ee85d5494cfad8339",
+    "internal/catalogprocess/packet_ancillary_test.go":
+      "24e6d55b061a8c651e4a3c7c78fcaa5a643b67481c4edbfa37009accf758946d",
+    "internal/catalogprocess/packet_dialogue.go":
+      "915b3757dd087522210225cd5704c78cf091abb6ff4e3a9f6f88a674101de7cd",
+    "internal/catalogprocess/packet_dialogue_test.go":
+      "ddb6e835e7e05d7f8910852909195531bb8743008de234d5ae4cd4cf930e3a60",
+    "internal/catalogprocess/packet_endpoint.go":
+      "5a2902507ad95270097b2c58ebe63a40de5eecc1e7fedc139ccbe51621e09a38",
+    "internal/catalogprocess/packet_endpoint_test.go":
+      "e84b4468b6bbd7e1d4c44e88c8fae89a237ae2c3378e3f1e1c2cfd5818d5d0f5",
+    "internal/catalogprocess/packet_measurement_freebsd_amd64_test.go":
+      "74fb2ebfc9e06fa133657fd96fa6fe394591672b4a979dd50856d5ec1684c9d4",
+    "internal/catalogprocess/packet_measurement_gate_test.go":
+      "d33469ebf1f53adbd8b525ece39cb45ca3ec72a83829fe2cf3f08a63d47e0dbc",
+    "internal/catalogprocess/packet_native_freebsd_amd64.go":
+      "5ed20ebf3f026bb03927e1b0d33bc44a3f1c2706ef5b67a21436aa0151c08f01",
+    "internal/catalogprocess/packet_native_freebsd_amd64_test.go":
+      "cd5868b31b2876471595a7c02adb54f758fac8c45e16838c9328b64ded401b32",
+    "internal/catalogprocess/packet_original.go":
+      "e2437f584603b795922f5092734c78464a022e04001ce09ba0474a3c3af909f5",
+    "internal/catalogprocess/packet_owner.go":
+      "57d4d3940067a954f5027fa82d6de89f187c36bdef3b28b302da1a4a9438336a",
+    "internal/catalogprocess/root_process.go":
+      "021261854f6a0424273dff1809a44ca3cf09e53e7ceb60f998450c505b8ef067",
+    "internal/catalogprocess/root_process_freebsd_amd64.go":
+      "38a43c40ae9af6933d51b1a6fdde9b3944c5bde5faf290a3f1dc6721fbcb3197",
+    "internal/catalogprocess/root_process_test.go":
+      "cc2946ae80ae5f7b5b94167089df240601ba3ec65263d0a7239eb9f438933fd9",
+    "internal/catalogroles/queries/r00.sql":
+      "664267d043c0dd6476c076f0638b53b3cec4a60a01e623a99040bd0d46b8ccd9",
+    "internal/catalogroles/queries/r01.sql":
+      "cf4895c86261eb71caf80427676568c2fc72cd31a9823d9aa76301ea5d54f432",
+    "internal/catalogroles/queries/r02.sql":
+      "1c09840ed2b2ef26f7f354cbb77096f44dbf6610e1abe4f14a76ccbed65c779e",
+    "internal/catalogroles/queries/r03.sql":
+      "4d9cdf4f89cf19b9d8530596dfdf4d3b3a79c06a33c95d1968ec140014435fa5",
+    "internal/catalogroles/query_text.go":
+      "1faa931f51c6fa2fc6c1b49a965a45bdc405c1af502e3a70e66bf51cf043b51f",
+    "internal/catalogroles/roles.go":
+      "01cbc03463a72c58f9da8445f71d8153070df52cb7e079c784b4c2fb694a4432",
+    "internal/catalogroles/roles_test.go":
+      "bd2609c8dbcdc5565695ee32943006b824c0be53bb493541e02daf8694020ae8",
+    "internal/catalogscope/full.go":
+      "82d8aa4f3d632cff061fe7ebf7e95facaa896cb8abb394cb82a34e2c2d248c89",
+    "internal/catalogscope/full_test.go":
+      "c276f818f1023876cd0d68e01b1a5c1886f67ef31c32c31480ff0374b759b20a",
+    "internal/catalogscope/functions.go":
+      "5b0235b863a7ba84f8b56b4e12decaa47ffb05d631805ad4bb985703ccce8f23",
+    "internal/catalogscope/functions_test.go":
+      "059fcda019b6ed6aea7ef653f59fbc1ffda5f4b7839c2c9e99c816bb76aaf0d5",
+    "internal/catalogscope/privilege_matrix.go":
+      "4edf145708ee8ec3aa0f91d1888afd44cbd18af92bde57f0dcb4c6b4802cdc46",
+    "internal/catalogscope/privilege_types.go":
+      "cb20b9cc88e6fcb0ecfaea2c550f1abc295e56139da22ce652c6d2ad94e99f45",
+    "internal/catalogscope/privileges.go":
+      "babc56cd09c1a678c45af0c79d6a2f608524501f1f00258f240daff4366cf46c",
+    "internal/catalogscope/privileges_test.go":
+      "f275576efd5461ffd3ea84f75bb5f40fd4a9d01dd34da95b01e6628e71fc2b40",
+    "internal/catalogscope/projection.go":
+      "3e92727e7a4335c63eb0011ff7b8c8417a356e97ff84d032d0c4d6f95e1b3d5a",
+    "internal/catalogscope/projection_test.go":
+      "a9853b12e18be153823529f278533d54cadd4da46e14feaf4047a1fb52c95d91",
+    "internal/catalogscope/queries/c00.sql":
+      "4df17ded5100edce914978729dcff713eb33268d39dada1065fd2c573bd176b6",
+    "internal/catalogscope/queries/c01.sql":
+      "eb67ecbcaecb62de521bfab8170b38eb806061c15737fe1c214106d2b75bac39",
+    "internal/catalogscope/queries/f00.sql":
+      "cc172fe9db352787efd7c306df3cae053035bb3edbd75b3237cee229865daff1",
+    "internal/catalogscope/queries/f01.sql":
+      "88c9bb47385d0d2b12cc9a9c2b8610c8f1b97380ac43d8c3bd110cbecc17a989",
+    "internal/catalogscope/queries/f02.sql":
+      "dfd9d5639b21b0fd0a6f421f126219127439f6fe1cecff920901b6c4b253598d",
+    "internal/catalogscope/queries/g00.sql":
+      "7a04b00b1c24d6a951786289dfe1f7dfd4aeb3d05b65f9b7c1940f858ed4c412",
+    "internal/catalogscope/queries/g01.sql":
+      "a98abdbfe5d2545934fc44f601e017bc2b3be1651650df5c7f8412c6dad4a499",
+    "internal/catalogscope/queries/g02.sql":
+      "e9392691998c36e8ce9aee8c608d91c0e01dfab6d4226a6116cdde12bc8d74cb",
+    "internal/catalogscope/queries/g03.sql":
+      "ddc9c605852291a487290b3844dfb227d6d0c72d3392a3de69bf87b27a6394b6",
+    "internal/catalogscope/queries/g04.sql":
+      "05c3935c55c2bb3e1ad387f6fc18d9f6cf54f377064aff8524158e694e43c9a0",
+    "internal/catalogscope/queries/g05.sql":
+      "09663ad742c060adbb2d75a1161d85fda4050ac8cc1fe6bf9f98e64db6a68d1b",
+    "internal/catalogscope/queries/g06.sql":
+      "848d51de9a53976f262308494a4391af90761caa7f18dd057d0ffe224cdab7b3",
+    "internal/catalogscope/queries/g07.sql":
+      "eec254c8e230b63a79b736b341a290423f76aec56b4fd8052f0deffc266e5d19",
+    "internal/catalogscope/queries/g08.sql":
+      "9983264da2c54941925865704dad69f9df557da88b891501b1306624d50030c3",
+    "internal/catalogscope/queries/g09.sql":
+      "d2bf674c1d36f067a6b5df92d9fa55d0950500e403ab048453b295b2434180a0",
+    "internal/catalogscope/queries/p00.sql":
+      "7b6cea0e4015c2a09ceb090ad73751d61036b65ce014948aee1a1bc0c5c2ec2b",
+    "internal/catalogscope/queries/p01.sql":
+      "65ca0808f69900683972aa8220a14b0036a5a809c06b30ac6b2e8338c6504bac",
+    "internal/catalogscope/queries/p02.sql":
+      "0f927fc48c64864c0b94891271250fb1510ce8b096dff46ab7061cbcde083b39",
+    "internal/catalogscope/queries/p03.sql":
+      "ab2a033cbf9a96ee4df70e2d999180b15b848118d8ac368dc9f21b534241453c",
+    "internal/catalogscope/queries/p04.sql":
+      "6c3d58a46dd220ad0b17ba02f3c86583378df252417ef46b4c758755915c045c",
+    "internal/catalogscope/queries/p05.sql":
+      "409f86e58e2a6ebb203bf99b3899a1cdcc46f305e6fc48015d75d5f57bdccc78",
+    "internal/catalogscope/queries/p06.sql":
+      "4e10f9897eed51626c9388f7b2b84afe5ae997d69e7131f01d64bbecc64893ff",
+    "internal/catalogscope/queries/p07.sql":
+      "548097f26a01a429d57f95c20ac5b15b203c6d0a421c003cc882da7e7a311529",
+    "internal/catalogscope/queries/p08.sql":
+      "2accebc8cfb2b11f8c80c0019425d28d3c3f69a5985cbd8e51df86c92692381a",
+    "internal/catalogscope/queries/p09.sql":
+      "3788dc803768d6c11219f8be160c7a6a5b7ef49fa698396875049bc43e174afe",
+    "internal/catalogscope/queries/p10.sql":
+      "5d97b2ef134412e6451a1274ba29ac8f97b3cd128d719804b875451e462f2c97",
+    "internal/catalogscope/queries/rfull.sql":
+      "b49b31d6f47d0e5270baf8aec286874b51fe5381a7c9f3133ad3228786ec6803",
+    "internal/catalogscope/queries/s00.sql":
+      "f3c2f88720cbcac94195f286ad13290f73cf66c92a1269829385f253c5076406",
+    "internal/catalogscope/queries/s01.sql":
+      "d6ec67c57427be33cce112b28442893b3efddade9b45fbc95ad6d8bb32ce95bb",
+    "internal/catalogscope/queries/s02.sql":
+      "eea62cefb90c677787ac8563d8b4449d5ad19e26ab662042b80a3080b5bf29e0",
+    "internal/catalogscope/queries/s03.sql":
+      "b5d2effa6ce0d95b1b384e7f810a1a17aa688a21593c6d9823637963929343b4",
+    "internal/catalogscope/queries/s04.sql":
+      "d8c2d883eb5c5d86ce18e571ba4fd1369cbd8a677e98dcff841b72a2fd845f8c",
+    "internal/catalogscope/queries/s05.sql":
+      "16bb7ec2824463dca16698d0ef0a6dd281adcaf7e33f9f0fbbfdebbc317557d1",
+    "internal/catalogscope/queries/s06.sql":
+      "5867a7ec164faa5afb80784e8a2251d542cd0486ce00b51c348e25c5aea7de6f",
+    "internal/catalogscope/relation_columns.go":
+      "f705b55d7fd1e2d06933ec7b8083e67d55f9ab5d8aad7f10e4db69a200074bb6",
+    "internal/catalogscope/relation_oracle_test.go":
+      "9e6a68a74b8922d77f3792ac704f8273cf9b836b7e0fa62cc65e5506c6332b06",
+    "internal/catalogscope/relations.go":
+      "ffe868e3938029cc7483917031b66b477d8955222b80e38689be255f80d164fb",
+    "internal/catalogscope/relations_test.go":
+      "995759558bc797014b18a9f2138a85e6dab3395921835ef419f8bf14661870e2",
+    "internal/catalogscope/scope.go":
+      "34f2d7393544a7c3f2dd8b79cf472267dd09d8c6e6a5f7f26d558be2e598bb06",
+    "internal/catalogscope/scope_test.go":
+      "589938ed0b19ebc1a19042492e55d5cb82afad68988e1490772e0d58f5848ae3",
+    "internal/catalogscope/source_queries.go":
+      "bac51ce61af418019dcd06a7dc57ea19f56b42163006581f41e9ab33b0433cb5",
+    "internal/catalogscope/structure.go":
+      "13ac86d79fd4a45cf9331b5514c741749230d272ae2536ef3bb858487b344916",
+    "internal/catalogscope/structure_expected.go":
+      "6960e935f97228c038120307f8eceb70c397fc5c6d35bffb5a54f9abee561cd3",
+    "internal/catalogscope/structure_links.go":
+      "6b8e1ddcccd1f1542b7192269684816f28348f916fc2e2df47a9fdac16d34724",
+    "internal/catalogscope/structure_test.go":
+      "a8667ac4c6037b693baa418c963edfe702511863d33aabd22705d99cb95b6f28",
+    "internal/catalogscope/structure_validate.go":
+      "0e99b221a6b86b33d45731e541cfb0244ec9a20d35974afd46efb0b811831a12",
+    "internal/catalogworker/arrival.go":
+      "8e173c4525225a5db81c923eb79864f2ebc12be0358091843f35efda1e58b847",
+    "internal/catalogworker/arrival_test.go":
+      "3eea45e9e42dede4380c72554daff8f8b1c5e45c5918babe65e4cfd14a8760a1",
+    "internal/catalogworker/frames.go":
+      "8eb4dc5e6cdd8c47e5e0f6b838c7e6cb72e28b761bb6dbe270a500af2925abf2",
+    "internal/catalogworker/full.go":
+      "95ef362f540e4ec5b00550338fce95820749f2675d04570d7e320e040010497f",
+    "internal/catalogworker/full_arrival.go":
+      "0108d1817f0fa299b915129c210b82221c4cbc8c5771397f888d2438950c5704",
+    "internal/catalogworker/full_test.go":
+      "b84c8818fd765dd6cc750988b771d7cfab00bd5847d2fc516bb4073ab3ebb04e",
+    "internal/catalogworker/session.go":
+      "55e8033f3303f76e1386885e9af0ccdea7736bde6da4d9328fbe999ce3a485df",
+    "internal/catalogworker/session_test.go":
+      "6d0fa5bd3f2edfcb7e5976bdfe0b487ef9ccb7aeae1b819711012b84f56acf19",
+    "internal/durableconfig/config.go":
+      "e6cbfc174e8b57fbdb731d2bd0262ed517578a13f3c9f0cd22f39055142d163e",
+    "internal/durableconfig/config_test.go":
+      "e7eec2d8bcab97e345584b06040d07987b84eb90f70fe6b12f07f478c906f94d",
+    "internal/durableconfig/targets.go":
+      "49a361f22ab1c07e948db85dcff625a8cdc90ae2e2e361069657441561311d43",
+    "internal/installerbinding/authentication.go":
+      "f1e6e20d453aad18510f90170c6646d5b547f9b1ca3d3e66466d77ed30752df2",
+    "internal/installerbinding/authentication_source_profile.go":
+      "365d12bf3f212deeb24b7164d7e73b1141091aee7316b762432baa89085c49f0",
+    "internal/installerbinding/authentication_source_profile_test.go":
+      "2c27295eb55423afee30300545d1374df34b6c9246e9115485fcf0216459ad1e",
+    "internal/installerbinding/authentication_sources.go":
+      "234f743e3633ea83fe9b0dddff6f2e6561298b1be4dd124e46417b3b8dd3c035",
+    "internal/installerbinding/authentication_sources_freebsd_amd64.go":
+      "f078b53c004d027d4331dc053c4a121d5319466f6aedd6582f9a517a96894510",
+    "internal/installerbinding/authentication_sources_freebsd_amd64_test.go":
+      "2f3cb0f18208b75d748a64fc040b7bd04ba8dccd2f9d90d9f07c99925393957f",
+    "internal/installerbinding/authentication_sources_test.go":
+      "656a4650944dd961d001727c95fd3e073ada82e7f63eec01329cd532395965c5",
+    "internal/installerbinding/authentication_test.go":
+      "771948a886065b3c843fe937cf3c15ceb8e0f895c943411f5b387194ae0ded6b",
+    "internal/installerbinding/binding.go":
+      "575f3e2bb0f2daed9f69b1b533125706b2ae0862c4805c7ad2f080d0c398d0c7",
+    "internal/installerbinding/binding_test.go":
+      "3df45faf29a01e893dbac6954ab91640128830e0ec743128e5f479a9b9cc73d7",
+    "internal/installerbinding/cluster_format.go":
+      "47cc69aaca1c1f9389d9073431c1f9b2f87bd7a6a9148a6490c2a582790d8ad1",
+    "internal/installerbinding/cluster_format_test.go":
+      "4d85c8e525341c2c957ee5379dc9fdc97ab6fe9a2ac8542a293b878973c8b467",
+    "internal/installerbinding/native_sources.go":
+      "2c7784333714bab3d2517caff6c0c6f1acc09f2464eae2ef5ca579180a4ec385",
+    "internal/installerbinding/native_sources_freebsd_amd64.go":
+      "42f9d6d6aae01e92025717634980dcc94db03fd630bfedf5c37ef8f75dd319ca",
+    "internal/installerbinding/native_sources_process.go":
+      "c7af832ccf7755937aa11fb5b85a18ac450ded75fe3501d1e8e43e8544d99145",
+    "internal/installerbinding/native_sources_profile.go":
+      "49f8e93e556770ad7740befcff98d9b94ae3f7f7fb935fa7e2c922b8f3bcc3f9",
+    "internal/installerbinding/native_sources_test.go":
+      "846f63dc0fcef1481ae3a996d295c0dea287bd226158db26451b3b8dd14f97e3",
+    "internal/installerbinding/owned_postmaster.go":
+      "51a4348d6eba05cf2d6005b75f37ffbe44453bf7e372044baf65aec95c22d864",
+    "internal/installerbinding/owned_postmaster_test.go":
+      "9031971eea083fd7a87fda53064a9c7701b9c4efa19569040314130d047b8111",
+    "internal/localidentity/capture.go":
+      "9b17d6d95341a704642b281be08b0ad8f9215cc587947da2d8d6a6701593a00d",
+    "internal/localidentity/capture_freebsd_amd64.go":
+      "b43bad0bcca9b90e0384760302b657a3316ab521eaa784f0220b53d2dbf82f82",
+    "internal/localidentity/capture_freebsd_amd64_test.go":
+      "906f4b988021dcfd61d4c6200dcf14ca293fc1c4c124fca46ff7732d0adf43f5",
+    "internal/localidentity/capture_test.go":
+      "a56f5a87025570399cf18009f36267cd4fab4a04a0830184175d4596863b4de6",
+    "internal/localidentity/catalog_test.go":
+      "572c4f5a9361513a6765f106d1cd422d476a8b112154eadd439cebe34238f309",
+    "internal/localidentity/fuzz_test.go":
+      "5707135577e8d3f973a99166b464ba222c62b1566843ace15ac157fd8bdb7957",
+    "internal/localidentity/inventory.go":
+      "a759b728630b5ec2b8f0698af4e28695a5a7d1a690e061b0c5fab454c4fc23b3",
+    "internal/localidentity/inventory_test.go":
+      "36f3e3ad7ed51adb8e0b12b7fbb6b7d03502bfae1d35d1a6c169b1cd4bf44ca0",
+    "internal/localidentity/observation_plan_test.go":
+      "550d3740031e63fb1e8ebe0c601de9e73a22b3cfc96f216479d0347be843b7a3",
+    "internal/localidentity/observations.go":
+      "9bdf142e459d75d35a5267dd576081880e6ddf1e299b7b7199e101516792625c",
+    "internal/localidentity/observations_test.go":
+      "b00cdceb1c28e94e495261b60b9127b409a690583cf4a11321a2d9e8bdae0185",
+    "internal/localidentity/policy.go":
+      "c3c3f8ed30758ec46f77f6c98509b10d575c72f23211ebef853518caa4c8ca8b",
+    "internal/localidentity/policy_test.go":
+      "b94e49524443265e6b40427edfa0d402b5636d1fef5055a15abeaf010cd89186",
+    "tools/catalog-builder.py":
+      "920c22d5fa2ceceda67aba8fd81e9e1beeb454336ab75f054903d8d4f7d65642",
+    "tools/catalog-campaign.py":
+      "44c92031cd7047a979edf35d804a61355394060a1116155a6885324737a8f92f",
+    "tools/catalog-role-observer.py":
+      "9d1e01d9dc1f4e7547bc6a4048a34cf1094c67bce6b6565a02050602146b8331",
+    "tools/fd-measurement.py":
+      "a6fa6e3a06c910c2559ad94713e6b64bbdc7a6e9930edf7c6aaf6787e254838c",
+    "tools/go-artifacts.json":
+      "b4ecb5b2a7d2ca9c98f42b3c8baa0db1abd73a0121c9531683738477e45b6c6e",
+    "tools/local-bsd-images.json":
+      "21325cbab5f2acf195b0696a5fca171a03253a7342ddc3e9fc4c469d9746a3a4",
+    "tools/local-bsd.py":
+      "8f8d27292f48f795e70df94dd33115673ef5449ef4787683691f0cb40ce8507b",
+    "tools/native-evidence.py":
+      "c1608b6cd716bda37ff3f373112108f1c528eda888e79849ece6dc188bd9212a",
+    "tools/packet-measurement.py":
+      "cfa8a4a26dfbf6db38c91f58f60cff5bd502937e8af1d23b4b24d80d96e5404a",
+    "tools/tests/test_catalog_campaign.py":
+      "03483a731d940bf88aadb1a9b52a282428fca98a980781137fe9ef7a2153fcd9",
+    "tools/tests/test_fd_measurement.py":
+      "c6e80e73a64e2b5f5e51f57b4a718b81cb3084aeb7d8917a57e432e1ebdaabf1"
   },
   "toolchain": {
-    "version": "go1.27.2",
+    "version": "go1.27.4",
     "host": "darwin/arm64",
-    "archive_sha256": "76812b213b1b2302c978d28fa52fa92d541704b9e7d9d5db8002c50e4018c4c5",
-    "verified_files": 15657,
-    "tree_sha256": "28e6d1c79359b737cfc7b735449342adf68e29db889bc8ce46ea9d24961992c9",
-    "go_sha256": "516c1fbb53b5f8f4852f0c3c379d45bcff53a1032e5cd1a9ca1738f03ba07cb1"
+    "archive_sha256":
+      "91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4",
+    "verified_files": 15659,
+    "tree_sha256":
+      "386e977afa4ad02682eee7f1bd03e2e6e41471f38604bccd7c003d9decadd7a2",
+    "go_sha256":
+      "d4f87582b3289f95d5913feeda16a0682e6ec9ac37b48a600b32b00fb58b1b81"
   },
   "generated": {
-    "testmain_sha256": "e949703537204f97b9557e971447a0e022dc515bbfed41659464e1519ecd464f"
+    "testmain_sha256":
+      "dfaeb35ac9707fc624013eb4454edb4f7333c5cf82ac42c33ec45d63a4dbe25e"
   },
   "build_argv": [
     "test",
@@ -157,8 +468,9 @@
   "cgo_enabled": false,
   "artifact": {
     "name": "catalog-native-fd-measurement-freebsd-amd64.test",
-    "bytes": 9352104,
-    "sha256": "6897053d5f56843ff98638aac685cba2da8b08210ce85d9055c1230a87be683f"
+    "bytes": 10189161,
+    "sha256":
+      "38cdfb4f20b36cb8e0b47892aeacf404e8674c0ec9e99b444145e1afcf31d3ef"
   },
   "guest_argv": [
     "/var/tmp/aervium-catalog-preparation/catalog-native-fd-measurement-freebsd-amd64.test",
@@ -167,7 +479,8 @@
     "--",
     "aervium-native-fd-measurement-v1"
   ],
-  "expected_stdout_sha256": "dc8f33f648b8daf0d8b78319e7d8cb03a18569daff81be4f9fc4fa1c0e0a93da",
+  "expected_stdout_sha256":
+    "dc8f33f648b8daf0d8b78319e7d8cb03a18569daff81be4f9fc4fa1c0e0a93da",
   "native_executed": false,
   "native_result": null,
   "installed_tool_admission": null

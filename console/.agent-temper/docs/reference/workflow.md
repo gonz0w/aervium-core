@@ -4,6 +4,30 @@ This reference expands the [core method](../../METHOD.md). A work item, review,
 revision, and integration record are portable concepts. A project profile maps
 them to actual tools and commands.
 
+## Find the guidance for your next step
+
+Start with the [method entry section](../../METHOD.md#start-here). Use the
+table for the next action and follow the project's own links for applicable
+profiles, local rules, exceptions, and contracts. Read the relevant sections
+and any definitions or prerequisites needed to apply them. A task can require
+more than one row.
+
+| Before this action | Read the linked guidance and local rules for the same action |
+| --- | --- |
+| Select, resume, or reprioritize work | [Select ready work](#select-ready-work) and the selected tracker profile. On resumption, check the [continuation record](#leave-a-usable-continuation) and [recheck context and evidence](#prepare-relevant-context). |
+| Investigate, design, or change scope | [Discover and decide](#discover-and-decide), [coordinate work and findings](#coordinate-work-and-findings), and affected contracts, decision rights, and attempt limits. |
+| Edit behavior or plan checks | [Default development loop](#default-development-loop), [choose checks](verification.md#choose-checks-by-change-and-consequence), and applicable test-first, execution, and verification rules. |
+| Write or edit documentation | [Documentation standard](documentation.md), canonical sources and local documentation checks. If prose changes behavior, authority or gates, include the corresponding policy and verification rules. |
+| Brief or start a delegated assignment | [Prepare relevant context](#prepare-relevant-context), [coordinate work](#coordinate-work-and-findings), and local delegation and resource rules. |
+| Review or integrate | [Review and integrate](#review-and-integrate), [review the result](verification.md#review-the-result), and local review, required checks, and merge authority. |
+| Publish, deploy, or operate | [Release and operate](#release-and-operate) and the local release, operations, approval, and recovery rules. |
+| Generate substantial output or clean up artifacts | [Artifact lifecycle](artifact-lifecycle.md) and local storage, retention, recovery, and cleanup authority. |
+
+Record selected [module applicability and prerequisites](extensions.md#route-selected-rules-by-action)
+in project policy. If a route is missing or scope is ambiguous, expand the
+inspection. Stop the affected action if its applicable requirements or authority
+cannot be determined.
+
 ## Discover and decide
 
 Understand the user, problem, intended outcome, constraints, and current system.
@@ -143,18 +167,21 @@ and integration costs; do not add a planner or router to every small task.
 
 ### Prepare relevant context
 
-Read required instructions, applicable policy and the owning work item. Establish
-the outcome, exclusions, acceptance, relevant source and check commands before
-expanding the search. Use paths, symbols and scoped queries to find the needed
-contracts; read surrounding code when a snippet could hide an invariant.
-Load additional reference material to answer a concrete question.
+Identify the outcome, exclusions, acceptance, relevant source and check commands.
+Use paths, symbols and scoped queries to find contracts. Read surrounding code
+when a snippet could hide an invariant. Add reference material when it answers a
+question or resolves a required obligation.
 
-A compact brief or summary may point to canonical sources; it cannot replace
-required reading or override them. Reuse previously inspected material only
-while its relevant source, policy and assumptions remain current. Recheck them
-on resumption and after changed inputs. A context budget never removes an
-applicable obligation. No repository index, memory service or context runtime
-is required.
+For a repeated step, reuse inspected sections only while the source, scope,
+selected rules, active exceptions, and assumptions still apply. On resumption or
+scope change, verify current revisions, work selection, policy, and evidence
+inputs. Reread affected sections and [recheck invalidated evidence](verification.md#reuse-evidence-after-a-change).
+When currency cannot be established, inspect the source again.
+
+A brief gives a fresh agent canonical paths, the current work record and
+discussion, relevant source identity, and action boundaries. The recipient reads
+the entry and applicable sections even when the lead has read them. A summary
+or inherited chat can orient a reader. Canonical sources still govern.
 
 When orientation is difficult, use a small repository map that links key entry
 points, data flow, invariants, external boundaries, tests, and maintained versus

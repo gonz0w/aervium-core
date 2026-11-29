@@ -107,6 +107,9 @@ func (s *inheritedPacketState) fail() {
 // Bind once after independent parent/source admission. This comparison is not
 // that authority. Only a complete root profile is eligible as the remote peer.
 func (p *inheritedPacket) bind(parent bridgeIdentity) (*packetEndpoint, error) {
+	return p.bindProfile(parent, false)
+}
+func (p *inheritedPacket) bindProfile(parent bridgeIdentity, full bool) (*packetEndpoint, error) {
 	if p == nil || p.state == nil {
 		return nil, errClient
 	}
@@ -134,7 +137,12 @@ func (p *inheritedPacket) bind(parent bridgeIdentity) (*packetEndpoint, error) {
 	if !s.live() {
 		return reject()
 	}
-	endpoint, e := ownPacketEndpoint(s.ctx, s.raw, parent, s.ops.mark, s.ops.closeFD)
+	var endpoint *packetEndpoint
+	if full {
+		endpoint, e = ownFullPacketEndpoint(s.ctx, s.raw, parent, s.ops.mark, s.ops.closeFD)
+	} else {
+		endpoint, e = ownPacketEndpoint(s.ctx, s.raw, parent, s.ops.mark, s.ops.closeFD)
+	}
 	s.mu.Lock()
 	s.endpoint = endpoint
 	s.mu.Unlock()

@@ -11,6 +11,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import math
 import os
 import platform
 import re
@@ -40,6 +41,7 @@ CLEANUP_SECONDS = 270
 FILE_BYTES = 4 << 30
 DATABASE = 64 << 20  # Artifact bytes are streamed; command/diagnostic response stays 8 MiB.
 RUNTIME = ('icu', 'libedit', 'postgresql18-client', 'postgresql18-server')
+HISTORICAL_RUNTIME_RECEIPT = 'docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json'
 GUEST = '/var/tmp/aervium-catalog-preparation'
 LIVE = set()  # Strong custody survives a dropped caller while work/joins are pending.
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9+_.-]*\Z')
@@ -170,8 +172,14 @@ def inventory(raw, forward, reverse):
     return packages
 
 
-def expected_runtime():
-    receipt = document(ROOT / 'docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json')
+def runtime_receipt(mode):
+    path = fd_module().RUNTIME_RECEIPT if mode == 'measure-fd' else HISTORICAL_RUNTIME_RECEIPT
+    return document(ROOT / path)
+
+
+def expected_runtime(receipt=None):
+    if receipt is None:
+        receipt = runtime_receipt('prepare')
     records = {p['name']: p for p in receipt['runtime_packages']}
     if set(records) != set(RUNTIME):
         raise Refusal('invalid admitted runtime')
@@ -401,9 +409,20 @@ class Custody:
             raise Refusal('expired start')
         return process
 
-    def run(self, argv, data=b'', seconds=120, allowed=(0,)):
+    def run(self, argv, data=b'', seconds=120, allowed=(0,), *, deadline=None, stdin_deadline=None):
+        # Fixed collection captures its wall BEFORE launch. Optional absolute
+        # bounds only tighten this original lease and this operation's ceiling.
+        began = time.monotonic()
+        end = min(self.deadline, began + seconds)
+        for bound in (deadline, stdin_deadline):
+            if bound is not None and (type(bound) not in (int, float) or
+                                      not math.isfinite(bound) or not began < bound <= end):
+                raise Refusal('command original deadline refused')
+        if deadline is not None:
+            end = deadline
+        if stdin_deadline is not None and stdin_deadline > end:
+            raise Refusal('command input deadline refused')
         process = self.start(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        end = min(self.deadline, time.monotonic() + seconds)
         stdout, stderr, offset = bytearray(), bytearray(), 0
         streams = (process.stdin, process.stdout, process.stderr)
         complete = False
@@ -415,17 +434,27 @@ class Custody:
                     selector.register(process.stdin, selectors.EVENT_WRITE, None)
                 else:
                     process.stdin.close()
+                    if stdin_deadline is not None and time.monotonic() >= stdin_deadline:
+                        raise Refusal('command input deadline')
                 selector.register(process.stdout, selectors.EVENT_READ, stdout)
                 selector.register(process.stderr, selectors.EVENT_READ, stderr)
                 while selector.get_map():
                     if self.terminal or time.monotonic() >= end:
                         raise Refusal('command deadline')
+                    if stdin_deadline is not None and not process.stdin.closed and time.monotonic() >= stdin_deadline:
+                        raise Refusal('command input deadline')
                     for key, _ in selector.select(min(.05, max(0, end - time.monotonic()))):
+                        if self.terminal or time.monotonic() >= end:
+                            raise Refusal('command deadline')
                         if key.fileobj is process.stdin:
+                            if stdin_deadline is not None and time.monotonic() >= stdin_deadline:
+                                raise Refusal('command input deadline')
                             offset += os.write(key.fd, data[offset:offset + 65536])
                             if offset == len(data):
                                 selector.unregister(process.stdin)
                                 process.stdin.close()
+                                if stdin_deadline is not None and time.monotonic() >= stdin_deadline:
+                                    raise Refusal('command input deadline')
                         else:
                             block = os.read(key.fd, 65536)
                             if not block:
@@ -498,8 +527,10 @@ class Guest:
             values.append(self.command('set -eu\npkg query -a ' + shlex.quote(fmt))[1])
         return inventory(*values)
 
-    def audit(self, final=False):
-        database = GUEST + ('/final-vuln.xml' if final else '/before-vuln.xml')
+    def audit(self, final=False, *, collection=False):
+        if collection and not final:
+            raise Refusal('collection requires final clean audit')
+        database = GUEST + ('/collection-vuln.xml' if collection else '/final-vuln.xml' if final else '/before-vuln.xml')
         script = ('umask 077\ntest ! -e ' + database + ' || exit 2\npkg audit -F -f ' + database + '\nr=$?\n'
                   'test -s ' + database + ' || exit 2\n'
                   'sha256 -q ' + database + '\nstat -f %z ' + database + '\ndate -u +%Y-%m-%dT%H:%M:%SZ\nexit "$r"\n')
@@ -605,6 +636,13 @@ def fd_module():
     return module
 
 
+def collection_module():
+    spec = importlib.util.spec_from_file_location('catalog_full_collection', ROOT / 'tools/catalog-collection.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def prepare(args):
     os.umask(0o077)
     work = args.private_output
@@ -621,11 +659,12 @@ def prepare(args):
     result = {'schema': 'aervium-catalog-preparation-v1', 'passed': False, 'phase': 'inputs',
               'native_catalog': False, 'AWS_calls': False, 'installed_helper_admission': None,
               'guest_booted': False, 'package_mutation_started': False,
-              'packet_measurement': None, 'fd_measurement': None}
+              'packet_measurement': None, 'fd_measurement': None, 'full_collection': None}
     image, bsd = None, None
     try:
         result['binding'] = host_binding(custody, args.allowed_signers)
         measurement = None
+        collection = None
         measurement_key = 'packet_measurement'
         if getattr(args, 'mode', 'prepare') == 'measure-packet':
             measurement = packet_module()
@@ -634,10 +673,16 @@ def prepare(args):
             measurement = fd_module()
             pin = measurement.load(args.measurement_artifact, custody, args.allowed_signers)
             measurement_key = 'fd_measurement'
+        elif getattr(args, 'mode', 'prepare') == 'collect-full':
+            collection = collection_module()
+            pin = collection.load(args.collection_artifacts, custody, args.allowed_signers)
+            result['binding']['sources'].update(collection.source_inventory(pin))
+            result['binding']['sources']['tools/catalog-collection.py'] = digest(ROOT / 'tools/catalog-collection.py')
         if measurement is not None:
             result['binding']['sources'].update(pin['source_inventory'])
             result['binding']['sources'][measurement.PIN] = digest(ROOT / measurement.PIN)
-        expected = expected_runtime()
+        admitted = runtime_receipt(getattr(args, 'mode', 'prepare'))
+        expected = expected_runtime(admitted)
         files = archives(args.packages, expected)
         bsd = fixed_module()
         image = bsd.verify_image(args.images, 'FreeBSD')
@@ -744,7 +789,6 @@ def prepare(args):
                 if installed.get(key, {} if key in ('options', 'deps') else None) != e.get(key, {} if key in ('options', 'deps') else None):
                     raise Refusal('runtime manifest mismatch')
         guest.command('set -eu\npkg check -d -a\npkg check -s -a', seconds=900)
-        admitted = document(ROOT / 'docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json')
         binaries = ['/usr/local/bin/' + b['name'] for b in admitted['executable_hashes']]
         binary_hashes = guest.command('set -eu\n' + '\n'.join('sha256 -q ' + shlex.quote(p) for p in binaries))[1].decode().splitlines()
         if binary_hashes != [b['sha256'] for b in admitted['executable_hashes']]:
@@ -773,6 +817,13 @@ def prepare(args):
             result['phase'] = measurement_key.replace('_', '-')
             result[measurement_key] = measurement.execute(guest, args.measurement_artifact, pin)
             measurement.validate(pin, args.measurement_artifact)
+        if collection is not None:
+            result['phase'] = 'full-collection'
+            # This transition stays inside the original live preparation lease.
+            # No returned receipt/address/PID is a live handoff or new owner.
+            result['full_collection'] = collection.execute(guest, args.collection_artifacts, pin,
+                {'process': process, 'config': config, 'port': port, 'setup_key': key, 'preparation': result})
+            collection.validate(pin, args.collection_artifacts)
         if custody.run(['git', '-C', str(ROOT), 'status', '--porcelain', '--untracked-files=no'])[1]:
             raise Refusal('candidate changed during preparation')
         if custody.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'])[1].decode().strip() != result['binding']['candidate']:
@@ -789,7 +840,8 @@ def prepare(args):
         result['owned_handle_waits_joined'] = not custody.pending and all(p.poll() is not None for p in custody.children)
         result['command_IO_joined'] = all(c['joined'] for c in custody.records)
         if joined:
-            for name in ('rotated.key', 'rotated.key.pub', 'bootstrap.key', 'ssh_config', 'known_hosts'):
+            for name in ('rotated.key', 'rotated.key.pub', 'bootstrap.key', 'ssh_config', 'known_hosts',
+                         'collection.key', 'collection.key.pub', 'collection_ssh_config', 'collection_known_hosts'):
                 (work / name).unlink(missing_ok=True)
         baseline = False
         if image is not None:
@@ -815,8 +867,9 @@ def prepare(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=('prepare', 'measure-packet', 'measure-fd'))
+    parser.add_argument('mode', choices=('prepare', 'measure-packet', 'measure-fd', 'collect-full'))
     parser.add_argument('--measurement-artifact', type=Path)
+    parser.add_argument('--collection-artifacts', type=Path)
     parser.add_argument('--images', type=Path, required=True)
     parser.add_argument('--packages', type=Path, required=True)
     parser.add_argument('--private-output', type=Path, required=True)
@@ -829,6 +882,8 @@ def main():
     resource.setrlimit(resource.RLIMIT_FSIZE, (FILE_BYTES, FILE_BYTES))
     if (args.mode in ('measure-packet', 'measure-fd')) != (args.measurement_artifact is not None):
         parser.error('measurement artifact is required only for explicit measure-packet or measure-fd mode')
+    if (args.mode == 'collect-full') != (args.collection_artifacts is not None):
+        parser.error('collection artifacts are required only for explicit collect-full mode')
     try:
         result = prepare(args)
     except (OSError, ValueError, subprocess.SubprocessError):
@@ -837,6 +892,8 @@ def main():
         raise SystemExit('Catalog preparation failed; private evidence retained, no native catalog admission.')
     if args.mode == 'prepare':
         print('Disposable catalog preparation passed after teardown; no installed helper or product acceptance.')
+    elif args.mode == 'collect-full':
+        print('Selected full catalog collection passed local teardown; outer campaign proof and independent native acceptance remain required.')
     else:
         print('Selected native primitives passed after teardown; no installed helper or product acceptance.')
 

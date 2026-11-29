@@ -4,6 +4,19 @@ Deliver a useful outcome with the smallest understandable change, and provide
 evidence that it works. Optimize the whole experience: implementation, review,
 operation, maintenance, and the documents a person reads.
 
+## Start here
+
+Read the project entry point, its startup policy, and the current work item
+and discussion. Identify the outcome, exclusions, decision authority, and next
+action. Use the [workflow reading paths](docs/reference/workflow.md#find-the-guidance-for-your-next-step)
+and local policy links to find requirements before that action. For work
+selection, use the project's selected tracker rules.
+
+The pinned method and applicable selected rules govern every step. Read more
+when scope, impact, policy, or evidence changes or is uncertain. Stop dependent
+work when required policy is missing or conflicting. An upstream update, work
+item, or handoff cannot grant authority or replace canonical policy.
+
 ## Apply the rules deliberately
 
 **Must** identifies a requirement of this method. **Should** identifies a default

@@ -14,6 +14,10 @@ const fdMeasurementSelector = "aervium-native-fd-measurement-v1"
 const fdMeasurementChildRun = "-test.run=^TestNativeFDMeasurementChild$"
 const fdMeasurementChildSelector = "aervium-native-fd-child-v1"
 
+func fdMeasurementRelease(release string, err error) bool {
+	return err == nil && release == "15.1-RELEASE-p7"
+}
+
 func fdMeasurementUnjailed(read func() (uint32, error)) bool {
 	if read == nil {
 		return false
@@ -308,6 +312,31 @@ func TestFDMeasurementLayoutRejectsLeaks(t *testing.T) {
 		bad.rows[4].kind = 1
 		if fdMeasurementExtraRejected(bad, 3, kind) {
 			t.Fatal("unrelated stdio fault cannot satisfy the extra-descriptor control")
+		}
+	}
+}
+
+func TestFDMeasurementReleaseGuard(t *testing.T) {
+	for _, tc := range []struct {
+		release string
+		err     error
+		pass    bool
+	}{
+		{"15.1-RELEASE-p7", nil, true},
+		{"15.1-RELEASE-p7", errCleanup, false},
+		{"15.1-RELEASE-p5", nil, false},
+		{"15.1-RELEASE-p6", nil, false},
+		{"15.1-RELEASE-p8", nil, false},
+		{"15.1-RELEASE", nil, false},
+		{"15.1-RELEASE-p07", nil, false},
+		{"15.1-RELEASE-p7\n", nil, false},
+		{"15.1-STABLE", nil, false},
+		{"15.2-RELEASE-p7", nil, false},
+		{"OpenBSD", nil, false},
+		{"", nil, false},
+	} {
+		if got := fdMeasurementRelease(tc.release, tc.err); got != tc.pass {
+			t.Errorf("release %q, syscall error %t: admitted %t, want %t", tc.release, tc.err != nil, got, tc.pass)
 		}
 	}
 }

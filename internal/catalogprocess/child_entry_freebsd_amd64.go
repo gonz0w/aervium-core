@@ -33,6 +33,13 @@ func childKernelPath(pid int64) (string, error) {
 	return string(b[:n-1]), nil
 }
 func observeNativeChild(ctx context.Context) (childEntryObservation, error) {
+	return observeNativeChildProfile(ctx, false)
+}
+func observeNativeChildProfile(ctx context.Context, full bool) (childEntryObservation, error) {
+	paths := installedToolPaths
+	if full {
+		paths = fullInstalledToolPaths
+	}
 	var v childEntryObservation
 	if !inheritedPacketContext(ctx) || len(os.Args) != 3 {
 		return v, errInstalled
@@ -53,7 +60,7 @@ func observeNativeChild(ctx context.Context) (childEntryObservation, error) {
 	// executable-path observations. The original deadline's upper bound is
 	// checked against the retained constructor wall by entry(), not a later
 	// tightened operation context.
-	if v.env != [3]string{"LANG=C", "LC_ALL=C", "PATH=/usr/bin:/bin"} || (v.argv[0] != installedToolPaths[1] && v.argv[0] != installedToolPaths[2]) || (v.argv[1] != "runtime" && v.argv[1] != "migrator") {
+	if v.env != [3]string{"LANG=C", "LC_ALL=C", "PATH=/usr/bin:/bin"} || (v.argv[0] != paths[1] && v.argv[0] != paths[2]) || (v.argv[1] != "runtime" && v.argv[1] != "migrator") {
 		return childEntryObservation{}, errInstalled
 	}
 	ns, parseErr := strconv.ParseInt(v.argv[2], 10, 64)
@@ -87,4 +94,10 @@ func observeNativeChild(ctx context.Context) (childEntryObservation, error) {
 }
 func captureNativeChild(ctx context.Context) (childEntryObservation, error) {
 	return captureChildStable(ctx, observeNativeChild)
+}
+
+func captureNativeFullChild(ctx context.Context) (childEntryObservation, error) {
+	return captureChildStable(ctx, func(work context.Context) (childEntryObservation, error) {
+		return observeNativeChildProfile(work, true)
+	})
 }

@@ -1,0 +1,76 @@
+{
+  "schema": "aervium.fd-current-source-binding-builds/v1",
+  "issue": "gonz0w/aervium-core#302",
+  "parent": "gonz0w/aervium-core#110",
+  "qualification_source": "ecaa2491116e2f7011e92f2d2ab5340724d98e15",
+  "source_inventory_files": 210,
+  "source_inventory_sha256": "76365f07655d8be5c3b6ccb44725a2bba1f8dc7f8f321b576dab9ccc978057cf",
+  "independent_exclusive_offline_builds": 2,
+  "complete_candidate_metadata_equal": true,
+  "artifact_bytes_equal": true,
+  "artifact": {
+    "name": "catalog-native-fd-measurement-freebsd-amd64.test",
+    "bytes": 10154782,
+    "sha256": "8fc417d36e619c5ac30e9e3eaa4805a38a8e31ae53839007ee2c90d679350a34"
+  },
+  "toolchain": {
+    "version": "go1.27.3",
+    "host": "darwin/arm64",
+    "archive_sha256": "dd3908cf20959d798c1e06ebe5b72213f0505ce01373b40ce3110975a6cd99c2",
+    "verified_files": 15657,
+    "tree_sha256": "06e42fbe20136074626d2bf8d0ba941f4b23d9c2a263f5490485f71d0dcb13f7",
+    "go_sha256": "aa355b078a81158d418079a3f8c776719eb99cc6f527e39ffa3250c66566aafb"
+  },
+  "generated": {
+    "testmain_sha256": "b390a4b8e19aae0da8a3381a5a632f9b32fef2e07f1026931fe351d69387b8d0"
+  },
+  "checks": {
+    "focused_host_only_fixture_tests": {
+      "count": 7,
+      "result": "PASS",
+      "log_sha256": "c91edfddaeb281296fa30f21fd2e02d729a02fd8a222f5a8a3639ac2bc977e07"
+    },
+    "actual_crossbuilt_binary_vulnerability_scan": {
+      "result": "No vulnerabilities found.",
+      "log_sha256": "3016e51e4eac0d421674d2128bbbdefb2924b4646e0c14a1ab034977ad73fae5"
+    },
+    "preserved_initial_scanner_failure": {
+      "result": "Sandbox DNS lookup of official vulnerability database failed before analysis; unchanged scanner passed with read-only network access.",
+      "log_sha256": "bf0241327b42a04c61e28bde52c56aa3a2dc0d692477d2bdc80f9b1e4f4c7579"
+    },
+    "preserved_initial_secret_scan": {
+      "result": "Unchanged scanner flagged two public source file SHA map values adjacent to authentication filenames; retained redacted findings. All map values are now uniformly line-wrapped with identical JSON object values. No allowlist/suppression or policy change.",
+      "findings_sha256": "44b20f5762943f792db4f6e91f8cf83696e38162f38c43ac00c19b1de6355404",
+      "initial_foundation_log_sha256": "f75ca9e11c8724260d3c490e308fe2c7726ce2c518303788926d149fd4588179"
+    }
+  },
+  "superseded_unexecuted_candidate": {
+    "source_commit": "f918733407fda5f7c65f73082eddbd49e1bf4644",
+    "candidate_sha256": "488a20664a71b15dd1e9f23afb0a8d042fd44d2794bdb43056f23450d47e6e65",
+    "artifact": {
+      "name": "catalog-native-fd-measurement-freebsd-amd64.test",
+      "bytes": 9352104,
+      "sha256": "bef697df9253b5ed1afebbcdb9846703b969802d5ea5a1713d1485b5b70800b6"
+    },
+    "current_source_mismatches": 24,
+    "preservation": "Original dated source-build receipts/artifacts and prior pin remain retained unchanged; new pin is a successor, not retroactive execution proof."
+  },
+  "shared_boot_observation": {
+    "sha256": "7117c94438d64064812c2a083e1ab977e87caad5a4f2f36c2a82c6975724e455",
+    "observed_at": "2026-10-23T12:25:01.834595+00:00",
+    "later_boot_utc": "2026-10-23T12:05:50.910369+00:00",
+    "scope": "Present retirement of pre-boot host processes only; historical UNKNOWN cleanup, failed receipts and retained artifacts unchanged. Reused shared receipt; no new boot query."
+  },
+  "native_executed": false,
+  "native_result": null,
+  "installed_tool_admission": null,
+  "next_boundary": [
+    "Exact signed candidate/build/pin source must pass protected publication/check/review/merge; publication and required CI remain held pending explicit reassessment.",
+    "No unused Aervium native run is established by current authority. Existing C0 is consumed; source-design approvals do not authorize execution.",
+    "Obtain fresh exact one-attempt action-time approval for the existing measure-fd campaign after assets/resources/limits/retention/cleanup packet is pinned and reviewed.",
+    "A future FD pass covers only six descriptor/exec cases; full entry/FD/SSH/loader profile, two-install native catalog, durable database/product/recovery/client acceptance remain separate."
+  ],
+  "build_candidate_sha256": "18072471309eb1cacc21db8f4f65ada44ffcb9e8caacb004e76a74a46f9a7914",
+  "candidate_sha256": "b715f5d5200ad933d6e5b71539bfaf34969a3ab97b2d0d034bfe9dcb7daea5a1",
+  "pin_presentation": "All source_inventory SHA values wrap onto indented following lines for readable path/hash pairs. Parsed pin equals both independently generated candidate objects exactly; no source/value/schema/validator/scanner policy changes."
+}

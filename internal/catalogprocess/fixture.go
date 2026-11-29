@@ -6,7 +6,6 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"github.com/gonz0w/aervium-core/internal/catalogroles"
-	"github.com/gonz0w/aervium-core/internal/catalogworker"
 	"slices"
 	"sync"
 	"syscall"
@@ -44,6 +43,7 @@ type hostFixture struct {
 	attempts                         []*fixtureAttempt
 	active                           *fixtureAttempt
 	next, openings                   int
+	full                             bool
 	failed, closing                  bool
 	results                          [2]catalogroles.Result
 	terminal, wallDone, teardownDone chan struct{}
@@ -199,7 +199,7 @@ func (f *hostFixture) collect(ctx context.Context, peer string) (catalogroles.Re
 	if peer == "aervium_migrator" {
 		selected = "migrator"
 	}
-	a.bridge, e = newHostBridge(work, bridgeBinding{fixture: f.id, attempt: id, peer: selected, target: f.h.target}, [2]bridgeIdentity{f.h.identities[0], f.h.identities[index+1]})
+	a.bridge, e = newProfileBridge(work, bridgeBinding{fixture: f.id, attempt: id, peer: selected, target: f.h.target}, [2]bridgeIdentity{f.h.identities[0], f.h.identities[index+1]}, f.full)
 	if e != nil {
 		f.fail()
 		return catalogroles.Result{}, errClient
@@ -214,7 +214,11 @@ func (f *hostFixture) collect(ctx context.Context, peer string) (catalogroles.Re
 		f.fail()
 		return catalogroles.Result{}, errClient
 	}
-	a.worker, e = startFramedClient(work, h)
+	if f.full {
+		a.worker, e = startFullFramedClient(work, h)
+	} else {
+		a.worker, e = startFramedClient(work, h)
+	}
 	if e != nil {
 		f.fail()
 		if a.worker != nil {
@@ -223,7 +227,7 @@ func (f *hostFixture) collect(ctx context.Context, peer string) (catalogroles.Re
 		return catalogroles.Result{}, errCleanup
 	}
 	o := &fixtureOwner{attempt: a}
-	session, e := catalogworker.New(work, o)
+	session, e := newFixtureSession(work, o, f.full)
 	if e != nil {
 		f.fail()
 		if session != nil {
@@ -233,7 +237,7 @@ func (f *hostFixture) collect(ctx context.Context, peer string) (catalogroles.Re
 		}
 		return catalogroles.Result{}, errCleanup
 	}
-	result, e := catalogroles.Collect(work, peer, session)
+	result, e := collectFixtureProfile(work, peer, session, f.full)
 	if e != nil || !a.bridge.complete() || f.guard(peer, "candidate", work) != nil {
 		f.fail()
 		return catalogroles.Result{}, errCleanup

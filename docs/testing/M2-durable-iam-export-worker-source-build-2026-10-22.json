@@ -1,0 +1,308 @@
+{
+  "format": "aervium-db-worker-source-build",
+  "version": 1,
+  "base": "be0693b24f1d8e021468182d5d6b0056d5711828",
+  "private_protocol_version": 7,
+  "go": "1.27.3",
+  "go_binary_sha256": "aa355b078a81158d418079a3f8c776719eb99cc6f527e39ffa3250c66566aafb",
+  "target": {
+    "GOOS": "freebsd",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0"
+  },
+  "command": "GOOS=freebsd GOARCH=amd64 GOAMD64=v1 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/aervium-db-worker-iam-export-freebsd-amd64 ./cmd/aervium-db-worker",
+  "binary_sha256": "af21be3f7ae0e1e1095f989df126d2be97d53272ee16183ebd5b472c7836b4ac",
+  "binary_bytes": 14616755,
+  "sources": [
+    {
+      "path": ".go-version",
+      "sha256": "55a45ba2851dc159876cb8854f80bf67b9eae781e67ce179708ea2e4f990fcd8"
+    },
+    {
+      "path": "cmd/aervium-db-worker/main.go",
+      "sha256": "ed1af6fa69e3739618bd95814d0d7ed9ca271bea545ffc099fbe5c556b4ce46e"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "51d6fa3be303122efaac34507217e44b4e8a14c9f68146ec0a965a7856962221"
+    },
+    {
+      "path": "go.sum",
+      "sha256": "6d004c33e563d56b43ea4ad3e531010ed74cf2ff446867cc51746fb403e847a3"
+    },
+    {
+      "path": "internal/catalogwire/transport.go",
+      "sha256": "4670588b129299b4ea442311c7a5e486440b4f53f920028d449d5d22d07e44d6"
+    },
+    {
+      "path": "internal/catalogwire/wire.go",
+      "sha256": "7ea278fa36fabae9bc9ba922207bbbfa41db63af532747dd434ebf4de786b7e2"
+    },
+    {
+      "path": "internal/databaseworker/database_backend.go",
+      "sha256": "b37804a2d8526df6c4e17e07e14b491d9878a8cf22d4c8532f1e406b92a4b1ee"
+    },
+    {
+      "path": "internal/databaseworker/database_backend_freebsd_amd64.go",
+      "sha256": "3fae32e0a6a40e9c57080866dac39a7af61e8fc5128a8df4640bfb80c5eee2c4"
+    },
+    {
+      "path": "internal/databaseworker/database_backend_unsupported.go",
+      "sha256": "1827bcb69122deca682eb4da13035326915ee65a754166689cc3935e7b919c01"
+    },
+    {
+      "path": "internal/databaseworker/database_peer.go",
+      "sha256": "d5ab3f14547d64010638eeb55af2116753ae5c1b009f6dff5f0b9382511fb546"
+    },
+    {
+      "path": "internal/databaseworker/entry.go",
+      "sha256": "80cc96c94e2b0ee9bc0180b2da3df1c23b405e13acaa4b956bae41a9f0d3e32d"
+    },
+    {
+      "path": "internal/databaseworker/export_backend.go",
+      "sha256": "d89990b1b049b40607cc82e3ba1b358d8de3c5dd8e3f0298c192dca534fc3bb1"
+    },
+    {
+      "path": "internal/databaseworker/export_protocol.go",
+      "sha256": "e3f08aee0ac90d7d5786270c8310f802914491b2c09700b10bd9d6e6f39ca750"
+    },
+    {
+      "path": "internal/databaseworker/fresh_backend.go",
+      "sha256": "525391628e90c68a30828efc224d6442f55e4b2b12a6487af2630eedfe7fda86"
+    },
+    {
+      "path": "internal/databaseworker/fresh_protocol.go",
+      "sha256": "54e8b27a66c69822d18af29a1d9bf0869bf8c505aa7cca1f1e45bf688cc2dcc9"
+    },
+    {
+      "path": "internal/databaseworker/plan.go",
+      "sha256": "1bff088a86c24684cd2f1de156838e70c89af19ad2c864d273b0a0c09c2fbed2"
+    },
+    {
+      "path": "internal/databaseworker/protocol.go",
+      "sha256": "ad839b50038dbfd7717fa35b35e966675502a56fe21b2b2d5c8edd4dcd40b9d3"
+    },
+    {
+      "path": "internal/databaseworker/runtime_backend.go",
+      "sha256": "cad2521ecc4ec828b881959b0b91190634daed8db4235627a267799a207db5f3"
+    },
+    {
+      "path": "internal/databaseworker/runtime_documents.go",
+      "sha256": "f6be120b1d407c3e9355ca4dc85b77c4dfc48a84fe40619a29e1dda05a9e4406"
+    },
+    {
+      "path": "internal/databaseworker/runtime_protocol.go",
+      "sha256": "9c7a8a53af4e1f4187561d39a8f563a8dce1bfd61281dca0985b94a32981fe93"
+    },
+    {
+      "path": "internal/databaseworker/service_engine.go",
+      "sha256": "e33f402f03c87a68243874a8a053eefcb67345a95d3ef8cb04c0b79e03db6521"
+    },
+    {
+      "path": "internal/databaseworker/service_protocol.go",
+      "sha256": "82b42d94a31eeb870b787d5220944a1826386fd22e306832d44e9d853182f47f"
+    },
+    {
+      "path": "internal/databaseworker/state_stream.go",
+      "sha256": "9fb8a9b092404f992ae37d91c546bcbd6d99674926911fdb3c0827bc6b6f8b9a"
+    },
+    {
+      "path": "internal/databaseworker/transaction_backend.go",
+      "sha256": "c6ed67e9990ed0b74ccee55f4cbfec52fdabebae12efd13dc9e0665dcb4a29a8"
+    },
+    {
+      "path": "internal/databaseworker/transaction_frames.go",
+      "sha256": "ab079e7577147fc8861e7ed2c0d6c4a94ae9e6502e47cfd84e51ff65c9975422"
+    },
+    {
+      "path": "internal/databaseworker/transaction_protocol.go",
+      "sha256": "ff81ca2fcbadee9a8fa8138604b9129560b85dc2357b78f143eea3a95626064a"
+    },
+    {
+      "path": "internal/durableaudit/record.go",
+      "sha256": "6b26d6588dbc0664c684f81aa9f7ce977931aaae9d0e823757594358537b5a69"
+    },
+    {
+      "path": "internal/durableaudit/stream.go",
+      "sha256": "8fa1eb1dd2003ca90ac1689ddc16f5d22c245cf52ee5b914b1d361610c6e7134"
+    },
+    {
+      "path": "internal/durableconfig/config.go",
+      "sha256": "e6cbfc174e8b57fbdb731d2bd0262ed517578a13f3c9f0cd22f39055142d163e"
+    },
+    {
+      "path": "internal/durableconfig/targets.go",
+      "sha256": "49a361f22ab1c07e948db85dcff625a8cdc90ae2e2e361069657441561311d43"
+    },
+    {
+      "path": "internal/durableendpoint/endpoint.go",
+      "sha256": "5b5ac001e50ffb60f8d4ff60edf2e9a592de1837d3006ee379eccd4ea56febc9"
+    },
+    {
+      "path": "internal/localidentity/capture.go",
+      "sha256": "9b17d6d95341a704642b281be08b0ad8f9215cc587947da2d8d6a6701593a00d"
+    },
+    {
+      "path": "internal/localidentity/capture_freebsd_amd64.go",
+      "sha256": "b43bad0bcca9b90e0384760302b657a3316ab521eaa784f0220b53d2dbf82f82"
+    },
+    {
+      "path": "internal/localidentity/capture_unsupported.go",
+      "sha256": "2a400a09ff7ee141efc186c141e9dee02f5c826e57c851ef1b5fe648ff52c71b"
+    },
+    {
+      "path": "internal/localidentity/inventory.go",
+      "sha256": "a759b728630b5ec2b8f0698af4e28695a5a7d1a690e061b0c5fab454c4fc23b3"
+    },
+    {
+      "path": "internal/localidentity/observations.go",
+      "sha256": "9bdf142e459d75d35a5267dd576081880e6ddf1e299b7b7199e101516792625c"
+    },
+    {
+      "path": "internal/localidentity/policy.go",
+      "sha256": "c3c3f8ed30758ec46f77f6c98509b10d575c72f23211ebef853518caa4c8ca8b"
+    },
+    {
+      "path": "internal/policy/policy.go",
+      "sha256": "47542891fc65b91cb7d9dbacf12136853764ad16a20eae8182e2610bb50c2573"
+    },
+    {
+      "path": "internal/policy/trust.go",
+      "sha256": "28337fd234cdc663237cb3d2d1e7656fdb5e2a76d361b43bdd61c52dd40511e5"
+    },
+    {
+      "path": "internal/secretformat/envelope.go",
+      "sha256": "225c111ce0196770536f3adff3dff3cb380b268e7a85c8f868c8e743a75f09f4"
+    },
+    {
+      "path": "internal/secretformat/keyring.go",
+      "sha256": "8b7e4c46fbc34a5e3d75493547f3b3fb2e706c79c897f264778c75e9563d4af3"
+    },
+    {
+      "path": "internal/secretformat/payload.go",
+      "sha256": "767bf52e6f7bf59ab0266a9004055a6a9d263fae80652daaebf98cb827ef1530"
+    },
+    {
+      "path": "internal/servicephase/context.go",
+      "sha256": "89394c46956335d2c7ef4eb1d5ee47c2e4d337ebd49331c7817ef062783b42c9"
+    },
+    {
+      "path": "internal/statecontrol/control.go",
+      "sha256": "9d82d2fb4a3f101a28b1e7c8993e888332f45380e43bbf94cb12e12523cce87f"
+    },
+    {
+      "path": "internal/statecontrol/discovery.go",
+      "sha256": "2a09b95cba2e3f3e15c2412a5590b819c539cb2d975d4453255287c29966b1af"
+    },
+    {
+      "path": "internal/statecontrol/export.go",
+      "sha256": "39b42568e4b78637383c0e266786e7ab3875997d94ec6fd9e5150881ae892b57"
+    },
+    {
+      "path": "internal/statecontrol/export_sql.go",
+      "sha256": "9ae7abbaa958b1ff05629d7fff6053283d5b844621e596967f6f23aa83dae69a"
+    },
+    {
+      "path": "internal/statecontrol/fresh.go",
+      "sha256": "a6a72396b132b217d284ecfa0d2388ca4bb4df838768006379d705c3cf5b9344"
+    },
+    {
+      "path": "internal/statecontrol/fresh_insert.go",
+      "sha256": "340c451a6d345f16c572298bc63be1d7cc8434d064762eb9bc7a78991b018b4d"
+    },
+    {
+      "path": "internal/statecontrol/fresh_inspect.go",
+      "sha256": "ec59f2baf5140ff98ead1459c71c2878c42202b2eadd9c8b40857d3ba84fc3d3"
+    },
+    {
+      "path": "internal/statecontrol/fresh_readback.go",
+      "sha256": "233d2b30a4d3ebf342f50e6a945d590249e9f97906a03415b994089dac5d21e4"
+    },
+    {
+      "path": "internal/statecontrol/fresh_sql.go",
+      "sha256": "bec9a7732339b108aae4d7a96ae026be160bab58ecbc36b39fb417ac66328037"
+    },
+    {
+      "path": "internal/statecontrol/fresh_types.go",
+      "sha256": "2bdf87b325f64ad99a8d4d60607d2926047acacbd000b8817dadbe9266209480"
+    },
+    {
+      "path": "internal/statecontrol/fresh_validate.go",
+      "sha256": "0534b6e4d60233eba2c766ea45d7abbba920c7600d86a26fe1aa904f81d5cd3d"
+    },
+    {
+      "path": "internal/statecontrol/hydration.go",
+      "sha256": "79f8cdd16295da030d7e77e58b8e8d524c7d06245f51ef5fa4d7c4ab7f4485aa"
+    },
+    {
+      "path": "internal/statecontrol/hydration_audit.go",
+      "sha256": "7fe0a4b800d8be4d047c15e3c261e9afa0d78c8f8e6b3328971875a080a79ccc"
+    },
+    {
+      "path": "internal/statecontrol/hydration_budget.go",
+      "sha256": "efd0774525113112ba05b82bdabe1a91b8294607f4da251b324653029fa7e3ff"
+    },
+    {
+      "path": "internal/statecontrol/hydration_credentials.go",
+      "sha256": "46ecff6243004ce2a035d617909c8aaf6aac55abddb7ec690055b1cb61ad8735"
+    },
+    {
+      "path": "internal/statecontrol/hydration_endpoint.go",
+      "sha256": "523efedef449e53dfbdd5b3b76d374e847bfc2c23ede3866a0d37210d6e94512"
+    },
+    {
+      "path": "internal/statecontrol/hydration_sql.go",
+      "sha256": "effb4c3cec2810201afd0858b7d5cde60a32e3cb752270678a4c54761e84b896"
+    },
+    {
+      "path": "internal/statecontrol/hydration_trust.go",
+      "sha256": "f3546e89d0ed2d2a17c3858530dea19ae5e3fbed0b30de7644f18a2df0d05eb6"
+    },
+    {
+      "path": "internal/statecontrol/hydration_types.go",
+      "sha256": "5e6f0929f7cdeeec59cd8b7da0c74a9c980a0363233d9db0962c934c1a2459b9"
+    },
+    {
+      "path": "internal/statecontrol/pgx.go",
+      "sha256": "eddc75345ca9c897d9b8a80106127ab602abb0e70d831c7e4d26afa53734b7ee"
+    },
+    {
+      "path": "internal/statecontrol/projections.go",
+      "sha256": "9afe011ffa974f94819a47b36f1977f4f40de464a186ef59f53ee9f0640e5807"
+    },
+    {
+      "path": "internal/statecontrol/runtime_iam.go",
+      "sha256": "a7e9e58d5afb9f429b0b11e4426ff66157f867670b98e1f1b605d34588321258"
+    },
+    {
+      "path": "internal/statecontrol/runtime_mutation.go",
+      "sha256": "93929b5a6e853e090cf92da84acf366753d540b6e700285c9dac30a3ba3a852e"
+    },
+    {
+      "path": "internal/statecontrol/runtime_mutation_apply.go",
+      "sha256": "8be3256b8854422c48f8c3ac1d933bfcdb3a3c14bcfcf0f20f27641aef5ee097"
+    },
+    {
+      "path": "internal/statecontrol/runtime_mutation_sql.go",
+      "sha256": "c82992c787560c103ce92cb9f5512ee508f84106f47c5bccecf4a9937506afc2"
+    },
+    {
+      "path": "internal/statecontrol/runtime_mutation_types.go",
+      "sha256": "71ecea236a8b2f6573f01ea155f570020ce4c58aa47aa3847e859d2b9b9746c3"
+    },
+    {
+      "path": "internal/statecontrol/runtime_read.go",
+      "sha256": "0ab74f4b902410f93482ded1a90dc3a57839559f7d9b42de0210d5b34c9bfc91"
+    },
+    {
+      "path": "internal/statecontrol/sql.go",
+      "sha256": "66243e0a056338b59a824956de1edbba439ef065ee20f8e4930831aa0596ac82"
+    },
+    {
+      "path": "internal/statecontrol/state_records.go",
+      "sha256": "9d0a291514df0331a89b0bf43ac03471e5a3e1c86c602018329d58e44e4c381c"
+    }
+  ],
+  "execution": "Built only; never installed or executed. Protocol7 connects fixed durable IAM read/mutation/document transactions and the retained fourth-connection audit exporter. Native activation remains false; native/private-material/database/aggregate/CI/publication holds remain. Prior artifacts/manifests are unchanged."
+}

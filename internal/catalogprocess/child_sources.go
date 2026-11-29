@@ -23,6 +23,7 @@ type childSourceState struct {
 	cancel                               context.CancelFunc
 	openSource                           func(context.Context, installedSourcePolicy) (installedHeldSource, error)
 	records                              []*installedSourceRecord
+	full                                 bool
 	bundle                               installedBundle
 	seed                                 installedSeed
 	target                               installedTarget
@@ -58,11 +59,15 @@ func registerChildSources(ctx context.Context, open func(context.Context, instal
 	return &childSources{s}, nil
 }
 func newChildSources(ctx context.Context, open func(context.Context, installedSourcePolicy) (installedHeldSource, error)) (*childSources, error) {
+	return newChildSourcesProfile(ctx, open, false)
+}
+func newChildSourcesProfile(ctx context.Context, open func(context.Context, installedSourcePolicy) (installedHeldSource, error), full bool) (*childSources, error) {
 	p, e := registerChildSources(ctx, open)
 	if e != nil {
 		return nil, e
 	}
 	s := p.state
+	s.full = full
 	s.opMu.Lock()
 	e = s.metadata()
 	if e == nil {
@@ -110,15 +115,23 @@ func (s *childSourceState) acquire(p installedSourcePolicy, provisional bool) ([
 	return b, nil
 }
 func (s *childSourceState) metadata() error {
-	b, e := s.acquire(installedSourcePolicy{row: installedFile{path: childBundlePath, kind: "content", mode: 0444, links: 1}, cap: 16384}, true)
+	bundlePath, seedPath := childBundlePath, childSeedPath
+	if s.full {
+		bundlePath, seedPath = fullChildBundlePath, fullChildSeedPath
+	}
+	b, e := s.acquire(installedSourcePolicy{row: installedFile{path: bundlePath, kind: "content", mode: 0444, links: 1}, cap: 16384}, true)
 	if e != nil {
 		return errInstalled
 	}
-	s.bundle, e = parseInstalledBundle(b, installedHash(b))
+	if s.full {
+		s.bundle, e = parseFullInstalledBundle(b, installedHash(b))
+	} else {
+		s.bundle, e = parseInstalledBundle(b, installedHash(b))
+	}
 	if e != nil {
 		return errInstalled
 	}
-	b, e = s.acquire(installedSourcePolicy{row: installedFile{path: childSeedPath, kind: "content", mode: 0444, links: 1}, cap: 16384}, true)
+	b, e = s.acquire(installedSourcePolicy{row: installedFile{path: seedPath, kind: "content", mode: 0444, links: 1}, cap: 16384}, true)
 	if e != nil {
 		return errInstalled
 	}
@@ -126,11 +139,19 @@ func (s *childSourceState) metadata() error {
 	return e
 }
 func (s *childSourceState) acquireRest() error {
-	b, e := s.acquire(installedSourcePolicy{row: installedFile{path: childTargetPath, kind: "content", gid: s.seed.socket, mode: 0440, links: 1}, cap: 8192}, true)
+	targetPath := childTargetPath
+	if s.full {
+		targetPath = fullChildTargetPath
+	}
+	b, e := s.acquire(installedSourcePolicy{row: installedFile{path: targetPath, kind: "content", gid: s.seed.socket, mode: 0440, links: 1}, cap: 8192}, true)
 	if e != nil {
 		return errInstalled
 	}
-	s.target, e = observeInstalledTarget(b, s.bundle, s.seed)
+	if s.full {
+		s.target, e = observeFullInstalledTarget(b, s.bundle, s.seed)
+	} else {
+		s.target, e = observeInstalledTarget(b, s.bundle, s.seed)
+	}
 	if e != nil {
 		return errInstalled
 	}

@@ -51,10 +51,13 @@ func newPacketDialogue(ctx context.Context, endpoint *packetEndpoint, local brid
 // already authenticated and charged exactly that record; never reset/replay its
 // accounting or read a second admit before starting the worker.
 func makePacketDialogue(ctx context.Context, endpoint *packetEndpoint, local bridgeDirection, binding bridgeBinding, ids [2]bridgeIdentity, guard func(context.Context, string) error, first []byte) (*packetDialogue, error) {
+	return makeProfileDialogue(ctx, endpoint, local, binding, ids, guard, first, false)
+}
+func makeProfileDialogue(ctx context.Context, endpoint *packetEndpoint, local bridgeDirection, binding bridgeBinding, ids [2]bridgeIdentity, guard func(context.Context, string) error, first []byte, full bool) (*packetDialogue, error) {
 	if endpoint == nil || guard == nil || local > bridgeOwner {
 		return nil, errClient
 	}
-	m, e := newHostBridge(ctx, binding, ids)
+	m, e := newProfileBridge(ctx, binding, ids, full)
 	if e != nil {
 		return nil, e
 	}
@@ -67,7 +70,7 @@ func makePacketDialogue(ctx context.Context, endpoint *packetEndpoint, local bri
 		}
 		wantCounts[0], wantBytes[0] = 1, len(first)
 	}
-	valid := endpoint.identity.same(ids[1-local]) && endpoint.liveLocked() && !endpoint.readEOF && !endpoint.writeEOF && endpoint.counts == wantCounts && endpoint.bytes == wantBytes && !m.deadline.After(endpoint.deadline)
+	valid := endpoint.full == full && endpoint.identity.same(ids[1-local]) && endpoint.liveLocked() && !endpoint.readEOF && !endpoint.writeEOF && endpoint.counts == wantCounts && endpoint.bytes == wantBytes && !m.deadline.After(endpoint.deadline)
 	endpoint.mu.Unlock()
 	if !valid {
 		return nil, errClient
@@ -121,7 +124,7 @@ func (p *packetDialogue) effective(ctx context.Context) (context.Context, contex
 	d, _ := work.Deadline()
 	s.mu.Lock()
 	if d.Before(s.deadline) {
-		if len(s.bounds) >= 18 {
+		if len(s.bounds) >= s.endpoint.boundCap() {
 			s.mu.Unlock()
 			cancel()
 			s.fail()
@@ -163,6 +166,9 @@ func (p *packetDialogue) send(ctx context.Context, kind string, extra map[string
 			return errClient
 		}
 		v[k] = value
+	}
+	if s.machine.full && kind == "admit" {
+		v["profile"] = int64(2)
 	}
 	b, e := catalogbytes.Encode(v, bridgeLimits)
 	// Validate the local transition before sending; failed transport cannot roll
@@ -299,7 +305,8 @@ func (p *packetDialogue) runRoot(observe func(context.Context, int64) error) err
 	if p.send(work, "admit", map[string]any{"target_sha256": s.machine.binding.target, "deadline_unix_ns": d.UnixNano()}) != nil || p.receive(work) != nil {
 		return errClient
 	}
-	for _, c := range "0123C" {
+	for i := 0; i < s.machine.commandCap(); i++ {
+		label := s.machine.commandLabelAt(i)
 		if p.receive(work) != nil {
 			return errClient
 		}
@@ -309,7 +316,7 @@ func (p *packetDialogue) runRoot(observe func(context.Context, int64) error) err
 			return errClient
 		}
 		d, _ = grant.Deadline()
-		e = p.send(grant, "permitted", map[string]any{"command": string(c), "deadline_unix_ns": d.UnixNano()})
+		e = p.send(grant, "permitted", map[string]any{"command": label, "deadline_unix_ns": d.UnixNano()})
 		stop()
 		if e != nil {
 			return errClient

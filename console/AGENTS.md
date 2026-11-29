@@ -7,9 +7,9 @@ requirements and grant no separate waiver, hook scope or integration authority.
 Install hooks only from the repository root; use root aggregate checks for the
 combined candidate.
 
-Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
-[local project policy](PROJECT.md), [policy selection](policy.toml), all selected
-modules and the selected owning work item first.
+Read the pinned [Agent Temper method](.agent-temper/METHOD.md#start-here),
+[local reading route](PROJECT.md#stage-specific-guidance),
+and the selected owning work item first.
 The Codex routing profile is selected through policy.toml under PROJECT.md. Product/platform rules remain
 local extensions; the method does not choose them. Follow the existing work authority
 and required gates. Recorded owner decisions persist across sessions.

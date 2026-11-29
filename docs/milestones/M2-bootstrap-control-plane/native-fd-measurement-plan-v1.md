@@ -26,7 +26,7 @@ dispatch or historical observations. Its new fixed Git-owned pin is
 hash, command, plan, PID or profile override. The pin is a documentation overlay
 after its clean signed source commit; no self/sibling binary digest is embedded.
 
-Before invoking Go, authenticate the cached Go 1.27.3 Darwin/arm64 archive against
+Before invoking Go, authenticate the cached Go 1.27.4 Darwin/arm64 archive against
 the repository pin and compare every installed compiler/archive file and inventory.
 Build offline in a new exclusive private directory with a fresh cache, GOPROXY/
 GOSUMDB off, CGO disabled, FreeBSD/amd64, trimpath, buildvcs false and empty linker
@@ -87,9 +87,13 @@ PATH=/usr/bin:/bin, LANG=C, LC_ALL=C, then the fixed binary and:
 -test.run=^TestNativeFDMeasurement$ -test.timeout=25s -- aervium-native-fd-measurement-v1
 ```
 
-Require exact 15.1-RELEASE-p5, Dir `/`, real/effective/saved UID/GID 0, untainted
+Require exact 15.1-RELEASE-p7, Dir `/`, real/effective/saved UID/GID 0, untainted
 state, precisely supplementary group 0 and a successful actual
 `security.jail.jailed` value of zero. Errors or any nonzero/unknown value refuse.
+The p7 selection matches the verified 18.7 runtime receipt in PR #393. It replaces
+the earlier p5 entry predicate only; portable release/error regressions and new
+source/build bindings supply no observed native p7 descriptor result. Other patch
+levels, malformed releases and release-syscall errors still refuse.
 No PTY or login environment. The base
 prefix selects root credentials but chroot `/` is not filesystem confinement or
 an installed LC03/04 private-password-file-absence/SSH-entry trace qualification.

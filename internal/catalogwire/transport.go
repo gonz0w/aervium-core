@@ -22,12 +22,15 @@ type Transport struct {
 	cancelStop          func() bool
 	cancelDone          chan struct{}
 	deadlineMu          sync.Mutex
+	fullReadMu          sync.Mutex
+	fullReader          *FullReader
 	raw                 net.Conn
 	ctx                 context.Context
 	deadline            time.Time
 	mu, readMu, writeMu sync.Mutex
 	calls               sync.WaitGroup
 	rx, tx              int
+	rxLimit, txLimit    int
 	failed, closing     bool
 	closeDone           chan struct{}
 	closeErr            error
@@ -36,11 +39,16 @@ type Transport struct {
 // Wrap transfers ownership of nonnil raw even on error: a returned Transport must
 // still be closed. Caller must pass its original, live, bounded attempt context.
 // This component never renews the attempt or constructs/dials a connection.
-func Wrap(ctx context.Context, raw net.Conn) (*Transport, error) {
+func Wrap(ctx context.Context, raw net.Conn) (*Transport, error) { return wrap(ctx, raw, false) }
+func wrap(ctx context.Context, raw net.Conn, full bool) (*Transport, error) {
 	if raw == nil {
 		return nil, ErrTransport
 	}
-	c := &Transport{raw: raw, ctx: ctx, closeDone: make(chan struct{}), cancelDone: make(chan struct{})}
+	c := &Transport{raw: raw, ctx: ctx, closeDone: make(chan struct{}), cancelDone: make(chan struct{}), rxLimit: ReceiveBytes, txLimit: SendBytes}
+	if full {
+		c.rxLimit, c.txLimit = FullReceiveBytes, FullSendBytes
+		c.fullReader = NewFullReader(fullTransportRaw{c})
+	}
 	if ctx == nil {
 		c.failed = true
 		close(c.cancelDone)
@@ -95,7 +103,7 @@ func (c *Transport) live() bool {
 	}
 	return true
 }
-func (c *Transport) Read(b []byte) (int, error) {
+func (c *Transport) readOriginal(b []byte) (int, error) {
 	c.readMu.Lock()
 	defer c.readMu.Unlock()
 	if !c.start() {
@@ -105,12 +113,12 @@ func (c *Transport) Read(b []byte) (int, error) {
 	if len(b) == 0 {
 		return 0, nil
 	}
-	if c.rx == ReceiveBytes {
+	if c.rx == c.receiveLimit() {
 		c.fail()
 		return 0, ErrTransport
 	}
-	if len(b) > ReceiveBytes-c.rx {
-		b = b[:ReceiveBytes-c.rx]
+	if len(b) > c.receiveLimit()-c.rx {
+		b = b[:c.receiveLimit()-c.rx]
 	}
 	n, err := c.raw.Read(b)
 	if n < 0 || n > len(b) {
@@ -137,7 +145,7 @@ func (c *Transport) Write(b []byte) (int, error) {
 		return 0, ErrTransport
 	}
 	defer c.calls.Done()
-	if len(b) > SendBytes-c.tx {
+	if len(b) > c.sendLimit()-c.tx {
 		c.fail()
 		return 0, ErrTransport
 	}

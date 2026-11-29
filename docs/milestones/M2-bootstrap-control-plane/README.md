@@ -328,3 +328,7 @@ The [October 16 native root packet qualification](../../testing/M2-native-packet
 Core #281, passes all six exact #280 candidate cases after fresh clean p5
 preparation and independent complete outer cleanup/input checks. Installed tools,
 entry/FD3/cross-process and full catalog/runtime/release gates remain open.
+
+The [bounded restart source continuation](durable-restart-composition-v1.md) connects worker transactions with locked complete state/audit/endpoint hydration, preserving all native and activation gates. Its finite ownership does not implement a steady service.
+
+The [finite atomic first-account source continuation](fresh-provision-source-v1.md) connects staged bootstrap/endpoint/audit creation to the original fixed worker. Parent key/profile publication, sustained service and complete qualification remain open.

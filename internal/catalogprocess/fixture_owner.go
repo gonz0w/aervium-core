@@ -64,7 +64,7 @@ func (o *fixtureOwner) Write(ctx context.Context, b []byte) (int, error) {
 	}
 	defer o.writeMu.Unlock()
 	a := o.attempt
-	if o.closing.Load() || len(b) != 1 || o.pid.Load() <= 0 || a.f.guard(a.peer, "before-command", ctx) != nil {
+	if o.closing.Load() || !a.bridge.commandBytesValid(b) || o.pid.Load() <= 0 || a.f.guard(a.peer, "before-command", ctx) != nil {
 		o.fail()
 		return 0, errClient
 	}
@@ -76,7 +76,7 @@ func (o *fixtureOwner) Write(ctx context.Context, b []byte) (int, error) {
 	defer cancel()
 	d, _ := work.Deadline()
 	a.tightenWatch(d)
-	if a.bridge.message(bridgeOwner, "permit", map[string]any{"command": string(b), "deadline_unix_ns": d.UnixNano()}) != nil {
+	if a.bridge.message(bridgeOwner, "permit", map[string]any{"command": a.bridge.labelBytes(b), "deadline_unix_ns": d.UnixNano()}) != nil {
 		o.fail()
 		return 0, errClient
 	}
@@ -87,7 +87,7 @@ func (o *fixtureOwner) Write(ctx context.Context, b []byte) (int, error) {
 	}
 	defer stop()
 	d, _ = grant.Deadline()
-	if a.bridge.message(bridgeRoot, "permitted", map[string]any{"command": string(b), "deadline_unix_ns": d.UnixNano()}) != nil {
+	if a.bridge.message(bridgeRoot, "permitted", map[string]any{"command": a.bridge.labelBytes(b), "deadline_unix_ns": d.UnixNano()}) != nil {
 		o.fail()
 		return 0, errClient
 	}

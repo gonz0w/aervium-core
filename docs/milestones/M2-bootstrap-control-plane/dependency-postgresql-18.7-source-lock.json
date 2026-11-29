@@ -1,0 +1,258 @@
+{
+  "schema": "aervium-postgresql-build-source-lock-v1",
+  "status": "installed_runtime_verified_descriptor_admission_pending",
+  "source_base": "73a2c1e5d6db8b492b845406ed751c5480136022",
+  "historical_runtime_receipt": {
+    "path": "docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json",
+    "sha256":
+      "c616324b777220fa1e40d58995d9011e8838492d02b5cc0c3e41edd539bec9df"
+  },
+  "advisory": "https://vuxml.freebsd.org/freebsd/1a672925-de93-11f1-9824-6cc21735f730.html",
+  "ports": {
+    "commit": "2a103181c62154cfffab45d3bcf6c608045a444c",
+    "tree": "8c60fe26dce263fdfc950406546f401037301b53",
+    "selected_inputs": {
+      "databases/postgresql18-client/Makefile":
+        "ffd5a6d5e17650a47821c4894becc691e18c9018d48ce3d692632e1a6b1d0384",
+      "databases/postgresql18-server/Makefile":
+        "786b15cd49e6fa8ff2452808fce66b7335d2d151405b09c8af1a38618582338b",
+      "databases/postgresql18-server/distinfo":
+        "d56b4499678f8a926377ef0be20899c3537853eb55e0a840b5d047d71a46df83",
+      "databases/postgresql19-server/Makefile":
+        "2e4137611c0389a1f255a95a422e5dd44b473d5b65f3ccdf96c254036025fa28"
+    }
+  },
+  "postgresql_source": {
+    "version": "18.7",
+    "url": "https://ftp.postgresql.org/pub/source/v18.7/postgresql-18.7.tar.bz2",
+    "sha256":
+      "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd",
+    "bytes": 23155657
+  },
+  "proposed_custom_packages": {
+    "postgresql18-client": {
+      "origin": "databases/postgresql18-client",
+      "version": "18.7",
+      "arch": "freebsd:15:x86:64",
+      "required_build_options": {
+        "DEBUG": "off",
+        "DOCS": "off",
+        "GSSAPI": "off",
+        "LIBEDIT": "on",
+        "NLS": "off",
+        "OPTIMIZED_CFLAGS": "off",
+        "PAM": "off",
+        "SSL": "on",
+        "ZSTD": "off"
+      },
+      "required_runtime_dependencies": {
+        "libedit": {
+          "origin": "devel/libedit",
+          "version": "3.1.20260512,1"
+        }
+      },
+      "stock_comparison": {
+        "url": "https://pkg.freebsd.org/FreeBSD:15:amd64/latest/All/postgresql18-client-18.7.pkg",
+        "bytes": 3923894,
+        "sha256":
+          "8c78886024e429a7c72461067f6eddba3d9e36d55fe91452d3319bfa8823b134",
+        "options": {
+          "DEBUG": "off",
+          "DOCS": "on",
+          "GSSAPI": "off",
+          "LIBEDIT": "off",
+          "NLS": "on",
+          "OPTIMIZED_CFLAGS": "off",
+          "PAM": "off",
+          "SSL": "on",
+          "ZSTD": "on"
+        },
+        "dependencies": {
+          "gettext-runtime": {
+            "origin": "devel/gettext-runtime",
+            "version": "1.0_1"
+          },
+          "readline": {
+            "origin": "devel/readline",
+            "version": "8.3.6"
+          },
+          "zstd": {
+            "origin": "archivers/zstd",
+            "version": "1.5.7_2"
+          }
+        },
+        "disposition": "rejected: options and runtime dependencies differ from admitted custom profile"
+      },
+      "custom_archive": {
+        "filename": "postgresql18-client-18.7.pkg",
+        "bytes": 3065356,
+        "sha256":
+          "bc580f1c4889418ff4f8c0441e8a3b215e3b6735adcb0f203257380d134ee8fc",
+        "shlibs_required": [
+          "libc.so.7",
+          "libcrypto.so.35",
+          "libedit.so.0",
+          "libm.so.5",
+          "libssl.so.35",
+          "libthr.so.3",
+          "libz.so.6"
+        ]
+      }
+    },
+    "postgresql18-server": {
+      "origin": "databases/postgresql18-server",
+      "version": "18.7",
+      "arch": "freebsd:15:x86:64",
+      "required_build_options": {
+        "DEBUG": "off",
+        "DOCS": "off",
+        "DTRACE": "off",
+        "GSSAPI": "off",
+        "LDAP": "off",
+        "LLVM": "off",
+        "LZ4": "off",
+        "NLS": "off",
+        "OPTIMIZED_CFLAGS": "off",
+        "PAM": "off",
+        "SSL": "on",
+        "TZDATA": "off",
+        "XML": "off",
+        "ZSTD": "off"
+      },
+      "required_runtime_dependencies": {
+        "icu": {
+          "origin": "devel/icu",
+          "version": "76.1,1"
+        },
+        "postgresql18-client": {
+          "origin": "databases/postgresql18-client",
+          "version": "18.7"
+        }
+      },
+      "stock_comparison": {
+        "url": "https://pkg.freebsd.org/FreeBSD:15:amd64/latest/All/postgresql18-server-18.7.pkg",
+        "bytes": 16386681,
+        "sha256":
+          "6e6faa6cdbfa0c71941c4487ddb08607f3603940d89c4435862f0bd31ef07f4f",
+        "options": {
+          "DEBUG": "off",
+          "DOCS": "on",
+          "DTRACE": "off",
+          "GSSAPI": "off",
+          "LDAP": "off",
+          "LLVM": "on",
+          "LZ4": "on",
+          "NLS": "on",
+          "OPTIMIZED_CFLAGS": "off",
+          "PAM": "off",
+          "SSL": "on",
+          "TZDATA": "off",
+          "XML": "on",
+          "ZSTD": "on"
+        },
+        "dependencies": {
+          "gettext-runtime": {
+            "origin": "devel/gettext-runtime",
+            "version": "1.0_1"
+          },
+          "icu": {
+            "origin": "devel/icu",
+            "version": "76.1,1"
+          },
+          "liblz4": {
+            "origin": "archivers/liblz4",
+            "version": "1.11.1,1"
+          },
+          "libxml2": {
+            "origin": "textproc/libxml2",
+            "version": "2.15.4"
+          },
+          "llvm19": {
+            "origin": "devel/llvm19",
+            "version": "19.1.7_5"
+          },
+          "postgresql18-client": {
+            "origin": "databases/postgresql18-client",
+            "version": "18.7"
+          },
+          "zstd": {
+            "origin": "archivers/zstd",
+            "version": "1.5.7_2"
+          }
+        },
+        "disposition": "rejected: options and runtime dependencies differ from admitted custom profile"
+      },
+      "custom_archive": {
+        "filename": "postgresql18-server-18.7.pkg",
+        "bytes": 4682047,
+        "sha256":
+          "2224f8cc7c8e9cf8e61f7abc46cfb07329e64f941dd3430fd11fe6083be28678",
+        "shlibs_required": [
+          "libc.so.7",
+          "libcrypto.so.35",
+          "libexecinfo.so.1",
+          "libicui18n.so.76",
+          "libicuuc.so.76",
+          "libm.so.5",
+          "libpq.so.5",
+          "libssl.so.35",
+          "libthr.so.3",
+          "libz.so.6"
+        ]
+      }
+    }
+  },
+  "unchanged_runtime_packages": {
+    "icu": "76.1,1",
+    "libedit": "3.1.20260512,1"
+  },
+  "native_validation": "NOT_RUN",
+  "build_evidence": {
+    "platform": [
+      "15.1-RELEASE-p7",
+      "15.1-RELEASE-p7",
+      "15.1-RELEASE-p7",
+      "FreeBSD:15:amd64"
+    ],
+    "package_manifest_verification": "PASS",
+    "final_installation_audit": "NOT_RUN",
+    "teardown": "PASS",
+    "input_custody": "PASS",
+    "worker_receipt_sha256":
+      "87cf74b1369fc4b0d3a070e47d690a6b2d61ded5c135e80fbacbc9a86212fe32",
+    "campaign_receipt_sha256":
+      "21f5add40f54427a3f4cf87f020697a63df18e1d92097fd8a256f79d6c9342fd"
+  },
+  "verification_evidence": {
+    "receipt": "docs/milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json",
+    "source_candidate": "e3332d24a7d50cf6974ecfc545c99159b3b99f29",
+    "platform": [
+      "15.1-RELEASE-p7",
+      "15.1-RELEASE-p7",
+      "15.1-RELEASE-p7",
+      "FreeBSD:15:amd64"
+    ],
+    "installed_package_count": 504,
+    "verification_helper_sha256":
+      "1b514a2323ab17e57ddfcef3cf3aac0ff1566795acfd4a8c493bfcef7b3da6bb",
+    "worker_receipt_sha256":
+      "f5a13b0e820f31f52c92ab79e15698eade9a5210d694563df4a9062f62caa0ac",
+    "campaign_receipt_sha256":
+      "385ba5e96f9814e1c66f3fa4c6e31a6e8e7de8673325716a870036a739a7ad48",
+    "sanitized_evidence_sha256":
+      "b48e11b352f12071109215da7d76709f02a48ea3066758f87cab0d7663a4fe4b",
+    "audit": {
+      "exit": 0,
+      "report_sha256":
+        "2504c56cb8d1e9fb4f4c5ce1edf88ba58f23d830e2e7813d6a918099d820ff69",
+      "vuxml_sha256":
+        "0461d9c8a7a961d347eeea7638bff463074478e80f7bdaeddc7231900b679329",
+      "fetched_at": "2026-11-29T18:37:15Z",
+      "clean": true
+    },
+    "teardown": "PASS",
+    "input_custody": "PASS",
+    "postgresql_started": false,
+    "descriptor_validation": "NOT_RUN"
+  }
+}
