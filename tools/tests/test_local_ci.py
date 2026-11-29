@@ -43,18 +43,18 @@ class LocalCITests(unittest.TestCase):
         jobs = workflow['jobs']
         self.assertEqual({job['name'] for job in jobs.values()}, {'repo-hygiene', 'pr-title', 'dco'})
         isolated_route = (
-            "vars.AERVIUM_PR392_HEAD != '' && "
+            "vars.AERVIUM_PR395_HEAD != '' && "
             "vars.TEMPER_CI_BOOTSTRAP == '' && "
             "github.repository == 'gonz0w/aervium-core' && "
             "github.event_name == 'pull_request' && "
-            'github.event.pull_request.number == 392 && '
+            'github.event.pull_request.number == 395 && '
             'github.event.pull_request.head.repo.full_name == github.repository && '
             'github.event.pull_request.user.login == github.repository_owner && '
             "github.base_ref == 'main' && "
-            "github.event.pull_request.base.sha == 'f00ca5544699c23ff471458d04294f97d5d3c54e' && "
-            'github.event.pull_request.head.sha == vars.AERVIUM_PR392_HEAD && '
+            "github.event.pull_request.base.sha == '73a2c1e5d6db8b492b845406ed751c5480136022' && "
+            'github.event.pull_request.head.sha == vars.AERVIUM_PR395_HEAD && '
             'github.run_attempt == 1 && '
-            '\'["aervium-pr392-required"]\' || '
+            '\'["aervium-pr395-required"]\' || '
         )
         legacy_route = (
             "vars.TEMPER_CI_BOOTSTRAP != '' && "
