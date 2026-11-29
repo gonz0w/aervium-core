@@ -497,6 +497,43 @@ func TestChildWorkerFinalSourceJoinEarlyFailureCleanup(t *testing.T) {
 	}
 }
 
+// Force the synthetic child's first query reply to reach the pipe reader while
+// the real write is still pending. The ready frame has already been consumed
+// before command 0 is sent. Schedule observation after commit as in the host
+// fixture, so this test can exercise publication at the later source-close join.
+func finalSourceJoinHooksTest(ctx context.Context, h hooks) hooks {
+	write, read := h.write, h.read
+	writing, reply := make(chan struct{}), make(chan struct{})
+	signalReply := sync.OnceFunc(func() { close(reply) })
+	h.write = func(f *os.File, b []byte) (int, error) {
+		if string(b) != "0" {
+			return write(f, b)
+		}
+		close(writing)
+		n, err := write(f, b)
+		if n == 1 && err == nil {
+			select {
+			case <-reply:
+			case <-ctx.Done():
+				return 0, ctx.Err()
+			}
+		}
+		return n, err
+	}
+	h.read = func(f *os.File, b []byte) (int, error) {
+		n, err := read(f, b)
+		if n > 0 {
+			select {
+			case <-writing:
+				signalReply()
+			default:
+			}
+		}
+		return n, err
+	}
+	return committedFixtureHooksTest(h)
+}
+
 func TestChildWorkerFinalSourceJoinCannotPublishEarly(t *testing.T) {
 	for _, abort := range []bool{false, true} {
 		t.Run(strconv.FormatBool(abort), func(t *testing.T) {
@@ -536,7 +573,7 @@ func TestChildWorkerFinalSourceJoinCannotPublishEarly(t *testing.T) {
 			go func() {
 				r, e := p.collect(func(work context.Context) (*client, error) {
 					h, _ := childWorkerHooksTest(t, work, "runtime", "normal")
-					c, e := startChildWorker(work, "runtime", p.state.guard, h)
+					c, e := startChildWorker(work, "runtime", p.state.guard, finalSourceJoinHooksTest(work, h))
 					keepChildWorkerTest(t, c)
 					return c, e
 				})

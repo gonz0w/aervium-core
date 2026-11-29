@@ -92,8 +92,17 @@ fixture defers an idempotent callback release before any fatal path can invoke
 synchronous cleanup. A bounded synthetic regression retains an injected exchange
 error across Goexit, demonstrates the old blocked cleanup with test-owned rescue,
 and checks release-before-cleanup ordering. The publication assertions, packet
-deadline and production code are unchanged. The exchange error in failed runs
-40125345484 and 46301222673 remains unresolved; no scheduling cause is established.
+deadline and production code are unchanged.
+
+Run 46314340859 reported the root exchange error after cleanup was repaired.
+Holding the first real command write open in the same host fixture reproduced
+that error while the parent context was live. The worker had replied, but the
+client had not committed command 0, so its arrival guard rejected the reply.
+The CI log records the error without the underlying event order. The final-join
+regression now makes the first write wait for the pipe reader to receive reply
+bytes. The existing fixture barrier lets the client observe those bytes after
+write commit. Both the normal and cancellation cases still check publication
+while the final source close is blocked and verify each source closes once.
 
 Foundation checks, focused race integration and host/FreeBSD source/static/
 vulnerability checks accompany the change. The FreeBSD/amd64 test binary is
