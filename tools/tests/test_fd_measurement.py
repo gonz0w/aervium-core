@@ -55,10 +55,11 @@ class FDCandidateTests(unittest.TestCase):
             with self.assertRaises(ValueError): F.validate(p, self.artifact)
 
     def test_changed_alias_missing_and_escaped_inputs(self):
-        for action in ('source', 'missing', 'escape', 'compiler', 'old-version', 'testmain', 'binary', 'binary-alias'):
+        for action in ('source', 'missing', 'runtime-receipt', 'escape', 'compiler', 'old-version', 'testmain', 'binary', 'binary-alias'):
             p = copy.deepcopy(self.pin); artifact = self.artifact
             if action == 'source': p['source_inventory']['go.mod'] = '0' * 64
             if action == 'missing': del p['source_inventory'][F.PLAN]
+            if action == 'runtime-receipt': del p['source_inventory'][F.RUNTIME_RECEIPT]
             if action == 'escape': p['source_inventory']['../foreign'] = '0' * 64
             if action == 'compiler': p['toolchain']['archive_sha256'] = '0' * 64
             if action == 'old-version': p['toolchain']['version'] = 'go1.27.3'
@@ -117,6 +118,23 @@ class FDCandidateTests(unittest.TestCase):
     def test_skips_partial_outputs_stderr_timeouts_and_changes_never_pass(self):
         for mode in ('hash', 'skip', 'stderr', 'timeout', 'exit', 'mutate'):
             with self.subTest(mode=mode), self.assertRaises(ValueError): F.execute(self.guest(mode), self.artifact, self.pin)
+
+    def test_fd_runtime_refresh_does_not_select_new_packages_in_other_modes(self):
+        refreshed = B.expected_runtime(B.runtime_receipt('measure-fd'))
+        historical = B.expected_runtime(B.runtime_receipt('prepare'))
+        for name in ('postgresql18-client', 'postgresql18-server'):
+            self.assertEqual(refreshed[name]['version'], '18.7')
+            self.assertEqual(historical[name]['version'], '18.6')
+            self.assertNotEqual(refreshed[name]['archive']['sha256'], historical[name]['archive']['sha256'])
+        fields = ('name', 'version', 'origin', 'arch', 'options', 'deps', 'shlibs_required', 'filename')
+        for name in ('icu', 'libedit'):
+            for field in fields:
+                default = {} if field in ('options', 'deps') else None
+                self.assertEqual(refreshed[name].get(field, default), historical[name].get(field, default))
+            for field in ('sha256', 'bytes'):
+                self.assertEqual(refreshed[name]['archive'][field], historical[name]['archive'][field])
+        for mode in ('measure-packet', 'collect-full'):
+            self.assertEqual(B.expected_runtime(B.runtime_receipt(mode)), historical)
 
     def test_fd_preboot_refusal_and_prepare_mode_separation(self):
         for mode in ('measure-fd', 'prepare'):

@@ -41,6 +41,7 @@ CLEANUP_SECONDS = 270
 FILE_BYTES = 4 << 30
 DATABASE = 64 << 20  # Artifact bytes are streamed; command/diagnostic response stays 8 MiB.
 RUNTIME = ('icu', 'libedit', 'postgresql18-client', 'postgresql18-server')
+HISTORICAL_RUNTIME_RECEIPT = 'docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json'
 GUEST = '/var/tmp/aervium-catalog-preparation'
 LIVE = set()  # Strong custody survives a dropped caller while work/joins are pending.
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9+_.-]*\Z')
@@ -171,8 +172,14 @@ def inventory(raw, forward, reverse):
     return packages
 
 
-def expected_runtime():
-    receipt = document(ROOT / 'docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json')
+def runtime_receipt(mode):
+    path = fd_module().RUNTIME_RECEIPT if mode == 'measure-fd' else HISTORICAL_RUNTIME_RECEIPT
+    return document(ROOT / path)
+
+
+def expected_runtime(receipt=None):
+    if receipt is None:
+        receipt = runtime_receipt('prepare')
     records = {p['name']: p for p in receipt['runtime_packages']}
     if set(records) != set(RUNTIME):
         raise Refusal('invalid admitted runtime')
@@ -674,7 +681,8 @@ def prepare(args):
         if measurement is not None:
             result['binding']['sources'].update(pin['source_inventory'])
             result['binding']['sources'][measurement.PIN] = digest(ROOT / measurement.PIN)
-        expected = expected_runtime()
+        admitted = runtime_receipt(getattr(args, 'mode', 'prepare'))
+        expected = expected_runtime(admitted)
         files = archives(args.packages, expected)
         bsd = fixed_module()
         image = bsd.verify_image(args.images, 'FreeBSD')
@@ -781,7 +789,6 @@ def prepare(args):
                 if installed.get(key, {} if key in ('options', 'deps') else None) != e.get(key, {} if key in ('options', 'deps') else None):
                     raise Refusal('runtime manifest mismatch')
         guest.command('set -eu\npkg check -d -a\npkg check -s -a', seconds=900)
-        admitted = document(ROOT / 'docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json')
         binaries = ['/usr/local/bin/' + b['name'] for b in admitted['executable_hashes']]
         binary_hashes = guest.command('set -eu\n' + '\n'.join('sha256 -q ' + shlex.quote(p) for p in binaries))[1].decode().splitlines()
         if binary_hashes != [b['sha256'] for b in admitted['executable_hashes']]:
