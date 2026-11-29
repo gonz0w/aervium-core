@@ -16,7 +16,22 @@ concurrency:
 jobs:
   hygiene:
     name: repo-hygiene
-    runs-on: ${{ fromJSON(vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '["ubuntu-24.04"]' || '["self-hosted","macOS","ARM64","aervium-local"]') }}
+    runs-on: >-
+      ${{ fromJSON(
+        vars.AERVIUM_PR318_HEAD != '' &&
+        vars.TEMPER_CI_BOOTSTRAP == '' &&
+        github.repository == 'gonz0w/aervium-core' &&
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.number == 318 &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.base_ref == 'main' &&
+        github.event.pull_request.base.sha == 'c09a355a770c964692cf53a4d33353f554357691' &&
+        github.event.pull_request.head.sha == vars.AERVIUM_PR318_HEAD &&
+        github.run_attempt == 1 &&
+        '["aervium-pr318-required"]' ||
+        (vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '["ubuntu-24.04"]' || '["self-hosted","macOS","ARM64","aervium-local"]')
+      ) }}
     timeout-minutes: ${{ vars.TEMPER_CI_BOOTSTRAP != '' && 10 || 45 }}
     steps:
       - name: Validate finite bootstrap metadata
@@ -313,7 +328,22 @@ jobs:
   pr-title:
     name: pr-title
     if: github.event_name == 'pull_request'
-    runs-on: ${{ fromJSON(vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '["ubuntu-24.04"]' || '["self-hosted","macOS","ARM64","aervium-local"]') }}
+    runs-on: >-
+      ${{ fromJSON(
+        vars.AERVIUM_PR318_HEAD != '' &&
+        vars.TEMPER_CI_BOOTSTRAP == '' &&
+        github.repository == 'gonz0w/aervium-core' &&
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.number == 318 &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.base_ref == 'main' &&
+        github.event.pull_request.base.sha == 'c09a355a770c964692cf53a4d33353f554357691' &&
+        github.event.pull_request.head.sha == vars.AERVIUM_PR318_HEAD &&
+        github.run_attempt == 1 &&
+        '["aervium-pr318-required"]' ||
+        (vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '["ubuntu-24.04"]' || '["self-hosted","macOS","ARM64","aervium-local"]')
+      ) }}
     timeout-minutes: 5
     steps:
       - name: Validate finite bootstrap metadata
@@ -683,7 +713,22 @@ jobs:
   dco:
     name: dco
     if: github.event_name == 'pull_request'
-    runs-on: ${{ fromJSON(vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '["ubuntu-24.04"]' || '["self-hosted","macOS","ARM64","aervium-local"]') }}
+    runs-on: >-
+      ${{ fromJSON(
+        vars.AERVIUM_PR318_HEAD != '' &&
+        vars.TEMPER_CI_BOOTSTRAP == '' &&
+        github.repository == 'gonz0w/aervium-core' &&
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.number == 318 &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.base_ref == 'main' &&
+        github.event.pull_request.base.sha == 'c09a355a770c964692cf53a4d33353f554357691' &&
+        github.event.pull_request.head.sha == vars.AERVIUM_PR318_HEAD &&
+        github.run_attempt == 1 &&
+        '["aervium-pr318-required"]' ||
+        (vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '["ubuntu-24.04"]' || '["self-hosted","macOS","ARM64","aervium-local"]')
+      ) }}
     timeout-minutes: 5
     steps:
       - name: Validate finite bootstrap metadata
