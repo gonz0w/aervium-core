@@ -153,3 +153,24 @@ run 46303280249 belongs to `8eff49f`, before this correction. New-head provider
 checks remain pending while runner 22 stays offline. Maintainer review/integration
 and a separate exact action-time decision still precede descriptor execution.
 All six descriptor cases remain NOT_RUN; no guest or PostgreSQL was started.
+
+## Descriptor pin after the final-source-join fixture repair
+
+Required run 46314340859 on `4d19d86` passed PR title and DCO. Hygiene
+failed in the ordinary final-source-join test. Delaying completion of the
+first command write reproduced the reported exchange error on the host.
+The CI log did not capture the order of the write commit and reply.
+Removing the test's reply-observation barrier reproduced the failure in
+both the normal and cancellation cases. With the barrier in place, the
+focused ordinary group passed five runs and the final-source group passed
+two runs under the race detector. The full child-worker test group also
+passed on the host.
+
+Signed source `00f370a3924b0da015ff22eee7d5577d8934fcf3` includes the
+fixture repair. Two offline, fresh-cache Go 1.27.4 builds produced identical
+manifests and FreeBSD/amd64 binaries of 10,189,161 bytes, SHA-256
+`38cdfb4f20b36cb8e0b47892aeacf404e8674c0ec9e99b444145e1afcf31d3ef`.
+The descendant pin binds all 211 inputs. Only the compiled child-worker test
+changed in that inventory. The static binary scan reported no vulnerabilities.
+The required checks still need to run on the new PR head. Runner 22 stays
+offline and all six descriptor cases remain NOT_RUN.

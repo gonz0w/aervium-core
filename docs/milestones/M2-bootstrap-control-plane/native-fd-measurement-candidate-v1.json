@@ -1,6 +1,6 @@
 {
   "schema": "aervium-native-fd-measurement-v1",
-  "source_commit": "dae851bd8b23f6060fcfdfbb25f2049372d0433d",
+  "source_commit": "00f370a3924b0da015ff22eee7d5577d8934fcf3",
   "source_inventory": {
     ".go-version":
       "8aaa0ceebbb8c07a5ee02836f7c2a290165924c9ada2b5c7b9b92f361a28a553",
@@ -53,7 +53,7 @@
     "internal/catalogprocess/child_worker_freebsd_amd64.go":
       "5edb223dc1e7998312551a41c8af9c03bea7de99d13e1a795b2f34badbf3a483",
     "internal/catalogprocess/child_worker_test.go":
-      "cce85ee5e836c2cb6edadfdce1e2d945c72b34a72414b3f5b479172a8a102966",
+      "e3fe272e7f5a8a9459d3039ffde466c17c3c354c6d176772cb09636f5b271113",
     "internal/catalogprocess/client.go":
       "2dadfb04490194e80f95ae3bb4529a82b3c58de83fe6fdad4b31d89d7c6c9da0",
     "internal/catalogprocess/client_test.go":
@@ -468,9 +468,9 @@
   "cgo_enabled": false,
   "artifact": {
     "name": "catalog-native-fd-measurement-freebsd-amd64.test",
-    "bytes": 10187607,
+    "bytes": 10189161,
     "sha256":
-      "9b68e8601d2840f91d4f805fc329588fb99c5890dfd71afc7f2040ddf3c3a7b7"
+      "38cdfb4f20b36cb8e0b47892aeacf404e8674c0ec9e99b444145e1afcf31d3ef"
   },
   "guest_argv": [
     "/var/tmp/aervium-catalog-preparation/catalog-native-fd-measurement-freebsd-amd64.test",
