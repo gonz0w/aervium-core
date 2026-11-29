@@ -1,6 +1,6 @@
 {
   "schema": "aervium-native-fd-measurement-v1",
-  "source_commit": "b5ee2c424ed28ff4e38da50a724de972745a3fb4",
+  "source_commit": "00f370a3924b0da015ff22eee7d5577d8934fcf3",
   "source_inventory": {
     ".go-version":
       "8aaa0ceebbb8c07a5ee02836f7c2a290165924c9ada2b5c7b9b92f361a28a553",
@@ -9,9 +9,11 @@
     "docs/engineering/native-builder-upkeep-v1.md":
       "ceb7ec02094bbe82530a720fecf90e4849c80c98b10c7ae5145ac5e8c02649b3",
     "docs/milestones/M2-bootstrap-control-plane/catalog-fd-measurement-test-design-v1.md":
-      "7bf73082f09afd6e237f1f0e8805af8bed43a27c1a957406b7963c649258a068",
+      "b304ddd4cf5ac6e4ca5cd21aa5fce26098b0d9fd773b3d2a5b2a08053eafbc60",
+    "docs/milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json":
+      "c0ab9f1ecfeb24831708f13e0e07795e0b5b0550cc61c8d945bb5da8fe4a25fd",
     "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-plan-v1.md":
-      "fd03358125cd81b9947fa9766732b84d2e5c168e6897757965affacddc79f7a1",
+      "7c185d399ad46b192a0f9f2756dd9997adc8f7ff90ed534c70487982f654be80",
     "go.mod":
       "dde22936d05ea6dfa5543c4aa845e19750c0bb4c4a655d6f57e13196c947b5a8",
     "internal/catalogbytes/bytes.go":
@@ -51,7 +53,7 @@
     "internal/catalogprocess/child_worker_freebsd_amd64.go":
       "5edb223dc1e7998312551a41c8af9c03bea7de99d13e1a795b2f34badbf3a483",
     "internal/catalogprocess/child_worker_test.go":
-      "3f3f12163da9cb269870b1d94e6ccdf22aeaf90031f3b9d02af9cc2cfe1c7f43",
+      "e3fe272e7f5a8a9459d3039ffde466c17c3c354c6d176772cb09636f5b271113",
     "internal/catalogprocess/client.go":
       "2dadfb04490194e80f95ae3bb4529a82b3c58de83fe6fdad4b31d89d7c6c9da0",
     "internal/catalogprocess/client_test.go":
@@ -65,9 +67,9 @@
     "internal/catalogprocess/fd_measurement_exec_test.go":
       "6e26ec3d241f1dbe898674f79192ad2f3a89e5aa8e4e7a8903846588d8ceb37d",
     "internal/catalogprocess/fd_measurement_freebsd_amd64_test.go":
-      "2d69838dc8ffcb3ec9026698400abea64207071e7539b518a8a665ae2d8b89ee",
+      "a5389f075b1b31ca943227cccf8e2a6873aae4ff4428c245d4af4899a3691700",
     "internal/catalogprocess/fd_measurement_gate_test.go":
-      "a5ecfd27ebfcb2579c0a4b82aa036058968a3d05095abdf8a7543a82e182fb0c",
+      "17ee100183f645841a6af3ede4262e3146c76ed89872e19a32ce71bb3c270a82",
     "internal/catalogprocess/fd_table.go":
       "870f60bf6bb14ed0cbfb5704867947780f2b8cba59e4006d0f38c143d73ffe80",
     "internal/catalogprocess/fd_table_freebsd_amd64.go":
@@ -401,13 +403,13 @@
     "internal/localidentity/policy_test.go":
       "b94e49524443265e6b40427edfa0d402b5636d1fef5055a15abeaf010cd89186",
     "tools/catalog-builder.py":
-      "444e3b37dfb68f2b70ff20e9efdf1b4ba4a0479f7d8fae5db219a6963d9151c8",
+      "920c22d5fa2ceceda67aba8fd81e9e1beeb454336ab75f054903d8d4f7d65642",
     "tools/catalog-campaign.py":
       "44c92031cd7047a979edf35d804a61355394060a1116155a6885324737a8f92f",
     "tools/catalog-role-observer.py":
       "9d1e01d9dc1f4e7547bc6a4048a34cf1094c67bce6b6565a02050602146b8331",
     "tools/fd-measurement.py":
-      "bc93b511e950a4001a6a52d257a3dbd124ee734e2fff52ec4f29515ac5a9527b",
+      "a6fa6e3a06c910c2559ad94713e6b64bbdc7a6e9930edf7c6aaf6787e254838c",
     "tools/go-artifacts.json":
       "b4ecb5b2a7d2ca9c98f42b3c8baa0db1abd73a0121c9531683738477e45b6c6e",
     "tools/local-bsd-images.json":
@@ -421,7 +423,7 @@
     "tools/tests/test_catalog_campaign.py":
       "03483a731d940bf88aadb1a9b52a282428fca98a980781137fe9ef7a2153fcd9",
     "tools/tests/test_fd_measurement.py":
-      "f9dcb3aab2d8ed7bda3291e02e69ea414dfd1b679ac9f407e56128e48fa64238"
+      "c6e80e73a64e2b5f5e51f57b4a718b81cb3084aeb7d8917a57e432e1ebdaabf1"
   },
   "toolchain": {
     "version": "go1.27.4",
@@ -436,7 +438,7 @@
   },
   "generated": {
     "testmain_sha256":
-      "fd1681367eff7c8e2ce8c47b975022677316b44a3fc422e7eb3cbf39e9743c91"
+      "dfaeb35ac9707fc624013eb4454edb4f7333c5cf82ac42c33ec45d63a4dbe25e"
   },
   "build_argv": [
     "test",
@@ -466,9 +468,9 @@
   "cgo_enabled": false,
   "artifact": {
     "name": "catalog-native-fd-measurement-freebsd-amd64.test",
-    "bytes": 10167145,
+    "bytes": 10189161,
     "sha256":
-      "28eea19c3ebeefa18b99f2243318029b9f78db88546e9ccf63179df7e0d28b8c"
+      "38cdfb4f20b36cb8e0b47892aeacf404e8674c0ec9e99b444145e1afcf31d3ef"
   },
   "guest_argv": [
     "/var/tmp/aervium-catalog-preparation/catalog-native-fd-measurement-freebsd-amd64.test",
@@ -477,7 +479,8 @@
     "--",
     "aervium-native-fd-measurement-v1"
   ],
-  "expected_stdout_sha256": "dc8f33f648b8daf0d8b78319e7d8cb03a18569daff81be4f9fc4fa1c0e0a93da",
+  "expected_stdout_sha256":
+    "dc8f33f648b8daf0d8b78319e7d8cb03a18569daff81be4f9fc4fa1c0e0a93da",
   "native_executed": false,
   "native_result": null,
   "installed_tool_admission": null

@@ -65,7 +65,7 @@ func fdMeasurementRoot() bool {
 	if wd, e := os.Getwd(); e != nil || wd != "/" {
 		return false
 	}
-	if release, e := syscall.Sysctl("kern.osrelease"); e != nil || release != "15.1-RELEASE-p5" {
+	if !fdMeasurementRelease(syscall.Sysctl("kern.osrelease")) {
 		return false
 	}
 	if !fdMeasurementUnjailed(fdMeasurementJailStatus) {

@@ -87,6 +87,23 @@ collection checks both peers, the exact golden/digest, seven-by-seven packet
 accounting and release of the confirmed child root. Unsupported native composition
 refuses; valid native construction is not executed by host tests.
 
+For [Core #322](https://github.com/gonz0w/aervium-core/issues/322), the final-source
+fixture defers an idempotent callback release before any fatal path can invoke
+synchronous cleanup. A bounded synthetic regression retains an injected exchange
+error across Goexit, demonstrates the old blocked cleanup with test-owned rescue,
+and checks release-before-cleanup ordering. The publication assertions, packet
+deadline and production code are unchanged.
+
+Run 46314340859 reported the root exchange error after cleanup was repaired.
+Holding the first real command write open in the same host fixture reproduced
+that error while the parent context was live. The worker had replied, but the
+client had not committed command 0, so its arrival guard rejected the reply.
+The CI log records the error without the underlying event order. The final-join
+regression now makes the first write wait for the pipe reader to receive reply
+bytes. The existing fixture barrier lets the client observe those bytes after
+write commit. Both the normal and cancellation cases still check publication
+while the final source close is blocked and verify each source closes once.
+
 Foundation checks, focused race integration and host/FreeBSD source/static/
 vulnerability checks accompany the change. The FreeBSD/amd64 test binary is
 cross-built only. Required conservative full PR CI supplies the exact signed
