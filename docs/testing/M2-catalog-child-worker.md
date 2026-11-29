@@ -87,6 +87,14 @@ collection checks both peers, the exact golden/digest, seven-by-seven packet
 accounting and release of the confirmed child root. Unsupported native composition
 refuses; valid native construction is not executed by host tests.
 
+For [Core #322](https://github.com/gonz0w/aervium-core/issues/322), the final-source
+fixture defers an idempotent callback release before any fatal path can invoke
+synchronous cleanup. A bounded synthetic regression retains an injected exchange
+error across Goexit, demonstrates the old blocked cleanup with test-owned rescue,
+and checks release-before-cleanup ordering. The publication assertions, packet
+deadline and production code are unchanged. The exchange error in failed runs
+40125345484 and 46301222673 remains unresolved; no scheduling cause is established.
+
 Foundation checks, focused race integration and host/FreeBSD source/static/
 vulnerability checks accompany the change. The FreeBSD/amd64 test binary is
 cross-built only. Required conservative full PR CI supplies the exact signed

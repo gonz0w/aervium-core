@@ -437,12 +437,76 @@ func TestChildWorkerReaderFailureAfterActualStart(t *testing.T) {
 	}
 }
 
+// Exercise Fatal's Goexit/defer ordering with actual synchronous source cleanup.
+// The unreleased case models the old fixture and is rescued by this test itself;
+// neither a failed assertion nor Goexit can leave its callback blocked.
+func TestChildWorkerFinalSourceJoinEarlyFailureCleanup(t *testing.T) {
+	for _, releaseOnExit := range []bool{false, true} {
+		t.Run(strconv.FormatBool(releaseOnExit), func(t *testing.T) {
+			ctx, _ := packetContextTest(t)
+			backend, bundle, _, _ := childSourceBackendTest(t)
+			sources, err := syntheticChildSourcesTest(t, ctx, backend, bundle)
+			if err != nil {
+				t.Fatal(err)
+			}
+			entered, release := make(chan struct{}), make(chan struct{})
+			unblock := sync.OnceFunc(func() { close(release) })
+			defer unblock() // rescue even the deliberately unreleased old ordering
+			backend.files[2].mu.Lock()
+			backend.files[2].closeHook = func() { close(entered); <-release }
+			backend.files[2].mu.Unlock()
+			closed := make(chan struct{})
+			go func() { _ = sources.close(); close(closed) }()
+			select {
+			case <-entered:
+			case <-ctx.Done():
+				t.Fatal("source close did not reach callback", ctx.Err())
+			}
+			trigger := errors.New("injected root exchange failure")
+			reported := make(chan error, 1)
+			cleaning, done := make(chan struct{}), make(chan struct{})
+			go func() {
+				defer close(done)
+				defer func() { close(cleaning); _ = sources.close() }()
+				if releaseOnExit {
+					defer unblock()
+				}
+				reported <- trigger
+				runtime.Goexit() // the termination used by testing.T.Fatal
+			}()
+			if err := <-reported; err != trigger {
+				t.Fatal("original exchange error lost", err)
+			}
+			<-cleaning
+			if !releaseOnExit {
+				select {
+				case <-done:
+					t.Fatal("old cleanup unexpectedly bypassed pending source close")
+				default:
+				}
+				unblock() // recover the demonstrated old deadlock
+			}
+			select {
+			case <-done:
+			case <-ctx.Done():
+				t.Fatal("early failure hung synchronous cleanup", ctx.Err())
+			}
+			<-closed
+			unblock() // the normal release and deferred release must be idempotent
+		})
+	}
+}
+
 func TestChildWorkerFinalSourceJoinCannotPublishEarly(t *testing.T) {
 	for _, abort := range []bool{false, true} {
 		t.Run(strconv.FormatBool(abort), func(t *testing.T) {
 			ctx, cancel := packetContextTest(t)
 			p, root, _, backend, capture, binding := childCustodyTest(t, ctx, "owner", "runtime")
 			entered, release := make(chan struct{}), make(chan struct{})
+			unblock := sync.OnceFunc(func() { close(release) })
+			// Fatal calls Goexit: release the callback before synchronous Cleanup,
+			// including failures before the normal final-source release below.
+			defer unblock()
 			backend.files[2].mu.Lock()
 			backend.files[2].closeHook = func() { close(entered); <-release }
 			backend.files[2].mu.Unlock()
@@ -497,7 +561,7 @@ func TestChildWorkerFinalSourceJoinCannotPublishEarly(t *testing.T) {
 				t.Fatal("result published before source Close returned")
 			default:
 			}
-			close(release)
+			unblock()
 			v := <-done
 			if abort {
 				if v.e == nil || v.n != 0 || v.sum != [32]byte{} {
