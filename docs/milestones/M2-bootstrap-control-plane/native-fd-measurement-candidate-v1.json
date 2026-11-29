@@ -1,6 +1,6 @@
 {
   "schema": "aervium-native-fd-measurement-v1",
-  "source_commit": "b5ee2c424ed28ff4e38da50a724de972745a3fb4",
+  "source_commit": "6a9b6dddc9ce9745a5f83cb0d42b6b1a6f7257f0",
   "source_inventory": {
     ".go-version":
       "8aaa0ceebbb8c07a5ee02836f7c2a290165924c9ada2b5c7b9b92f361a28a553",
@@ -10,6 +10,8 @@
       "ceb7ec02094bbe82530a720fecf90e4849c80c98b10c7ae5145ac5e8c02649b3",
     "docs/milestones/M2-bootstrap-control-plane/catalog-fd-measurement-test-design-v1.md":
       "7bf73082f09afd6e237f1f0e8805af8bed43a27c1a957406b7963c649258a068",
+    "docs/milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json":
+      "c0ab9f1ecfeb24831708f13e0e07795e0b5b0550cc61c8d945bb5da8fe4a25fd",
     "docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-plan-v1.md":
       "fd03358125cd81b9947fa9766732b84d2e5c168e6897757965affacddc79f7a1",
     "go.mod":
@@ -401,13 +403,13 @@
     "internal/localidentity/policy_test.go":
       "b94e49524443265e6b40427edfa0d402b5636d1fef5055a15abeaf010cd89186",
     "tools/catalog-builder.py":
-      "444e3b37dfb68f2b70ff20e9efdf1b4ba4a0479f7d8fae5db219a6963d9151c8",
+      "920c22d5fa2ceceda67aba8fd81e9e1beeb454336ab75f054903d8d4f7d65642",
     "tools/catalog-campaign.py":
       "44c92031cd7047a979edf35d804a61355394060a1116155a6885324737a8f92f",
     "tools/catalog-role-observer.py":
       "9d1e01d9dc1f4e7547bc6a4048a34cf1094c67bce6b6565a02050602146b8331",
     "tools/fd-measurement.py":
-      "bc93b511e950a4001a6a52d257a3dbd124ee734e2fff52ec4f29515ac5a9527b",
+      "a6fa6e3a06c910c2559ad94713e6b64bbdc7a6e9930edf7c6aaf6787e254838c",
     "tools/go-artifacts.json":
       "b4ecb5b2a7d2ca9c98f42b3c8baa0db1abd73a0121c9531683738477e45b6c6e",
     "tools/local-bsd-images.json":
@@ -421,7 +423,7 @@
     "tools/tests/test_catalog_campaign.py":
       "03483a731d940bf88aadb1a9b52a282428fca98a980781137fe9ef7a2153fcd9",
     "tools/tests/test_fd_measurement.py":
-      "f9dcb3aab2d8ed7bda3291e02e69ea414dfd1b679ac9f407e56128e48fa64238"
+      "81e4527cb4ff6935a986ea197f9624973eebdaf9c2c704cac9dfd815848a8f14"
   },
   "toolchain": {
     "version": "go1.27.4",
@@ -477,7 +479,8 @@
     "--",
     "aervium-native-fd-measurement-v1"
   ],
-  "expected_stdout_sha256": "dc8f33f648b8daf0d8b78319e7d8cb03a18569daff81be4f9fc4fa1c0e0a93da",
+  "expected_stdout_sha256":
+    "dc8f33f648b8daf0d8b78319e7d8cb03a18569daff81be4f9fc4fa1c0e0a93da",
   "native_executed": false,
   "native_result": null,
   "installed_tool_admission": null

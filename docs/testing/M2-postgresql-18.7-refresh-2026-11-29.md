@@ -1,8 +1,8 @@
 # PostgreSQL 18.7 source refresh for the FreeBSD descriptor campaign
 
 **Review state:** installed PostgreSQL 18.7 verification passed on the
-verification-only guest. The proposed descriptor runtime receipt is ready for
-review. The descriptor candidate and its native validation remain pending.
+verification-only guest. The refreshed signed descriptor binding is ready for
+review. Native descriptor validation remains pending.
 
 ## Trigger
 
@@ -89,10 +89,23 @@ installed packages. The audit fetched VuXML at `2026-11-29T18:37:15Z`
 and exited zero with no findings. The executable hashes were independently
 matched against the retained archives. Teardown and input custody passed.
 
-## Remaining work before runtime admission
+## Refreshed descriptor binding
 
-Review the proposed runtime receipt for the descriptor preparation path. A
-change to bound builder inputs requires a new signed candidate receipt and two
-clean matching descriptor binary builds. The existing builder, historical 18.6
-receipt and six descriptor case results retain their current scope. Descriptor
-validation remains pending separate approval.
+Descriptor preparation selects the verified 18.7 runtime receipt for the
+package archives, executable hashes and linked-library checks. Prepare, packet
+measurement and full collection still use the historical runtime receipt. The
+[runtime receipt](../milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json)
+is now a required input in the [descriptor pin](../milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json).
+
+Signed source `6a9b6dddc9ce9745a5f83cb0d42b6b1a6f7257f0` was built twice for FreeBSD/amd64
+with CGO disabled using independently created caches and the authenticated Go
+1.27.4 toolchain. Both candidate manifests and binaries matched byte for byte.
+The artifact is 10,167,145 bytes with SHA-256
+`28eea19c3ebeefa18b99f2243318029b9f78db88546e9ccf63179df7e0d28b8c`, identical to the previous artifact. The new pin
+binds 211 source inputs, including the runtime receipt and its selector.
+The original guest invocation and success criteria retain their scope.
+
+Retain the signed source anchor and its final reviewed descendant together so
+future preboot verification can check Git ancestry and archived source bytes.
+The existing descriptor case results remain NOT_RUN. A fresh native attempt
+requires separate approval after maintainer review and integration.
