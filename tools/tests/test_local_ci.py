@@ -51,7 +51,7 @@ class LocalCITests(unittest.TestCase):
             'github.event.pull_request.head.repo.full_name == github.repository && '
             'github.event.pull_request.user.login == github.repository_owner && '
             "github.base_ref == 'main' && "
-            "github.event.pull_request.base.sha == 'c09a355a770c964692cf53a4d33353f554357691' && "
+            "(github.event.pull_request.base.sha == 'c09a355a770c964692cf53a4d33353f554357691' || github.event.pull_request.base.sha == 'edd10dca6c9438b8c8b25f4b73e5c3ae90434c0c') && "
             'github.event.pull_request.head.sha == vars.AERVIUM_PR318_HEAD && '
             'github.run_attempt == 1 && '
             '\'["aervium-pr318-required"]\' || '
