@@ -32,6 +32,7 @@ type packetEndpoint struct {
 	identity                                      bridgeIdentity
 	mark, closeFD                                 func(int) error
 	deadline                                      time.Time
+	full                                          bool
 	counts, bytes                                 [2]int // 0 receive, 1 send
 	failed, uncertain, closing, readEOF, writeEOF bool
 	bounds                                        []packetBoundWatch
@@ -91,7 +92,7 @@ func (p *packetEndpoint) bound(ctx context.Context) error {
 		return errClient
 	}
 	if d, ok := ctx.Deadline(); ok && d.Before(p.deadline) {
-		if len(p.bounds) >= 18 {
+		if len(p.bounds) >= p.boundCap() {
 			p.failed = true
 			p.mu.Unlock()
 			return errClient
@@ -124,7 +125,7 @@ func (p *packetEndpoint) bound(ctx context.Context) error {
 func (p *packetEndpoint) account(dir, n int) error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if !p.liveLocked() || n <= 0 || n > bridgePacketBytes || p.counts[dir] >= bridgePackets || n > bridgeLifetimeBytes-p.bytes[dir] {
+	if !p.liveLocked() || n <= 0 || n > bridgePacketBytes || p.counts[dir] >= p.packetCap() || n > p.byteCap()-p.bytes[dir] {
 		p.failed = true
 		return errClient
 	}

@@ -39,7 +39,11 @@ Start/status still require the admitted non-root credential/taint checks and
 original live owner. Root provisioning requires real/effective/saved UID 0 and
 untainted original installer entry, independently qualified custody and original
 locks; it cannot masquerade as the existing non-root identity owner. No changing
-UID/GID, setuid wrapper, child handoff, role-selecting flag or online root service.
+UID/GID, setuid wrapper, role-selecting flag or online root service. The
+[2026-10-22 same-identity database worker amendment](database-worker-contract-v1.md)
+permits only fixed database children under each original parent identity; parents
+retain keys/locks and all existing native acceptance gates. Other child handoffs
+remain excluded.
 
 The approved [fixed installer binding](installer-binding-v1.md) maps literal OS
 root to existing literal SQL administrator `postgres`, outside the four application
@@ -241,3 +245,33 @@ amendment adds no OpenBSD durable deployment profile.
 Client profile interoperability, recovery/revocation, backup/restore/rotation and
 full M2 acceptance remain open. Rollback preserves files/DB/history; an older
 binary refuses unknown profile/version/state rather than changing or importing it.
+
+## Approved sustained-service and root-observation source amendment
+
+The [2026-10-22 source amendment](service-installer-source-v1.md) retains the
+same original writer worker, keys and locks across startup, bounded joined
+operations and one bounded shutdown. It narrowly permits the original root
+installer's existing fixed18 read-only identity observations before publication.
+Finite provision/status bounds and all native/activation/operational gates stay
+mandatory. This approval grants no live helper, worker, key or database execution.
+
+The later [fixed original-root producer continuation](fixed-provision-producer-source-v1.md) implements the
+previously missing generation/guarded-Seal/SQL-commit/profile caller, with a
+same-attempt pre-key empty-store inspection and unchanged finite bounds. Earlier
+checkpoint limitations remain historical evidence. Native activation, full API
+coverage and genuine provision/start/restart acceptance are not supplied by source.
+
+## Connected command source continuation
+
+The [runtime source](durable-runtime-read-source-v1.md) now connects the adopted
+`aervium-ctl` provision, start and status dispatch, all behind the unchanged false
+native activation gate. Status uses one original five-second read-only observation
+through confirmed cleanup: full stored hydration, held wrapping-ID availability,
+clock floor, current public certificate validity and continuously revalidated
+protected canonical profile/config/environment/CA binding. It neither advances
+time nor decrypts signing secrets, and does not require a legitimately deleted
+bootstrap credential to remain live. Start retains original custody through
+current-state STS identity/audit transactions and one bounded shutdown. IAM and
+export reconciliation are unfinished; full readiness remains unavailable.
+
+The [later IAM/export source continuation](durable-iam-source-v1.md) supplies the previously missing IAM/mutation/export source path. Existing native activation stays false; source-level readiness routing is conditional on genuine native admission and positively joined startup/export/listeners. No pure fixture enables a command or establishes actual provision/restart readiness.

@@ -32,6 +32,9 @@ func sendObserverAdmission(ctx context.Context, p *packetEndpoint, b bridgeBindi
 		return reject()
 	}
 	v := map[string]any{"kind": "admit", "seq": int64(0), "fixture_id": b.fixture, "attempt_id": b.attempt, "peer": b.peer, "target_sha256": b.target, "backend_pid": pid, "deadline_unix_ns": d.UnixNano()}
+	if p.full {
+		v["profile"] = int64(2)
+	}
 	data, e := catalogbytes.Encode(v, bridgeLimits)
 	if e != nil || p.send(ctx, data) != nil || p.shutdown(ctx) != nil {
 		return reject()
@@ -60,8 +63,18 @@ func receiveObserverAdmission(ctx context.Context, p *packetEndpoint, b bridgeBi
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.UseNumber()
 	var v map[string]any
-	if dec.Decode(&v) != nil || len(v) != 8 || v["kind"] != "admit" || v["fixture_id"] != b.fixture || v["attempt_id"] != b.attempt || v["peer"] != b.peer || v["target_sha256"] != b.target {
+	keys := 8
+	if p.full {
+		keys++
+	}
+	if dec.Decode(&v) != nil || len(v) != keys || v["kind"] != "admit" || v["fixture_id"] != b.fixture || v["attempt_id"] != b.attempt || v["peer"] != b.peer || v["target_sha256"] != b.target {
 		return reject()
+	}
+	if p.full {
+		profile, ok := number(v, "profile")
+		if !ok || profile != 2 {
+			return reject()
+		}
 	}
 	seq, ok := number(v, "seq")
 	n, valid := number(v, "backend_pid")

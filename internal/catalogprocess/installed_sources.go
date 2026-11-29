@@ -48,6 +48,7 @@ type installedSourceState struct {
 	bundle                  installedBundle
 	seed                    installedSeed
 	failed, closing, sealed bool
+	full                    bool
 	wallDone                chan struct{}
 	stopWall                func() bool
 	closeOnce               sync.Once
@@ -82,6 +83,9 @@ func (s *installedSourceState) rootGuard() bool {
 }
 
 func newInstalledSources(ctx context.Context, bundlePin, seedPin string, ops installedSourceOps) (*installedSources, error) {
+	return newInstalledSourcesProfile(ctx, bundlePin, seedPin, ops, false)
+}
+func newInstalledSourcesProfile(ctx context.Context, bundlePin, seedPin string, ops installedSourceOps, full bool) (*installedSources, error) {
 	if !fixedHex(bundlePin, 64) || !fixedHex(seedPin, 64) {
 		return nil, errInstalled
 	}
@@ -89,6 +93,7 @@ func newInstalledSources(ctx context.Context, bundlePin, seedPin string, ops ins
 	if e != nil {
 		return nil, e
 	}
+	s.state.full = full
 	s.state.opMu.Lock()
 	e = s.state.acquire(bundlePin, seedPin)
 	s.state.opMu.Unlock()
@@ -129,7 +134,11 @@ func (s *installedSourceState) acquire(bundlePin, seedPin string) error {
 		return errInstalled
 	}
 	var data [2][]byte
-	for i, p := range []string{"/usr/local/share/aervium-schema-role/launch-v1.json", "/usr/local/share/aervium-schema-role/seed-v1.json"} {
+	paths := [2]string{childBundlePath, childSeedPath}
+	if s.full {
+		paths = [2]string{fullChildBundlePath, fullChildSeedPath}
+	}
+	for i, p := range paths {
 		pin := bundlePin
 		if i == 1 {
 			pin = seedPin
@@ -144,7 +153,11 @@ func (s *installedSourceState) acquire(bundlePin, seedPin string) error {
 		}
 	}
 	var e error
-	s.bundle, e = parseInstalledBundle(data[0], bundlePin)
+	if s.full {
+		s.bundle, e = parseFullInstalledBundle(data[0], bundlePin)
+	} else {
+		s.bundle, e = parseInstalledBundle(data[0], bundlePin)
+	}
 	if e != nil {
 		return errInstalled
 	}
@@ -363,7 +376,11 @@ func (s *installedSourceState) seal(b []byte, want installedTarget) error {
 	owned := bytes.Clone(b)
 	h, e := s.ops.seal(s.ctx, s.seed.socket, owned)
 	if h != nil {
-		p := installedSourcePolicy{row: installedFile{path: "/var/run/aervium-schema-role/target-v1.json", kind: "content", uid: 0, gid: s.seed.socket, mode: 0440, bytes: int64(len(owned)), links: 1, sha: want.digest}, cap: 8192}
+		targetPath := childTargetPath
+		if s.full {
+			targetPath = fullChildTargetPath
+		}
+		p := installedSourcePolicy{row: installedFile{path: targetPath, kind: "content", uid: 0, gid: s.seed.socket, mode: 0440, bytes: int64(len(owned)), links: 1, sha: want.digest}, cap: 8192}
 		r := &installedSourceRecord{held: h, policy: p}
 		s.records = append(s.records, r)
 		if e == nil {

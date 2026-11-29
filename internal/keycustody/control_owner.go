@@ -5,6 +5,8 @@ import (
 	"context"
 	"errors"
 
+	"github.com/gonz0w/aervium-core/internal/databaseworker"
+
 	"github.com/gonz0w/aervium-core/internal/durableconfig"
 	"github.com/gonz0w/aervium-core/internal/localidentity"
 )
@@ -35,11 +37,18 @@ func admitControlOwner(ctx context.Context, path string, role identityRole, hook
 }
 
 func admitOwnedControl(ctx context.Context, path string, role identityRole, storageRequested bool, hook func(*identityOwnerState, string)) (*identityOwner, error) {
+	return admitControlPath(ctx, path, role, storageRequested, false, hook)
+}
+
+func admitControlPath(ctx context.Context, path string, role identityRole, storageRequested, databaseRequested bool, hook func(*identityOwnerState, string)) (*identityOwner, error) {
 	if ctx == nil || ctx.Err() != nil || (role != identityWriter && role != identityMigrator) {
 		return nil, errIdentityOwner
 	}
 	if storageRequested && role != identityWriter {
 		return nil, errStorageAdmission
+	}
+	if databaseRequested && (!storageRequested || role != identityWriter) {
+		return nil, errIdentityOwner
 	}
 	if identityShutdownPending() {
 		return nil, errIdentityLifetimeShutdown
@@ -50,7 +59,7 @@ func admitOwnedControl(ctx context.Context, path string, role identityRole, stor
 	if err != nil || initial.Tainted || initial.RealUID == 0 || initial.RealUID != initial.EffectiveUID || initial.RealUID != initial.SavedUID || ctx.Err() != nil {
 		return nil, errIdentityOwner
 	}
-	s := &identityOwnerState{role: role, initial: initial, hook: hook, boundControl: true, storageRequested: storageRequested}
+	s := &identityOwnerState{role: role, initial: initial, hook: hook, boundControl: true, storageRequested: storageRequested, databaseRequested: databaseRequested}
 	s.lifetime, err = newIdentityLifetime(ctx, s.releaseCustody)
 	if err != nil {
 		return nil, errIdentityOwner
@@ -67,6 +76,9 @@ func admitOwnedControl(ctx context.Context, path string, role identityRole, stor
 	if err = s.lifetime.finish(failure); err != nil {
 		if errors.Is(failure, errStorageBusy) && !errors.Is(err, errIdentityLifetimeShutdown) {
 			return nil, errStorageBusy
+		}
+		if errors.Is(failure, databaseworker.ErrBusy) && !errors.Is(err, errIdentityLifetimeShutdown) {
+			return nil, databaseworker.ErrBusy
 		}
 		return nil, ownerResult(err)
 	}
@@ -108,7 +120,13 @@ func (s *identityOwnerState) constructControl(ctx context.Context, path string) 
 	if s.storageRequested {
 		// This distinct prefix stops BEFORE DB and key admission. The existing
 		// isolated key component below is not a substitute for that ordering.
-		return s.constructStorage(ctx, config)
+		if err = s.constructStorage(ctx, config); err != nil {
+			return err
+		}
+		if s.databaseRequested {
+			return s.constructDatabase(ctx, config)
+		}
+		return nil
 	}
 	if s.role == identityWriter {
 		s.barrier("before-key")
@@ -135,6 +153,14 @@ func (s *identityOwnerState) checkControl() error {
 }
 
 func (s *identityOwnerState) releaseCustody() error {
+	// DB unlock/connection cleanup, original child Wait and all pipes precede
+	// identity/control/target release. Unknown cleanup retains every outer FD.
+	if s.database != nil {
+		if s.database.close() != nil {
+			return errIdentityLifetimeShutdown
+		}
+		s.database = nil
+	}
 	// The lifetime has already joined the original operation/helper. Uncertain
 	// identity-source release retains control/key custody rather than dropping
 	// those descriptors ahead of still-owned resources.

@@ -27,6 +27,7 @@ type childCustodyState struct {
 	done              chan struct{}
 	ops               childCustodyOps
 	kind, peer        string
+	full              bool
 	initial           childEntryObservation
 	packet            *inheritedPacket
 	sources           *childSources
@@ -44,11 +45,14 @@ var childCustodyRoots = struct {
 func (*childCustody) String() string     { return "[child custody redacted]" }
 func (p *childCustody) GoString() string { return p.String() }
 func newChildCustody(ctx context.Context, kind, peer string, ops childCustodyOps) (*childCustody, error) {
+	return newChildCustodyProfile(ctx, kind, peer, ops, false)
+}
+func newChildCustodyProfile(ctx context.Context, kind, peer string, ops childCustodyOps, full bool) (*childCustody, error) {
 	if !inheritedPacketContext(ctx) || childToolIndex(kind) < 0 || (peer != "runtime" && peer != "migrator") || ops.capture == nil || ops.packet == nil || ops.sources == nil {
 		return nil, errInstalled
 	}
 	work, cancel := context.WithCancel(ctx)
-	s := &childCustodyState{ctx: work, parent: ctx, cancel: cancel, kind: kind, peer: peer, ops: ops, done: make(chan struct{})}
+	s := &childCustodyState{ctx: work, parent: ctx, cancel: cancel, kind: kind, peer: peer, ops: ops, full: full, done: make(chan struct{})}
 	p := &childCustody{s}
 	childCustodyRoots.Lock()
 	if len(childCustodyRoots.held) != 0 {
@@ -92,7 +96,7 @@ func (s *childCustodyState) acquire() error {
 	if e != nil || !s.live() {
 		return errInstalled
 	}
-	tight, ok := v.entry(s.ctx, s.kind, s.peer)
+	tight, ok := v.entryProfile(s.ctx, s.kind, s.peer, s.full)
 	if !ok {
 		return errInstalled
 	}
@@ -124,12 +128,12 @@ func (s *childCustodyState) acquire() error {
 	if e != nil {
 		return errInstalled
 	}
-	ep, e := p.bind(ids[0])
+	ep, e := p.bindProfile(ids[0], s.full)
 	if e != nil || ep == nil {
 		return errInstalled
 	}
 	target := sources.state.target
-	b, e := newChildBootstrapFixture(work, ep, s.peer, target.digest, target.fixture, ids, s.guard)
+	b, e := newChildBootstrapProfile(work, ep, s.peer, target.digest, target.fixture, ids, s.guard, s.full)
 	s.mu.Lock()
 	s.bootstrap = b
 	s.mu.Unlock()
@@ -146,7 +150,7 @@ func (s *childCustodyState) validate(ctx context.Context, stage string) bool {
 	if e != nil || !v.same(s.initial) {
 		return false
 	}
-	if _, ok := v.entry(s.parent, s.kind, s.peer); !ok || !v.peer(s.sources.state.seed, s.kind, s.peer) {
+	if _, ok := v.entryProfile(s.parent, s.kind, s.peer, s.full); !ok || !v.peer(s.sources.state.seed, s.kind, s.peer) {
 		return false
 	}
 	if s.sources.guard() != nil || s.packet.guard(stage) != nil {
@@ -169,7 +173,11 @@ func (s *childCustodyState) tighten(ctx context.Context) bool {
 	if !d.Before(s.deadline) {
 		return true
 	}
-	if len(s.bounds) >= 18 {
+	limit := 18
+	if s.full {
+		limit = 82
+	}
+	if len(s.bounds) >= limit {
 		return false
 	}
 	retained, cancel := context.WithDeadline(s.ctx, d)

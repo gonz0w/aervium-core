@@ -31,10 +31,27 @@ type helperExecutor struct {
 	guard    func() error
 	command  func(context.Context, []string) *exec.Cmd
 	pending  <-chan helperResult
+	// Private pure-test seam; fixed constructors always leave nil.
+	query func(context.Context, []string, time.Time, time.Duration) ([]byte, error)
 }
 
 func newHelperExecutor(guard func() error) *helperExecutor {
 	return &helperExecutor{guard: guard, command: getentCommand}
+}
+
+// Root is admitted only by the original installer holder, whose guard binds
+// unchanged root triplets/groups and retained config/storage/registry sources.
+// The executable, environment, sequence and cleanup bounds are identical.
+func newInstallerHelperExecutor(guard func() error) *helperExecutor {
+	return newHelperExecutor(guard)
+}
+
+func helperLive(ctx context.Context) bool {
+	if ctx == nil || ctx.Err() != nil {
+		return false
+	}
+	d, ok := ctx.Deadline()
+	return ok && time.Now().Before(d)
 }
 
 func getentCommand(ctx context.Context, args []string) *exec.Cmd {
@@ -82,14 +99,18 @@ func (e *helperExecutor) observeWithin(ctx context.Context, p *localidentity.Pla
 	defer cancel()
 	var o localidentity.Observations
 	for j, args := range q {
-		if work.Err() != nil || e.guard() != nil || work.Err() != nil {
+		if !helperLive(work) || e.guard() != nil || !helperLive(work) {
 			return localidentity.Observations{}, errHelper
 		}
-		b, err := e.execute(work, args, deadline, reserve)
+		run := e.execute
+		if e.query != nil {
+			run = e.query
+		}
+		b, err := run(work, args, deadline, reserve)
 		if err != nil {
 			return localidentity.Observations{}, err
 		}
-		if work.Err() != nil || e.guard() != nil || p.CheckObservation(j, b) != nil || work.Err() != nil {
+		if !helperLive(work) || e.guard() != nil || len(b) > localidentity.MaxBytes || p.CheckObservation(j, b) != nil || !helperLive(work) {
 			return localidentity.Observations{}, errHelper
 		}
 		switch {
@@ -103,7 +124,7 @@ func (e *helperExecutor) observeWithin(ctx context.Context, p *localidentity.Pla
 			o.Groups[j-8] = b
 		}
 	}
-	if work.Err() != nil || e.guard() != nil || work.Err() != nil {
+	if !helperLive(work) || e.guard() != nil || !helperLive(work) {
 		return localidentity.Observations{}, errHelper
 	}
 	e.unusable = false

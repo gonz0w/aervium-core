@@ -106,6 +106,12 @@ var fields = map[string][]string{
 }
 
 func Supported(action string) bool { _, ok := fields[action]; return ok }
+
+// ValidateRequest checks the existing public parameter grammar only. It does not
+// authenticate an actor, authorize an action or admit a durable transaction.
+func ValidateRequest(action string, parameters url.Values) *sigv4.Error {
+	return validate(action, parameters)
+}
 func FieldSupported(action, name string) bool {
 	for _, f := range fields[action] {
 		if f == name {

@@ -38,6 +38,8 @@ type state struct {
 	cancels       []context.CancelFunc
 	owner         Owner
 	input         input
+	fullInput     fullInput
+	full          bool
 	pid           int64
 	query         int
 	current       *rowState
@@ -72,17 +74,20 @@ var _ catalogroles.Rows = (*Rows)(nil)
 // private PID; prepared snapshot, real peer and source authority remain trusted
 // controller preconditions. Interfaces must not be typed nil.
 func New(ctx context.Context, owner Owner) (*Session, error) {
+	return newProfileSession(ctx, owner, false)
+}
+func newProfileSession(ctx context.Context, owner Owner, full bool) (*Session, error) {
 	if owner == nil {
 		return nil, catalogroles.ErrObservation
 	}
 	if ctx == nil {
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()
-		st := &state{ctx: ctx, cancel: cancel, owner: owner, err: catalogroles.ErrObservation}
+		st := &state{ctx: ctx, cancel: cancel, owner: owner, full: full, err: catalogroles.ErrObservation}
 		return &Session{st}, st.err
 	}
 	attempt, cancel := context.WithCancel(ctx)
-	st := &state{ctx: attempt, cancel: cancel, owner: owner}
+	st := &state{ctx: attempt, cancel: cancel, owner: owner, full: full}
 	s := &Session{st}
 	deadline, ok := attempt.Deadline()
 	if !ok || attempt.Err() != nil || time.Until(deadline) <= 0 || time.Until(deadline) > 5*time.Second {
@@ -121,12 +126,23 @@ func (s *state) receive() frame {
 	if !s.live() {
 		return frame{}
 	}
-	data, err := s.input.line(s.ctx, s.owner)
+	var data []byte
+	var err error
+	if s.full {
+		data, err = s.fullInput.line(s.ctx, s.owner)
+	} else {
+		data, err = s.input.line(s.ctx, s.owner)
+	}
 	if err != nil {
 		s.fail(err)
 		return frame{}
 	}
-	f, err := parse(data, s.query)
+	var f frame
+	if s.full {
+		f, err = parseFull(data, s.query)
+	} else {
+		f, err = parse(data, s.query)
+	}
 	if err != nil {
 		s.fail(err)
 		return frame{}
@@ -161,7 +177,7 @@ func (s *Session) Query(ctx context.Context, sql string) (catalogroles.Rows, err
 	if !st.live() {
 		return nil, catalogroles.ErrQuery
 	}
-	exact, ok := catalogroles.QueryText(st.query)
+	exact, ok := st.queryText()
 	if ctx == nil || ctx.Err() != nil || !ok || sql != exact || st.current != nil {
 		st.fail(catalogroles.ErrQuery)
 		return nil, st.err
@@ -180,8 +196,7 @@ func (s *Session) Query(ctx context.Context, sql string) (catalogroles.Rows, err
 	done := make(chan struct{})
 	stop := context.AfterFunc(ctx, func() { st.cancel(); close(done) })
 	st.watches = append(st.watches, watch{ctx: ctx, stop: stop, done: done})
-	commands := [...]byte{'0', '1', '2', '3'}
-	if !st.command(commands[st.query]) {
+	if !st.nextCommand() {
 		return nil, st.err
 	}
 	r := &rowState{query: st.query}
@@ -192,7 +207,7 @@ func (s *Session) Query(ctx context.Context, sql string) (catalogroles.Rows, err
 		st.fail(catalogroles.ErrObservation)
 		return rows, st.err
 	}
-	r.columns = append([]string(nil), schemas[r.query].names...)
+	r.columns = append([]string(nil), st.queryNames(r.query)...)
 	return rows, nil
 }
 
@@ -219,7 +234,7 @@ func (s *state) next(r *rowState) bool {
 		r.end = true
 		return false
 	}
-	if f.kind != "row" || r.count >= schemas[r.query].rows {
+	if f.kind != "row" || r.count >= s.queryRows(r.query) {
 		s.fail(catalogroles.ErrObservation)
 		return false
 	}
@@ -292,10 +307,10 @@ func (s *Session) Close() error {
 	if st.closed {
 		return st.closeErr
 	}
-	graceful := st.live() && st.current == nil && st.query == len(schemas)
+	graceful := st.live() && st.current == nil && st.query == st.queryCount() && (!st.full || len(st.fullInput.pending) == 0)
 	if graceful && st.command('C') {
 		f := st.receive()
-		graceful = st.err == nil && f.kind == "closed" && st.input.eof(st.ctx, st.owner)
+		graceful = st.err == nil && f.kind == "closed" && st.eof()
 	} else {
 		graceful = false
 	}

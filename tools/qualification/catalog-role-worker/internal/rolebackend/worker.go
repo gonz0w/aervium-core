@@ -53,6 +53,7 @@ type connection struct {
 	denied    int
 	transport *catalogwire.Transport
 	guard     *catalogwire.Reader
+	full      bool
 	frontends int
 	conn      *pgx.Conn
 	ctx       context.Context
@@ -77,7 +78,10 @@ func environment() bool {
 	return len(wanted) == 0
 }
 func config(ctx context.Context, peer string, dial dialFunc) (*pgx.ConnConfig, *connection, error) {
-	c := &connection{ctx: ctx, lastMS: 5000}
+	return configProfile(ctx, peer, dial, false)
+}
+func configProfile(ctx context.Context, peer string, dial dialFunc, full bool) (*pgx.ConnConfig, *connection, error) {
+	c := &connection{ctx: ctx, lastMS: 5000, full: full}
 	if !environment() || os.Geteuid() == 0 || (peer != "aervium_runtime" && peer != "aervium_migrator") || ctx == nil || ctx.Err() != nil || dial == nil {
 		return nil, c, errObservation
 	}
@@ -118,7 +122,13 @@ func config(ctx context.Context, peer string, dial dialFunc) (*pgx.ConnConfig, *
 		if raw == nil {
 			return nil, errQuery
 		}
-		guarded, wrapErr := catalogwire.Wrap(ctx, raw)
+		var guarded *catalogwire.Transport
+		var wrapErr error
+		if full {
+			guarded, wrapErr = catalogwire.WrapFull(ctx, raw)
+		} else {
+			guarded, wrapErr = catalogwire.Wrap(ctx, raw)
+		}
 		c.transport = guarded
 		if dialErr != nil || wrapErr != nil {
 			return guarded, errQuery
@@ -126,6 +136,9 @@ func config(ctx context.Context, peer string, dial dialFunc) (*pgx.ConnConfig, *
 		return guarded, nil
 	}
 	cfg.MaxProtocolMessageBodyLen = catalogwire.BodyBytes
+	if full {
+		cfg.MaxProtocolMessageBodyLen = catalogwire.FullBodyBytes
+	}
 	cfg.BuildFrontend = func(r io.Reader, w io.Writer) *pgproto3.Frontend {
 		c.mu.Lock()
 		defer c.mu.Unlock()
@@ -133,11 +146,17 @@ func config(ctx context.Context, peer string, dial dialFunc) (*pgx.ConnConfig, *
 		if c.frontends != 1 {
 			r = rejectedReader{}
 		} else {
-			c.guard = catalogwire.NewReader(r)
-			r = c.guard
+			if !full {
+				c.guard = catalogwire.NewReader(r)
+				r = c.guard
+			}
 		}
 		f := pgproto3.NewFrontend(r, w)
-		f.SetMaxBodyLen(catalogwire.BodyBytes)
+		if full {
+			f.SetMaxBodyLen(catalogwire.FullBodyBytes)
+		} else {
+			f.SetMaxBodyLen(catalogwire.BodyBytes)
+		}
 		return f
 	}
 	cfg.BuildContextWatcherHandler = func(p *pgconn.PgConn) ctxwatch.Handler {

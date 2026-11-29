@@ -60,6 +60,10 @@ The [configured-target/environment-lock source prefix](docs/testing/M2-storage-a
 retains eight directory anchors and the original nonblocking environment lock,
 stopping before database/key admission; native storage and durable workflow gates
 remain open.
+The [fixed same-identity database-worker source](docs/testing/M2-database-worker-source.md)
+connects the writer custody prefix to a private verified-connection/session-guard
+worker; full installer authority, native qualification and durable commands remain
+open.
 The [native cancellation matrix](docs/testing/M2-native-owner-cancellation.md)
 adds both-role cancellation at every admission/retained guard with confirmed
 helper, descriptor and hook cleanup; other native fault/concurrency gates stay open.
@@ -135,6 +139,16 @@ and [focused Test Design](docs/milestones/M2-bootstrap-control-plane/catalog-pro
 define the next reviewed symbolic comparison/collection boundary. Two-install
 baseline and drift evidence remain planned; no startup admission is implemented.
 
+The [selected catalog extraction source](docs/testing/M2-catalog-scope-source.md)
+collects schema/database scope, both bookkeeping functions and all18 tables with
+156 columns through one bounded qualification session. Remaining catalog families,
+worker integration, native baseline and installed startup continuity are unfinished.
+
+The [complete catalog/installed source continuation](docs/testing/M2-catalog-installed-source.md)
+connects all ten families, fixed response profiles and original-connection C13
+ordering. Native expectations remain nil and activation false; real install/use/
+restart and all held qualification/publication gates remain open.
+
 The [isolated canonical catalog byte layer](docs/testing/M2-catalog-byte-components.md)
 adds focused strict grammar, encoding/digest and structural-budget coverage.
 Native collection, semantic validation and complete baseline admission remain open.
@@ -179,13 +193,19 @@ adds real host-child/file-pipe/Wait and held-cleanup evidence. Validated frame
 arrival and full native Owner/controller/observer admission remain open.
 
 M1 implements all 23 scoped IAM/STS operations; its acceptance and release gates
-remain open. M2 product persistence has not been implemented.
+remain open. M2 durable workflow source is implemented locally; actual native
+installation, persistence and restart acceptance remain open and activation refuses.
 
 The [private catalog packet boundary](docs/testing/M2-catalog-native-packets.md)
 adds bounded ancillary/credential/descriptor handling, original deadline and
 joined cleanup coverage under the admitted fixture design. Its
 [source-derived native profile](docs/milestones/M2-bootstrap-control-plane/catalog-native-packet-profile-v1.md)
 remains separate from installed helper and measured native ABI/FD admission.
+The [patched-compiler FD candidate](docs/testing/M2-fd-source-rebinding-2026-10-23.md)
+retains its original unexecuted build evidence. The
+[current-source successor](docs/testing/M2-fd-current-source-rebinding-2026-10-23.md)
+rebinds the measurement to the connected source; native execution still requires
+exact candidate publication and separate action-time approval.
 
 The [admitted installed catalog custody/launch contract](docs/milestones/M2-bootstrap-control-plane/catalog-installed-fixture-custody-v1.md)
 combines independent manifest/target expectations, fixed host/FD/process bootstrap
@@ -515,6 +535,38 @@ The [October 16 root packet qualification](docs/testing/M2-native-packet-qualifi
 passes all six admitted cases after fresh clean preparation, including pair-owned
 and final global cleanup. Independent outer teardown/input checks pass. This
 bounded primitive result leaves installed/catalog/runtime/release gates open.
+
+The [original-root installer custody source](docs/testing/M2-installer-admission-source.md)
+connects fixed root/config/target/environment-lock custody. Native cluster/auth
+collection, durable state and provision/restart acceptance remain open.
+
+The [retained native installer/worker source](docs/testing/M2-installer-native-composition.md) connects original
+root/config/targets to cluster/process/auth/socket guards and the fixed worker.
+Native qualification, complete catalog and durable provision/restart remain open.
+
+The [fixed durable control transaction source](docs/testing/M2-durable-control-transactions.md)
+adds concrete registration, independent time/attempt transactions and account-locked
+restart control metadata loading. Complete state/audit hydration, worker transaction
+IPC, native acceptance and durable commands remain open; activation still refuses.
+
+The [bounded durable restart composition](docs/testing/M2-durable-restart-composition.md) adds fixed worker transaction routing and full locked state/audit/endpoint hydration. It preserves null native admission and disabled commands; actual provision/restart and steady service ownership remain open.
+
+The [finite atomic provision source](docs/testing/M2-fresh-provision-source.md) holds one outer transaction across fixed Begin/Prepare/Commit stages and inserts bootstrap, endpoint and audit state together. Root key/profile publication and real durable workflow qualification remain open; activation still refuses.
+
+The [sustained owner and original-root installer source](docs/milestones/M2-bootstrap-control-plane/service-installer-source-v1.md)
+connects retained restart custody to bounded same-worker service operations and
+adds exclusive installer artifact publication. The [fixed root producer](docs/milestones/M2-bootstrap-control-plane/fixed-provision-producer-source-v1.md)
+now connects actual generation/guarded Seals, staged SQL commit and one-time
+profile delivery source; [held STS reads](docs/milestones/M2-bootstrap-control-plane/durable-runtime-read-source-v1.md)
+use current SQL authority. Native acceptance and activation still refuse.
+
+The connected `aervium-ctl` source routes provision, read-only compatibility
+status and foreground start through original custody. The [durable IAM continuation](docs/milestones/M2-bootstrap-control-plane/durable-iam-source-v1.md)
+connects Console users/roles/details, current-policy authorization, mutations,
+role sessions and bounded audit export. Original SQL commit precedes responses;
+file flush precedes export checkpoint. Commands still refuse before acquisition
+at the native gate. Actual provision/restart, private-material and Console/native
+qualification remain unrun; source checks establish no runtime readiness.
 
 ## Development method
 

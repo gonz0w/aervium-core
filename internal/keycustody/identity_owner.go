@@ -25,17 +25,20 @@ const (
 // Copies share one lifetime; no selected name or reusable token is exposed.
 type identityOwner struct{ state *identityOwnerState }
 type identityOwnerState struct {
-	lifetime         *identityLifetime
-	sources          *IdentitySources
-	plan             *localidentity.Plan
-	initial          localidentity.Credentials
-	role             identityRole
-	executor         *helperExecutor
-	controls         heldControlSources
-	boundControl     bool
-	storage          heldStorageSources
-	storageRequested bool
-	storageReady     bool
+	lifetime          *identityLifetime
+	sources           *IdentitySources
+	plan              *localidentity.Plan
+	initial           localidentity.Credentials
+	role              identityRole
+	executor          *helperExecutor
+	controls          heldControlSources
+	boundControl      bool
+	storage           heldStorageSources
+	storageRequested  bool
+	storageReady      bool
+	database          heldDatabaseWorker
+	databaseRequested bool
+	databaseReady     bool
 	// Unexported disposable-fixture barriers; fixed constructors always use nil.
 	hook func(*identityOwnerState, string)
 }
@@ -155,11 +158,11 @@ func (s *identityOwnerState) guard() error {
 	if identityShutdownPending() {
 		return errIdentityLifetimeShutdown
 	}
-	if s.lifetime.state.ctx.Err() != nil || s.checkControl() != nil || s.checkStorage() != nil || s.sources.Revalidate() != nil {
+	if s.lifetime.state.ctx.Err() != nil || s.checkControl() != nil || s.checkStorage() != nil || s.checkDatabase() != nil || s.sources.Revalidate() != nil {
 		return errIdentityOwner
 	}
 	current, err := localidentity.CaptureCredentials()
-	if err != nil || s.check(current) != nil || s.checkControl() != nil || s.checkStorage() != nil || s.lifetime.state.ctx.Err() != nil {
+	if err != nil || s.check(current) != nil || s.checkControl() != nil || s.checkStorage() != nil || s.checkDatabase() != nil || s.lifetime.state.ctx.Err() != nil {
 		return errIdentityOwner
 	}
 	return nil

@@ -1,0 +1,33 @@
+{
+  "format": "aervium-db-worker-source-build",
+  "version": 1,
+  "base": "edd10dca6c9438b8c8b25f4b73e5c3ae90434c0c",
+  "go": "1.27.3",
+  "go_binary_sha256": "aa355b078a81158d418079a3f8c776719eb99cc6f527e39ffa3250c66566aafb",
+  "target": {
+    "GOOS": "freebsd",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0"
+  },
+  "command": "GOOS=freebsd GOARCH=amd64 GOAMD64=v1 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/aervium-db-worker-final-freebsd-amd64 ./cmd/aervium-db-worker",
+  "binary_sha256": "a36fa5f56222d509f69e10a07e352f96f4b60d209aa05631e54df9fca56f933d",
+  "binary_bytes": 14414335,
+  "sources": {
+    "cmd/aervium-db-worker/main.go": "ed1af6fa69e3739618bd95814d0d7ed9ca271bea545ffc099fbe5c556b4ce46e",
+    "go.mod": "51d6fa3be303122efaac34507217e44b4e8a14c9f68146ec0a965a7856962221",
+    "go.sum": "6d004c33e563d56b43ea4ad3e531010ed74cf2ff446867cc51746fb403e847a3",
+    "internal/databaseworker/database_backend.go": "b526df6cae2cfcae167739080ce56ace5ddeb4c8ef4bbc15ccee707f8a2a094d",
+    "internal/databaseworker/database_backend_freebsd_amd64.go": "a6fdedf0c5c5466b2729f6b02073f1acc2188e39eac48e2ef83fcc49ad5b6385",
+    "internal/databaseworker/database_backend_unsupported.go": "2d7032a0a85bafbae420b184d7ed8972e19b9390c3d290d1d24f67b8cbff67b5",
+    "internal/databaseworker/entry.go": "9a72b1be2422705528d7855e93d000ea9b3d30e4c5998509282bf3054b863612",
+    "internal/databaseworker/plan.go": "d1fcaaa1916bbd1f92326c31d02b11feb37bba58a4cc132f6ae079147d6eb561",
+    "internal/databaseworker/protocol.go": "1d2c85a0e3fc33f2c65bf5f3d4a0649ef3a5724fd6dd52e4407a81c81d85c633"
+  },
+  "installed": "NOT_INSTALLED",
+  "executed": "NOT_RUN",
+  "native_qualification": "NOT_RUN",
+  "database_or_worker_child": "NOT_RUN",
+  "durable_workflow": "NOT_IMPLEMENTED: complete root installer authority, catalog/cluster/state/commands and native gates remain",
+  "aggregate_checks_and_publication": "HELD: four prior Conformance fixture groups have unverified retirement; do not waive"
+}

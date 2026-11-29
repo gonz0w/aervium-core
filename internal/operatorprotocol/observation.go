@@ -11,6 +11,7 @@ const MaxResultBytes = 4096
 type ResultState string
 
 const (
+	Installed   ResultState = "installed"
 	Provisioned ResultState = "provisioned"
 	Compatible  ResultState = "compatible"
 	Stopped     ResultState = "stopped"
@@ -23,7 +24,7 @@ func EncodeResult(r *Request, state ResultState) ([]byte, error) {
 	if r == nil || r.config == nil {
 		return nil, ErrProtocol
 	}
-	if !(r.action == Provision && state == Provisioned || r.action == Status && state == Compatible || r.action == Start && state == Stopped) {
+	if !(r.action == Install && state == Installed || r.action == Provision && state == Provisioned || r.action == Status && state == Compatible || r.action == Start && state == Stopped) {
 		return nil, ErrProtocol
 	}
 	w := struct {

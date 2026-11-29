@@ -51,6 +51,12 @@ func (r *nativeRootRoute) close() error { return r.pair.close() }
 // The PG server's independently held executable/library admission and native
 // constructor are absent; this function deliberately handles only Go helpers.
 func newNativeRootHelper(ctx context.Context, sources *installedSources, kind, peer string) (*rootProcess, error) {
+	return newNativeRootHelperProfile(ctx, sources, kind, peer, false)
+}
+func newNativeFullRootHelper(ctx context.Context, sources *installedSources, kind, peer string) (*rootProcess, error) {
+	return newNativeRootHelperProfile(ctx, sources, kind, peer, true)
+}
+func newNativeRootHelperProfile(ctx context.Context, sources *installedSources, kind, peer string, full bool) (*rootProcess, error) {
 	if !liveContext(ctx) || sources == nil || sources.state == nil || (kind != "owner" && kind != "observer") || (peer != "runtime" && peer != "migrator") {
 		return nil, errInstalled
 	}
@@ -58,7 +64,7 @@ func newNativeRootHelper(ctx context.Context, sources *installedSources, kind, p
 	if time.Until(d) > 5*time.Second || d.UnixNano() <= 0 {
 		return nil, errInstalled
 	}
-	if !sources.state.sealed || len(sources.state.records) != 17 {
+	if sources.state.full != full || !sources.state.sealed || len(sources.state.records) != 17 {
 		return nil, errInstalled
 	}
 	for _, r := range sources.state.records {
@@ -100,9 +106,13 @@ func newNativeRootHelper(ctx context.Context, sources *installedSources, kind, p
 		}
 		groups[i] = v
 	}
-	path := installedToolPaths[1]
+	paths := installedToolPaths
+	if full {
+		paths = fullInstalledToolPaths
+	}
+	path := paths[1]
 	if kind == "observer" {
-		path = installedToolPaths[2]
+		path = paths[2]
 	}
 	argv := []string{path, peer, strconv.FormatInt(d.UnixNano(), 10)}
 	env := []string{"PATH=/usr/bin:/bin", "LANG=C", "LC_ALL=C"}
@@ -128,17 +138,13 @@ func newNativeRootHelper(ctx context.Context, sources *installedSources, kind, p
 		if current == nil {
 			return nil, errInstalled
 		}
-		var c *exec.Cmd
-		if kind == "owner" {
-			c = exec.Command("/usr/local/libexec/aervium-schema-role-owner-v1", peer, strconv.FormatInt(d.UnixNano(), 10)) // #nosec G204 -- fixed reviewed path, exact runtime/migrator enum and positive original <=5s deadline; no shell or caller path. Revalidated before Start; see M2-catalog-root-processes.md.
-		} else {
-			c = exec.Command("/usr/local/libexec/aervium-schema-role-observer-v1", peer, strconv.FormatInt(d.UnixNano(), 10)) // #nosec G204 -- fixed reviewed path, exact runtime/migrator enum and positive original <=5s deadline; no shell or caller path. Revalidated before Start; see M2-catalog-root-processes.md.
+		c, e := rootHelperCommand(kind, peer, full, d)
+		if e != nil {
+			return nil, e
 		}
-		c.Env = slices.Clone(env)
-		c.Dir = "/"
 		c.SysProcAttr = credential()
 		c.ExtraFiles = []*os.File{current.childFile()}
 		return c, nil
 	})
-	return newRootProcess(ctx, kind, peer, ops)
+	return newRootProcessProfile(ctx, kind, peer, ops, full)
 }

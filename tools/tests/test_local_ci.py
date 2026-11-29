@@ -42,8 +42,36 @@ class LocalCITests(unittest.TestCase):
         self.assertNotIn('paths', event['pull_request'] or {})
         jobs = workflow['jobs']
         self.assertEqual({job['name'] for job in jobs.values()}, {'repo-hygiene', 'pr-title', 'dco'})
+        isolated_route = (
+            "vars.AERVIUM_PR318_HEAD != '' && "
+            "vars.TEMPER_CI_BOOTSTRAP == '' && "
+            "github.repository == 'gonz0w/aervium-core' && "
+            "github.event_name == 'pull_request' && "
+            'github.event.pull_request.number == 318 && '
+            'github.event.pull_request.head.repo.full_name == github.repository && '
+            'github.event.pull_request.user.login == github.repository_owner && '
+            "github.base_ref == 'main' && "
+            "(github.event.pull_request.base.sha == 'c09a355a770c964692cf53a4d33353f554357691' || github.event.pull_request.base.sha == 'edd10dca6c9438b8c8b25f4b73e5c3ae90434c0c') && "
+            'github.event.pull_request.head.sha == vars.AERVIUM_PR318_HEAD && '
+            'github.run_attempt == 1 && '
+            '\'["aervium-pr318-required"]\' || '
+        )
+        legacy_route = (
+            "vars.TEMPER_CI_BOOTSTRAP != '' && "
+            "github.event_name == 'pull_request' && "
+            'github.event.pull_request.head.repo.full_name == github.repository && '
+            'github.event.pull_request.user.login == github.repository_owner && '
+            "github.base_ref == 'main' && "
+            'github.run_attempt == 1 && '
+            '\'["ubuntu-24.04"]\' || '
+            '\'["self-hosted","macOS","ARM64","aervium-local"]\''
+        )
         for job in jobs.values():
-            self.assertEqual(job['runs-on'], "${{ fromJSON(vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '[\"ubuntu-24.04\"]' || '[\"self-hosted\",\"macOS\",\"ARM64\",\"aervium-local\"]') }}")
+            route = ' '.join(job['runs-on'].split())
+            self.assertEqual(
+                route, '${{ fromJSON( ' + isolated_route
+                + '(' + legacy_route + ') ) }}',
+            )
             self.assertEqual(job['steps'][0]['name'], 'Validate finite bootstrap metadata')
             guard = job['steps'][1]
             self.assertEqual(guard['name'], 'Require trusted maintainer candidate')

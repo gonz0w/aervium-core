@@ -77,3 +77,23 @@ Existing native receipts remain unchanged; no durable command is registered.
 The [M2 configured-target/environment-lock source prefix](../testing/M2-storage-admission-prefix.md)
 is private FreeBSD 15.1/amd64 source only. Other hosts refuse; native filesystem/lock
 and actual PostgreSQL storage qualification, commands and durable restart remain open.
+
+The [private M2 database-worker source](../testing/M2-database-worker-source.md)
+is FreeBSD15.1/amd64 only and retains native acceptance gates. Its finite connection
+prefix does not qualify durable provision/start/restart or a steady service lifetime.
+
+The [original-root installer source prefix](../testing/M2-installer-admission-source.md)
+retains the existing FreeBSD 15.1/amd64 source profile and worker/runtime root
+separation. Supplied-byte cluster parsing establishes no native or durable support.
+
+The [retained native installer/worker source](../testing/M2-installer-native-composition.md) connects original
+root/config/targets to cluster/process/auth/socket guards and the fixed worker.
+Native qualification, complete catalog and durable provision/restart remain open.
+
+The [durable control SQL adapter](../testing/M2-durable-control-transactions.md)
+is source-only work toward the adopted FreeBSD durable profile. Pure host tests
+and cross-compilation do not qualify a database, native worker or durable service.
+
+The [bounded durable restart composition](../testing/M2-durable-restart-composition.md) adds source routing and locked state/audit/endpoint hydration, with no newly supported runtime profile. Native admission remains null and durable commands remain disabled.
+
+The [finite atomic provision source](../testing/M2-fresh-provision-source.md) adds fixed staged initial state/audit writes behind null native admission. No runnable command, native platform or durable restart support is newly claimed.

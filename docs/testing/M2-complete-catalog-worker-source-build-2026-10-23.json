@@ -1,0 +1,538 @@
+{
+  "format": "aervium-db-worker-source-build",
+  "version": 1,
+  "base": "fb81b8389cb09eb6118e9e177eb9a50a04dd8917",
+  "private_protocol_version": 7,
+  "go": "1.27.3",
+  "go_binary_sha256": "aa355b078a81158d418079a3f8c776719eb99cc6f527e39ffa3250c66566aafb",
+  "target": {
+    "GOOS": "freebsd",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "0"
+  },
+  "command": "GOOS=freebsd GOARCH=amd64 GOAMD64=v1 CGO_ENABLED=0 sh tools/go.sh build -trimpath -buildvcs=false -o .tools/aervium-db-worker-catalog-final-freebsd-amd64 ./cmd/aervium-db-worker",
+  "binary_sha256": "a7f16722567a7d162a725d8df7fb249ab3100898f1966260656d1aac54450ef3",
+  "binary_bytes": 15340737,
+  "sources": [
+    {
+      "path": ".go-version",
+      "sha256": "55a45ba2851dc159876cb8854f80bf67b9eae781e67ce179708ea2e4f990fcd8"
+    },
+    {
+      "path": "cmd/aervium-db-worker/main.go",
+      "sha256": "ed1af6fa69e3739618bd95814d0d7ed9ca271bea545ffc099fbe5c556b4ce46e"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "51d6fa3be303122efaac34507217e44b4e8a14c9f68146ec0a965a7856962221"
+    },
+    {
+      "path": "go.sum",
+      "sha256": "6d004c33e563d56b43ea4ad3e531010ed74cf2ff446867cc51746fb403e847a3"
+    },
+    {
+      "path": "internal/catalogbytes/bytes.go",
+      "sha256": "859285a64c3ee2f25a050100d22ce2de62345d52d26022a24a0b94b96800d578"
+    },
+    {
+      "path": "internal/catalogroles/queries/r00.sql",
+      "sha256": "664267d043c0dd6476c076f0638b53b3cec4a60a01e623a99040bd0d46b8ccd9"
+    },
+    {
+      "path": "internal/catalogroles/queries/r01.sql",
+      "sha256": "cf4895c86261eb71caf80427676568c2fc72cd31a9823d9aa76301ea5d54f432"
+    },
+    {
+      "path": "internal/catalogroles/queries/r02.sql",
+      "sha256": "1c09840ed2b2ef26f7f354cbb77096f44dbf6610e1abe4f14a76ccbed65c779e"
+    },
+    {
+      "path": "internal/catalogroles/queries/r03.sql",
+      "sha256": "4d9cdf4f89cf19b9d8530596dfdf4d3b3a79c06a33c95d1968ec140014435fa5"
+    },
+    {
+      "path": "internal/catalogroles/query_text.go",
+      "sha256": "1faa931f51c6fa2fc6c1b49a965a45bdc405c1af502e3a70e66bf51cf043b51f"
+    },
+    {
+      "path": "internal/catalogroles/roles.go",
+      "sha256": "01cbc03463a72c58f9da8445f71d8153070df52cb7e079c784b4c2fb694a4432"
+    },
+    {
+      "path": "internal/catalogscope/full.go",
+      "sha256": "b3ea665a7d3605362f4edafb4328caff49c9001a62ee00f6d6679da094cf5a98"
+    },
+    {
+      "path": "internal/catalogscope/functions.go",
+      "sha256": "5b0235b863a7ba84f8b56b4e12decaa47ffb05d631805ad4bb985703ccce8f23"
+    },
+    {
+      "path": "internal/catalogscope/privilege_matrix.go",
+      "sha256": "4edf145708ee8ec3aa0f91d1888afd44cbd18af92bde57f0dcb4c6b4802cdc46"
+    },
+    {
+      "path": "internal/catalogscope/privilege_types.go",
+      "sha256": "cb20b9cc88e6fcb0ecfaea2c550f1abc295e56139da22ce652c6d2ad94e99f45"
+    },
+    {
+      "path": "internal/catalogscope/privileges.go",
+      "sha256": "babc56cd09c1a678c45af0c79d6a2f608524501f1f00258f240daff4366cf46c"
+    },
+    {
+      "path": "internal/catalogscope/projection.go",
+      "sha256": "3e92727e7a4335c63eb0011ff7b8c8417a356e97ff84d032d0c4d6f95e1b3d5a"
+    },
+    {
+      "path": "internal/catalogscope/queries/c00.sql",
+      "sha256": "4df17ded5100edce914978729dcff713eb33268d39dada1065fd2c573bd176b6"
+    },
+    {
+      "path": "internal/catalogscope/queries/c01.sql",
+      "sha256": "eb67ecbcaecb62de521bfab8170b38eb806061c15737fe1c214106d2b75bac39"
+    },
+    {
+      "path": "internal/catalogscope/queries/f00.sql",
+      "sha256": "cc172fe9db352787efd7c306df3cae053035bb3edbd75b3237cee229865daff1"
+    },
+    {
+      "path": "internal/catalogscope/queries/f01.sql",
+      "sha256": "88c9bb47385d0d2b12cc9a9c2b8610c8f1b97380ac43d8c3bd110cbecc17a989"
+    },
+    {
+      "path": "internal/catalogscope/queries/f02.sql",
+      "sha256": "dfd9d5639b21b0fd0a6f421f126219127439f6fe1cecff920901b6c4b253598d"
+    },
+    {
+      "path": "internal/catalogscope/queries/g00.sql",
+      "sha256": "7a04b00b1c24d6a951786289dfe1f7dfd4aeb3d05b65f9b7c1940f858ed4c412"
+    },
+    {
+      "path": "internal/catalogscope/queries/g01.sql",
+      "sha256": "a98abdbfe5d2545934fc44f601e017bc2b3be1651650df5c7f8412c6dad4a499"
+    },
+    {
+      "path": "internal/catalogscope/queries/g02.sql",
+      "sha256": "e9392691998c36e8ce9aee8c608d91c0e01dfab6d4226a6116cdde12bc8d74cb"
+    },
+    {
+      "path": "internal/catalogscope/queries/g03.sql",
+      "sha256": "ddc9c605852291a487290b3844dfb227d6d0c72d3392a3de69bf87b27a6394b6"
+    },
+    {
+      "path": "internal/catalogscope/queries/g04.sql",
+      "sha256": "05c3935c55c2bb3e1ad387f6fc18d9f6cf54f377064aff8524158e694e43c9a0"
+    },
+    {
+      "path": "internal/catalogscope/queries/g05.sql",
+      "sha256": "09663ad742c060adbb2d75a1161d85fda4050ac8cc1fe6bf9f98e64db6a68d1b"
+    },
+    {
+      "path": "internal/catalogscope/queries/g06.sql",
+      "sha256": "848d51de9a53976f262308494a4391af90761caa7f18dd057d0ffe224cdab7b3"
+    },
+    {
+      "path": "internal/catalogscope/queries/g07.sql",
+      "sha256": "eec254c8e230b63a79b736b341a290423f76aec56b4fd8052f0deffc266e5d19"
+    },
+    {
+      "path": "internal/catalogscope/queries/g08.sql",
+      "sha256": "9983264da2c54941925865704dad69f9df557da88b891501b1306624d50030c3"
+    },
+    {
+      "path": "internal/catalogscope/queries/g09.sql",
+      "sha256": "d2bf674c1d36f067a6b5df92d9fa55d0950500e403ab048453b295b2434180a0"
+    },
+    {
+      "path": "internal/catalogscope/queries/p00.sql",
+      "sha256": "7b6cea0e4015c2a09ceb090ad73751d61036b65ce014948aee1a1bc0c5c2ec2b"
+    },
+    {
+      "path": "internal/catalogscope/queries/p01.sql",
+      "sha256": "65ca0808f69900683972aa8220a14b0036a5a809c06b30ac6b2e8338c6504bac"
+    },
+    {
+      "path": "internal/catalogscope/queries/p02.sql",
+      "sha256": "0f927fc48c64864c0b94891271250fb1510ce8b096dff46ab7061cbcde083b39"
+    },
+    {
+      "path": "internal/catalogscope/queries/p03.sql",
+      "sha256": "ab2a033cbf9a96ee4df70e2d999180b15b848118d8ac368dc9f21b534241453c"
+    },
+    {
+      "path": "internal/catalogscope/queries/p04.sql",
+      "sha256": "6c3d58a46dd220ad0b17ba02f3c86583378df252417ef46b4c758755915c045c"
+    },
+    {
+      "path": "internal/catalogscope/queries/p05.sql",
+      "sha256": "409f86e58e2a6ebb203bf99b3899a1cdcc46f305e6fc48015d75d5f57bdccc78"
+    },
+    {
+      "path": "internal/catalogscope/queries/p06.sql",
+      "sha256": "4e10f9897eed51626c9388f7b2b84afe5ae997d69e7131f01d64bbecc64893ff"
+    },
+    {
+      "path": "internal/catalogscope/queries/p07.sql",
+      "sha256": "548097f26a01a429d57f95c20ac5b15b203c6d0a421c003cc882da7e7a311529"
+    },
+    {
+      "path": "internal/catalogscope/queries/p08.sql",
+      "sha256": "2accebc8cfb2b11f8c80c0019425d28d3c3f69a5985cbd8e51df86c92692381a"
+    },
+    {
+      "path": "internal/catalogscope/queries/p09.sql",
+      "sha256": "3788dc803768d6c11219f8be160c7a6a5b7ef49fa698396875049bc43e174afe"
+    },
+    {
+      "path": "internal/catalogscope/queries/p10.sql",
+      "sha256": "5d97b2ef134412e6451a1274ba29ac8f97b3cd128d719804b875451e462f2c97"
+    },
+    {
+      "path": "internal/catalogscope/queries/rfull.sql",
+      "sha256": "b49b31d6f47d0e5270baf8aec286874b51fe5381a7c9f3133ad3228786ec6803"
+    },
+    {
+      "path": "internal/catalogscope/queries/s00.sql",
+      "sha256": "f3c2f88720cbcac94195f286ad13290f73cf66c92a1269829385f253c5076406"
+    },
+    {
+      "path": "internal/catalogscope/queries/s01.sql",
+      "sha256": "d6ec67c57427be33cce112b28442893b3efddade9b45fbc95ad6d8bb32ce95bb"
+    },
+    {
+      "path": "internal/catalogscope/queries/s02.sql",
+      "sha256": "eea62cefb90c677787ac8563d8b4449d5ad19e26ab662042b80a3080b5bf29e0"
+    },
+    {
+      "path": "internal/catalogscope/queries/s03.sql",
+      "sha256": "b5d2effa6ce0d95b1b384e7f810a1a17aa688a21593c6d9823637963929343b4"
+    },
+    {
+      "path": "internal/catalogscope/queries/s04.sql",
+      "sha256": "d8c2d883eb5c5d86ce18e571ba4fd1369cbd8a677e98dcff841b72a2fd845f8c"
+    },
+    {
+      "path": "internal/catalogscope/queries/s05.sql",
+      "sha256": "16bb7ec2824463dca16698d0ef0a6dd281adcaf7e33f9f0fbbfdebbc317557d1"
+    },
+    {
+      "path": "internal/catalogscope/queries/s06.sql",
+      "sha256": "5867a7ec164faa5afb80784e8a2251d542cd0486ce00b51c348e25c5aea7de6f"
+    },
+    {
+      "path": "internal/catalogscope/relation_columns.go",
+      "sha256": "f705b55d7fd1e2d06933ec7b8083e67d55f9ab5d8aad7f10e4db69a200074bb6"
+    },
+    {
+      "path": "internal/catalogscope/relations.go",
+      "sha256": "ffe868e3938029cc7483917031b66b477d8955222b80e38689be255f80d164fb"
+    },
+    {
+      "path": "internal/catalogscope/scope.go",
+      "sha256": "34f2d7393544a7c3f2dd8b79cf472267dd09d8c6e6a5f7f26d558be2e598bb06"
+    },
+    {
+      "path": "internal/catalogscope/source_queries.go",
+      "sha256": "07f69829385e8fd1af55532189179adafdbcd7e04504a28f3da6071c0e2bb7a4"
+    },
+    {
+      "path": "internal/catalogscope/structure.go",
+      "sha256": "13ac86d79fd4a45cf9331b5514c741749230d272ae2536ef3bb858487b344916"
+    },
+    {
+      "path": "internal/catalogscope/structure_expected.go",
+      "sha256": "6960e935f97228c038120307f8eceb70c397fc5c6d35bffb5a54f9abee561cd3"
+    },
+    {
+      "path": "internal/catalogscope/structure_links.go",
+      "sha256": "6b8e1ddcccd1f1542b7192269684816f28348f916fc2e2df47a9fdac16d34724"
+    },
+    {
+      "path": "internal/catalogscope/structure_validate.go",
+      "sha256": "0e99b221a6b86b33d45731e541cfb0244ec9a20d35974afd46efb0b811831a12"
+    },
+    {
+      "path": "internal/catalogwire/full.go",
+      "sha256": "de45a63e0628d14a43e72952023c6b75bd7fd32359c6e17803c20e2a1c329b15"
+    },
+    {
+      "path": "internal/catalogwire/transport.go",
+      "sha256": "145809ec957f33e49cbd62d086e08ff0777acaa98bf1bb2b09b9dd1549fc896e"
+    },
+    {
+      "path": "internal/catalogwire/wire.go",
+      "sha256": "7ea278fa36fabae9bc9ba922207bbbfa41db63af532747dd434ebf4de786b7e2"
+    },
+    {
+      "path": "internal/databaseworker/catalog_backend.go",
+      "sha256": "3cffe829797e0a0059231a15a544da72a2018cd5c8b9b1f1346b43a21eb031e8"
+    },
+    {
+      "path": "internal/databaseworker/database_backend.go",
+      "sha256": "ea897964bdce6684d62de7d17acc065079018683b114602272a591b27847bdfd"
+    },
+    {
+      "path": "internal/databaseworker/database_backend_freebsd_amd64.go",
+      "sha256": "3fae32e0a6a40e9c57080866dac39a7af61e8fc5128a8df4640bfb80c5eee2c4"
+    },
+    {
+      "path": "internal/databaseworker/database_backend_unsupported.go",
+      "sha256": "1827bcb69122deca682eb4da13035326915ee65a754166689cc3935e7b919c01"
+    },
+    {
+      "path": "internal/databaseworker/database_peer.go",
+      "sha256": "d5ab3f14547d64010638eeb55af2116753ae5c1b009f6dff5f0b9382511fb546"
+    },
+    {
+      "path": "internal/databaseworker/entry.go",
+      "sha256": "80cc96c94e2b0ee9bc0180b2da3df1c23b405e13acaa4b956bae41a9f0d3e32d"
+    },
+    {
+      "path": "internal/databaseworker/export_backend.go",
+      "sha256": "d89990b1b049b40607cc82e3ba1b358d8de3c5dd8e3f0298c192dca534fc3bb1"
+    },
+    {
+      "path": "internal/databaseworker/export_protocol.go",
+      "sha256": "e3f08aee0ac90d7d5786270c8310f802914491b2c09700b10bd9d6e6f39ca750"
+    },
+    {
+      "path": "internal/databaseworker/fresh_backend.go",
+      "sha256": "525391628e90c68a30828efc224d6442f55e4b2b12a6487af2630eedfe7fda86"
+    },
+    {
+      "path": "internal/databaseworker/fresh_protocol.go",
+      "sha256": "54e8b27a66c69822d18af29a1d9bf0869bf8c505aa7cca1f1e45bf688cc2dcc9"
+    },
+    {
+      "path": "internal/databaseworker/plan.go",
+      "sha256": "1bff088a86c24684cd2f1de156838e70c89af19ad2c864d273b0a0c09c2fbed2"
+    },
+    {
+      "path": "internal/databaseworker/protocol.go",
+      "sha256": "ad839b50038dbfd7717fa35b35e966675502a56fe21b2b2d5c8edd4dcd40b9d3"
+    },
+    {
+      "path": "internal/databaseworker/runtime_backend.go",
+      "sha256": "cad2521ecc4ec828b881959b0b91190634daed8db4235627a267799a207db5f3"
+    },
+    {
+      "path": "internal/databaseworker/runtime_documents.go",
+      "sha256": "f6be120b1d407c3e9355ca4dc85b77c4dfc48a84fe40619a29e1dda05a9e4406"
+    },
+    {
+      "path": "internal/databaseworker/runtime_protocol.go",
+      "sha256": "9c7a8a53af4e1f4187561d39a8f563a8dce1bfd61281dca0985b94a32981fe93"
+    },
+    {
+      "path": "internal/databaseworker/service_engine.go",
+      "sha256": "523e9ab8f2fdfd74c13b90c1f3757e7c5cffda5eb57f1897ae33d16a3c2e3b4c"
+    },
+    {
+      "path": "internal/databaseworker/service_protocol.go",
+      "sha256": "82b42d94a31eeb870b787d5220944a1826386fd22e306832d44e9d853182f47f"
+    },
+    {
+      "path": "internal/databaseworker/state_stream.go",
+      "sha256": "9fb8a9b092404f992ae37d91c546bcbd6d99674926911fdb3c0827bc6b6f8b9a"
+    },
+    {
+      "path": "internal/databaseworker/transaction_backend.go",
+      "sha256": "c35ae344a7f0ed3713e5da75482e245afd5a79c81b8561864cf49a690bb840a8"
+    },
+    {
+      "path": "internal/databaseworker/transaction_frames.go",
+      "sha256": "9018414d9904982f202bb3923c89e46859ad4d616f8ab7d5ecdab25ccd7fa0d4"
+    },
+    {
+      "path": "internal/databaseworker/transaction_protocol.go",
+      "sha256": "ff81ca2fcbadee9a8fa8138604b9129560b85dc2357b78f143eea3a95626064a"
+    },
+    {
+      "path": "internal/durableaudit/record.go",
+      "sha256": "6b26d6588dbc0664c684f81aa9f7ce977931aaae9d0e823757594358537b5a69"
+    },
+    {
+      "path": "internal/durableaudit/stream.go",
+      "sha256": "8fa1eb1dd2003ca90ac1689ddc16f5d22c245cf52ee5b914b1d361610c6e7134"
+    },
+    {
+      "path": "internal/durableconfig/config.go",
+      "sha256": "e6cbfc174e8b57fbdb731d2bd0262ed517578a13f3c9f0cd22f39055142d163e"
+    },
+    {
+      "path": "internal/durableconfig/targets.go",
+      "sha256": "49a361f22ab1c07e948db85dcff625a8cdc90ae2e2e361069657441561311d43"
+    },
+    {
+      "path": "internal/durableendpoint/endpoint.go",
+      "sha256": "5b5ac001e50ffb60f8d4ff60edf2e9a592de1837d3006ee379eccd4ea56febc9"
+    },
+    {
+      "path": "internal/localidentity/capture.go",
+      "sha256": "9b17d6d95341a704642b281be08b0ad8f9215cc587947da2d8d6a6701593a00d"
+    },
+    {
+      "path": "internal/localidentity/capture_freebsd_amd64.go",
+      "sha256": "b43bad0bcca9b90e0384760302b657a3316ab521eaa784f0220b53d2dbf82f82"
+    },
+    {
+      "path": "internal/localidentity/capture_unsupported.go",
+      "sha256": "2a400a09ff7ee141efc186c141e9dee02f5c826e57c851ef1b5fe648ff52c71b"
+    },
+    {
+      "path": "internal/localidentity/inventory.go",
+      "sha256": "a759b728630b5ec2b8f0698af4e28695a5a7d1a690e061b0c5fab454c4fc23b3"
+    },
+    {
+      "path": "internal/localidentity/observations.go",
+      "sha256": "9bdf142e459d75d35a5267dd576081880e6ddf1e299b7b7199e101516792625c"
+    },
+    {
+      "path": "internal/localidentity/policy.go",
+      "sha256": "c3c3f8ed30758ec46f77f6c98509b10d575c72f23211ebef853518caa4c8ca8b"
+    },
+    {
+      "path": "internal/policy/policy.go",
+      "sha256": "47542891fc65b91cb7d9dbacf12136853764ad16a20eae8182e2610bb50c2573"
+    },
+    {
+      "path": "internal/policy/trust.go",
+      "sha256": "28337fd234cdc663237cb3d2d1e7656fdb5e2a76d361b43bdd61c52dd40511e5"
+    },
+    {
+      "path": "internal/secretformat/envelope.go",
+      "sha256": "225c111ce0196770536f3adff3dff3cb380b268e7a85c8f868c8e743a75f09f4"
+    },
+    {
+      "path": "internal/secretformat/keyring.go",
+      "sha256": "8b7e4c46fbc34a5e3d75493547f3b3fb2e706c79c897f264778c75e9563d4af3"
+    },
+    {
+      "path": "internal/secretformat/payload.go",
+      "sha256": "767bf52e6f7bf59ab0266a9004055a6a9d263fae80652daaebf98cb827ef1530"
+    },
+    {
+      "path": "internal/servicephase/context.go",
+      "sha256": "89394c46956335d2c7ef4eb1d5ee47c2e4d337ebd49331c7817ef062783b42c9"
+    },
+    {
+      "path": "internal/statecontrol/control.go",
+      "sha256": "9d82d2fb4a3f101a28b1e7c8993e888332f45380e43bbf94cb12e12523cce87f"
+    },
+    {
+      "path": "internal/statecontrol/discovery.go",
+      "sha256": "2a09b95cba2e3f3e15c2412a5590b819c539cb2d975d4453255287c29966b1af"
+    },
+    {
+      "path": "internal/statecontrol/export.go",
+      "sha256": "39b42568e4b78637383c0e266786e7ab3875997d94ec6fd9e5150881ae892b57"
+    },
+    {
+      "path": "internal/statecontrol/export_sql.go",
+      "sha256": "9ae7abbaa958b1ff05629d7fff6053283d5b844621e596967f6f23aa83dae69a"
+    },
+    {
+      "path": "internal/statecontrol/fresh.go",
+      "sha256": "a6a72396b132b217d284ecfa0d2388ca4bb4df838768006379d705c3cf5b9344"
+    },
+    {
+      "path": "internal/statecontrol/fresh_insert.go",
+      "sha256": "340c451a6d345f16c572298bc63be1d7cc8434d064762eb9bc7a78991b018b4d"
+    },
+    {
+      "path": "internal/statecontrol/fresh_inspect.go",
+      "sha256": "ec59f2baf5140ff98ead1459c71c2878c42202b2eadd9c8b40857d3ba84fc3d3"
+    },
+    {
+      "path": "internal/statecontrol/fresh_readback.go",
+      "sha256": "233d2b30a4d3ebf342f50e6a945d590249e9f97906a03415b994089dac5d21e4"
+    },
+    {
+      "path": "internal/statecontrol/fresh_sql.go",
+      "sha256": "bec9a7732339b108aae4d7a96ae026be160bab58ecbc36b39fb417ac66328037"
+    },
+    {
+      "path": "internal/statecontrol/fresh_types.go",
+      "sha256": "2bdf87b325f64ad99a8d4d60607d2926047acacbd000b8817dadbe9266209480"
+    },
+    {
+      "path": "internal/statecontrol/fresh_validate.go",
+      "sha256": "0534b6e4d60233eba2c766ea45d7abbba920c7600d86a26fe1aa904f81d5cd3d"
+    },
+    {
+      "path": "internal/statecontrol/hydration.go",
+      "sha256": "79f8cdd16295da030d7e77e58b8e8d524c7d06245f51ef5fa4d7c4ab7f4485aa"
+    },
+    {
+      "path": "internal/statecontrol/hydration_audit.go",
+      "sha256": "7fe0a4b800d8be4d047c15e3c261e9afa0d78c8f8e6b3328971875a080a79ccc"
+    },
+    {
+      "path": "internal/statecontrol/hydration_budget.go",
+      "sha256": "efd0774525113112ba05b82bdabe1a91b8294607f4da251b324653029fa7e3ff"
+    },
+    {
+      "path": "internal/statecontrol/hydration_credentials.go",
+      "sha256": "46ecff6243004ce2a035d617909c8aaf6aac55abddb7ec690055b1cb61ad8735"
+    },
+    {
+      "path": "internal/statecontrol/hydration_endpoint.go",
+      "sha256": "523efedef449e53dfbdd5b3b76d374e847bfc2c23ede3866a0d37210d6e94512"
+    },
+    {
+      "path": "internal/statecontrol/hydration_sql.go",
+      "sha256": "effb4c3cec2810201afd0858b7d5cde60a32e3cb752270678a4c54761e84b896"
+    },
+    {
+      "path": "internal/statecontrol/hydration_trust.go",
+      "sha256": "f3546e89d0ed2d2a17c3858530dea19ae5e3fbed0b30de7644f18a2df0d05eb6"
+    },
+    {
+      "path": "internal/statecontrol/hydration_types.go",
+      "sha256": "5e6f0929f7cdeeec59cd8b7da0c74a9c980a0363233d9db0962c934c1a2459b9"
+    },
+    {
+      "path": "internal/statecontrol/pgx.go",
+      "sha256": "eddc75345ca9c897d9b8a80106127ab602abb0e70d831c7e4d26afa53734b7ee"
+    },
+    {
+      "path": "internal/statecontrol/projections.go",
+      "sha256": "9afe011ffa974f94819a47b36f1977f4f40de464a186ef59f53ee9f0640e5807"
+    },
+    {
+      "path": "internal/statecontrol/runtime_iam.go",
+      "sha256": "a7e9e58d5afb9f429b0b11e4426ff66157f867670b98e1f1b605d34588321258"
+    },
+    {
+      "path": "internal/statecontrol/runtime_mutation.go",
+      "sha256": "93929b5a6e853e090cf92da84acf366753d540b6e700285c9dac30a3ba3a852e"
+    },
+    {
+      "path": "internal/statecontrol/runtime_mutation_apply.go",
+      "sha256": "8be3256b8854422c48f8c3ac1d933bfcdb3a3c14bcfcf0f20f27641aef5ee097"
+    },
+    {
+      "path": "internal/statecontrol/runtime_mutation_sql.go",
+      "sha256": "c82992c787560c103ce92cb9f5512ee508f84106f47c5bccecf4a9937506afc2"
+    },
+    {
+      "path": "internal/statecontrol/runtime_mutation_types.go",
+      "sha256": "71ecea236a8b2f6573f01ea155f570020ce4c58aa47aa3847e859d2b9b9746c3"
+    },
+    {
+      "path": "internal/statecontrol/runtime_read.go",
+      "sha256": "0ab74f4b902410f93482ded1a90dc3a57839559f7d9b42de0210d5b34c9bfc91"
+    },
+    {
+      "path": "internal/statecontrol/sql.go",
+      "sha256": "66243e0a056338b59a824956de1edbba439ef065ee20f8e4930831aa0596ac82"
+    },
+    {
+      "path": "internal/statecontrol/state_records.go",
+      "sha256": "9d0a291514df0331a89b0bf43ac03471e5a3e1c86c602018329d58e44e4c381c"
+    }
+  ],
+  "native_executed": false,
+  "native_catalog_baseline": null,
+  "qualification": "Compile-only source binding; no database, worker child, native, credential or runtime acceptance."
+}

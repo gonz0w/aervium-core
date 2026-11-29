@@ -113,7 +113,7 @@ func (p *packetOwner) Write(ctx context.Context, b []byte) (int, error) {
 		return 0, errClient
 	}
 	defer s.writeMu.Unlock()
-	if s.closing.Load() || s.worker == nil || len(b) != 1 || s.pid.Load() <= 0 || !w.check(ctx, "before-command") {
+	if s.closing.Load() || s.worker == nil || !w.machine.commandBytesValid(b) || s.pid.Load() <= 0 || !w.check(ctx, "before-command") {
 		w.fail()
 		return 0, errClient
 	}
@@ -124,7 +124,7 @@ func (p *packetOwner) Write(ctx context.Context, b []byte) (int, error) {
 	}
 	defer cancel()
 	d, _ := work.Deadline()
-	if s.wire.send(work, "permit", map[string]any{"command": string(b), "deadline_unix_ns": d.UnixNano()}) != nil || s.wire.receive(work) != nil {
+	if s.wire.send(work, "permit", map[string]any{"command": w.machine.labelBytes(b), "deadline_unix_ns": d.UnixNano()}) != nil || s.wire.receive(work) != nil {
 		return 0, errClient
 	}
 	grant, stop, e := s.wire.effective(work)
