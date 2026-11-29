@@ -33,35 +33,27 @@ intact; a focused source check does not replace a required final gate.
 Use [the delivery standard](https://github.com/gonz0w/suite-standards/blob/4aeb70ae4d7423c4ae7d52c025f94af4fb53ff22/docs/backlog-delivery.md)
 and [rollout](https://github.com/gonz0w/suite-standards/blob/4aeb70ae4d7423c4ae7d52c025f94af4fb53ff22/docs/backlog-delivery-rollout.md)
 at immutable Suite-Standards revision `4aeb70ae4d7423c4ae7d52c025f94af4fb53ff22`.
-Owner: Aervium lead; adoption and current reconciliation: [#317](https://github.com/gonz0w/aervium-core/issues/317).
-Other standards/profile pins and stronger local obligations remain unchanged.
+The Aervium lead owns adoption in the combined repository. Core tracks the
+shared rules in [#317](https://github.com/gonz0w/aervium-core/issues/317).
+The [Console](../../console/docs/engineering/agent-tasks.md#backlog-delivery)
+and [Conformance](../../conformance/docs/engineering/agent-tasks.md#backlog-delivery)
+task packets identify each consumer's issue, checks and acceptance.
 
-The MVP outcome is [#105](https://github.com/gonz0w/aervium-core/issues/105):
-explicit install → provision → start → API use → clean restart with the same durable
-identity. Existing source enabler [#316](https://github.com/gonz0w/aervium-core/issues/316)
-serves native parent [#110](https://github.com/gonz0w/aervium-core/issues/110), not its
-closure. Public adapter integration #113/#114, independent Conformance #371/#372
-and Console design #376 retain their own acceptance and blockers. Backup, restore,
-rotation and upgrade #116–#119 remain broader M2 release obligations; M8 Console
-breadth and later milestones are not silently folded into this first slice.
-Live order, readiness, owners and remaining acceptance belong in the linked issues
-and Project, not a second checklist here.
+The first durable identity slice covers explicit install, provision, start,
+public API use and clean restart with the same identity. Catalog qualification
+under #110 and #316 supplies evidence for provisioning and public adapter
+integration under #113 and #114. Backup, restore, rotation and upgrade remain
+broader M2 obligations under #116–#119.
+[Durable identity acceptance #105](https://github.com/gonz0w/aervium-core/issues/105)
 
-WIP: at most 2 active batches per repository and 1 per implementer. Blocked and
-Review count; coherent related issues count once. Reconcile inherited work in
-#317 before another feature pull: durable integration #316/PR #318, M1 release
-and fuzz acceptance #120/#18, Python tooling #76, workflow/native transition #319
-and this existing delivery-adoption batch remain visible. The 2026-10-23 cap-four
-exception has expired; this continuation does not renew it or make room for #322.
-Finish or unblock existing work without resetting or relabeling it to manufacture
-capacity. Any actual temporary exception needs its named owner, reason and review
-date in the owning issue. Recheck WIP at handoff and whenever a blocker changes.
+Count at most two active batches across the repository and one per implementer.
+Blocked work and work in Review count. Related issues delivering one outcome
+count once. Record inherited work, its owner and next action in #317 before
+pulling another feature. The October 23 exception expired. Record the owner,
+reason and review date of any approved exception in its issue.
 
-Ready requires the actual outcome, design, owner, dependencies and permitted checks;
-Done requires the issue's observable acceptance and normal reviewed integration.
-Use the command index above and current execution policy, including combined
-source checks and the actual required final checks. Historical source-only check
-holds are not current waivers. Record exact source/check/review/signature/DCO
-evidence and missing gates; pointer adoption is not native or usable-product
-acceptance. Preserve one canonical status label and the existing Project mapping,
-with blocker, owner and next action in the issue.
+Use the issues and shared Project for current priority and status. Ready work
+has an owner, scoped outcome, admitted design, resolved prerequisites and a
+verification plan. Mark a story Done after its observable acceptance, required
+checks, review and integration. Record remaining native or release acceptance
+on its owning gate. The root command index above applies to all three components.
