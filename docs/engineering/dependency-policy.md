@@ -56,3 +56,24 @@ The [source review](../testing/native-builder-source-review-2026-10-13.md) ident
 hosted helper verification after initial execution. No hosted resumption or guest
 upkeep implementation is admitted by source checks alone; exact package graph,
 artifact, before/after audit and teardown evidence remain required.
+
+## PyYAML development parser review, 2026-11-29
+
+Core, Console and Conformance use PyYAML in their repository configuration
+checks. The 6.0.4 release requires Python 3.10 or later, retains the MIT
+license, and declares no Python package dependencies. The release updates the
+bundled LibYAML to 0.2.6 and corrects YAML merge-key expansion.
+[Upstream release notes](https://github.com/yaml/pyyaml/releases/tag/6.0.4)
+
+All three requirements files contain the same 75 release digests. On macOS
+arm64, the existing Python 3.14.7 installation selected the cp314 wheel with
+SHA-256 `7335809813ec838d9cd334b1744cda33deb141c9ef23a9c0df371c37980d3851`.
+Each component installed that wheel offline in a fresh environment with binary
+and hash enforcement. All 23 payload and metadata files outside RECORD matched
+the wheel in each installation. The release's other distributions were checked
+against index hashes only. [PyPI release files](https://pypi.org/project/PyYAML/6.0.4/#files)
+
+The 34 foundation tests passed, including duplicate YAML key rejection in each
+component. The October interpreter inventory describes the 6.0.3 environments
+examined at the time. The separate interpreter advisory remains open under
+[Core #76](https://github.com/gonz0w/aervium-core/issues/76).
