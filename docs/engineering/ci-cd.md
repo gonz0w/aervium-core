@@ -50,6 +50,11 @@ At minimum:
 
 Run selected tests inside real FreeBSD/OpenBSD VMs using a pinned QEMU VM GitHub Action initially. These tests prove behavior that cross-compilation cannot.
 
+FreeBSD guests require a ZFS root. The hosted amd64 workflow selects
+`15.1-zfs` with vmactions/freebsd-vm v1.6.0. The local QEMU baseline uses
+the pinned builder 2.2.8 ZFS image. The evidence collector checks the mounted
+root before transferring source and after the patched reboot.
+
 ### Gate E — Integration/conformance
 
 Enabled as services mature:

@@ -205,9 +205,66 @@ class NativeEvidenceTests(unittest.TestCase):
                 self.assertEqual(receipt['failure'], valid if retrieval == 'valid' else None)
                 self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
+    def test_freebsd_hosted_image_explicitly_selects_zfs(self):
+        workflow = yaml.safe_load((NATIVE.ROOT / '.github/workflows/bsd-smoke.yml').read_text())
+        step, = (step for step in workflow['jobs']['freebsd']['steps']
+                 if step.get('uses', '').startswith('vmactions/freebsd-vm@'))
+        self.assertEqual(step['with']['release'], '15.1-zfs')
+
+    def test_freebsd_root_filesystem_evidence(self):
+        for mounts, accepted in (
+                (b'zroot/ROOT/default / zfs rw 0 0\ndevfs /dev devfs rw 0 0', True),
+                (b'/dev/ufs/root / ufs rw 1 1\nzroot/data /data zfs rw 0 0', False),
+                (b'zroot/data /data zfs rw 0 0', False),
+                (b'zroot/ROOT/default / zfs', False),
+                (b'zroot/ROOT/default / zfs rw 0 0\n/dev/ufs/root / ufs rw 1 1', False)):
+            with self.subTest(mounts=mounts), patch.object(NATIVE, 'ssh') as ssh:
+                ssh.return_value.stdout = mounts
+                if accepted:
+                    NATIVE.require_freebsd_zfs_root()
+                else:
+                    with self.assertRaises(NATIVE.GateError):
+                        NATIVE.require_freebsd_zfs_root()
+                ssh.assert_called_once_with('FreeBSD', '/sbin/mount -p', timeout=30)
+
+    def test_hosted_freebsd_refuses_ufs_before_transfer_or_after_reboot(self):
+        for initial_zfs in (False, True):
+            with self.subTest(initial_zfs=initial_zfs), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / 'freebsd-15.1-zfs.qcow2').touch()
+                helper = root / 'vmactions/freebsd-vm/ref/anyvm.py'
+                helper.parent.mkdir(parents=True)
+                helper.touch()
+                (root / '.tools').mkdir()
+                (root / '.tools/native-input.json').write_text('{"core": {}}')
+                args = SimpleNamespace(os='FreeBSD', vm_data=root, actions_dir=root, conformance=None)
+                mounts = [b'/dev/ufs/root / ufs rw 1 1']
+                if initial_zfs:
+                    mounts.insert(0, b'zroot/ROOT/default / zfs rw 0 0')
+                boot_times = iter((b'before', b'after'))
+
+                def transport(os_name, command, **kwargs):
+                    if command == '/sbin/mount -p':
+                        return SimpleNamespace(stdout=mounts.pop(0))
+                    if command == '/sbin/sysctl -n kern.boottime':
+                        return SimpleNamespace(returncode=0, stdout=next(boot_times))
+                    if 'tools/bsd-native-prepare.sh' in command or command == '/sbin/shutdown -r now':
+                        self.assertTrue(initial_zfs)
+                        return SimpleNamespace(returncode=0)
+                    self.fail('unexpected guest command: ' + command)
+
+                with patch.object(NATIVE, 'ROOT', root), patch.object(NATIVE, 'ssh', side_effect=transport), \
+                        patch.object(NATIVE, 'digest', return_value=NATIVE.HOSTED_TARGETS['FreeBSD']['anyvm_sha256']), \
+                        patch.object(NATIVE, 'capture', return_value='QEMU test'), \
+                        patch.object(NATIVE.time, 'sleep'), patch.object(NATIVE, 'transfer') as transfer:
+                    with self.assertRaisesRegex(NATIVE.GateError, 'root filesystem must be ZFS'):
+                        NATIVE.execute(args)
+                    self.assertEqual(transfer.call_count, int(initial_zfs))
+                self.assertEqual(mounts, [])
+
     def test_hosted_workflow_matches_recorded_action_and_release(self):
         workflow = yaml.safe_load((NATIVE.ROOT / '.github/workflows/bsd-smoke.yml').read_text())
-        for os_name, pins in NATIVE.TARGETS.items():
+        for os_name, pins in NATIVE.HOSTED_TARGETS.items():
             job = workflow['jobs'][os_name.lower()]
             step = next(step for step in job['steps']
                         if step.get('uses', '').startswith('vmactions/'))
