@@ -208,7 +208,7 @@ class NativeEvidenceTests(unittest.TestCase):
     def test_freebsd_hosted_image_explicitly_selects_zfs(self):
         workflow = yaml.safe_load((NATIVE.ROOT / '.github/workflows/bsd-smoke.yml').read_text())
         step, = (step for step in workflow['jobs']['freebsd']['steps']
-                 if step.get('uses', '').startswith('vmactions/freebsd-vm@'))
+                 if step.get('uses') == './.tools/hosted-actions/vmactions/freebsd-vm/verified')
         self.assertEqual(step['with']['release'], '15.1-zfs')
 
     def test_freebsd_root_filesystem_evidence(self):
@@ -266,9 +266,20 @@ class NativeEvidenceTests(unittest.TestCase):
         workflow = yaml.safe_load((NATIVE.ROOT / '.github/workflows/bsd-smoke.yml').read_text())
         for os_name, pins in NATIVE.HOSTED_TARGETS.items():
             job = workflow['jobs'][os_name.lower()]
-            step = next(step for step in job['steps']
-                        if step.get('uses', '').startswith('vmactions/'))
-            self.assertEqual(step['uses'].split('@')[1], pins['action'])
+            if os_name == 'FreeBSD':
+                checkout, = (step for step in job['steps']
+                             if step.get('with', {}).get('repository') == 'vmactions/freebsd-vm')
+                self.assertEqual(checkout['with']['ref'], pins['action'])
+                step, = (step for step in job['steps']
+                         if step.get('uses') == './' + checkout['with']['path'])
+                prepare, = (s for s in job['steps'] if 'verify-anyvm.patch' in s.get('run', ''))
+                self.assertLess(job['steps'].index(checkout), job['steps'].index(prepare))
+                self.assertLess(job['steps'].index(prepare), job['steps'].index(step))
+                self.assertEqual(prepare['working-directory'], checkout['with']['path'])
+                self.assertEqual(step['env']['AERVIUM_ANYVM_SHA256'], pins['anyvm_sha256'])
+            else:
+                step, = (step for step in job['steps'] if step.get('uses', '').startswith('vmactions/'))
+                self.assertEqual(step['uses'].split('@')[1], pins['action'])
             self.assertEqual(step['with']['release'], pins['release'])
 
     def test_local_go_budget_keeps_all_tests_and_the_reviewed_previous_wrapper(self):

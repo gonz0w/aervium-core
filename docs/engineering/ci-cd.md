@@ -55,6 +55,16 @@ FreeBSD guests require a ZFS root. The hosted amd64 workflow selects
 the pinned builder 2.2.8 ZFS image. The evidence collector checks the mounted
 root before transferring source and after the patched reboot.
 
+The hosted FreeBSD job checks out the upstream action by commit into a private
+directory and applies the [helper verification patch](../../tools/hosted-freebsd/verify-anyvm.patch).
+It checks the downloaded helper before host package setup. Each action invocation
+of that helper hashes and executes the same bytes through the
+[Python launcher](../../tools/hosted-freebsd/aervium-verified-helper.py).
+When updating the upstream action, review its download and launch sites again
+and compare the helper digest with the release artifact. Host interpreter,
+guest image and delegated program qualification are tracked in
+[issue #76](https://github.com/gonz0w/aervium-core/issues/76).
+
 ### Gate E — Integration/conformance
 
 Enabled as services mature:
