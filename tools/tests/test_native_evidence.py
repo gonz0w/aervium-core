@@ -229,6 +229,10 @@ class NativeEvidenceTests(unittest.TestCase):
                         NATIVE.stage_freebsd_image(data)
                         image = data / 'freebsd/v2.2.9/freebsd-15.1-zfs.qcow2'
                         self.assertEqual(image.read_bytes(), disk)
+                        profile = image.with_suffix('.profile.json')
+                        self.assertTrue(profile.is_file(), 'launch profile must be staged beside the disk')
+                        self.assertEqual(NATIVE.digest(profile), target['launch_profile_sha256'])
+                        self.assertEqual(profile.stat().st_mode & 0o777, 0o400)
                         self.assertEqual(image.stat().st_mode & 0o777, 0o400)
                     else:
                         with self.assertRaises(NATIVE.GateError):
@@ -236,28 +240,45 @@ class NativeEvidenceTests(unittest.TestCase):
                         self.assertEqual(list(data.iterdir()), [])
                 self.assertEqual(programs, ['curl', 'zstd'] if archive == b'archive' else ['curl'])
 
-    def test_hosted_freebsd_rejects_unreviewed_disk_before_guest_contact(self):
+    def test_freebsd_staging_refuses_changed_bundled_profile_before_download(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp).resolve()
-            disk = root / 'freebsd-15.1-zfs.qcow2'
-            disk.write_bytes(b'different image with the expected filename')
-            helper = root / 'vmactions/freebsd-vm/ref/anyvm.py'
-            helper.parent.mkdir(parents=True)
-            helper.touch()
-            args = SimpleNamespace(os='FreeBSD', vm_data=root, actions_dir=root)
-            actual_digest = NATIVE.digest
+            root = Path(temp)
+            source = root / 'tools/hosted-freebsd/freebsd-15.1-zfs.profile.json'
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b'{}')
+            data = root / 'vm'
+            data.mkdir()
+            with patch.object(NATIVE, 'ROOT', root), patch.object(NATIVE.subprocess, 'run') as run:
+                with self.assertRaisesRegex(NATIVE.GateError, 'launch profile checksum mismatch'):
+                    NATIVE.stage_freebsd_image(data)
+                run.assert_not_called()
+            self.assertEqual(list(data.iterdir()), [])
 
-            def digest(path):
-                if path == helper:
-                    return NATIVE.HOSTED_TARGETS['FreeBSD']['anyvm_sha256']
-                return actual_digest(path)
-
-            with patch.object(NATIVE, 'digest', side_effect=digest), patch.object(NATIVE, 'capture'), \
-                    patch.object(NATIVE, 'ssh') as ssh, patch.object(NATIVE, 'transfer') as transfer:
-                with self.assertRaisesRegex(NATIVE.GateError, 'FreeBSD baseline checksum mismatch'):
-                    NATIVE.execute(args)
-                ssh.assert_not_called()
-                transfer.assert_not_called()
+    def test_hosted_freebsd_checks_disk_and_profile_before_guest_contact(self):
+        pins = {'anyvm_sha256': hashlib.sha256(b'helper').hexdigest(),
+                'qcow2_sha256': hashlib.sha256(b'disk').hexdigest(),
+                'launch_profile_sha256': hashlib.sha256(b'profile').hexdigest()}
+        for disk_bytes, profile_bytes, error in (
+                (b'wrong', b'profile', 'baseline'),
+                (b'disk', None, 'launch profile'),
+                (b'disk', b'changed', 'launch profile')):
+            with self.subTest(error=error, profile=profile_bytes), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                disk = root / 'freebsd/v2.2.9/freebsd-15.1-zfs.qcow2'
+                disk.parent.mkdir(parents=True)
+                disk.write_bytes(disk_bytes)
+                if profile_bytes is not None:
+                    disk.with_suffix('.profile.json').write_bytes(profile_bytes)
+                helper = root / 'vmactions/freebsd-vm/ref/anyvm.py'
+                helper.parent.mkdir(parents=True)
+                helper.write_bytes(b'helper')
+                args = SimpleNamespace(os='FreeBSD', vm_data=root, actions_dir=root)
+                with patch.dict(NATIVE.HOSTED_TARGETS['FreeBSD'], pins), \
+                        patch.object(NATIVE, 'ssh') as ssh, patch.object(NATIVE, 'transfer') as transfer:
+                    with self.assertRaisesRegex(NATIVE.GateError, error + ' checksum mismatch'):
+                        NATIVE.execute(args)
+                    ssh.assert_not_called()
+                    transfer.assert_not_called()
 
     def test_freebsd_hosted_image_explicitly_selects_zfs(self):
         workflow = yaml.safe_load((NATIVE.ROOT / '.github/workflows/bsd-smoke.yml').read_text())
@@ -285,7 +306,10 @@ class NativeEvidenceTests(unittest.TestCase):
         for initial_zfs in (False, True):
             with self.subTest(initial_zfs=initial_zfs), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
-                (root / 'freebsd-15.1-zfs.qcow2').touch()
+                disk = root / 'freebsd/v2.2.9/freebsd-15.1-zfs.qcow2'
+                disk.parent.mkdir(parents=True)
+                disk.touch()
+                disk.with_suffix('.profile.json').touch()
                 helper = root / 'vmactions/freebsd-vm/ref/anyvm.py'
                 helper.parent.mkdir(parents=True)
                 helper.touch()
@@ -309,7 +333,7 @@ class NativeEvidenceTests(unittest.TestCase):
 
                 with patch.object(NATIVE, 'ROOT', root), patch.object(NATIVE, 'ssh', side_effect=transport), \
                         patch.object(NATIVE, 'digest', side_effect=[NATIVE.HOSTED_TARGETS['FreeBSD'][key]
-                                                                    for key in ('anyvm_sha256', 'qcow2_sha256')]), \
+                                                                    for key in ('anyvm_sha256', 'qcow2_sha256', 'launch_profile_sha256')]), \
                         patch.object(NATIVE, 'capture', return_value='QEMU test'), \
                         patch.object(NATIVE.time, 'sleep'), patch.object(NATIVE, 'transfer') as transfer:
                     with self.assertRaisesRegex(NATIVE.GateError, 'root filesystem must be ZFS'):

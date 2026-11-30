@@ -37,6 +37,7 @@ HOSTED_TARGETS = {
         'release': '15.1-zfs', 'action': '811efaaac0668df8bfb8308c3ec997b5ab50037b',
         'builder': '2.2.9', 'python': 'python3.14', 'anyvm_version': '0.7.7',
         'image_archive_sha256': 'f79a71e6457455cb216146175aae83c7e280dc80a0c11ac433f86b025f1d279d',
+        'launch_profile_sha256': 'ffa47d1cbc2b77a1dff61abd04a9ccf3ca6a58d7a5493de1447aa57845782c06',
         'qcow2_sha256': '5e86b09464ea6b0f04d14cb289fa2cb6934b6cb4e70b4567f4de800aeabbf824',
         'anyvm_sha256': '36b6f1e6ce978f22c1614725ad22b33b0df3476ee5496f993ac7b0960e561c79',
     },
@@ -809,28 +810,39 @@ def decode_native_report(data):
     return report
 
 
+def hosted_freebsd_disk(data):
+    pins = HOSTED_TARGETS['FreeBSD']
+    return data / 'freebsd' / ('v' + pins['builder']) / ('freebsd-' + pins['release'] + '.qcow2')
+
+
 def stage_freebsd_image(data):
     """Prepopulate anyvm's pinned builder directory on the disposable hosted runner."""
     pins = HOSTED_TARGETS['FreeBSD']
-    filename = 'freebsd-' + pins['release'] + '.qcow2'
-    builder = 'v' + pins['builder']
-    url = f'https://github.com/anyvm-org/freebsd-builder/releases/download/{builder}/{filename}.zst'
-    destination = data / 'freebsd' / builder / filename
+    disk = hosted_freebsd_disk(data)
+    builder_dir = disk.parent
+    url = f'https://github.com/anyvm-org/freebsd-builder/releases/download/{builder_dir.name}/{disk.name}.zst'
     with tempfile.TemporaryDirectory(dir=data) as temporary:
-        archive = Path(temporary) / (filename + '.zst')
+        bundle = Path(temporary) / 'bundle'
+        bundle.mkdir()
+        image = bundle / disk.name
+        profile = image.with_suffix('.profile.json')
+        shutil.copyfile(ROOT / 'tools/hosted-freebsd' / profile.name, profile)
+        if digest(profile) != pins['launch_profile_sha256']:
+            raise GateError('FreeBSD launch profile checksum mismatch')
+        profile.chmod(0o400)
+        archive = Path(temporary) / (disk.name + '.zst')
         subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location',
                         '--proto', '=https', '--proto-redir', '=https', '--max-time', '480',
                         '--max-filesize', '1026113328', '--output', str(archive), url], check=True)
         if digest(archive) != pins['image_archive_sha256']:
             raise GateError('FreeBSD archive checksum mismatch')
-        image = Path(temporary) / filename
         with image.open('xb') as output:
             subprocess.run(['zstd', '-dcq', '-M128MB', str(archive)], stdout=output, check=True, timeout=600)
         if digest(image) != pins['qcow2_sha256']:
             raise GateError('FreeBSD baseline checksum mismatch')
         image.chmod(0o400)
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        os.link(image, destination)
+        builder_dir.parent.mkdir(exist_ok=True)
+        bundle.rename(builder_dir)
 
 
 def require_freebsd_zfs_root():
@@ -867,8 +879,13 @@ def execute(args):
         if len(helpers) != 1 or digest(helpers[0]) != target['anyvm_sha256']:
             raise GateError('unreviewed anyvm helper')
         baseline_digest = digest(images[0])
-        if args.os == 'FreeBSD' and baseline_digest != target['qcow2_sha256']:
-            raise GateError('FreeBSD baseline checksum mismatch')
+        if args.os == 'FreeBSD':
+            disk = hosted_freebsd_disk(data)
+            if images[0] != disk or disk.is_symlink() or baseline_digest != target['qcow2_sha256']:
+                raise GateError('FreeBSD baseline checksum mismatch')
+            profile = disk.with_suffix('.profile.json')
+            if profile.is_symlink() or not profile.is_file() or digest(profile) != target['launch_profile_sha256']:
+                raise GateError('FreeBSD launch profile checksum mismatch')
         host = {**target,
                 'baseline_qcow2_sha256': baseline_digest, 'cpu': 2, 'memory_mib': 4096,
                 'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}

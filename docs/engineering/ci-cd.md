@@ -58,6 +58,12 @@ in a fresh anyvm data directory for snapshot-mode use. The evidence collector
 rechecks the baseline digest before guest contact and checks the mounted root
 before source transfer and after the patched reboot.
 
+The same staging step checks the exact amd64 launch profile and publishes it
+beside the disk in one directory rename. AnyVM reads that local profile for
+the guest hardware and SSH transport. The collector checks its digest before
+guest contact. The 529-byte profile is retained verbatim from FreeBSD builder
+2.2.9. [Upstream profile](https://api.github.com/repos/anyvm-org/freebsd-builder/releases/assets/726932684)
+
 The hosted FreeBSD job checks out the upstream action by commit into a private
 directory and applies the [helper verification patch](../../tools/hosted-freebsd/verify-anyvm.patch).
 It checks the downloaded helper before host package setup. Each action invocation
