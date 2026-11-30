@@ -36,6 +36,8 @@ HOSTED_TARGETS = {
     'FreeBSD': {
         'release': '15.1-zfs', 'action': '811efaaac0668df8bfb8308c3ec997b5ab50037b',
         'builder': '2.2.9', 'python': 'python3.14', 'anyvm_version': '0.7.7',
+        'image_archive_sha256': 'f79a71e6457455cb216146175aae83c7e280dc80a0c11ac433f86b025f1d279d',
+        'qcow2_sha256': '5e86b09464ea6b0f04d14cb289fa2cb6934b6cb4e70b4567f4de800aeabbf824',
         'anyvm_sha256': '36b6f1e6ce978f22c1614725ad22b33b0df3476ee5496f993ac7b0960e561c79',
     },
     'OpenBSD': {
@@ -807,6 +809,30 @@ def decode_native_report(data):
     return report
 
 
+def stage_freebsd_image(data):
+    """Prepopulate anyvm's pinned builder directory on the disposable hosted runner."""
+    pins = HOSTED_TARGETS['FreeBSD']
+    filename = 'freebsd-' + pins['release'] + '.qcow2'
+    builder = 'v' + pins['builder']
+    url = f'https://github.com/anyvm-org/freebsd-builder/releases/download/{builder}/{filename}.zst'
+    destination = data / 'freebsd' / builder / filename
+    with tempfile.TemporaryDirectory(dir=data) as temporary:
+        archive = Path(temporary) / (filename + '.zst')
+        subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location',
+                        '--proto', '=https', '--proto-redir', '=https', '--max-time', '480',
+                        '--max-filesize', '1026113328', '--output', str(archive), url], check=True)
+        if digest(archive) != pins['image_archive_sha256']:
+            raise GateError('FreeBSD archive checksum mismatch')
+        image = Path(temporary) / filename
+        with image.open('xb') as output:
+            subprocess.run(['zstd', '-dcq', '-M128MB', str(archive)], stdout=output, check=True, timeout=600)
+        if digest(image) != pins['qcow2_sha256']:
+            raise GateError('FreeBSD baseline checksum mismatch')
+        image.chmod(0o400)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        os.link(image, destination)
+
+
 def require_freebsd_zfs_root():
     mounts = ssh('FreeBSD', '/sbin/mount -p', timeout=30).stdout.splitlines()
     roots = [fields for fields in (line.split() for line in mounts)
@@ -840,8 +866,11 @@ def execute(args):
         helpers = list(args.actions_dir.resolve().glob('vmactions/*/*/anyvm.py'))
         if len(helpers) != 1 or digest(helpers[0]) != target['anyvm_sha256']:
             raise GateError('unreviewed anyvm helper')
+        baseline_digest = digest(images[0])
+        if args.os == 'FreeBSD' and baseline_digest != target['qcow2_sha256']:
+            raise GateError('FreeBSD baseline checksum mismatch')
         host = {**target,
-                'baseline_qcow2_sha256': digest(images[0]), 'cpu': 2, 'memory_mib': 4096,
+                'baseline_qcow2_sha256': baseline_digest, 'cpu': 2, 'memory_mib': 4096,
                 'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
     if args.os == 'FreeBSD':
         require_freebsd_zfs_root()
@@ -922,7 +951,7 @@ def execute(args):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('mode', choices=['stage', 'guest', 'execute'])
+    parser.add_argument('mode', choices=['stage', 'stage-freebsd-image', 'guest', 'execute'])
     parser.add_argument('--os', choices=list(HOSTED_TARGETS))
     parser.add_argument('--conformance', type=Path)
     parser.add_argument('--previous-core', type=Path)
@@ -933,6 +962,10 @@ def main():
     try:
         if args.mode == 'stage':
             stage(args)
+        elif args.mode == 'stage-freebsd-image':
+            if args.vm_data is None:
+                parser.error('stage-freebsd-image requires --vm-data')
+            stage_freebsd_image(args.vm_data)
         elif args.mode == 'guest':
             guest(args)
         else:

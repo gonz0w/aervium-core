@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Failure/redaction and candidate-integrity regressions for native evidence."""
+import hashlib
 import importlib.util
 import io
 import json
@@ -205,6 +206,59 @@ class NativeEvidenceTests(unittest.TestCase):
                 self.assertEqual(receipt['failure'], valid if retrieval == 'valid' else None)
                 self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
+    def test_freebsd_staging_publishes_only_a_verified_baseline(self):
+        target = NATIVE.HOSTED_TARGETS['FreeBSD']
+        hashes = {'qcow2_sha256': hashlib.sha256(b'disk').hexdigest(),
+                  'image_archive_sha256': hashlib.sha256(b'archive').hexdigest()}
+        for archive, disk in ((b'wrong', b'disk'), (b'archive', b'wrong'), (b'archive', b'disk')):
+            with self.subTest(archive=archive, disk=disk), tempfile.TemporaryDirectory() as temp:
+                data = Path(temp)
+                programs = []
+
+                def run(argv, **kwargs):
+                    programs.append(argv[0])
+                    if argv[0] == 'curl':
+                        Path(argv[argv.index('--output') + 1]).write_bytes(archive)
+                    elif argv[0] == 'zstd':
+                        kwargs['stdout'].write(disk)
+                    else:
+                        self.fail('unexpected staging command')
+
+                with patch.dict(target, hashes), patch.object(NATIVE.subprocess, 'run', side_effect=run):
+                    if archive == b'archive' and disk == b'disk':
+                        NATIVE.stage_freebsd_image(data)
+                        image = data / 'freebsd/v2.2.9/freebsd-15.1-zfs.qcow2'
+                        self.assertEqual(image.read_bytes(), disk)
+                        self.assertEqual(image.stat().st_mode & 0o777, 0o400)
+                    else:
+                        with self.assertRaises(NATIVE.GateError):
+                            NATIVE.stage_freebsd_image(data)
+                        self.assertEqual(list(data.iterdir()), [])
+                self.assertEqual(programs, ['curl', 'zstd'] if archive == b'archive' else ['curl'])
+
+    def test_hosted_freebsd_rejects_unreviewed_disk_before_guest_contact(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            disk = root / 'freebsd-15.1-zfs.qcow2'
+            disk.write_bytes(b'different image with the expected filename')
+            helper = root / 'vmactions/freebsd-vm/ref/anyvm.py'
+            helper.parent.mkdir(parents=True)
+            helper.touch()
+            args = SimpleNamespace(os='FreeBSD', vm_data=root, actions_dir=root)
+            actual_digest = NATIVE.digest
+
+            def digest(path):
+                if path == helper:
+                    return NATIVE.HOSTED_TARGETS['FreeBSD']['anyvm_sha256']
+                return actual_digest(path)
+
+            with patch.object(NATIVE, 'digest', side_effect=digest), patch.object(NATIVE, 'capture'), \
+                    patch.object(NATIVE, 'ssh') as ssh, patch.object(NATIVE, 'transfer') as transfer:
+                with self.assertRaisesRegex(NATIVE.GateError, 'FreeBSD baseline checksum mismatch'):
+                    NATIVE.execute(args)
+                ssh.assert_not_called()
+                transfer.assert_not_called()
+
     def test_freebsd_hosted_image_explicitly_selects_zfs(self):
         workflow = yaml.safe_load((NATIVE.ROOT / '.github/workflows/bsd-smoke.yml').read_text())
         step, = (step for step in workflow['jobs']['freebsd']['steps']
@@ -254,7 +308,8 @@ class NativeEvidenceTests(unittest.TestCase):
                     self.fail('unexpected guest command: ' + command)
 
                 with patch.object(NATIVE, 'ROOT', root), patch.object(NATIVE, 'ssh', side_effect=transport), \
-                        patch.object(NATIVE, 'digest', return_value=NATIVE.HOSTED_TARGETS['FreeBSD']['anyvm_sha256']), \
+                        patch.object(NATIVE, 'digest', side_effect=[NATIVE.HOSTED_TARGETS['FreeBSD'][key]
+                                                                    for key in ('anyvm_sha256', 'qcow2_sha256')]), \
                         patch.object(NATIVE, 'capture', return_value='QEMU test'), \
                         patch.object(NATIVE.time, 'sleep'), patch.object(NATIVE, 'transfer') as transfer:
                     with self.assertRaisesRegex(NATIVE.GateError, 'root filesystem must be ZFS'):
@@ -276,6 +331,13 @@ class NativeEvidenceTests(unittest.TestCase):
                 self.assertLess(job['steps'].index(checkout), job['steps'].index(prepare))
                 self.assertLess(job['steps'].index(prepare), job['steps'].index(step))
                 self.assertEqual(prepare['working-directory'], checkout['with']['path'])
+                stage, = (s for s in job['steps'] if 'stage-freebsd-image' in s.get('run', ''))
+                self.assertLess(job['steps'].index(stage), job['steps'].index(step))
+                directory = '${{ steps.' + stage['id'] + '.outputs.directory }}'
+                self.assertEqual(step['with']['data-dir'], directory)
+                self.assertIs(step['with']['disable-cache'], True)
+                collect, = (s for s in job['steps'] if '--os FreeBSD' in s.get('run', ''))
+                self.assertEqual(collect['env']['VM_DATA'], directory)
                 self.assertEqual(step['env']['AERVIUM_ANYVM_SHA256'], pins['anyvm_sha256'])
             else:
                 step, = (step for step in job['steps'] if step.get('uses', '').startswith('vmactions/'))

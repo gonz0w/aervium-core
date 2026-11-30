@@ -40,6 +40,13 @@ jobs:
           patch_dir="$GITHUB_WORKSPACE/tools/hosted-freebsd"
           git apply --index --ignore-space-change "$patch_dir/verify-anyvm.patch"
           cp "$patch_dir/aervium-verified-helper.py" .
+      - name: Verify and stage the pinned ZFS image
+        id: zfs_image
+        run: |
+          set -eu
+          directory=$(mktemp -d "$RUNNER_TEMP/aervium-freebsd.XXXXXXXX")
+          python3 tools/native-evidence.py stage-freebsd-image --vm-data "$directory"
+          echo "directory=$directory" >> "$GITHUB_OUTPUT"
       - name: Boot isolated FreeBSD VM
         uses: ./.tools/hosted-actions/vmactions/freebsd-vm/verified
         env:
@@ -52,10 +59,10 @@ jobs:
           sync: 'no'
           copyback: false
           disable-cache: true
-          data-dir: ${{ runner.temp }}/aervium-vm
+          data-dir: ${{ steps.zfs_image.outputs.directory }}
       - name: Verify sources, patch, reboot and execute native product tests
         env:
-          VM_DATA: ${{ runner.temp }}/aervium-vm
+          VM_DATA: ${{ steps.zfs_image.outputs.directory }}
         run: python3 tools/native-evidence.py execute --os FreeBSD --vm-data "$VM_DATA" --actions-dir .tools/hosted-actions
       - name: Publish sanitized native evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

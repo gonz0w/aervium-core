@@ -52,8 +52,11 @@ Run selected tests inside real FreeBSD/OpenBSD VMs using a pinned QEMU VM GitHub
 
 FreeBSD guests require a ZFS root. The hosted amd64 workflow selects
 `15.1-zfs` with vmactions/freebsd-vm v1.6.0. The local QEMU baseline uses
-the pinned builder 2.2.8 ZFS image. The evidence collector checks the mounted
-root before transferring source and after the patched reboot.
+the pinned builder 2.2.8 ZFS image. Before hosted boot, the job verifies the
+compressed release asset, verifies its decompressed qcow2 and places that disk
+in a fresh anyvm data directory for snapshot-mode use. The evidence collector
+rechecks the baseline digest before guest contact and checks the mounted root
+before source transfer and after the patched reboot.
 
 The hosted FreeBSD job checks out the upstream action by commit into a private
 directory and applies the [helper verification patch](../../tools/hosted-freebsd/verify-anyvm.patch).
