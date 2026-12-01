@@ -69,6 +69,12 @@ directory and applies the [helper verification patch](../../tools/hosted-freebsd
 It checks the downloaded helper before host package setup. Each action invocation
 of that helper hashes and executes the same bytes through the
 [Python launcher](../../tools/hosted-freebsd/aervium-verified-helper.py).
+After the helper digest matches, the launcher appends the host Python
+implementation, version and executable SHA-256 to the Actions step summary.
+Download verification and each launch have separate entries so a change during
+package setup is visible. On the Ubuntu runner the launcher hashes
+`/proc/self/exe` to identify its own executable. Shared libraries, the Python
+standard library and the guest interpreter need separate evidence.
 When updating the upstream action, review its download and launch sites again
 and compare the helper digest with the release artifact. Host interpreter,
 guest image and delegated program qualification are tracked in

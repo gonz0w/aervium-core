@@ -22,6 +22,19 @@ def main():
         payload = source.read(632_034 + 1)
     if len(payload) > 632_034 or hashlib.sha256(payload).hexdigest() != os.environ.get('AERVIUM_ANYVM_SHA256'):
         raise SystemExit('FreeBSD helper SHA-256 verification failed')
+
+    summary = os.environ.get('GITHUB_STEP_SUMMARY')
+    if summary:
+        # On the hosted Linux runner, procfs identifies this process's executable
+        # even if host setup replaces the file at sys.executable between calls.
+        executable = Path('/proc/self/exe') if sys.platform == 'linux' else Path(sys.executable)
+        with executable.open('rb') as stream:
+            executable_sha = hashlib.file_digest(stream, 'sha256').hexdigest()
+        phase = 'download verification' if verify_only else 'launch'
+        with Path(summary).open('a', encoding='utf-8') as stream:
+            stream.write(f'\nAnyVM {phase} used {sys.implementation.name} {sys.version.split()[0]}, '
+                         f'executable SHA-256 `{executable_sha}`.\n')
+
     if verify_only:
         return
 
