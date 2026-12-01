@@ -79,6 +79,9 @@ When updating the upstream action, review its download and launch sites again
 and compare the helper digest with the release artifact. Host interpreter,
 guest image and delegated program qualification are tracked in
 [issue #76](https://github.com/gonz0w/aervium-core/issues/76).
+The [local Python inventory](../testing/freebsd-zfs-python-inventory-2026-12-01.json)
+records the launcher, collector and guest bootstrap source hashes, along with
+the macOS interpreter, library digests and imports observed in offline fixtures.
 
 ### Gate E — Integration/conformance
 
