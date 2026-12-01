@@ -82,6 +82,8 @@ guest image and delegated program qualification are tracked in
 The [local Python inventory](../testing/freebsd-zfs-python-inventory-2026-12-01.json)
 records the launcher, collector and guest bootstrap source hashes, along with
 the macOS interpreter, library digests and imports observed in offline fixtures.
+The [Ubuntu package-hook trace](../testing/freebsd-zfs-delegated-python-2026-12-01.md)
+identifies the separate system-Python paths APT can select during host setup.
 
 ### Gate E — Integration/conformance
 
