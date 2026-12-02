@@ -111,3 +111,43 @@ Apport hooks and scripts from package records. Native modules are terminal
 nodes. The graph cannot determine what these components load, which
 optional packages a hosted image installs, or which branches its APT
 transaction takes. [Noble universe package index](https://archive.ubuntu.com/ubuntu/dists/noble/universe/binary-amd64/Packages.xz)
+
+## Native libraries reached from the five hooks
+
+The five Python source traversals identify 40 file-backed ELF extensions.
+Their `DT_NEEDED` entries name 22 distinct libraries directly and 72 when
+followed recursively. Every name in that traversal resolves to a Noble amd64
+release file with the matching `DT_SONAME`. For example, `apt_pkg` links
+to `libapt-pkg.so.6.0`, `_sqlite3` links to `libsqlite3.so.0`, and
+`gi._gi` links to GLib, GObject, GIRepository and libffi.
+[ELF dependency graph and package identities](freebsd-zfs-ubuntu-hook-elf-2026-12-01.json)
+
+| Hook source traversal | File-backed extensions | Direct library names | Libraries including transitive dependencies |
+| --- | ---: | ---: | ---: |
+| `apt_check.py`, `cnf-update-db`, `package-data-downloader` (each) | 39 | 21 | 49 |
+| `apt_news.py`, `esm_cache.py` (each) | 40 | 22 | 72 |
+
+Ubuntu Pro's optional `pycurl` branch accounts for the difference. Its
+extension links to `libcurl-gnutls.so.4`, which in turn names GnuTLS,
+LDAP and Kerberos libraries among its dependencies. The graph includes
+optional source branches even when a given APT transaction skips them.
+
+The inventory pins the preceding Python graph by SHA-256. It uses the same
+two release-index digests to verify the 78 archive identities, then matches
+the 40 extension member hashes to the Python graph. To inspect a member
+without loading it, use `objdump -p` for its dynamic section and
+`objdump -T` for its dynamic symbols. Follow each `needed` name to the
+corresponding entry under `libraries`. Each entry gives the lookup path,
+resolved archive member, package and member SHA-256. The `roots` field
+contains the extensions for each hook. Built-ins have no separate extension
+file and are outside these counts.
+
+Twenty-three extensions have undefined dynamic symbols beginning with
+`PyImport_` or `_PyImport_`, including `gi._gi` and `pycurl`. These
+symbol references do not identify the Python module selected at runtime.
+The `dynamic_loader` field lists undefined references to `dlopen`,
+`dlmopen`, `dlsym` or `dlvsym`. They appear in `_ctypes` and eight
+libraries, including SQLite and OpenSSL's `libcrypto`. Callbacks, plugins,
+loader configuration and installed library versions can change what a live
+process loads. The hosted inventory and POP/IMAP reachability through
+runtime-selected code remain open.
