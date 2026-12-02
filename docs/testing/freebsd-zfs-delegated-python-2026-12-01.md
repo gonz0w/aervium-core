@@ -178,3 +178,43 @@ unverified. Other calls take names from the caller, environment, installed
 metadata or exception state. The local sources establish neither the values
 used on the hosted image nor a path from untrusted hook input to either
 advisory module.
+
+## Downstream imports of the stock loader targets
+
+The eight loader lists name 82 distinct targets. Of these, 62 occur in each
+of the three non-Pro hook traversals. The two Ubuntu Pro hooks also reach
+the 20 API targets. None of the five expanded graphs has a resolved path
+to `poplib` or `imaplib` in any of the three package cases below.
+[Downstream import graph and artifact hashes](freebsd-zfs-ubuntu-hook-targets-2026-12-01.json)
+
+| Cython package in the model | Stock targets resolved across the five hooks | Module names added beyond the earlier graph |
+| --- | ---: | ---: |
+| Neither Cython package | 80 of 82 | 29 |
+| `cython3 3.0.8-1ubuntu3` | 81 of 82 | 118 |
+| `cython3-legacy 0.29.37-2ubuntu1` | 81 of 82 | 111 |
+
+Both Cython packages provide different bytes at `Cython/Distutils/build_ext.py`.
+The current package imports `cythonize` inside its build method. The legacy
+package exports `old_build_ext` and also contains a method that imports
+`cythonize`. The traversal includes those method bodies. Setuptools can
+probe for Cython without invoking a build. The other unresolved stock
+target, `xml.dom.DOMImplementation`, is the DOM registry's 4DOM option.
+Its implementation was absent from the inspected modules in all three cases.
+
+Two paths illustrate what the additional names represent. Six's
+`email_mime_image` alias reaches `email.mime.image`, which imports MIME
+encoding helpers. Its DBM aliases reach `_gdbm` and `_dbm`. The packaged
+DBM selector also tries the pure-Python `dbm.dumb` backend. The two native
+extensions link to GNU dbm and Berkeley DB respectively. Their release
+library files, hashes and declared dependencies are recorded in the graph.
+
+To reproduce a traversal, start with the pinned Python graph, apply the
+`absent` section, then apply at most one Cython section. Replace node
+records by module name and use the selected `added_edges` lists to augment
+their outgoing imports. The roots and the unresolved stock targets are
+reported separately for each case. The added-name count includes unresolved
+imports. The traversal includes conditional source branches, follows the
+packaged setuptools mapping for `distutils`, and records compiled modules
+as terminal Python nodes. Optional imports such as NumPy and IPython,
+runtime-selected names and imports performed inside native code remain
+open. The hosted package selection and executed paths remain unobserved.
