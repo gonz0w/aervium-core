@@ -65,3 +65,49 @@ the telnet attach, disabled caching skips the prepared-cache reboot, and
 disabled copyback skips the pull. The pinned action tree also contains no
 `hooks/onStarted.sh` to send to the guest. The collector’s subsequent guest
 reboot remains part of hosted qualification. [Action patch](../../tools/hosted-freebsd/verify-anyvm.patch) · [Pinned action tree](https://github.com/vmactions/freebsd-vm/tree/811efaaac0668df8bfb8308c3ec997b5ab50037b)
+
+## Transitive imports of the five Ubuntu hooks
+
+None of the five roots has a resolved path to `poplib` or `imaplib` in the
+Noble amd64 release packages examined. Both modules are present in
+`libpython3.12-stdlib`. Other mail-related imports do occur. For example,
+`debian.deb822` imports `email.utils` for date handling, and all five broad
+source traversals reach `apport.ui`, which imports `smtplib` and catches
+`SMTPConnectError`. This is local source evidence for issue #76. The hosted
+image's installed package revisions and the modules actually loaded during
+the ZFS workflow remain unverified.
+
+| Entry script | Example of a resolved dependency | Python source nodes | Native or built-in modules | Unresolved names |
+| --- | --- | ---: | ---: | ---: |
+| `apt_check.py` | The optional phased-update import reaches `UpdateManager.Core.UpdateList`, then `gi.repository.Gio`. The packaged Gio typelib names GObject, GModule and GLib. PyGObject supplies the Gio Python override and native `_gi` module. | 1,001 | 96 | 31 |
+| `cnf-update-db` | `CommandNotFound.db.creator` imports `apt_pkg` and `sqlite3`. The latter reaches `sqlite3.dbapi2` and the native `_sqlite3` extension. | 994 | 96 | 31 |
+| `apt_news.py` | Ubuntu Pro configuration reads YAML through `uaclient.yaml.safe_load`. The HTTP package also contains a conditional `pycurl` import for proxy handling. | 1,109 | 97 | 32 |
+| `esm_cache.py` | `uaclient.apt.update_esm_caches` uses the APT bindings. Its module also reaches the shared Ubuntu Pro configuration and HTTP dependencies. | 1,108 | 97 | 32 |
+| `package-data-downloader` | `debian.deb822` imports `debian.debian_support`, `email.utils` and optionally `apt_pkg`. The downloader separately imports `debconf`. A record's declared script is an external handoff. | 998 | 96 | 32 |
+
+The [import graph](freebsd-zfs-ubuntu-hook-imports-2026-12-01.json) records
+the two signed-index digests, all 77 archive versions and SHA-256 digests,
+and the package member behind each resolved file. Start at a named root and
+follow its outgoing edges, visiting each module once. Each node records
+`[artifact, outgoing edges, computed import calls]`. A file artifact names its
+archive member path, package and SHA-256. Other artifacts are marked
+`builtin-symbol`, `namespace` or `unresolved`. An additional `site` root
+records shared interpreter startup, including the packaged `sitecustomize`
+and Apport exception hook.
+
+The traversal follows absolute and relative imports, package initializers,
+resolvable from-list children and literal module-loader calls. It includes
+imports in uncalled functions, optional dependencies, platform fallbacks
+and type-checking branches. It also follows selected package-defined
+lookups, including GI typelib dependencies and overrides, Ubuntu Pro's
+20 API registry targets, the packaged keyring backend entry points, and
+Apport's stock Ubuntu backend and crash database configuration. A local
+positive control reached both advisory modules through indirect imports.
+A quoted import and a literal false branch produced no edge.
+
+Computed loader calls are recorded by module and source line. Runtime
+values can select additional plugins, GI overrides, site customization,
+Apport hooks and scripts from package records. Native modules are terminal
+nodes. The graph cannot determine what these components load, which
+optional packages a hosted image installs, or which branches its APT
+transaction takes. [Noble universe package index](https://archive.ubuntu.com/ubuntu/dists/noble/universe/binary-amd64/Packages.xz)
