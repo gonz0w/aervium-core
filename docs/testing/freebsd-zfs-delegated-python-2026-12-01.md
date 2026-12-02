@@ -260,3 +260,50 @@ IPython archive advertises three lexer names in that group, all pointing
 to `IPython.lib.lexers`. The source scan includes that module. Other
 plugins, transitive dependencies outside these packages, native code and
 the actual hosted installation still require evidence under issue #76.
+
+## What published Ubuntu runner images contain
+
+The FreeBSD job on `main` at `d1727e1` reported Ubuntu 24.04.5 and runner
+image version `20260927.320.1` on October 3. Its setup log linked the image
+release `ubuntu24/20260927.320`. APT installed 17 packages, including
+`qemu-system-x86` and `qemu-utils` at `1:8.2.2+ds-0ubuntu1.18` and `ovmf`
+at `2024.02-2ubuntu0.9`. The printed dpkg triggers were for
+`hicolor-icon-theme`, `libc-bin` and `man-db`. The log does not identify
+which Python hooks ran. This job used the earlier FreeBSD action. A
+December 1 query for BSD workflow runs on PR #400’s branch returned zero.
+[Historical job](https://github.com/gonz0w/aervium-core/actions/runs/37141754932/job/111257476060) · [Historical workflow](https://github.com/gonz0w/aervium-core/blob/d1727e177a58bfe0cd5da01c4352fb3ddee1b676/.github/workflows/bsd-smoke.yml)
+
+The table compares the original Noble hook graph with the SPDX file records
+for that runner-image release and a later published Ubuntu 24.04 image.
+It counts each of the 1,194 distinct file paths across the five hook roots
+once. Each downloaded SBOM archive matched the SHA-256 on its GitHub release
+asset. [September image release](https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260927.320) · [November image release](https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23)
+
+| Runner-image release | Same SHA-256 as Noble | Different SHA-256 | No file record at that path |
+| --- | ---: | ---: | ---: |
+| `20260927.320` | 964 | 150 | 80 |
+| `20261122.23` | 956 | 158 | 80 |
+
+Both images record the Noble hashes for `apt_check.py`, `cnf-update-db`,
+`package-data-downloader`, `poplib.py` and `imaplib.py`. Both record
+`python3.12-minimal` at `3.12.3-1ubuntu0.17` and the same SHA-256 for
+`/usr/bin/python3.12`. A workflow invocation of `python3` can select an
+interpreter through `PATH`; the SBOM does not observe that choice.
+
+The Ubuntu Pro package changed from `37.2ubuntu~24.04.1` to `38ubuntu0~24.04`
+between images. The two image releases nevertheless agree byte-for-byte on
+`apt_news.py` and `esm_cache.py`. Both scripts differ from original Noble.
+The November package supplied both image-matching scripts for static
+inspection. APT news checks whether news is enabled and how recently the
+APT cache changed before calling `update_apt_news`. The ESM script calls
+`update_esm_caches`. Neither directly imports either advisory module. The
+changed downstream file hashes still require review before applying the
+earlier transitive result to either image.
+
+The [image comparison](freebsd-zfs-ubuntu-runner-images-2026-12-01.json)
+records per-hook totals, selected system package versions, the verified
+script imports and each path where the file comparison differs from Noble
+or lacks a record. The two hash columns follow the release tags in the file.
+Null means no matching record. The package comparison uses the system dpkg
+database. It does not cover other Python environments, job-time installs
+or the future image selected for PR #400.
