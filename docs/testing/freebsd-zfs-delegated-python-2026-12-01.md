@@ -151,3 +151,30 @@ libraries, including SQLite and OpenSSL's `libcrypto`. Callbacks, plugins,
 loader configuration and installed library versions can change what a live
 process loads. The hosted inventory and POP/IMAP reachability through
 runtime-selected code remain open.
+
+## How the Python loaders choose module names
+
+The [loader inventory](freebsd-zfs-ubuntu-hook-loaders-2026-12-01.json)
+identifies the enclosing function, call expression and source of the module
+name for all 61 computed calls recorded in the five hook graphs. They span
+44 modules in 13 Noble archives. Each key gives the module and line in the
+package member identified by the pinned Python graph. The original graph
+counts syntactic calls, including branches in optional packages and test
+helpers. The inventory adds source-level target information to those counts.
+
+| Packaged call | What determines the target |
+| --- | --- |
+| Requests compatibility imports | The loop imports only `urllib3` and `idna`. The separate `chardet` import is explicit. |
+| Ubuntu Pro API dispatch | The dispatcher checks the requested endpoint against 20 packaged names before importing under `uaclient.api`. It parses endpoint option data after that import. |
+| Ubuntu Pro configuration | Its YAML wrapper calls `yaml.safe_load`, which selects `SafeLoader` and `SafeConstructor`. The two recorded imports in `yaml.constructor` require the unsafe branch of a different constructor. |
+| Six compatibility imports | The stock lazy move tables name 52 distinct module targets on Python 3.12 Linux, including five `email.mime` modules. Extensions to the table through `add_move` depend on the caller. |
+| Keyring and distribution entry points | A backend class can come from `PYTHON_KEYRING_BACKEND` or the configured `default-keyring`. Entry-point loaders parse their module names from installed distribution metadata. |
+| Vendored `more_itertools.callback_iter` | The packaged constructor starts its loader expression with a zero-argument `__import__()`. With standard builtins it raises `TypeError` before evaluating the rest of that expression. This is a source observation about an optional helper. |
+
+The inventory lists stock targets for eight call sites. None of those lists
+names `poplib` or `imaplib`. The lists describe first-hop choices. They
+include optional targets whose installation and downstream imports are
+unverified. Other calls take names from the caller, environment, installed
+metadata or exception state. The local sources establish neither the values
+used on the hosted image nor a path from untrusted hook input to either
+advisory module.
