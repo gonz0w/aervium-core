@@ -218,3 +218,45 @@ packaged setuptools mapping for `distutils`, and records compiled modules
 as terminal Python nodes. Optional imports such as NumPy and IPython,
 runtime-selected names and imports performed inside native code remain
 open. The hosted package selection and executed paths remain unobserved.
+
+## Ubuntu release providers for unresolved imports
+
+Across the five hooks and three Cython cases, the preceding graphs left
+50 distinct import names unresolved in at least one case. Ubuntu’s signed
+Noble amd64 file index contains Python module files for 14 of them. The
+other 36, including the 4DOM option `xml.dom.DOMImplementation`, had
+neither a matching module file nor an indexed descendant under the
+searched import paths. The lookup also found the expected `poplib.py`
+and `imaplib.py` in `libpython3.12-stdlib`. Their bytes matched the
+earlier inventory. [Per-name provider evidence](freebsd-zfs-ubuntu-hook-providers-2026-12-01.json) · [Noble file index](https://archive.ubuntu.com/ubuntu/dists/noble/Contents-amd64.gz)
+
+| Names found in the index | Verified release packages |
+| --- | --- |
+| `Cython.Distutils.build_ext` | Both `cython3` and `cython3-legacy` provide the file. The earlier package-absent case still applies. |
+| `IPython.core`, `IPython.core.magic`, `IPython.paths`, `IPython.utils.path`, `IPython.utils.text` | `python3-ipython` |
+| `imp`, `zombie_imp` | `python3-zombie-imp` supplies a compatibility module at `imp.py`. |
+| `pygments`, `pygments.formatters`, `pygments.lexers` | `python3-pygments` |
+| `lxml`, `numpy`, `pythran` | `python3-lxml`, `python3-numpy`, `python3-pythran`, respectively |
+
+The lookup compared both compressed and uncompressed file-index digests
+with the signed release. It searched `/usr/lib/python3/dist-packages` and
+`/usr/lib/python3.12`, including `lib-dynload`, for module files and
+package initializers. It checked `.py`, adjacent `.pyc`, and CPython 3.12
+amd64, stable ABI and plain shared-object suffixes. The 36 misses describe
+these paths in the original release. Updates, local installs, alternate
+search paths and runtime importers can give different results.
+
+The six optional provider packages beyond Cython contain 1,148 Python
+source files in those directories. All parsed successfully. None directly
+imports either advisory module by an import statement or a recognized
+literal call to `__import__` or `importlib.import_module`. For each matched
+file the evidence lists the import expressions’ module names, including
+relative bases. The per-package manifest digest hashes sorted lines of
+the form `<file SHA-256>  <archive path>` with a trailing newline per file.
+
+One runtime choice can be narrowed further. Pygments discovers lexer
+plugins through the `pygments.lexers` entry-point group. The inspected
+IPython archive advertises three lexer names in that group, all pointing
+to `IPython.lib.lexers`. The source scan includes that module. Other
+plugins, transitive dependencies outside these packages, native code and
+the actual hosted installation still require evidence under issue #76.
