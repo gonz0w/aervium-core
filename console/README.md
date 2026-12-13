@@ -76,5 +76,5 @@ Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
 The existing GitHub workflow owns live work; product/platform requirements,
 verification and operational authority remain local to Aervium Console.
 
-Current combined source toolchain: [Go 1.27.4 prerequisite](../docs/engineering/go-1.27.4-security-review.md).
+Current combined source toolchain: [Go 1.27.5 prerequisite](../docs/engineering/go-1.27.5-security-review.md).
 Older patch review records above are historical, not current release acceptance.
