@@ -23,8 +23,9 @@ current source hashes and the fixed Git-owned pin before VM boot. There is no
 caller expected-hash/plan/command override. All compiled local imports are the
 product module/standard library; no external runtime module or CGO.
 
-Build the test artifact offline using an already cached, SHA-256-authenticated
-Go 1.27.3 Darwin/arm64 archive. Compare every installed Go archive file (including assembler headers) and
+The retained Go 1.27.3 candidate is historical. For a new candidate, follow the
+[patch review](../../engineering/go-1.27.5-security-review.md). Build offline with the
+cached, SHA-256-authenticated Darwin/arm64 archive for that patch. Compare every installed Go archive file (including assembler headers) and
 its exact inventory to that archive before/after build; record a compact full-tree
 digest plus compiler identity. Use a fresh cache, fixed FreeBSD/amd64 target,
 CGO disabled, trimpath/buildvcs false and empty linker build ID. The candidate

@@ -46,7 +46,7 @@ next. The guide provides a focused 180-case SDK/diagnostic check and running-
 instance TLS/health, shutdown and restart instructions. It records no personal
 acceptance or released C1/C2 claim.
 
-Current source builds use the [Go 1.27.3 security prerequisite](docs/engineering/go-1.27.3-security-review.md).
+Current source builds use the [combined Go toolchain](../docs/engineering/go-1.27.5-security-review.md).
 The October 9 Go 1.27.2 preview and personal-testing evidence above are historical;
 they do not qualify the patched compiler or imply new native acceptance.
 
@@ -560,6 +560,3 @@ Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
 [local project policy](PROJECT.md) and [contribution guide](CONTRIBUTING.md).
 The existing GitHub workflow owns live work; product/platform requirements,
 verification and operational authority remain local to Aervium Conformance.
-
-Current combined source toolchain: [Go 1.27.5 prerequisite](../docs/engineering/go-1.27.5-security-review.md).
-Older patch review records above are historical, not current release acceptance.

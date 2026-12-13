@@ -56,7 +56,8 @@ make go-race go-fuzz
 ```
 
 See [bootstrap status](docs/engineering/bootstrap-status.md) for outstanding M0 gates.
-Go 1.27.3 is checksum pinned in `tools/go-artifacts.json`; the runtime has
+`tools/go-artifacts.json` pins the checksums for the
+[combined Go toolchain](../docs/engineering/go-1.27.5-security-review.md). The runtime has
 no module dependencies or script assets. [Support boundaries](docs/compatibility/c0-identity.md)
 separate portable behavior from missing browser/native evidence.
 
@@ -75,6 +76,3 @@ Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
 [local project policy](PROJECT.md) and [contribution guide](CONTRIBUTING.md).
 The existing GitHub workflow owns live work; product/platform requirements,
 verification and operational authority remain local to Aervium Console.
-
-Current combined source toolchain: [Go 1.27.5 prerequisite](../docs/engineering/go-1.27.5-security-review.md).
-Older patch review records above are historical, not current release acceptance.
