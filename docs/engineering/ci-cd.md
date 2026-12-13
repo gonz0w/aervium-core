@@ -50,6 +50,41 @@ At minimum:
 
 Run selected tests inside real FreeBSD/OpenBSD VMs using a pinned QEMU VM GitHub Action initially. These tests prove behavior that cross-compilation cannot.
 
+FreeBSD guests require a ZFS root. The hosted amd64 workflow selects
+`15.1-zfs` with vmactions/freebsd-vm v1.6.0. The local QEMU baseline uses
+the pinned builder 2.2.8 ZFS image. Before hosted boot, the job verifies the
+compressed release asset, verifies its decompressed qcow2 and places that disk
+in a fresh anyvm data directory for snapshot-mode use. The evidence collector
+rechecks the baseline digest before guest contact and checks the mounted root
+before source transfer and after the patched reboot.
+
+The same staging step checks the exact amd64 launch profile and publishes it
+beside the disk in one directory rename. AnyVM reads that local profile for
+the guest hardware and SSH transport. The collector checks its digest before
+guest contact. The 529-byte profile is retained verbatim from FreeBSD builder
+2.2.9. [Upstream profile](https://api.github.com/repos/anyvm-org/freebsd-builder/releases/assets/726932684)
+
+The hosted FreeBSD job checks out the upstream action by commit into a private
+directory and applies the [helper verification patch](../../tools/hosted-freebsd/verify-anyvm.patch).
+It checks the downloaded helper before host package setup. Each action invocation
+of that helper hashes and executes the same bytes through the
+[Python launcher](../../tools/hosted-freebsd/aervium-verified-helper.py).
+After the helper digest matches, the launcher appends the host Python
+implementation, version and executable SHA-256 to the Actions step summary.
+Download verification and each launch have separate entries so a change during
+package setup is visible. On the Ubuntu runner the launcher hashes
+`/proc/self/exe` to identify its own executable. Shared libraries, the Python
+standard library and the guest interpreter need separate evidence.
+When updating the upstream action, review its download and launch sites again
+and compare the helper digest with the release artifact. Host interpreter,
+guest image and delegated program qualification are tracked in
+[issue #76](https://github.com/gonz0w/aervium-core/issues/76).
+The [local Python inventory](../testing/freebsd-zfs-python-inventory-2026-12-01.json)
+records the launcher, collector and guest bootstrap source hashes, along with
+the macOS interpreter, library digests and imports observed in offline fixtures.
+The [Ubuntu package-hook trace](../testing/freebsd-zfs-delegated-python-2026-12-01.md)
+identifies the separate system-Python paths APT can select during host setup.
+
 ### Gate E — Integration/conformance
 
 Enabled as services mature:
