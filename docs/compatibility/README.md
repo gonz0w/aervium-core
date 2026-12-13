@@ -1,6 +1,6 @@
 # Compatibility
 
-Current source/build pins use the reviewed [Go 1.27.4 security patch](../engineering/go-1.27.4-security-review.md).
+Current source/build pins use the reviewed [Go 1.27.5 security patch](../engineering/go-1.27.5-security-review.md).
 Earlier native/client receipts retain their recorded compiler and do not qualify
 the patched build. Native requalification remains separate.
 
