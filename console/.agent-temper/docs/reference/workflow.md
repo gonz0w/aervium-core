@@ -139,6 +139,13 @@ Make errors visible to callers and preserve recoverable state. Resolve the
 main uncertainty with one working path before extending the design. Record
 the choice in the issue unless future changes need a lasting contract.
 
+For a complex repair, use the issue's acceptance to name the change, the behavior
+to preserve and the check that distinguishes them. At the checkpoint, compare the
+actual edits and results with that intent. Trace an unexpected edit to a real
+dependency or correct it within scope. If the evidence covers both behaviors,
+proceed to the remaining checks and review. Matching a plan alone cannot
+establish correctness.
+
 Validate untrusted data where it enters the system. Preserve authentication
 and authorization checks, use established security mechanisms and keep secrets
 and private data out of diagnostics and examples. Check the authority for an
@@ -196,6 +203,12 @@ Identify the outcome, exclusions, acceptance, relevant source and check commands
 Use paths, symbols and scoped queries to find contracts. Read surrounding code
 when a snippet could hide an invariant. Add reference material when it answers a
 question or resolves a required obligation.
+
+When investigation reveals a useful starting point, leave it in the existing
+issue with the reason it matters. A failing case, the code that owns the
+behavior and a caller can save the next worker a search. Distinguish observations
+from guesses. Check the lead against the current revision. If it points only to
+a symptom, follow the behavior to its owner and check the other callers.
 
 For a repeated step, reuse inspected sections only while the source, scope,
 selected rules, active exceptions, and assumptions still apply. On resumption or
@@ -312,6 +325,11 @@ Close implementation work only when its completion conditions are satisfied.
 An unintegrated or abandoned change leaves unfinished work open. Reconcile linked
 dependencies and parent outcomes; a merged component cannot establish untested
 system acceptance.
+
+At milestone review, look for recurring repairs in existing issues and reviews.
+Distinguish repeated work caused by a design choice from changes in requirements.
+If a pattern warrants action, link the evidence and its cost for prioritization.
+Keep current acceptance defects in scope. No separate audit is needed.
 
 ## Release and operate
 
