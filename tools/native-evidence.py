@@ -25,12 +25,26 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
-ANYVM_SHA = '40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d'
 PHASE = 'arguments'
 SSH_CONFIG = None
-TARGETS = {
+LOCAL_TARGETS = {
     'FreeBSD': {'release': '15.1', 'action': 'c46abacb49f09938ca4e1702d15d836285d694cc', 'builder': '2.2.8', 'python': 'python3.14'},
     'OpenBSD': {'release': '7.9', 'action': '5f7b2c933b8846a138361d6843c52af4bef5d945', 'builder': '2.1.0', 'python': 'python3.13'},
+}
+
+HOSTED_TARGETS = {
+    'FreeBSD': {
+        'release': '15.1-zfs', 'action': '811efaaac0668df8bfb8308c3ec997b5ab50037b',
+        'builder': '2.2.9', 'python': 'python3.14', 'anyvm_version': '0.7.7',
+        'image_archive_sha256': 'f79a71e6457455cb216146175aae83c7e280dc80a0c11ac433f86b025f1d279d',
+        'launch_profile_sha256': 'ffa47d1cbc2b77a1dff61abd04a9ccf3ca6a58d7a5493de1447aa57845782c06',
+        'qcow2_sha256': '5e86b09464ea6b0f04d14cb289fa2cb6934b6cb4e70b4567f4de800aeabbf824',
+        'anyvm_sha256': '36b6f1e6ce978f22c1614725ad22b33b0df3476ee5496f993ac7b0960e561c79',
+    },
+    'OpenBSD': {
+        **LOCAL_TARGETS['OpenBSD'], 'anyvm_version': '0.7.2',
+        'anyvm_sha256': '40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d',
+    },
 }
 
 
@@ -796,6 +810,49 @@ def decode_native_report(data):
     return report
 
 
+def hosted_freebsd_disk(data):
+    pins = HOSTED_TARGETS['FreeBSD']
+    return data / 'freebsd' / ('v' + pins['builder']) / ('freebsd-' + pins['release'] + '.qcow2')
+
+
+def stage_freebsd_image(data):
+    """Prepopulate anyvm's pinned builder directory on the disposable hosted runner."""
+    pins = HOSTED_TARGETS['FreeBSD']
+    disk = hosted_freebsd_disk(data)
+    builder_dir = disk.parent
+    url = f'https://github.com/anyvm-org/freebsd-builder/releases/download/{builder_dir.name}/{disk.name}.zst'
+    with tempfile.TemporaryDirectory(dir=data) as temporary:
+        bundle = Path(temporary) / 'bundle'
+        bundle.mkdir()
+        image = bundle / disk.name
+        profile = image.with_suffix('.profile.json')
+        shutil.copyfile(ROOT / 'tools/hosted-freebsd' / profile.name, profile)
+        if digest(profile) != pins['launch_profile_sha256']:
+            raise GateError('FreeBSD launch profile checksum mismatch')
+        profile.chmod(0o400)
+        archive = Path(temporary) / (disk.name + '.zst')
+        subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location',
+                        '--proto', '=https', '--proto-redir', '=https', '--max-time', '480',
+                        '--max-filesize', '1026113328', '--output', str(archive), url], check=True)
+        if digest(archive) != pins['image_archive_sha256']:
+            raise GateError('FreeBSD archive checksum mismatch')
+        with image.open('xb') as output:
+            subprocess.run(['zstd', '-dcq', '-M128MB', str(archive)], stdout=output, check=True, timeout=600)
+        if digest(image) != pins['qcow2_sha256']:
+            raise GateError('FreeBSD baseline checksum mismatch')
+        image.chmod(0o400)
+        builder_dir.parent.mkdir(exist_ok=True)
+        bundle.rename(builder_dir)
+
+
+def require_freebsd_zfs_root():
+    mounts = ssh('FreeBSD', '/sbin/mount -p', timeout=30).stdout.splitlines()
+    roots = [fields for fields in (line.split() for line in mounts)
+             if len(fields) >= 2 and fields[1] == b'/']
+    if len(roots) != 1 or len(roots[0]) != 6 or roots[0][2] != b'zfs':
+        raise GateError('FreeBSD root filesystem must be ZFS')
+
+
 def execute(args):
     global PHASE
     PHASE = 'host-image-provenance'
@@ -804,11 +861,13 @@ def execute(args):
     images = list(data.rglob('*.qcow2'))
     if len(images) != 1:
         raise GateError('expected one baseline VM image')
-    if getattr(args, 'local', False):
+    local = getattr(args, 'local', False)
+    target = (LOCAL_TARGETS if local else HOSTED_TARGETS)[args.os]
+    if local:
         pins = json.loads((ROOT / 'tools/local-bsd-images.json').read_text())[args.os.lower()]
         if digest(images[0]) != pins['qcow2_sha256'] or SSH_CONFIG is None:
             raise GateError('unreviewed local VM baseline or missing private SSH configuration')
-        host = {**TARGETS[args.os], 'backend': 'local-qemu', 'acceleration': 'tcg',
+        host = {**target, 'backend': 'local-qemu', 'acceleration': 'tcg',
                 'host_os': platform.system(), 'host_arch': platform.machine(),
                 'image_archive_sha256': pins['assets'][images[0].name + '.zst']['sha256'],
                 'baseline_qcow2_sha256': digest(images[0]), **LOCAL_VM_PROFILE,
@@ -817,11 +876,21 @@ def execute(args):
             host['guest_workspace'] = workspace_summary(args.guest_workspace)
     else:
         helpers = list(args.actions_dir.resolve().glob('vmactions/*/*/anyvm.py'))
-        if len(helpers) != 1 or digest(helpers[0]) != ANYVM_SHA:
+        if len(helpers) != 1 or digest(helpers[0]) != target['anyvm_sha256']:
             raise GateError('unreviewed anyvm helper')
-        host = {**TARGETS[args.os], 'anyvm_version': '0.7.2', 'anyvm_sha256': ANYVM_SHA,
-                'baseline_qcow2_sha256': digest(images[0]), 'cpu': 2, 'memory_mib': 4096,
+        baseline_digest = digest(images[0])
+        if args.os == 'FreeBSD':
+            disk = hosted_freebsd_disk(data)
+            if images[0] != disk or disk.is_symlink() or baseline_digest != target['qcow2_sha256']:
+                raise GateError('FreeBSD baseline checksum mismatch')
+            profile = disk.with_suffix('.profile.json')
+            if profile.is_symlink() or not profile.is_file() or digest(profile) != target['launch_profile_sha256']:
+                raise GateError('FreeBSD launch profile checksum mismatch')
+        host = {**target,
+                'baseline_qcow2_sha256': baseline_digest, 'cpu': 2, 'memory_mib': 4096,
                 'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
+    if args.os == 'FreeBSD':
+        require_freebsd_zfs_root()
     manifest = json.loads((ROOT / '.tools/native-input.json').read_text())
     PHASE = 'host-verified-source-transfer'
     transfer(args.os, ROOT, manifest['core'], manifest)
@@ -829,7 +898,6 @@ def execute(args):
         transfer(args.os, args.conformance, manifest['conformance'])
         transfer(args.os, args.previous_core, manifest['previous_core'])
     PHASE = 'host-native-preparation'
-    local = getattr(args, 'local', False)
     ssh(args.os, 'cd ' + shlex.quote(str(ROOT)) + ' && sh tools/bsd-native-prepare.sh', timeout=7200 if local else 1800)
     before = ssh(args.os, '/sbin/sysctl -n kern.boottime', timeout=30).stdout
     PHASE = 'host-patched-reboot'
@@ -842,7 +910,10 @@ def execute(args):
             break
     else:
         raise GateError('patched VM did not reboot before deadline')
-    command = [TARGETS[args.os]['python'], str(ROOT / 'tools/native-evidence.py'), 'guest', '--os', args.os]
+    if args.os == 'FreeBSD':
+        require_freebsd_zfs_root()
+        host['root_filesystem'] = 'zfs'
+    command = [target['python'], str(ROOT / 'tools/native-evidence.py'), 'guest', '--os', args.os]
     if local:
         command.append('--local')
     if args.conformance:
@@ -897,8 +968,8 @@ def execute(args):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('mode', choices=['stage', 'guest', 'execute'])
-    parser.add_argument('--os', choices=list(TARGETS))
+    parser.add_argument('mode', choices=['stage', 'stage-freebsd-image', 'guest', 'execute'])
+    parser.add_argument('--os', choices=list(HOSTED_TARGETS))
     parser.add_argument('--conformance', type=Path)
     parser.add_argument('--previous-core', type=Path)
     parser.add_argument('--vm-data', type=Path)
@@ -908,6 +979,10 @@ def main():
     try:
         if args.mode == 'stage':
             stage(args)
+        elif args.mode == 'stage-freebsd-image':
+            if args.vm_data is None:
+                parser.error('stage-freebsd-image requires --vm-data')
+            stage_freebsd_image(args.vm_data)
         elif args.mode == 'guest':
             guest(args)
         else:

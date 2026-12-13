@@ -30,17 +30,23 @@ sh tools/go.sh test -race -count=1 \
   -run '^(TestScopePure|TestFunctionPure|TestRelationPure|TestProjectionPure|TestPrivilegePure|TestStructurePure|TestFullPure)' \
   ./internal/catalogscope
 sh tools/go.sh test -count=1 -run '^TestCatalogInstalledPure' ./internal/databaseworker
+sh tools/go.sh test -race -count=1 -run '^TestCatalogInstalledPure' ./internal/databaseworker
 sh tools/go.sh test -race -count=1 -run '^TestFullQualificationPure' \
   ./internal/catalogwire ./internal/catalogworker
 sh tools/go.sh test -count=1 -run '^TestFullInstalledPure' ./internal/catalogprocess
 ```
 
-C13's complete positive in-memory transcript is run with ordinary instrumentation
-under its actual five-second span; the source-family selection separately uses the
-race detector. No timeout or native gate is enlarged for a fixture. Static/build/
-vulnerability/security checks and FreeBSD compilation are source evidence only;
-crossbuilt artifacts are never installed/executed. Required aggregate tests and
-CI remain held, so these focused checks cannot replace required final gates.
+Both ordinary and race builds run the full C13 in-memory transcript with
+`testing/synctest`. The fresh snapshot starts with 500 ms left on the original
+five-second lease. Every fresh statement must keep that deadline. A separate
+case advances the clock to expiry during the fresh rollback and requires the
+guard to reject the attempt. This keeps instrumentation overhead out of the
+simulated lease. Ordinary builds also run the same transcript against the real
+five-second clock. Production deadlines and native gates are unchanged.
+
+These focused checks cannot replace required aggregate tests or CI. Static
+analysis, builds, vulnerability scans and FreeBSD cross-compilation supply source
+evidence only. Cross-built artifacts remain uninstalled and unexecuted.
 
 The complete qualifier is a distinct fixed profile; pure checks do not run its
 SQL worker. Its source/build bindings and the installed database-worker pin are

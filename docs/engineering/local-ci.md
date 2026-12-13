@@ -165,9 +165,11 @@ tracked-source archives; the local cache never becomes a product artifact.
 
 ## BSD and release checkpoints
 
-Use Core's `tools/local-bsd.py` for deliberate local BSD checkpoints. It uses the
-same reviewed FreeBSD 15.1/OpenBSD 7.9 AMD64 builder images as the earlier hosted
-lane, with fixed compressed and expanded image digests. It boots QEMU snapshots,
+Use Core's `tools/local-bsd.py` for deliberate local BSD checkpoints. Local
+FreeBSD 15.1 uses builder 2.2.8 and requires a ZFS root. The
+[hosted workflow](ci-cd.md#gate-d--native-bsd-runtime-smoke) uses builder 2.2.9
+with the explicit `15.1-zfs` release. Local FreeBSD and OpenBSD 7.9 amd64
+images have fixed compressed and expanded digests. The launcher boots QEMU snapshots,
 forwards SSH only to loopback, rotates the public builder bootstrap key, and
 reuses exact-source verification, native patch/reboot, package/tool hashes,
 strict test/case inventories and sanitized reports. On ARM, AMD64 uses TCG
@@ -175,24 +177,29 @@ software emulation and cannot satisfy dedicated performance acceptance. Local gu
 use four vCPUs and 4096 MiB, matching the pinned Go wrapper's four workers.
 The launcher and local report share `LOCAL_VM_PROFILE` so recorded resources
 match the actual VM. Budget at least those resources for a checkpoint; run
-the OS lanes sequentially to avoid host contention.
+the OS lanes sequentially to avoid host contention. Start in the combined
+repository root. For paired runs set `PREVIOUS_CORE` to the absolute path of
+a separate clean, reviewed [earlier Core checkout](../testing/native-bsd-identity.md#reproducible-inputs-and-evidence).
+Use the selected candidate's `conformance/` directory.
 
 ```sh
-cd ../aervium-core
 python3 tools/local-bsd.py boot-check --os FreeBSD
 python3 tools/local-bsd.py boot-check --os OpenBSD
-# Clean, exact committed candidates; earlier Core is a separate clean checkout.
 python3 tools/local-bsd.py run --os FreeBSD \
-  --conformance ../aervium-conformance --previous-core <clean-earlier-core>
+  --conformance ./conformance --previous-core "${PREVIOUS_CORE:?Set PREVIOUS_CORE first}"
 python3 tools/local-bsd.py run --os OpenBSD \
-  --conformance ../aervium-conformance --previous-core <clean-earlier-core>
+  --conformance ./conformance --previous-core "${PREVIOUS_CORE:?Set PREVIOUS_CORE first}"
 ```
 
 Run OS checkpoints sequentially and keep all candidate checkouts unchanged until
 each run finishes. Prerequisites are QEMU (`qemu-system-x86_64`), zstd, OpenSSH and Python. Images
 are downloaded once and checksum-verified on reuse; fresh snapshot changes are
 discarded after each attempt. Review only `.tools/native-report/<os>.json`.
-A boot check verifies the launcher, not product acceptance. A failing attempt
+A FreeBSD boot check uses the private SSH configuration to verify that exactly
+one root mount exists and its filesystem is ZFS. A full FreeBSD run checks
+before source transfer and again after the patched reboot. If either check
+fails, stop and review the image pin and mount evidence. Keep the ZFS requirement.
+A boot check alone supplies no product acceptance. A failing full attempt
 removes any old report for that OS; a new report is published only after native
 checks, VM teardown and unchanged-baseline verification. Keep private logs,
 keys and caches out of issues, PRs and artifacts. Run exact final candidates
