@@ -4,6 +4,8 @@ tools:
 	python3 tools/bootstrap-tools.py
 
 check:
+	python3 tools/storage_guard.py tree --repo .
+	python3 tools/storage_guard.py staged --repo .
 	sh tools/check-repo.sh
 
 lint:
