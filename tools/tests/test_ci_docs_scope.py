@@ -523,7 +523,8 @@ class BootstrapTests(unittest.TestCase):
         for name in ('pr-title', 'dco'):
             self.assertEqual(jobs[name]['steps'][-1]['name'], 'Recheck finite bootstrap deadline')
             self.assertIn('wait=False', jobs[name]['steps'][-1]['run'])
-        self.assertEqual(jobs['hygiene']['timeout-minutes'].split('&&')[1].strip().split()[0], '10')
+        self.assertEqual(jobs['hygiene']['timeout-minutes'],
+                         "${{ vars.TEMPER_CI_BOOTSTRAP != '' && 10 || 55 }}")
         self.assertEqual(jobs['pr-title']['timeout-minutes'], 5)
         self.assertEqual(jobs['dco']['timeout-minutes'], 5)
 

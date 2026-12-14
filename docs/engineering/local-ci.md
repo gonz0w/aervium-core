@@ -29,13 +29,25 @@ unknown or mixed paths, deletions and mode changes remain full or fail closed.
 Nested workflows/Dependabot/templates remain inert. Existing focused helpers are
 available only for explicitly selected local iteration, not combined acceptance.
 
+The root `repo-hygiene` job allows 55 minutes for local verification, including
+tool setup and all three components. Hosted bootstrap retains its 10-minute
+limit. The separate `pr-title` and `dco` jobs each retain five minutes.
+
+The [#400 run](https://github.com/gonz0w/aervium-core/actions/runs/49149532656)
+and [#408 run](https://github.com/gonz0w/aervium-core/actions/runs/49178843658)
+finished hygiene in 39m12s and 42m18s. In the
+[#409 run](https://github.com/gonz0w/aervium-core/actions/runs/49200135894/job/151355532954),
+the same 139 Conformance cases ran in 14 race batches. All batches passed,
+but the last fuzz target finished 45m09s after job start. GitHub cancelled
+the job before the final builds could finish. The extra ten minutes cover
+variation across the combined run. The 30-minute race batch deadlines, fuzz
+durations, cross-build targets and component order are unchanged.
+
 The full route executes product, fixture, Go/security/network and cross-build
-work and requires effects/executor admission. It was not run by preparing these
-source adaptations. Existing required contexts, source guards, action pins,
-bootstrap machinery, time/resource limits and holds remain. Full runtime and
-aggregate duration are unmeasured. Native qualification separately needs exact
-repository commit, component prefix/tree and consistent transfers/inventories
-before cutover; cross-builds and historical receipts do not supply it.
+work and requires executor admission. Native qualification separately needs
+the exact repository commit, component prefix/tree and consistent transfers
+and inventories before cutover. Cross-builds and historical receipts cannot
+supply that evidence.
 
 ## Pre-consolidation CI routing (historical reference)
 
