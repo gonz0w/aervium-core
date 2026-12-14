@@ -18,8 +18,8 @@ import time
 from collections import namedtuple
 
 ROOT = Path(__file__).resolve().parents[1]
-ENTRIES = 'docs/testing/M2-full-catalog-entries-source-build-2026-10-23.json'
-WORKER = 'docs/testing/M2-full-catalog-qualifier-worker-source-build-2026-10-23.json'
+ENTRIES = 'docs/testing/M2-full-catalog-entries-source-build-2026-12-13.json'
+WORKER = 'docs/testing/M2-full-catalog-qualifier-worker-source-build-2026-12-13.json'
 SQL = 'docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/install.psql'
 DEPS = 'docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json'
 PGDATA = '/var/db/aervium-schema-fixture'
@@ -133,6 +133,31 @@ def _profile():
     return p
 
 
+def _source_hash(name):
+    path = ROOT / name
+    if name != 'internal/databaseworker/testdata/catalog-invented-public.json':
+        return _hash(_file(path, 4 << 20))
+
+    # The full entry tests copy one larger public fixture. Pin it independently
+    # of the build record and keep both catalog wire and other file caps intact.
+    size = 4_260_865
+    expected = '27dcce8f3a42f35d270d8d94e15c7c2abc1e3660ca89be54bf5f53f775eed11a'
+    if path.is_symlink() or not path.is_file() or path.stat().st_size != size:
+        raise ValueError('collection public fixture size or path refused')
+    with path.open('rb') as stream:
+        digest = hashlib.sha256()
+        remaining = size
+        while remaining:
+            chunk = stream.read(min(remaining, 65536))
+            if not chunk:
+                raise ValueError('collection public fixture truncated')
+            digest.update(chunk)
+            remaining -= len(chunk)
+        if stream.read(1) or digest.hexdigest() != expected:
+            raise ValueError('collection public fixture changed')
+    return expected
+
+
 def _source_rows(doc):
     rows = doc['sources']
     if not isinstance(rows, list) or not 1 <= len(rows) <= 512:
@@ -143,10 +168,20 @@ def _source_rows(doc):
         if (set(r) != {'path', 'sha256'} or not isinstance(name, str)
                 or Path(name).is_absolute() or '..' in Path(name).parts or name in result
                 or not re.fullmatch('[0-9a-f]{64}', r['sha256'])
-                or _hash(_file(ROOT / name, 4 << 20)) != r['sha256']):
+                or _source_hash(name) != r['sha256']):
             raise ValueError('collection source inventory mismatch')
         result[name] = r['sha256']
     return result
+
+
+def _check_build_profile(entries, worker):
+    target = {'GOOS': 'freebsd', 'GOARCH': 'amd64', 'GOAMD64': 'v1', 'CGO_ENABLED': '0'}
+    if (entries['format'] != 'aervium-full-catalog-entry-source-build'
+            or worker['format'] != 'aervium-catalog-full-worker-source-build'
+            or entries['version'] != 1 or worker['version'] != 1 or worker['profile'] != 2
+            or entries['go'] != '1.27.5' or worker['go'] != entries['go']
+            or entries['target'] != target or worker['target'] != target):
+        raise ValueError('collection fixed build profile refused')
 
 
 def load(artifacts_dir, custody, signers):
@@ -157,13 +192,7 @@ def load(artifacts_dir, custody, signers):
     if (_hash(entry_raw) != profile['entry_build_receipt_sha256']
             or _hash(worker_raw) != profile['worker_build_receipt_sha256']):
         raise ValueError('collection independently qualified build mismatch')
-    target = {'GOOS': 'freebsd', 'GOARCH': 'amd64', 'GOAMD64': 'v1', 'CGO_ENABLED': '0'}
-    if (entries['format'] != 'aervium-full-catalog-entry-source-build'
-            or worker['format'] != 'aervium-catalog-full-worker-source-build'
-            or entries['version'] != 1 or worker['version'] != 1 or worker['profile'] != 2
-            or entries['go'] != '1.27.3' or worker['go'] != '1.27.3'
-            or entries['target'] != target or worker['target'] != target):
-        raise ValueError('collection fixed build profile refused')
+    _check_build_profile(entries, worker)
     sources = _source_rows(entries)
     for name, sha in _source_rows(worker).items():
         if name in sources and sources[name] != sha:
@@ -192,7 +221,7 @@ def load(artifacts_dir, custody, signers):
     if not re.fullmatch('[0-9a-f]{40}', head):
         raise ValueError('collection signed candidate grammar')
     bundle = _wire(dict(format='aervium-catalog-full-launch', version=1,
-                        candidate=head, go='1.27.3', target='freebsd/amd64',
+                        candidate=head, go=entries['go'], target='freebsd/amd64',
                         tools=tools, source_inventory_sha256=inventory,
                         **{k: profile[k] for k in ('packet_profile_sha256', 'observer_budget_sha256',
                                                    'dependency_receipt_sha256', 'notices_sha256')}))
@@ -227,7 +256,7 @@ def validate(pin, artifacts_dir):
     if not isinstance(pin, _Pin) or pin.profile is not _profile() or Path(artifacts_dir) != pin.directory:
         raise ValueError('collection original pin refused')
     for name, sha in pin.sources:
-        if _hash(_file(ROOT / name, 4 << 20)) != sha:
+        if _source_hash(name) != sha:
             raise ValueError('collection source changed')
     for name, raw in zip(ARTIFACTS, pin.artifacts):
         if _file(pin.directory / name, 33554432) != raw:
