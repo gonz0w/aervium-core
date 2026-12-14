@@ -11,7 +11,7 @@ func fullInstalledPureBundle(t *testing.T) []byte {
 	t.Helper()
 	m := installedTestMap(t, installedBase(t)["bundle"])
 	m["format"] = "aervium-catalog-full-launch"
-	m["go"] = "1.27.3"
+	m["go"] = "1.27.5"
 	tools := installedMap(m["tools"])
 	for i, name := range installedToolNames {
 		installedMap(tools[name])["path"] = fullInstalledToolPaths[i]
@@ -34,15 +34,21 @@ func TestFullInstalledPureBindings(t *testing.T) {
 	if _, e = parseFullInstalledBundle(old, installedHash(old)); e == nil {
 		t.Fatal("legacy bundle admitted as full")
 	}
-	for _, mutation := range []string{"format", "go", "path", "worker_hash", "worker_bytes", "pin"} {
+	for _, mutation := range []string{"format", "legacy_go", "previous_go", "previous_worker", "path", "worker_hash", "worker_bytes", "pin"} {
 		t.Run(mutation, func(t *testing.T) {
 			m := installedTestMap(t, b)
 			worker := installedMap(installedMap(m["tools"])["worker"])
 			switch mutation {
 			case "format":
 				m["format"] = "aervium-catalog-launch"
-			case "go":
+			case "legacy_go":
 				m["go"] = "1.27.2"
+			case "previous_go":
+				m["go"] = "1.27.3"
+			case "previous_worker":
+				// The October full worker must fail even under the new Go label.
+				worker["sha256"] = "9019958506067b4892c8172882ef2b24ff63407af3635ed443c8cdbc97358f0b"
+				worker["bytes"] = 14485536
 			case "path":
 				worker["path"] = installedToolPaths[3]
 			case "worker_hash":

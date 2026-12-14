@@ -7,8 +7,8 @@ package catalogprocess
 const fullChildBundlePath = "/usr/local/share/aervium-schema-full/launch-v1.json"
 const fullChildSeedPath = "/usr/local/share/aervium-schema-full/seed-v1.json"
 const fullChildTargetPath = "/var/run/aervium-schema-full/target-v1.json"
-const fullInstalledWorkerHash = "9019958506067b4892c8172882ef2b24ff63407af3635ed443c8cdbc97358f0b"
-const fullInstalledWorkerBytes = 14485536
+const fullInstalledWorkerHash = "bc8108d273d7b04fb66e59ae01286c5877fb867bcfba4cf7cb37db27aff04cf5"
+const fullInstalledWorkerBytes = 14518061
 
 var fullInstalledToolPaths = [5]string{
 	"/usr/local/libexec/aervium-schema-full-controller-v1",
@@ -19,7 +19,7 @@ var fullInstalledToolPaths = [5]string{
 
 func parseFullInstalledBundle(b []byte, pin string) (installedBundle, error) {
 	m, e := installedObject(b, installedBundleLimits)
-	if e != nil || !installedPinned(b, pin) || !installedKeys(m, "format", "version", "candidate", "go", "target", "tools", "packet_profile_sha256", "observer_budget_sha256", "dependency_receipt_sha256", "source_inventory_sha256", "notices_sha256") || installedText(m["format"]) != "aervium-catalog-full-launch" || !installedEquals(m["version"], 1) || !fixedHex(installedText(m["candidate"]), 40) || installedText(m["go"]) != "1.27.3" || installedText(m["target"]) != "freebsd/amd64" || !installedHashes(m, "packet_profile_sha256", "observer_budget_sha256", "dependency_receipt_sha256", "source_inventory_sha256", "notices_sha256") {
+	if e != nil || !installedPinned(b, pin) || !installedKeys(m, "format", "version", "candidate", "go", "target", "tools", "packet_profile_sha256", "observer_budget_sha256", "dependency_receipt_sha256", "source_inventory_sha256", "notices_sha256") || installedText(m["format"]) != "aervium-catalog-full-launch" || !installedEquals(m["version"], 1) || !fixedHex(installedText(m["candidate"]), 40) || installedText(m["go"]) != "1.27.5" || installedText(m["target"]) != "freebsd/amd64" || !installedHashes(m, "packet_profile_sha256", "observer_budget_sha256", "dependency_receipt_sha256", "source_inventory_sha256", "notices_sha256") {
 		return installedBundle{}, errInstalled
 	}
 	t := installedMap(m["tools"])
