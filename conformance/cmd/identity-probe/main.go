@@ -44,6 +44,7 @@ func main() {
 	}
 	if *diagnostics {
 		diagnosticReport := probe.RunDiagnostics(ctx, fixture)
+		report.SDK = diagnosticReport.SDK
 		report.Cases = append(report.Cases, diagnosticReport.Cases...)
 		report.Passed = report.Passed && diagnosticReport.Passed
 	}

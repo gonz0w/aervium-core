@@ -81,6 +81,12 @@ python3 tools/run-local-probe.py --roles --server /absolute/path/to/aervium-core
 Add `--diagnostics` for the operator health/counter and private runtime audit
 checks described below. Reports are published after shutdown and fixture cleanup.
 
+The report SDK field uses linked Go build metadata. Identity reports retain the
+root/STS format. IAM, role and diagnostic suites report root/IAM/STS. To check an older
+label, verify the retained binary against its evidence hash, then run
+`sh tools/go.sh version -m -json /path/to/retained/identity-probe` from
+`conformance/` and compare its dependency versions with the label.
+
 The [SDK response field checks](docs/testing/sdk-field-contract.md) map user,
 role, key and role-policy assertions to the approved contract; the readiness
 review separates current field/input source coverage from pending final execution

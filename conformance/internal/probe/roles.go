@@ -26,7 +26,10 @@ func identityPolicy(action, resource string) string {
 // RunRoles uses only independent public clients, never internal Core state.
 func RunRoles(ctx context.Context, fixture Fixture) (report Report) {
 	b := fixture.bundle
-	report = Report{SDK: "root v1.47.1 / IAM v1.64.1 / STS v1.51.1", Endpoint: b.IAMEndpoint, Passed: true}
+	report = sdkReport(b.IAMEndpoint, true)
+	if !report.Passed {
+		return
+	}
 	add := func(id, name string, passed bool) {
 		report.Cases = append(report.Cases, Case{id, name, passed})
 		report.Passed = report.Passed && passed
