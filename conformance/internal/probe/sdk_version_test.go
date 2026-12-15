@@ -3,6 +3,7 @@ package probe
 
 import (
 	"runtime/debug"
+	"strconv"
 	"testing"
 )
 
@@ -85,12 +86,12 @@ func TestSDKLabelRejectsUnreliableRequiredModules(t *testing.T) {
 
 func TestSDKLabelRejectsInvalidVersions(t *testing.T) {
 	for index, module := range sdkBuildInfoForTest().Deps {
-		for _, version := range []string{"", "(devel)", "1.2.3", "v0.2.3", "v2.2.3", "v1.2", "v01.2.3", "v1.02.3", "v1.2.03", "v1.2.3-rc.1", "v1.2.3+local", "v1.2.3\n", "v1.2.3 / IAM v9.9.9", "private-canary"} {
-			t.Run(module.Path+"/"+version, func(t *testing.T) {
+		for i, version := range []string{"", "(devel)", "1.2.3", "v0.2.3", "v2.2.3", "v1.2", "v01.2.3", "v1.02.3", "v1.2.03", "v1.2.3-rc.1", "v1.2.3+local", "v1.2.3\n", "v1.2.3 / IAM v9.9.9", "private-canary"} {
+			t.Run(module.Path+"/invalid-"+strconv.Itoa(i), func(t *testing.T) {
 				info := sdkBuildInfoForTest()
 				info.Deps[index].Version = version
 				if got, ok := sdkLabel(info, true); ok || got != "" {
-					t.Fatalf("invalid metadata produced SDK label %q, %t", got, ok)
+					t.Fatalf("invalid version %q produced SDK label %q, %t", version, got, ok)
 				}
 			})
 		}
