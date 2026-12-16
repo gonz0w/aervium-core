@@ -17,7 +17,7 @@ SPEC.loader.exec_module(performance)
 def report_fixture():
     return {
         'schema_version': 1, 'requirement': 'M1-PERF-001', 'mode': 'smoke',
-        'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+        'sdk': performance.sdk.pinned_label(performance.sdk.MODULES),
         'environment': {'os': 'darwin', 'architecture': 'arm64', 'go': 'go1.27.1', 'gomaxprocs': 2,
                         'cpus': 18, 'memory_bytes': 128 << 30, 'kernel_release': '',
                         'userland_release': '', 'controlled_load_declared': False},
@@ -33,6 +33,13 @@ def report_fixture():
 
 
 class PerformanceEvidenceTests(unittest.TestCase):
+    def test_stale_sdk_is_rejected_before_saving_a_report(self):
+        report = report_fixture()
+        performance.safe_report(report, True)
+        report['sdk'] = 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1'
+        with self.assertRaises(ValueError):
+            performance.safe_report(report, True)
+
     def test_probe_lost_reservation_does_not_signal_or_wait_again(self):
         with tempfile.TemporaryDirectory() as directory, \
                 patch.object(performance.subprocess, 'Popen') as start, \

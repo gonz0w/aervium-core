@@ -19,6 +19,9 @@ NATIVE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(NATIVE)
 
 
+SDK_LABEL = 'root v1.47.3 / IAM v1.64.4 / STS v1.51.4'
+
+
 class NativeEvidenceTests(unittest.TestCase):
     def test_upgrade_build_accepts_exact_old_or_new_command_without_editing_source(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -605,17 +608,35 @@ class NativeEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 NATIVE.verify_snapshot(root, candidate)
 
+    def test_native_sdk_label_follows_selected_conformance_requirements(self):
+        root = 'github.com/aws/aws-sdk-go-v2'
+        modules = [{'Path': root + '/service/iam', 'Version': 'v1.64.4'},
+                   {'Path': root + '/credentials', 'Version': 'v1.20.9'},
+                   {'Path': root + '/service/sts', 'Version': 'v1.51.4'},
+                   {'Path': root, 'Version': 'v1.47.3'}]
+        self.assertEqual(NATIVE.sdk_pins(modules), SDK_LABEL)
+        for changed in (modules[:-1], modules + modules[:1],
+                        [dict(modules[0], Version='v1.2.3-private'), *modules[1:]],
+                        [dict(modules[0], Indirect=True), *modules[1:]]):
+            with self.assertRaises(NATIVE.GateError):
+                NATIVE.sdk_pins(changed)
+        modules[-1]['Version'] = 'v1.99.0'
+        self.assertEqual(NATIVE.sdk_pins(modules), 'root v1.99.0 / IAM v1.64.4 / STS v1.51.4')
+
     def test_sdk_report_requires_full_success_and_drops_response_fields(self):
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1', 'endpoint': 'private',
+        report = {'passed': True, 'sdk': SDK_LABEL, 'endpoint': 'private',
                   'cases': [{'id': 'M1-AUDIT-001', 'name': 'audit', 'passed': True,
                              'response': 'private'} for _ in range(180)]}
-        self.assertNotIn('private', json.dumps(NATIVE.sdk_summary(report)))
+        self.assertNotIn('private', json.dumps(NATIVE.sdk_summary(report, SDK_LABEL)))
+        for bad in ('root v1.47.1 / IAM v1.64.1 / STS v1.51.1', None, 'private'):
+            with self.assertRaises(NATIVE.GateError):
+                NATIVE.sdk_summary({**report, 'sdk': bad}, SDK_LABEL)
         report['cases'][0]['passed'] = False
         with self.assertRaises(ValueError):
-            NATIVE.sdk_summary(report)
+            NATIVE.sdk_summary(report, SDK_LABEL)
         report['cases'].pop(0)
         with self.assertRaises(ValueError):
-            NATIVE.sdk_summary(report)
+            NATIVE.sdk_summary(report, SDK_LABEL)
 
     def test_source_transfer_excludes_git_credentials_caches_and_fixtures(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -642,12 +663,13 @@ class NativeEvidenceTests(unittest.TestCase):
                 'no-previous-roles', 'previous-marker-rejected', 'replacement-stop',
                 'replacement-fixture-removal'))
         names.update('setup-case-' + str(i) for i in range(60 - len(names)))
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+        report = {'passed': True, 'sdk': SDK_LABEL,
                   'private': 'discard-me', 'cases': [
                       {'id': 'M1-RESET-001', 'name': name, 'passed': True, 'response': 'discard-me'}
                       for name in sorted(names)]}
-        self.assertNotIn('discard-me', json.dumps(NATIVE.reset_summary(report)))
+        self.assertNotIn('discard-me', json.dumps(NATIVE.reset_summary(report, SDK_LABEL)))
         for changed in (
+                {**report, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1'},
                 {**report, 'passed': False},
                 {**report, 'cases': report['cases'][:-1]},
                 {**report, 'cases': [report['cases'][0]] * 60},
@@ -657,7 +679,7 @@ class NativeEvidenceTests(unittest.TestCase):
                                      for i, case in enumerate(report['cases'])]},
         ):
             with self.assertRaises(ValueError):
-                NATIVE.reset_summary(changed)
+                NATIVE.reset_summary(changed, SDK_LABEL)
 
     def test_isolation_report_requires_both_accounts_directions_controls_and_cleanup(self):
         names = {'operator-root-cleanup'}
@@ -682,12 +704,13 @@ class NativeEvidenceTests(unittest.TestCase):
                     'own-user-policy-positive-control', 'own-policy-does-not-expand',
                     'public-state-unchanged', 'stop', 'fixture-removal'))
         names.update('setup-case-' + str(i) for i in range(181 - len(names)))
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+        report = {'passed': True, 'sdk': SDK_LABEL,
                   'credentials': 'discard-me', 'cases': [
                       {'id': 'IAM-ISOLATION-001', 'name': name, 'passed': True, 'response': 'discard-me'}
                       for name in sorted(names)]}
-        self.assertNotIn('discard-me', json.dumps(NATIVE.isolation_summary(report)))
+        self.assertNotIn('discard-me', json.dumps(NATIVE.isolation_summary(report, SDK_LABEL)))
         for changed in (
+                {**report, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1'},
                 {**report, 'passed': False},
                 {**report, 'cases': report['cases'][:-1]},
                 {**report, 'cases': [report['cases'][0]] * 181},
@@ -700,7 +723,7 @@ class NativeEvidenceTests(unittest.TestCase):
                                      for case in report['cases']]},
         ):
             with self.assertRaises(ValueError):
-                NATIVE.isolation_summary(changed)
+                NATIVE.isolation_summary(changed, SDK_LABEL)
 
     def test_recovery_report_rejects_missing_fault_boundaries_and_secret_checks(self):
         names = {'bootstrap-positive-control', 'user-policy-positive-control',
@@ -728,12 +751,13 @@ class NativeEvidenceTests(unittest.TestCase):
                       'fresh-key-does-not-reuse-secret', 'fresh-key-positive-control',
                       'fresh-key-list-still-no-secret'))
         names.update('setup-' + str(i) for i in range(77 - len(names)))
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+        report = {'passed': True, 'sdk': SDK_LABEL,
                   'response': 'discard-me', 'cases': [
                       {'id': 'IAM-ATOMIC-001', 'name': name, 'passed': True, 'secret': 'discard-me'}
                       for name in sorted(names)]}
-        self.assertNotIn('discard-me', json.dumps(NATIVE.recovery_summary(report)))
+        self.assertNotIn('discard-me', json.dumps(NATIVE.recovery_summary(report, SDK_LABEL)))
         for changed in (
+                {**report, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1'},
                 {**report, 'passed': False},
                 {**report, 'cases': report['cases'][:-1]},
                 {**report, 'cases': [report['cases'][0]] * 77},
@@ -747,7 +771,7 @@ class NativeEvidenceTests(unittest.TestCase):
                                      else case for case in report['cases']]},
         ):
             with self.assertRaises(ValueError):
-                NATIVE.recovery_summary(changed)
+                NATIVE.recovery_summary(changed, SDK_LABEL)
 
 
     def test_startup_report_requires_exact_faults_permission_controls_and_cleanup(self):
@@ -762,12 +786,13 @@ class NativeEvidenceTests(unittest.TestCase):
                 'sts-port-refused', 'same-ports-positive-start', 'positive-bootstrap-sdk',
                 'positive-fixture-protected', 'positive-stop', 'positive-fixture-removal',
                 'positive-iam-port-refused', 'positive-sts-port-refused'))
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+        report = {'passed': True, 'sdk': SDK_LABEL,
                   'private': 'discard-me', 'cases': [
                       {'id': 'M1-RESET-001', 'name': name, 'passed': True, 'response': 'discard-me'}
                       for name in sorted(names)]}
-        self.assertNotIn('discard-me', json.dumps(NATIVE.startup_summary(report)))
+        self.assertNotIn('discard-me', json.dumps(NATIVE.startup_summary(report, SDK_LABEL)))
         for changed in (
+                {**report, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1'},
                 {**report, 'passed': False},
                 {**report, 'cases': report['cases'][:-1]},
                 {**report, 'cases': [report['cases'][0]] * 170},
@@ -781,7 +806,7 @@ class NativeEvidenceTests(unittest.TestCase):
                                      for case in report['cases']]},
         ):
             with self.assertRaises(ValueError):
-                NATIVE.startup_summary(changed)
+                NATIVE.startup_summary(changed, SDK_LABEL)
 
     def test_startup_worker_drops_root_groups_and_ambient_environment(self):
         with tempfile.TemporaryDirectory() as name:
@@ -834,13 +859,14 @@ class NativeEvidenceTests(unittest.TestCase):
                     'replacement-stop', 'replacement-fixture-removal'))
                 if mode == 'graceful':
                     names.add(prefix + 'graceful-fixture-removal')
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+        report = {'passed': True, 'sdk': SDK_LABEL,
                   'private': 'discard-me', 'cases': [
                       {'id': 'M1-RESET-001', 'name': name, 'passed': True, 'response': 'discard-me'}
                       for name in sorted(names)]}
         self.assertEqual(len(names), 120)
-        self.assertNotIn('discard-me', json.dumps(NATIVE.upgrade_summary(report)))
+        self.assertNotIn('discard-me', json.dumps(NATIVE.upgrade_summary(report, SDK_LABEL)))
         for changed in (
+                {**report, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1'},
                 {**report, 'passed': False},
                 {**report, 'cases': report['cases'][:-1]},
                 {**report, 'cases': [report['cases'][0]] * 120},
@@ -854,7 +880,7 @@ class NativeEvidenceTests(unittest.TestCase):
                                      for case in report['cases']]},
         ):
             with self.assertRaises(ValueError):
-                NATIVE.upgrade_summary(changed)
+                NATIVE.upgrade_summary(changed, SDK_LABEL)
 
     def test_revision_pair_rejects_equal_docs_only_and_unreviewed_modules(self):
         files = {name: 'c' * 64 for name in ('.go-version', 'go.mod', 'tools/go-artifacts.json',

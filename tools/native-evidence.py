@@ -405,12 +405,25 @@ def test_summary(lines):
             'tests': [{'package': key[0], 'test': key[1], 'outcome': value} for key, value in sorted(tests.items())]}
 
 
-def sdk_summary(report):
-    return client_summary(report, 180)
+def sdk_pins(requirements):
+    # Use the selected companion's direct requirements, independent of its reports.
+    root = 'github.com/aws/aws-sdk-go-v2'
+    labels = []
+    for name, path in (('root', root), ('IAM', root + '/service/iam'), ('STS', root + '/service/sts')):
+        pins = [m for m in requirements if m['Path'] == path]
+        if (len(pins) != 1 or pins[0].get('Indirect')
+                or not re.fullmatch(r'v1\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)', pins[0]['Version'])):
+            raise GateError('invalid Conformance SDK pin')
+        labels.append(name + ' ' + pins[0]['Version'])
+    return ' / '.join(labels)
 
 
-def reset_summary(report):
-    summary = client_summary(report, 60)
+def sdk_summary(report, expected_sdk):
+    return client_summary(report, 180, expected_sdk)
+
+
+def reset_summary(report, expected_sdk):
+    summary = client_summary(report, 60, expected_sdk)
     cases = summary['cases']
     names = {case['name'] for case in cases}
     required = {'operator-root-cleanup', 'graceful-graceful-fixture-removal'}
@@ -429,7 +442,7 @@ def reset_summary(report):
     return summary
 
 
-def client_summary(report, count):
+def client_summary(report, count, expected_sdk):
     if report.get('passed') is not True or len(report.get('cases', [])) != count:
         raise GateError('full native client/operator suite did not pass')
     cases = []
@@ -439,13 +452,13 @@ def client_summary(report, count):
         cases.append({'id': label(case['id']), 'name': label(case['name']), 'passed': True})
     # Exclude endpoints, errors, response values and any future added fields.
     sdk = report['sdk']
-    if not isinstance(sdk, str) or not re.fullmatch(r'root v[0-9.]+ / IAM v[0-9.]+ / STS v[0-9.]+', sdk):
+    if sdk != expected_sdk:
         raise GateError('unexpected SDK versions')
     return {'passed': True, 'sdk': sdk, 'cases': cases}
 
 
-def isolation_summary(report):
-    summary = client_summary(report, 181)
+def isolation_summary(report, expected_sdk):
+    summary = client_summary(report, 181, expected_sdk)
     cases = summary['cases']
     names = {case['name'] for case in cases}
     required = {'operator-root-cleanup'}
@@ -475,8 +488,8 @@ def isolation_summary(report):
     return summary
 
 
-def recovery_summary(report):
-    summary = client_summary(report, 77)
+def recovery_summary(report, expected_sdk):
+    summary = client_summary(report, 77, expected_sdk)
     cases = summary['cases']
     names = {case['name'] for case in cases}
     required = {'bootstrap-positive-control', 'user-policy-positive-control',
@@ -510,8 +523,8 @@ def recovery_summary(report):
     return summary
 
 
-def startup_summary(report):
-    summary = client_summary(report, 170)
+def startup_summary(report, expected_sdk):
+    summary = client_summary(report, 170, expected_sdk)
     names = {'unprivileged-operator', 'operator-root-cleanup'}
     for scenario in ('account-short', 'account-nondigit', 'iam-hostname',
                      'sts-hostname', 'iam-missing-port', 'sts-invalid-port',
@@ -530,8 +543,8 @@ def startup_summary(report):
     return summary
 
 
-def upgrade_summary(report):
-    summary = client_summary(report, 120)
+def upgrade_summary(report, expected_sdk):
+    summary = client_summary(report, 120, expected_sdk)
     required = {'distinct-reviewed-binaries', 'operator-root-cleanup'}
     for direction in ('upgrade', 'rollback'):
         for mode in ('graceful', 'killed'):
@@ -717,6 +730,8 @@ def guest(args):
         verify_snapshot(companion, document['conformance'])
         capture([sys.executable, 'tools/bootstrap-go.py'], companion)
         capture(['sh', 'tools/go.sh', 'mod', 'verify'], companion)
+        manifest = json.loads(capture(['sh', 'tools/go.sh', 'mod', 'edit', '-json'], companion))
+        expected_sdk = sdk_pins(manifest['Require'])
         capture(['sh', 'tools/go.sh', 'vet', './...'], companion)
         if local and target == 'OpenBSD':
             report['conformance_tests'], report['sdk_test_shards'] = local_sdk_tests(companion, document['conformance'])
@@ -726,32 +741,32 @@ def guest(args):
         report['probe_binary_sha256'] = digest(companion / 'bin/identity-probe')
         PHASE = 'guest-sdk-operator-probe'
         report['sdk'] = sdk_summary(json.loads(capture([sys.executable, 'tools/run-local-probe.py', '--roles', '--diagnostics',
-                                                      '--server', str(ROOT / 'bin/aervium-dev')], companion)))
+                                                      '--server', str(ROOT / 'bin/aervium-dev')], companion)), expected_sdk)
         PHASE = 'guest-process-reset-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/reset-probe', './cmd/reset-probe'], companion)
         report['reset_binary_sha256'] = digest(companion / 'bin/reset-probe')
         report['process_reset'] = reset_summary(json.loads(capture([
-            str(companion / 'bin/reset-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)))
+            str(companion / 'bin/reset-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)), expected_sdk)
         PHASE = 'guest-isolation-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/isolation-probe', './cmd/isolation-probe'], companion)
         report['isolation_binary_sha256'] = digest(companion / 'bin/isolation-probe')
         report['isolation'] = isolation_summary(json.loads(capture([
-            str(companion / 'bin/isolation-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)))
+            str(companion / 'bin/isolation-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)), expected_sdk)
         PHASE = 'guest-recovery-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/recovery-probe', './cmd/recovery-probe'], companion)
         report['recovery_binary_sha256'] = digest(companion / 'bin/recovery-probe')
         report['recovery'] = recovery_summary(json.loads(capture([
-            str(companion / 'bin/recovery-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)))
+            str(companion / 'bin/recovery-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)), expected_sdk)
         PHASE = 'guest-startup-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/startup-probe', './cmd/startup-probe'], companion)
         report['startup_binary_sha256'] = digest(companion / 'bin/startup-probe')
-        report['startup'] = startup_summary(json.loads(startup_capture(companion)))
+        report['startup'] = startup_summary(json.loads(startup_capture(companion)), expected_sdk)
         PHASE = 'guest-upgrade-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/upgrade-probe', './cmd/upgrade-probe'], companion)
         report['upgrade_binary_sha256'] = digest(companion / 'bin/upgrade-probe')
         report['upgrade'] = upgrade_summary(json.loads(capture([
             str(companion / 'bin/upgrade-probe'), '-server', str(ROOT / 'bin/aervium-dev'),
-            '-previous-server', str(previous / 'bin/aervium-dev')], companion, timeout=300)))
+            '-previous-server', str(previous / 'bin/aervium-dev')], companion, timeout=300)), expected_sdk)
         report['conformance_sha'] = document['conformance']['sha']
         report['sdk_go_sum_sha256'] = digest(companion / 'go.sum')
         report['scope'] = 'core-components-sdk-operator-reset-isolation-recovery-startup-upgrade'

@@ -16,7 +16,10 @@ import (
 // with no Core imports, state inspection, fake clock, ambient credentials or AWS.
 // It covers same-binary restart; distinct-revision upgrade/rollback remains open.
 func RunProcessReset(ctx context.Context, server string) (report Report) {
-	report = Report{SDK: "root v1.47.1 / IAM v1.64.1 / STS v1.51.1", Passed: true}
+	report = sdkReport("", true)
+	if !report.Passed {
+		return
+	}
 	add := func(name string, passed bool) {
 		report.Cases = append(report.Cases, Case{"M1-RESET-001", name, passed})
 		report.Passed = report.Passed && passed

@@ -64,6 +64,13 @@ Older bootstrap/build scripts are not executed. Record the earlier SHA, module
 digest, tests/race outcomes and binary hash separately; equal executable hashes
 reject. Changed dependency/toolchain pins require separate review.
 
+The collector reads the selected Conformance checkout's direct SDK requirements
+with `sh tools/go.sh mod edit -json` in that checkout. All six reports must name
+the same root, IAM and STS versions in that order. A mismatch stops collection.
+Verify the retained executable hash and [inspect its linked modules](../compatibility/M1-identity-probe.md)
+before rebuilding from the selected sources. Keep any mismatched receipt with
+its original revision. A corrected build needs its own evidence.
+
 The [current Go toolchain](../engineering/go-1.27.5-security-review.md) uses the archives in
 `tools/go-artifacts.json`. The bootstrap verifies their SHA-256.
 It has no matching earlier-product native qualification here. Previous native
