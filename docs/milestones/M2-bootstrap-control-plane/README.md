@@ -35,6 +35,8 @@ roadmap and release claims retain their separate gates.
 - [Approved fixed offline installer binding](installer-binding-v1.md)
 - [Portable operator byte/model coverage and remaining native gates](../../testing/M2-operator-protocol.md)
 - [TDD: requirement traceability and acceptance gates](TDD.md)
+- [Proposed backup manifest and recovery cases](backup-manifest-v1.md)
+- [Synthetic backup manifest example](backup-manifest-vectors-v1.json)
 - [Admitted key-file and envelope v1 specification](key-envelope-format-v1.md)
 - [Checked synthetic format vectors](key-envelope-vectors-v1.json)
 - [Admitted typed secret payload v1](secret-payload-format-v1.md)
@@ -69,11 +71,11 @@ encoding, configuration and typed payload admission are recorded above; schema,
 backup and certificate/time/reservation formats need their remaining admission
 reviews before use.
 
-This package does not close M1. M1 personal testing has no specific result on
-record; AWS work remains fully deferred and native AMD64 measured performance
-is independently deferred. Existing M1 release, native/client, final-fuzz and
-compatibility issues remain open. The accepted entry ADR allows this bounded M2 implementation in parallel with
-those acceptance items, without waiving them.
+The maintainer accepted [M1 development](https://github.com/gonz0w/aervium-core/issues/1)
+and moved extensive testing to beta. [M1 release review](https://github.com/gonz0w/aervium-core/issues/120)
+retains detailed personal, native and client testing. The accepted fuzz evidence
+applies to its frozen revisions. AWS work and dedicated AMD64 measurements
+remain deferred. The entry ADR keeps this M2 implementation bounded.
 
 ## Admission and implementation order
 
