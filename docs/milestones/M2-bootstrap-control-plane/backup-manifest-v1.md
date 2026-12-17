@@ -57,8 +57,12 @@ even when its secret records are encrypted.
    an existing backup or accept a partial pair.
 2. On recovery, obtain the expected source environment, account, reviewed
    revision, inventory, profile and selected key ID independently from the
-   operator's retained backup record. Require an exact match. Missing records,
-   unapproved combinations and unavailable key versions stop recovery.
+   operator's retained backup record. At capture, retain SHA-256 of the entire
+   250-byte manifest, including the tag, in that same independent record.
+   Require both the source fields and the selected digest to match. Two valid
+   dumps can share every source field and the same watermark. Never take the
+   selection digest from the offered pair. Missing records, unapproved
+   combinations and unavailable key versions stop recovery.
 3. Derive 32 bytes with HKDF-SHA-256. Use the retained 32-byte wrapping
    material as input, the 16-byte environment ID as salt and the following
    concatenation as info. Start with ASCII `aervium/backup-manifest/v1`, append
@@ -115,6 +119,28 @@ tests rebuild the frame independently and exercise changed bytes, every
 truncation, a changed checksum, wrong material, incompatible provenance and
 time limits. If the inventory changes, review compatibility before replacing
 this vector. A passing fixture does not exercise PostgreSQL or prove recovery.
+
+## Rehearse recovery decisions offline
+
+The [#420 rehearsal](https://github.com/gonz0w/aervium-core/issues/420) uses
+public fixtures only. From the repository root, run the Python command above
+and the two Go tests together with the prepared toolchain.
+
+```sh
+sh tools/go.sh test -count=1 -v -run '^TestRecovery' ./internal/secretformat ./internal/statecontrol
+```
+
+| Question | Check and expected result |
+| --- | --- |
+| Which backup did the operator select? | The Python test pins `e5d3cc614bcc89f2414e55163f74e549ff8d45039838793d4cc2c19588f7d816` for the example. An earlier watermark or a one-byte dump change produces a different authenticated frame under the same source key. Both fail the original selection. A matching selection still requires a valid tag and dump digest. |
+| Can the retained ring read the committed set? | [TestRecoveryRetainedAndRotatedSets](../../../internal/secretformat/recovery_test.go) rewraps IAM, STS, CA, leaf and cursor records. Of 32 combinations, only the all-old set opens under the old active ID and only the all-new set opens under the new ID. Even with both keys, all 30 mixed sets fail. Losing the old key can leave the new set readable while breaking the retained backup. |
+| Can this binary read the installation metadata? | [TestRecoveryRestartCompatibility](../../../internal/statecontrol/recovery_test.go) supplies the example's versions and inventory digest to the restart reader through a fake session. Version `0` or `2` in any field, an altered digest, or a missing or duplicate installation row must cause rollback before the account read. |
+
+The Go cases use separate synthetic records and installation rows. The example
+dump contains only text. These checks cannot establish which transaction
+committed, qualify a binary for rollback or prove a restore reset. An uncertain
+commit still requires inspection with the writer stopped. Keep each retained
+backup and its required key together in the retention plan. Store them separately.
 
 [Schema qualification](https://github.com/gonz0w/aervium-core/issues/110)
 and [operator review](https://github.com/gonz0w/aervium-core/issues/111)

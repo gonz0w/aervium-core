@@ -15,6 +15,8 @@ ENVIRONMENT = bytes(range(16, 32))
 ACCOUNT = b'000000000001'
 KEY_ID = bytes(range(48, 64))
 PATTERN = bytes(range(32))
+# The operator's independent selection, never read from the offered backup.
+SELECTED = bytes.fromhex('e5d3cc614bcc89f2414e55163f74e549ff8d45039838793d4cc2c19588f7d816')
 INVENTORY = hashlib.sha256((DOCS / 'schema-source-inventory-v1.json').read_bytes()).digest()
 EXPECTED = HEADER.pack(b'AERVBKP\x00', 1, ENVIRONMENT, ACCOUNT, KEY_ID, bytes(range(64, 84)),
                        *([1] * 14), INVENTORY, hashlib.sha256(b'synthetic build profile v1\n').digest())
@@ -40,6 +42,11 @@ def matches_example(frame, dump, pattern=PATTERN):
             and 0 < length == len(dump) and digest == hashlib.sha256(dump).digest())
 
 
+def matches_selection(frame, dump, selected_digest):
+    return (len(frame) == 250 and hashlib.sha256(frame).digest() == selected_digest
+            and matches_example(frame, dump))
+
+
 class BackupManifestVectorTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -63,6 +70,23 @@ class BackupManifestVectorTests(unittest.TestCase):
             self.assertFalse(matches_example(self.frame[:offset], DUMP), offset)
         self.assertFalse(matches_example(self.frame + b'\x00', DUMP))
         self.assertFalse(matches_example(self.frame, DUMP, PATTERN[::-1]))
+
+    def test_same_source_still_requires_exact_snapshot_selection(self):
+        self.assertTrue(matches_selection(self.frame, DUMP, SELECTED))
+        self.assertFalse(matches_selection(self.frame, DUMP, None))
+        self.assertFalse(matches_selection(self.frame, DUMP, SELECTED[:-1]))
+        # Vary only the watermark, then only the dump at the original watermark.
+        for seconds, dump in ((1799999999, DUMP), (1800000000, b'S' + DUMP[1:])):
+            body = EXPECTED + PAYLOAD.pack(seconds, 123456789, len(dump), hashlib.sha256(dump).digest())
+            other = body + tag(body)
+            self.assertTrue(matches_example(other, dump))
+            self.assertFalse(matches_selection(other, dump, SELECTED))
+            self.assertTrue(matches_selection(other, dump, hashlib.sha256(other).digest()))
+
+    def test_selection_cannot_replace_authentication_or_dump_verification(self):
+        bad_tag = self.frame[:-1] + bytes([self.frame[-1] ^ 1])
+        self.assertFalse(matches_selection(bad_tag, DUMP, hashlib.sha256(bad_tag).digest()))
+        self.assertFalse(matches_selection(self.frame, b'S' + DUMP[1:], SELECTED))
 
     def test_matching_tag_cannot_override_expected_provenance(self):
         for offset in range(HEADER.size):
