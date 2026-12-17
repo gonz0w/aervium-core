@@ -4,7 +4,6 @@ package keycustody
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/gonz0w/aervium-core/internal/databaseworker"
@@ -197,12 +196,6 @@ func (o *durableServiceOwner) exportAudit(ctx context.Context) error {
 		attempt := &auditExportAttempt{ctx: work, binding: s.binding, ops: &originalAuditExport{owner: o, database: db, binding: s.binding, ctx: work}}
 		return attempt.run()
 	})
-}
-func auditExportName(b statecontrol.ExportBatch, suffix [16]byte) (string, error) {
-	if b.Validate() != nil || len(b.Rows) < 1 || suffix == ([16]byte{}) {
-		return "", errIdentityOwner
-	}
-	return fmt.Sprintf("audit-v1-%020d-%020d-%x.jsonl", b.Rows[0].Sequence, b.Rows[len(b.Rows)-1].Sequence, suffix), nil
 }
 
 type exportChild interface {
