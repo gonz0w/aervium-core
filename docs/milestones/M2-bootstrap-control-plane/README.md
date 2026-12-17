@@ -208,8 +208,9 @@ merge `19263df19bf41104d2145fd8ada4e58496457be0`; E01–E18 remain planned.
 The [initial schema/creator/role/version manifest candidate](schema-manifest-v1.md),
 [source inventory](schema-source-inventory-v1.json) and
 [planned M01–M16 matrix](schema-manifest-test-design-v1.md), under Core #213,
-consolidate exact privileges and fail-closed admission. Compiled installation SQL,
-reviewed native catalog baseline and complete operator/runtime gates remain open.
+consolidate exact privileges and fail-closed admission. Run
+[`make schema-check`](schema-install-source-v1.md#check-the-installer-offline)
+to compare the installer SQL with the reviewed declarations and fixture.
 
 The manifest was admitted in [Core PR #214](https://github.com/gonz0w/aervium-core/pull/214),
 merge `f2dfcd644e934d54893600bc641cd59d75ded05d`. Under Core #215, the
