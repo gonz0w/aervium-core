@@ -80,11 +80,12 @@ func (c Copy) rows(binding statecontrol.Binding) ([]durableaudit.EventRow, error
 	if !ok || len(c.Data) == 0 || len(c.Data) > statecontrol.MaxExportBytes {
 		return nil, durableaudit.ErrAudit
 	}
-	count := int(last-first) + 1
+	remaining := last - first + 1
 	b := statecontrol.ExportBatch{Binding: binding, ExportedThrough: first - 1, LastSequence: last}
 	var prev durableaudit.UTC
 	for line := range bytes.Lines(c.Data) {
-		if len(b.Rows) == count || len(line) > durableaudit.MaxRecordBytes || line[len(line)-1] != '\n' {
+		n := len(line)
+		if remaining == 0 || n < 1 || n > durableaudit.MaxRecordBytes || line[n-1] != '\n' {
 			return nil, durableaudit.ErrAudit
 		}
 		r, err := durableaudit.Parse(line)
@@ -94,12 +95,13 @@ func (c Copy) rows(binding statecontrol.Binding) ([]durableaudit.EventRow, error
 		prev = r.Time
 		b.Rows = append(b.Rows, durableaudit.EventRow{
 			Binding: r.Binding, Sequence: r.Sequence, EventID: r.EventID,
-			Contract: 1, Canonical: line, RecordBytes: uint32(len(line)),
+			Contract: 1, Canonical: line, RecordBytes: uint32(n),
 		})
+		remaining--
 	}
 	// Validate allows a selected prefix. A named file must cover its full
 	// advertised range before it can participate in a comparison.
-	if len(b.Rows) != count || b.Validate() != nil {
+	if remaining != 0 || b.Validate() != nil {
 		return nil, durableaudit.ErrAudit
 	}
 	return b.Rows, nil
