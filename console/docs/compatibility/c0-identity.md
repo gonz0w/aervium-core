@@ -6,7 +6,10 @@ Date: 2026-10-20. [C0.1 scope](../milestones/C0/IDENTITY-BETA.md) and
 [C0.4 lists](../milestones/C0/IAM-LISTS.md) scoped decisions.
 This records implementation scope; exact candidate test results belong in the PR.
 
-The active Go pin was updated to 1.27.3 on 2026-10-21 for the
+See [the current module pin](../../.go-version) and [combined toolchain](../../../docs/engineering/go-1.27.5-security-review.md)
+for new builds. The following version history applies to the original evidence.
+
+The Go pin was updated to 1.27.3 on 2026-10-21 for the
 [GO-2026-6809](https://pkg.go.dev/vuln/GO-2026-6809) `crypto/x509` fix, using the
 [official release](https://go.dev/doc/devel/release#go1.27.minor) and checksum
 ledger. Historical 1.27.2 results remain tied to their original candidates.
@@ -25,7 +28,7 @@ The existing five artifact targets and local-only bootstrap policy are unchanged
 | Returning to sign-in | A mapped expired/clock-regressed session is revoked and its cookie cleared before rendering a fresh sign-in form with zero API calls; a current session retains its identity-page redirect without activity renewal | Actual browser history/cache and accessibility qualification; fresh credentials still require current STS verification |
 | Pending sign-in | Server Close cancels initial STS work even after its one-use pre-auth record is consumed; request cancellation still propagates, late replies cannot create a session, and pending/global handler slots drain | Native process shutdown/resource qualification; no claim that a noncooperative transport can be forcibly drained before it returns |
 | Initial response failure | Failed or short entry/sign-in HTML writes revoke the new local record and cancel its context; failed sign-in drops retained credential/identity/CSRF references, and any delivered cookie no longer selects live state; no retry | Actual browser/network failure qualification; delivered bytes cannot be recalled and established sessions retain their existing read-response policy |
-| Runtime/tooling | Go 1.27.3 standard library; no runtime modules or HTMX/scripts | FreeBSD/OpenBSD execution, production egress/trust/configuration and deployment review |
+| Runtime/tooling | Go standard library only, with no HTMX or scripts | FreeBSD/OpenBSD execution, production egress/trust/configuration and deployment review |
 | Other C0/M8 | Explicitly unavailable: IAM policies, HTMX, account switching, mutations and credential issuance | Wider C0 design and Console11/Core131/M8 acceptance remain open |
 
 The program requires an explicit operator-owned configuration file (`-config`)

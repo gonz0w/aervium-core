@@ -2,7 +2,11 @@
 
 Status: Approved, 2026-10-01; adopted by [design PR #4](https://github.com/gonz0w/aervium-core/pull/4). Owner: @gonz0w.
 
-M0 is complete. The approved design defines a first executable developer slice with
+The maintainer [accepted M1 for development](https://github.com/gonz0w/aervium-core/issues/1)
+on December 15, 2026. [Beta and release review](https://github.com/gonz0w/aervium-core/issues/120)
+retain the remaining testing and compatibility decisions.
+
+The approved design defines a first executable developer slice with
 23 IAM/STS operations, shared signing and authorization, and CLI/SDK workflows.
 It is a restricted, single-account, process-local environment. Durable identity
 storage and production deployment are M2 follow-ups; Terraform IAM resource

@@ -24,8 +24,8 @@ candidate evidence. Updating tracking does not approve a design or a release.
 ## Repository ownership and phase gates
 
 Core owns AWS public contracts, signing/authorization, persistence, controllers,
-BSD agents and native infrastructure. Console is an independent Go/server-rendered
-HTML/HTMX API client: no direct database, bhyve, ZFS, PF or private audit access.
+BSD agents and native infrastructure. Console is a server-rendered Go API
+client with no direct database, bhyve, ZFS, PF or private audit access.
 Conformance owns independent documented public API/client assertions and explicitly
 categorized disposable operator/native fixtures; it must not import Core internals.
 

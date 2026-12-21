@@ -30,7 +30,11 @@ The first meaningful product proof is **self-hosting**: bootstrap the core platf
 11. **Operability is part of design.** Health, audit, metrics, failure handling, upgrades, rollback, and data migration are requirements, not cleanup work.
 12. **Fewer deep services beat many shallow services.** Publicly claim only operations and workflows that pass the compatibility matrix.
 
-## 3. Program repositories
+## 3. Program components
+
+The [combined repository](REPOSITORY_STRATEGY.md) contains three Go modules.
+The names below identify their responsibilities in the platform plan. For
+implemented features, see [the developer preview](../../README.md).
 
 ### 3.1 `aervium-core`
 

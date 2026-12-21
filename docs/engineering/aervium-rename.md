@@ -1,7 +1,9 @@
 # Aervium project rename
 
-Aervium is the new name of BSD Cloud. The three existing private repositories
-remain under @gonz0w, with the same responsibilities and review policy:
+BSD Cloud became Aervium before the [source consolidation](../program/REPOSITORY_STRATEGY.md).
+For new development use [one aervium-core checkout](development.md).
+The names and transition procedures below describe the earlier rename.
+Use [combined verification](local-ci.md) for current checks.
 
 | Previous name | Current name |
 | --- | --- |
@@ -16,7 +18,7 @@ This is a project rename, not a new service, milestone completion or expanded
 AWS compatibility claim. The IAM/STS wire contract, test IDs, report schemas,
 dependency versions and security controls retain their existing meaning.
 
-## Developer checkouts and commands
+## Developer checkouts and commands during the rename
 
 Update existing clone remotes to the corresponding current name, for example:
 
@@ -35,7 +37,7 @@ the `aervium-*` sibling aliases point to the existing `bsdcloud-*` checkouts so
 current runbook paths work without moving private evidence, caches or registered
 Git worktrees. A fresh clone may use the new directory name directly.
 
-## CI and private checkout transition
+## Historical CI and private checkout transition
 
 The self-hosted runner label is `aervium-local`. During the transition, existing
 runners retain `bsdcloud-local` as well so older reviewed branches remain
@@ -77,6 +79,6 @@ names directly. See the [GitHub rename documentation](https://docs.github.com/en
 Do not create new repositories under the old names, which would remove those
 redirects.
 
-M1 personal testing and release acceptance remain separate. AWS-specific work
+[M1 development acceptance](https://github.com/gonz0w/aervium-core/issues/1) preceded release qualification. AWS-specific work
 and dedicated native AMD64 performance stay deferred under the existing
 maintainer decisions.

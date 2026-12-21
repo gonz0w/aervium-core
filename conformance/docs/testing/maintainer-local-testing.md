@@ -1,5 +1,10 @@
 # Personal M1 local testing
 
+For a new checkout use the [combined identity demo](../../../docs/getting-started.md#run-the-local-identity-demo).
+The following instructions preserve the October 2026 two-repository procedure.
+The maintainer later [accepted M1 development](https://github.com/gonz0w/aervium-core/issues/1).
+[Release review](https://github.com/gonz0w/aervium-core/issues/120) remains separate.
+
 ## Historical preview and current source
 
 The selected preview and results below describe the dated Go 1.27.2 candidates.
