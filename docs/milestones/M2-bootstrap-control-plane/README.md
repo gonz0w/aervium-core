@@ -36,6 +36,7 @@ roadmap and release claims retain their separate gates.
 - [Portable operator byte/model coverage and remaining native gates](../../testing/M2-operator-protocol.md)
 - [TDD: requirement traceability and acceptance gates](TDD.md)
 - [Proposed backup manifest and recovery cases](backup-manifest-v1.md)
+- [Run the offline recovery checks](backup-manifest-v1.md#rehearse-recovery-decisions-offline) with `make recovery-check`
 - [Synthetic backup manifest example](backup-manifest-vectors-v1.json)
 - [Admitted key-file and envelope v1 specification](key-envelope-format-v1.md)
 - [Checked synthetic format vectors](key-envelope-vectors-v1.json)

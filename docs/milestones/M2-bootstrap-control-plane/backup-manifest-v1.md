@@ -122,13 +122,12 @@ this vector. A passing fixture does not exercise PostgreSQL or prove recovery.
 
 ## Rehearse recovery decisions offline
 
-The [#420 rehearsal](https://github.com/gonz0w/aervium-core/issues/420) uses
-public fixtures only. From the repository root, run the Python command above
-and the two Go tests together with the prepared toolchain.
-
-```sh
-sh tools/go.sh test -count=1 -v -run '^TestRecovery' ./internal/secretformat ./internal/statecontrol
-```
+Run `make recovery-check` from the repository root with the prepared Python
+and Go tools. The command takes no user data. It runs the Python manifest
+tests, then the Go recovery cases in `secretformat`, `statecontrol` and
+`recoverycheck`. A failure stops the command. The original
+[#420 rehearsal](https://github.com/gonz0w/aervium-core/issues/420) covers the
+first three questions.
 
 | Question | Check and expected result |
 | --- | --- |
@@ -136,11 +135,35 @@ sh tools/go.sh test -count=1 -v -run '^TestRecovery' ./internal/secretformat ./i
 | Can the retained ring read the committed set? | [TestRecoveryRetainedAndRotatedSets](../../../internal/secretformat/recovery_test.go) rewraps IAM, STS, CA, leaf and cursor records. Of 32 combinations, only the all-old set opens under the old active ID and only the all-new set opens under the new ID. Even with both keys, all 30 mixed sets fail. Losing the old key can leave the new set readable while breaking the retained backup. |
 | Can this binary read the installation metadata? | [TestRecoveryRestartCompatibility](../../../internal/statecontrol/recovery_test.go) supplies the example's versions and inventory digest to the restart reader through a fake session. Version `0` or `2` in any field, an altered digest, or a missing or duplicate installation row must cause rollback before the account read. |
 
-The Go cases use separate synthetic records and installation rows. The example
-dump contains only text. These checks cannot establish which transaction
-committed, qualify a binary for rollback or prove a restore reset. An uncertain
-commit still requires inspection with the writer stopped. Keep each retained
-backup and its required key together in the retention plan. Store them separately.
+### What must change after recovery?
+
+The [comparison](../../../internal/recoverycheck/check.go) reads two detached
+images through the existing restart record assembler. The first represents a
+stopped writer. The second represents the intended committed state before
+export or public requests resume. Match by immutable ID even if row order
+changes. Both operations require the same environment, account, principals,
+parsed policies and trust bindings, a non-regressing watermark, a different
+wrapping lifetime, and room in the pending audit counts for the operation's
+attempt and result without advancing the export checkpoint.
+
+| Evidence in the [synthetic cases](../../../internal/recoverycheck/check_test.go) | Isolated restore | Wrapping-key rotation |
+| --- | --- | --- |
+| Bootstrap user with two keys | Remove both keys and issue exactly one active key above the prior allocation floor. Refuse a missing user or namesake. | Keep both keys, their IDs and their status. |
+| Other user keys and role sessions | Keep the other keys inactive and drop every session. | Preserve key status, session binding and expiry. |
+| CA, leaf and cursor | Replace all three record IDs and both certificates. Retain history counts for the old set. | Preserve all three IDs, both certificate byte strings and history counts. |
+| Retained encrypted records | Check the new active version and retained record identities. | Check the new version across all five purposes, including the live session. |
+
+The example dump contains only text. The comparison uses separate synthetic
+record headers and certificate placeholders. It checks the metadata visible
+in restart records. It cannot authenticate ciphertext, compare private values,
+recover original policy text, verify individual audit events, or establish
+which transaction committed. The retained-ring test separately checks typed
+payloads. Installed tests still need to prove that old access fails after
+restore and that existing access continues after rotation.
+
+An uncertain commit requires inspection with the writer stopped. Keep each
+retained backup and its required key together in the retention plan. Store
+them separately.
 
 [Schema qualification](https://github.com/gonz0w/aervium-core/issues/110)
 and [operator review](https://github.com/gonz0w/aervium-core/issues/111)
