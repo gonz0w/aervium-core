@@ -4,7 +4,7 @@
 
 The selected preview and results below describe the dated Go 1.27.2 candidates.
 For current source builds, follow the active pins and
-[Go 1.27.3 security prerequisite](../engineering/go-1.27.3-security-review.md).
+[combined Go toolchain](../../../docs/engineering/go-1.27.5-security-review.md).
 Do not restore a vulnerable compiler to reproduce these instructions or claim
 that the historical 180-case/native evidence qualifies a patched build. Record
 current source identities and fresh applicable results before personal acceptance.

@@ -41,10 +41,10 @@ These checks do not create pipes, processes, sockets, accounts, keys, credential
 or operational filesystem fixtures. Positive entry, driver and native checks
 remain unrun.
 
-Compile only: prepare a fresh copied module with
+For a compile-only check, prepare a fresh copied module with
 `python3 tools/catalog-role-observer.py --prepare <fresh-directory>` and use the
-pinned Go 1.27.3 compiler there with `GOOS=freebsd GOARCH=amd64 GOAMD64=v1
-CGO_ENABLED=0`, `go build -trimpath -buildvcs=false -o <output>
+pinned Go 1.27.5 compiler there with `GOOS=freebsd GOARCH=amd64 GOAMD64=v1
+CGO_ENABLED=0`, `go build -mod=readonly -trimpath -buildvcs=false -o <output>
 ./cmd/catalog-full-owner` (or `./cmd/catalog-full-observer`). Inventory both actual
 module graphs, embedded sources, compiler and artifact hashes before any later
 native packet. Build artifacts must never run as part of these source checks.

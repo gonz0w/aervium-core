@@ -62,6 +62,26 @@ underflow, late result or unknown COMMIT is terminal. No account lock or unfinis
 file operation spans the two transactions. The retained child batch is metadata,
 not proof that the parent synchronized a file.
 
+## Checking a complete copy
+
+Before exclusive creation, the parent prepares a detached image and checks
+its actual name and bytes with [the v1 reader](../../../internal/auditcopy/copy.go).
+The filename ends at the last selected row even when more events were captured.
+A file ending on a valid line still fails if that row falls short of the named
+range. Each copy must contain the full contiguous range in the expected
+environment and account, with canonical LF-terminated records, nondecreasing
+event times and the same mutation pair rules as the exporter.
+
+The reader accepts one image or compares two images in memory. For example,
+copies covering 1–3 and 2–4 give four unique events and two duplicates if the
+overlap matches byte for byte. A changed record for an existing event ID or a
+different ID at the same sequence invalidates the whole comparison. The reader
+returns only counts on success. Request IDs may span distinct events.
+
+Inspection opens no path and proves neither the completeness of history between
+files nor their origin, synchronization or checkpoint status. The original
+retained descriptor and checkpoint checks still apply.
+
 ## Cleanup, duplicates and acceptance
 
 A deadline revokes authority to checkpoint; it does not prove a blocking Write,

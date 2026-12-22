@@ -1,9 +1,14 @@
-.PHONY: tools check lint test secrets hooks
+.PHONY: tools check lint test secrets hooks schema-check
 
 tools:
 	python3 tools/bootstrap-tools.py
 
+schema-check:
+	.tools/venv/bin/python3 -B tools/check-schema-plan.py
+
 check:
+	python3 tools/storage_guard.py tree --repo .
+	python3 tools/storage_guard.py staged --repo .
 	sh tools/check-repo.sh
 
 lint:

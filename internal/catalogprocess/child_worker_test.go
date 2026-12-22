@@ -139,7 +139,7 @@ func TestChildWorkerBothPeersCollectionAndFinalJoin(t *testing.T) {
 				c, e := startChildWorker(work, peer, func(ctx context.Context, stage string) error {
 					stages = append(stages, stage)
 					return p.state.guard(ctx, stage)
-				}, h)
+				}, fastChildReplyHooksTest(work, h))
 				keepChildWorkerTest(t, c)
 				if starts.Load() != 1 {
 					t.Error("Start not joined exactly once")
@@ -388,6 +388,9 @@ func TestChildWorkerCollectionSuppressesLateSourceCloseAndStreamFault(t *testing
 					mode = fault
 				}
 				h, _ := childWorkerHooksTest(t, work, "runtime", mode)
+				if fault == "source-close" {
+					h = fastChildReplyHooksTest(work, h)
+				}
 				guard := func(ctx context.Context, stage string) error {
 					if fault == "before-start-source" && stage == "before-worker-start" || fault == "after-start-source" && stage == "after-worker-start" {
 						backend.files[2].mu.Lock()
@@ -401,12 +404,19 @@ func TestChildWorkerCollectionSuppressesLateSourceCloseAndStreamFault(t *testing
 				keepChildWorkerTest(t, c)
 				return c, e
 			})
-			<-rootDone
+			rootErr := <-rootDone
 			if e == nil || len(r.Bytes) != 0 || r.SHA256 != [32]byte{} {
 				t.Fatal("provisional result escaped", fault)
 			}
-			if actual == nil || actual.join() == nil && fault != "source-close" {
-				t.Fatal("worker join")
+			if actual == nil {
+				t.Fatal("missing worker")
+			}
+			if joinErr := actual.join(); fault == "source-close" {
+				if rootErr != nil || joinErr != nil {
+					t.Fatal("exchange failed before injected source close", rootErr, joinErr)
+				}
+			} else if joinErr == nil {
+				t.Fatal("failed worker joined successfully", fault)
 			}
 			if p.close() == nil {
 				t.Fatal("failed child close revived")
@@ -499,9 +509,10 @@ func TestChildWorkerFinalSourceJoinEarlyFailureCleanup(t *testing.T) {
 
 // Force the synthetic child's first query reply to reach the pipe reader while
 // the real write is still pending. The ready frame has already been consumed
-// before command 0 is sent. Schedule observation after commit as in the host
-// fixture, so this test can exercise publication at the later source-close join.
-func finalSourceJoinHooksTest(ctx context.Context, h hooks) hooks {
+// before command 0 is sent. Join the write before handing bytes to Arrival
+// so collection tests exercise the later worker and source joins. The raw
+// early-reply rejection is covered by TestFramedReplyBeforeWriteCommit.
+func fastChildReplyHooksTest(ctx context.Context, h hooks) hooks {
 	write, read := h.write, h.read
 	writing, reply := make(chan struct{}), make(chan struct{})
 	signalReply := sync.OnceFunc(func() { close(reply) })
@@ -573,7 +584,7 @@ func TestChildWorkerFinalSourceJoinCannotPublishEarly(t *testing.T) {
 			go func() {
 				r, e := p.collect(func(work context.Context) (*client, error) {
 					h, _ := childWorkerHooksTest(t, work, "runtime", "normal")
-					c, e := startChildWorker(work, "runtime", p.state.guard, finalSourceJoinHooksTest(work, h))
+					c, e := startChildWorker(work, "runtime", p.state.guard, fastChildReplyHooksTest(work, h))
 					keepChildWorkerTest(t, c)
 					return c, e
 				})

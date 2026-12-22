@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/gonz0w/aervium-core/internal/catalogscope"
@@ -219,18 +220,47 @@ func catalogInterceptOwner(t *testing.T) (*databaseCatalog, *catalogIntercept, c
 }
 
 func TestCatalogInstalledPureSameSessionLockSnapshotAndFreshUse(t *testing.T) {
+	// Both full comparisons share one lease. Charge the first observation
+	// 4.5 seconds regardless of CPU contention or race instrumentation.
+	synctest.Test(t, func(t *testing.T) {
+		checkCatalogSameSession(t, 4500*time.Millisecond)
+	})
+}
+
+func checkCatalogSameSession(t *testing.T, elapsed time.Duration) {
+	t.Helper()
 	c, link, ctx, cancel := catalogInterceptOwner(t)
 	defer cancel()
+	deadline, _ := ctx.Deadline()
 	if c.begin(ctx) != nil || !c.active || link.status != 'T' || len(c.objects) != 18 {
 		t.Fatal("initial protected observation")
 	}
 	if len(link.queries) != 40 || link.queries[0] != catalogDiscoverySQL || link.queries[1] != catalogBeginSQL || link.queries[2] != catalogLockSQL || link.queries[3] != catalogDiscoverySQL {
 		t.Fatal("discovery/lock/snapshot order")
 	}
-	deadline := c.deadline
+	if !c.deadline.Equal(deadline) {
+		t.Fatal("initial snapshot changed the owner's deadline")
+	}
+	if elapsed > 0 {
+		synctest.Sleep(elapsed)
+		if remaining := time.Until(deadline); remaining != 5*time.Second-elapsed {
+			t.Fatalf("unexpected remaining lease %v", remaining)
+		}
+	}
 	fresh := &catalogIntercept{fixture: link.fixture, status: 'I'}
-	if c.preuseOn(ctx, fresh) != nil || fresh.status != 'I' || link.status != 'T' || len(fresh.queries) != 39 || fresh.queries[0] != catalogBeginSQL || fresh.queries[1] != catalogDiscoverySQL || fresh.queries[len(fresh.queries)-1] != catalogRollbackSQL || !c.deadline.Equal(deadline) {
-		t.Fatal("fresh full snapshot/positive finish/original lock lease")
+	if err := c.preuseOn(ctx, fresh); err != nil {
+		t.Fatalf("fresh snapshot failed after %d statements: %v (owner %v)", len(fresh.queries), err, ctx.Err())
+	}
+	if len(fresh.queries) != 39 || fresh.queries[0] != catalogBeginSQL || fresh.queries[1] != catalogDiscoverySQL || fresh.queries[len(fresh.queries)-1] != catalogRollbackSQL {
+		t.Fatal("fresh snapshot query order")
+	}
+	if fresh.status != 'I' || link.status != 'T' || !c.deadline.Equal(deadline) {
+		t.Fatal("fresh rollback or original lock lease")
+	}
+	for i, work := range fresh.contexts {
+		if d, ok := work.Deadline(); !ok || !d.Equal(deadline) {
+			t.Fatalf("fresh statement %d lost the original deadline", i)
+		}
 	}
 	if c.finish(ctx) != nil || c.active || link.status != 'I' || link.queries[len(link.queries)-1] != catalogRollbackSQL {
 		t.Fatal("original transaction not positively finished")
@@ -238,6 +268,30 @@ func TestCatalogInstalledPureSameSessionLockSnapshotAndFreshUse(t *testing.T) {
 	if databaseStateCatalogAdmitted() || DurableActivationAvailable() || compiledCatalogExpected() != nil {
 		t.Fatal("source fixture became installed authority")
 	}
+}
+
+func TestCatalogInstalledPureLeaseExpiresDuringFreshRollback(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		c, link, ctx, cancel := catalogInterceptOwner(t)
+		defer cancel()
+		if c.begin(ctx) != nil {
+			t.Fatal("initial protected observation")
+		}
+		deadline, _ := ctx.Deadline()
+		fresh := &catalogIntercept{fixture: link.fixture, status: 'I'}
+		fresh.hook = func(sql string) {
+			if sql == catalogRollbackSQL {
+				synctest.Sleep(time.Until(deadline))
+			}
+		}
+		err := c.preuseOn(ctx, fresh)
+		if ctx.Err() != context.DeadlineExceeded || len(fresh.queries) != 39 || fresh.status != 'T' {
+			t.Fatal("did not reach lease expiry during fresh rollback")
+		}
+		if err == nil || !c.failed || !c.uncertain || !c.guard.failed || c.finish(ctx) == nil {
+			t.Fatal("expired rollback supplied positive cleanup")
+		}
+	})
 }
 
 func TestCatalogInstalledPureReplacementDriftAndUncertainCleanup(t *testing.T) {

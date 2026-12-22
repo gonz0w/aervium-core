@@ -1,0 +1,33 @@
+--- a/index.js
++++ b/index.js
+@@ -13,3 +13,6 @@
+ const __filename = fileURLToPath(import.meta.url);
+ const __dirname = path.dirname(__filename);
++function runAnyvm(args, options) {
++  return exec.exec("python3", ["-I", path.join(__dirname, "aervium-verified-helper.py"), ...args], options);
++}
+
+@@ -397,3 +400,3 @@
+   core.info(`Exec (telnet): ${cmd}`);
+-  const rc = await exec.exec("python3", [
++  const rc = await runAnyvm([
+     anyvmPath, "--os", osName, "--attach",
+@@ -1025,2 +1028,3 @@
+       await downloadFile(anyvmUrl, anyvmPath);
++      await runAnyvm(["--verify-only", anyvmPath]);
+     } catch (err) {
+@@ -1331,3 +1335,3 @@
+     }
+-    await exec.exec("python3", args, options);
++    await runAnyvm(args, options);
+     core.endGroup();
+@@ -1683,3 +1687,3 @@
+       rebootArgs.push('--snapshot');
+-      await exec.exec("python3", rebootArgs, options);
++      await runAnyvm(rebootArgs, options);
+       core.endGroup();
+@@ -1793,3 +1797,3 @@
+           pullArgs.push("--pull-files", "-v", `${work}:${vmwork}`);
+-          await exec.exec("python3", pullArgs);
++          await runAnyvm(pullArgs);
+         } else if (sync === 'scp' || sync === 'tar') {

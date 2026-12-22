@@ -19,6 +19,12 @@ python3 tools/client-workflows.py \
   --server /absolute/path/to/aervium-core/bin/aervium-dev
 ```
 
+Before starting the lab, the runner checks the supplied client-workflow binary
+with `sh tools/go.sh version -m -json` against `conformance/go.mod`. The check
+includes the root, IAM, STS and credentials modules and fails on a mismatch.
+Retain the binary and its hash with the evidence so its linked versions can be
+checked later with the same command from `conformance/`.
+
 The runner has a 30-minute overall deadline. It first requalifies all synthetic
 controls at the current source hashes. Only after those checks pass does it
 replace the synthetic servers with a new local fixture on TLS loopback ports

@@ -35,7 +35,7 @@ share the original guards and cleanup ownership. Each side permits exactly 37
 commands and 39 successful packets (one additional terminal slot); full packets
 use profile 2 and fixed hexadecimal command labels. Root source reads/target
 sealing use distinct `/usr/local/share/aervium-schema-full/` and
-`/var/run/aervium-schema-full/` paths. Full bundle format and Go 1.27.3 worker
+`/var/run/aervium-schema-full/` paths. Full bundle format and Go 1.27.5 worker
 pin are distinct from historical Go 1.27.2/four-query artifacts. The final root
 result validates canonical full metadata only after original helper joins; it
 never converts untrusted public metadata into runtime expectations.
@@ -49,18 +49,16 @@ client output and failure cleanup. Backend tests use only typed PUBLIC bytes,
 short writers and refusal before driver configuration; no actual SQL/Connect,
 credentials, private crypto, socket, child or native fixture ran.
 
-The full worker is crosscompiled only using the copied isolated module prepared
-by `python3 tools/catalog-role-worker.py --prepare <fresh-directory>`, then its
-pinned Go compiler with `GOOS=freebsd GOARCH=amd64 CGO_ENABLED=0`,
-`go build -trimpath -o <output> ./cmd/catalog-full-worker`. The builder inventories
-production source/embedded SQL, including rfull.sql. Artifacts must not run during
-source checks. Historical FD/build/worker receipts retain their original bindings.
+Prepare a fresh worker module with
+`python3 -B tools/catalog-role-worker.py --prepare <fresh-directory>`.
+Use Go 1.27.5 with `GOOS=freebsd GOARCH=amd64 GOAMD64=v1 CGO_ENABLED=0` and
+`go build -C <fresh-directory> -mod=readonly -trimpath -buildvcs=false -o <output> ./cmd/catalog-full-worker`.
+The builder inventories the production sources and embedded SQL including
+`rfull.sql`. Keep the resulting binaries offline during source checks.
 
-Native executable controller/owner/observer entry implementations remain absent;
-private host/full components and the worker command do not supply that entry.
-Their concrete original server/namespace/FD3/stdio/credential and observer source
-composition is a remaining functional source dependency, followed by exact native
-OS/ABI/FD/socket/server/timing qualification. Existing adopted fixture semantics
-support fixed entry implementation; this document adopts no new launch authority
-or public operator command. Product expected catalog remains null and activation
-false. Shared containment and all operational/publication holds remain unchanged.
+The [controller and peer entries](catalog-full-controller-source-v1.md) and
+[worker build records](../../testing/M2-full-catalog-entries-source.md)
+cover source and compilation. Native entry, process ownership, loader,
+socket, timing and cleanup qualification remain open. The accepted catalog
+baseline remains unset and activation stays disabled. Historical four-query
+and descriptor candidates retain their original bindings.

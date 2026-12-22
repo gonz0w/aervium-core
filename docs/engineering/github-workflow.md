@@ -36,10 +36,14 @@ qualification. The maintainer closes each phase and matching milestones only aft
 reviewing every applicable acceptance criterion and its evidence.
 
 M0 foundation has historical closure evidence with subscription-dependent security
-limitations. Core #1 retains the M1 acceptance umbrella. All 23 scoped IAM/STS
-operations are implemented; selected C0 preview evidence does not close M1 or claim
-released C1/C2. ADR-0002 permits only the approved M2 durable identity/bootstrap
-slice while M1 remains open: single account/writer, loopback TLS, PostgreSQL and
+limitations. On December 15, 2026, Cam accepted the 23 scoped IAM/STS operations
+for [M1 development](https://github.com/gonz0w/aervium-core/issues/1) and moved
+extensive testing to beta. For M1, this decision replaces the requirement to
+finish release qualification before closing the development milestone.
+[Release review](https://github.com/gonz0w/aervium-core/issues/120) retains the
+outstanding tests and compatibility decisions. No release or C1/C2 level was
+approved. ADR-0002 still limits M2 to durable identity and bootstrap with
+a single account and writer, loopback TLS, PostgreSQL and an
 owner-restricted local key file for unattended restart. It does not admit broader
 M2 NATS, OpenBao, jobs, agents, Admin HTTP, HA or production exposure.
 

@@ -123,7 +123,10 @@ func seedIsolation(ctx context.Context, f Fixture, label string, add func(string
 // RunIsolation is an explicit lab/operator suite with independent live processes.
 // All identity and mutation assertions use public APIs and the pinned official SDK.
 func RunIsolation(ctx context.Context, server string) (report Report) {
-	report = Report{SDK: "root v1.47.1 / IAM v1.64.1 / STS v1.51.1", Passed: true}
+	report = sdkReport("", true)
+	if !report.Passed {
+		return
+	}
 	add := func(name string, ok bool) {
 		report.Cases = append(report.Cases, Case{"IAM-ISOLATION-001", name, ok})
 		report.Passed = report.Passed && ok

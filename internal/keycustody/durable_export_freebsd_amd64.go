@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/gonz0w/aervium-core/internal/auditcopy"
 	"github.com/gonz0w/aervium-core/internal/databaseworker"
 	"github.com/gonz0w/aervium-core/internal/localidentity"
 	"github.com/gonz0w/aervium-core/internal/statecontrol"
@@ -146,18 +147,15 @@ func (p *nativeAuditExportFiles) publish(ctx context.Context, b statecontrol.Exp
 	if _, e = rand.Read(suffix[:]); e != nil || !p.guard(ctx) {
 		return errIdentityOwner
 	}
-	p.name, e = auditExportName(b, suffix)
+	image, e := auditcopy.Prepare(b, suffix)
 	if e != nil {
-		return e
+		return errIdentityOwner
 	}
-	body := make([]byte, 0, statecontrol.MaxExportBytes)
-	for _, row := range b.Rows {
-		body = append(body, row.Canonical...)
-	}
-	if writeAuditBatch(ctx, p, body) != nil {
+	p.name = image.Name
+	if writeAuditBatch(ctx, p, image.Data) != nil {
 		return errIdentityLifetimeShutdown
 	}
-	return p.retain(ctx, body)
+	return p.retain(ctx, image.Data)
 }
 func (p *nativeAuditExportFiles) establish(ctx context.Context) error {
 	if p.file != nil || !p.parentGuard(ctx) {
