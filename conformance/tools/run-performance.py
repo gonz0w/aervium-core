@@ -21,6 +21,9 @@ import urllib.request
 _owner_spec = importlib.util.spec_from_file_location('performance_group_owner', Path(__file__).with_name('cli-guest.py'))
 GROUP_OWNER = importlib.util.module_from_spec(_owner_spec)
 _owner_spec.loader.exec_module(GROUP_OWNER)
+_sdk_spec = importlib.util.spec_from_file_location('sdk_versions', Path(__file__).with_name('sdk_versions.py'))
+sdk = importlib.util.module_from_spec(_sdk_spec)
+_sdk_spec.loader.exec_module(sdk)
 
 ENVIRONMENT_KEYS = {'schema_version', 'environment_id', 'operator', 'vm_vcpus',
                     'vm_memory_mib', 'dedicated_vm', 'competing_load_controlled'}
@@ -204,8 +207,6 @@ def validate_report(report, smoke):
     patched = all(re.fullmatch(r'15\.1-RELEASE-p[0-9]+', e[k]) and int(e[k].split('-p')[1]) >= 4 for k in ('kernel_release', 'userland_release'))
     if not smoke and (e['os'] != 'freebsd' or e['architecture'] != 'amd64' or e['cpus'] != 2 or not 19*(1 << 30)//10 <= e['memory_bytes'] <= 21*(1 << 30)//10 or e['controlled_load_declared'] is not True or not patched):
         raise ValueError('unqualified release environment')
-    if not re.fullmatch(r'[0-9a-f]{64}', report['server_sha256']) or report['sdk'] != 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1':
-        raise ValueError('invalid tool provenance')
     return report
 
 
@@ -216,7 +217,7 @@ def safe_report(report, smoke):
                'audit_requests', 'samples', 'rss_samples', 'cases', 'budgets_met', 'release_accepted', 'passed'}
     if not isinstance(report, dict) or set(report) != allowed or report['schema_version'] != 1 or report['requirement'] != 'M1-PERF-001' or report['mode'] != ('smoke' if smoke else 'release'):
         raise ValueError('unsafe report scope')
-    if report['sdk'] != 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1' or not isinstance(report['server_sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', report['server_sha256']):
+    if report['sdk'] != sdk.pinned_label(sdk.MODULES) or not isinstance(report['server_sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', report['server_sha256']):
         raise ValueError('unsafe report provenance')
     integers = allowed - {'schema_version', 'requirement', 'mode', 'sdk', 'environment', 'server_sha256', 'samples', 'rss_samples', 'cases', 'budgets_met', 'release_accepted', 'passed'}
     if any(type(report[k]) is not int or not 0 <= report[k] <= 1 << 50 for k in integers) or any(type(report[k]) is not bool for k in ('budgets_met', 'release_accepted', 'passed')):

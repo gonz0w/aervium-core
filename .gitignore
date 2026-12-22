@@ -14,3 +14,8 @@ dist/
 .tools/
 __pycache__/
 *.pyc
+
+# Existing tool-cache links are local, not source or retained evidence.
+/.tools
+/console/.tools
+/conformance/.tools

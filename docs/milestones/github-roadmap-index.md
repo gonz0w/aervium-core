@@ -32,9 +32,9 @@ duplicate progress checklist. Milestones have no delivery dates.
 | M16 — Linux Compatibility Islands | [M16 acceptance gate: Linux Compatibility Islands](https://github.com/gonz0w/aervium-core/issues/147) | [Core](https://github.com/gonz0w/aervium-core/milestone/17) | [Console](https://github.com/gonz0w/aervium-console/milestone/17) | [Conformance](https://github.com/gonz0w/aervium-conformance/milestone/17) |
 
 M0 closure is historical and retains unavailable private security controls.
-Core #1 is the original M1 umbrella, not a new duplicate. Selected C0 preview
-evidence does not accept M1/C1/C2. M2's limited durable first slice is admitted
-under ADR-0002 while broader M2 and M1 acceptance remain separate.
+Core #1 records the maintainer's M1 development acceptance. [Core #120](https://github.com/gonz0w/aervium-core/issues/120)
+retains beta testing, release qualification and C1/C2 decisions. ADR-0002
+admits only the limited durable identity and bootstrap slice of M2.
 
 AWS work and dedicated native AMD64 measured performance remain deferred.
 Console's C0–C3 are UI planning tracks, not platform compatibility levels.

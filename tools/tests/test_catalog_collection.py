@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import json
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -15,6 +16,54 @@ SPEC.loader.exec_module(C)
 
 def candidate(peer, descriptor):
     return C._wire(dict(kind='candidate', peer=peer, sha256=C._hash(C._wire(descriptor)), slice=descriptor))
+
+
+class FullBuildProfile(unittest.TestCase):
+    @staticmethod
+    def receipt(path):
+        return C._object(C._file(C.ROOT / path, 4 << 20), 4 << 20)
+
+    def test_full_build_pair_uses_pinned_compiler(self):
+        entries, worker = self.receipt(C.ENTRIES), self.receipt(C.WORKER)
+        C._check_build_profile(entries, worker)
+        self.assertEqual(entries['go'], (C.ROOT / '.go-version').read_text().strip())
+        self.assertEqual(entries['go'], worker['go'])
+        self.assertEqual(entries['go_binary_sha256'], worker['go_binary_sha256'])
+        self.assertEqual(entries['base'], worker['base'])
+        self.assertEqual([row['entry'] for row in entries['entries']], list(C.TOOLS[:3]))
+        for receipt in (entries, worker):
+            self.assertIs(receipt['native_executed'], False)
+            self.assertIsNone(receipt['native_catalog_baseline'])
+            self.assertIsNone(receipt['primitive_entry_profile'])
+
+    def test_public_fixture_source_is_bound_to_its_exact_bytes(self):
+        name = 'internal/databaseworker/testdata/catalog-invented-public.json'
+        expected = next(row for row in self.receipt(C.ENTRIES)['sources'] if row['path'] == name)
+        self.assertEqual(C._source_rows({'sources': [expected]}), {name: expected['sha256']})
+        with tempfile.TemporaryDirectory() as directory, patch.object(C, 'ROOT', Path(directory)):
+            fixture = C.ROOT / name
+            fixture.parent.mkdir(parents=True)
+            for size in (4260864, 4260865, 4260866):
+                with self.subTest(size=size):
+                    with fixture.open('wb') as stream:
+                        stream.truncate(size)
+                    # A substitute must fail even with a matching replacement row.
+                    row = dict(path=name, sha256=C._hash(fixture.read_bytes()))
+                    with self.assertRaises(ValueError):
+                        C._source_rows({'sources': [row]})
+            other = C.ROOT / 'other.json'
+            with other.open('wb') as stream:
+                stream.truncate((4 << 20) + 1)
+            with self.assertRaises(ValueError):
+                C._source_rows({'sources': [dict(path=other.name, sha256=C._hash(other.read_bytes()))]})
+
+    def test_full_build_rejects_previous_and_mixed_go_versions(self):
+        entries, worker = self.receipt(C.ENTRIES), self.receipt(C.WORKER)
+        for left, right in (('1.27.3', '1.27.3'), ('1.27.3', '1.27.5'),
+                            ('1.27.5', '1.27.3'), ('1.27.4', '1.27.4')):
+            with self.subTest(entries=left, worker=right):
+                with self.assertRaisesRegex(ValueError, 'fixed build profile refused'):
+                    C._check_build_profile(dict(entries, go=left), dict(worker, go=right))
 
 
 class CollectionPure(unittest.TestCase):

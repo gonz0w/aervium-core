@@ -43,7 +43,10 @@ func executableDigest(path string) ([32]byte, bool) {
 // executables through public SDK/process controls. Exact source revision/build
 // provenance belongs to the operator/native runner, not a fabricated API field.
 func RunUpgrade(ctx context.Context, previous, current string) (report Report) {
-	report = Report{SDK: "root v1.47.1 / IAM v1.64.1 / STS v1.51.1", Passed: true}
+	report = sdkReport("", true)
+	if !report.Passed {
+		return
+	}
 	add := func(name string, ok bool) {
 		report.Cases = append(report.Cases, Case{"M1-RESET-001", name, ok})
 		report.Passed = report.Passed && ok

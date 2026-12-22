@@ -1,0 +1,23 @@
+{
+  "anyvm_profile_version": 1,
+  "arch": "x86_64",
+  "balloon": true,
+  "console": false,
+  "cpu_cap": null,
+  "cpu_model": null,
+  "disk_if": "virtio",
+  "firmware_kind": "default",
+  "machine_opts": "hpet=off,smm=off,graphics=on,vmport=off,usb=on",
+  "machine_type": "pc",
+  "mem_cap_mb": null,
+  "net_bus": null,
+  "net_card": "virtio-net-pci",
+  "os": "freebsd",
+  "qemu_min_version": null,
+  "release": "15.1-zfs",
+  "rng": "pci",
+  "rtc_base": "utc",
+  "transport": "ssh",
+  "vga": "virtio",
+  "virtio_transport": "pci"
+}

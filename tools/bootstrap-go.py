@@ -6,6 +6,8 @@ import io
 import json
 import platform
 import shutil
+import subprocess
+import sys
 import tarfile
 import urllib.request
 from pathlib import Path
@@ -22,12 +24,16 @@ marker = root / ".tools/go-archive.sha256"
 if (destination / "bin/go").exists() and marker.exists() and marker.read_text().strip() == artifact["sha256"]:
     print(f"Pinned {pins['version']} ready")
     raise SystemExit(0)
+destination.parent.mkdir(exist_ok=True)
+subprocess.run(
+    [sys.executable, "-B", str(root / "tools/storage-preflight.py"), "--output", str(destination.parent.resolve())],
+    check=True,
+)
 print(f"Downloading {pins['version']} for {target}", flush=True)
 with urllib.request.urlopen(artifact["url"], timeout=60) as response:
     data = response.read()
 if hashlib.sha256(data).hexdigest() != artifact["sha256"]:
     raise SystemExit("Go archive checksum mismatch")
-destination.parent.mkdir(exist_ok=True)
 staging = root / ".tools/go-stage"
 if staging.exists():
     shutil.rmtree(staging)
