@@ -1,10 +1,14 @@
-.PHONY: tools check lint test secrets hooks schema-check
+.PHONY: tools check lint test secrets hooks schema-check recovery-check
 
 tools:
 	python3 tools/bootstrap-tools.py
 
 schema-check:
 	.tools/venv/bin/python3 -B tools/check-schema-plan.py
+
+recovery-check:
+	.tools/venv/bin/python3 -B -m unittest -v tools.tests.test_backup_manifest
+	sh tools/go.sh test -count=1 -v -run '^TestRecovery' ./internal/secretformat ./internal/statecontrol ./internal/recoverycheck
 
 check:
 	python3 tools/storage_guard.py tree --repo .
