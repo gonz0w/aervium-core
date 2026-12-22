@@ -371,6 +371,35 @@ class NativeEvidenceTests(unittest.TestCase):
                 self.assertEqual(step['uses'].split('@')[1], pins['action'])
             self.assertEqual(step['with']['release'], pins['release'])
 
+    def test_openbsd_hosted_release_and_helper_are_independent_of_local_image(self):
+        hosted = NATIVE.HOSTED_TARGETS['OpenBSD']
+        self.assertEqual((hosted['release'], hosted['builder'], hosted['anyvm_version']),
+                         ('7.9', '2.1.1', '0.7.4'))
+        self.assertEqual(hosted['anyvm_sha256'],
+                         'a1471b3238f367e10b92a47cb42a2ee868835d94a136c0fa9a02dee415b4db03')
+        local = NATIVE.LOCAL_TARGETS['OpenBSD']
+        image = json.loads((NATIVE.ROOT / 'tools/local-bsd-images.json').read_text())['openbsd']
+        for key in ('release', 'builder'):
+            self.assertEqual(local[key], image[key])
+        self.assertEqual(local['action'], '5f7b2c933b8846a138361d6843c52af4bef5d945')
+
+    def test_hosted_openbsd_rejects_previous_helper_before_transfer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'openbsd-7.9.qcow2').touch()
+            helper = root / 'vmactions/openbsd-vm/ref/anyvm.py'
+            helper.parent.mkdir(parents=True)
+            helper.touch()
+            args = SimpleNamespace(os='OpenBSD', vm_data=root, actions_dir=root)
+            previous = '40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d'
+            with patch.object(NATIVE, 'digest', return_value=previous) as digest, \
+                    patch.object(NATIVE, 'capture', side_effect=AssertionError('accepted stale helper')), \
+                    patch.object(NATIVE, 'transfer') as transfer:
+                with self.assertRaisesRegex(NATIVE.GateError, 'unreviewed anyvm helper'):
+                    NATIVE.execute(args)
+                digest.assert_called_once_with(helper.resolve())
+                transfer.assert_not_called()
+
     def test_local_go_budget_keeps_all_tests_and_the_reviewed_previous_wrapper(self):
         previous = Path('/private/earlier-core')
         for local, inner, outer in ((False, 600, 1800), (True, 3600, 4500)):
