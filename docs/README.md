@@ -18,6 +18,7 @@ actually receives.
 | Prepare a checkout or fix a failed source check | [Development setup](engineering/development.md) |
 | Start Core manually and inspect listener health | [Developer server and diagnostics](testing/developer-identity-probe.md) |
 | Find the Console configuration and sign-in requirements | [Console configuration](../console/README.md#configuration) |
+| Compare restore and rotation with synthetic data | [Offline recovery checks](milestones/M2-bootstrap-control-plane/backup-manifest-v1.md#rehearse-recovery-decisions-offline) |
 | Check reset, isolation or recovery after a lost response | [Conformance operator tests](../conformance/README.md#operator-tests) |
 | Propose a change or document new behavior | [Contribution guide](../CONTRIBUTING.md) and [document lifecycle](process/document-lifecycle.md) |
 | Report a suspected security problem privately | [Security policy](../SECURITY.md) |

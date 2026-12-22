@@ -33,33 +33,34 @@ of the design while runtime activation remains disabled.
   [typed reader](M2-typed-payload-reader.md) and [typed encoder](M2-typed-payload-encoder.md).
 - **Restart and requests.** Review [state loading](M2-durable-restart-composition.md),
   [IAM and STS](M2-durable-iam-source.md) and [audit export](M2-audit-export-source.md).
-- **Recovery.** The [offline backup rehearsal](../milestones/M2-bootstrap-control-plane/backup-manifest-v1.md#rehearse-recovery-decisions-offline)
+- **Recovery.** Run `make recovery-check` from the root with [prepared tools](../engineering/development.md).
+  The [offline backup rehearsal](../milestones/M2-bootstrap-control-plane/backup-manifest-v1.md#rehearse-recovery-decisions-offline)
   uses synthetic inputs. A real restore needs its own verification.
 
 ## Historical record
 
-The [earlier testing index](https://github.com/gonz0w/aervium-core/blob/449b145725fe3fa22ae024e62143c0abff2bb31d/docs/testing/README.md)
+The [earlier testing index](https://github.com/gonz0w/aervium-core/blob/0de0f24fba7c8166819fbc19c90e8357decc0df7/docs/testing/README.md)
 preserves the sequence of native checkpoints, interrupted runs, cleanup
 findings and packet observations. See also the [testing strategy](strategy.md)
 and the [native BSD guide](native-bsd-identity.md).
 
 The former README files collected individual PRs, test counts, limitations,
 tool changes and earlier setup instructions. These snapshots preserve that
-narrative at [the December 21, 2026 revision](https://github.com/gonz0w/aervium-core/commit/449b145725fe3fa22ae024e62143c0abff2bb31d).
+narrative at [the revision immediately before the documentation overhaul](https://github.com/gonz0w/aervium-core/commit/0de0f24fba7c8166819fbc19c90e8357decc0df7).
 Use the [current setup guide](../engineering/development.md) for new work.
 
-| Component | Original narrative at `449b145` | Detailed records |
+| Component | Original narrative at `0de0f24` | Detailed records |
 | --- | --- | --- |
-| Core | [Core evidence and implementation history](https://github.com/gonz0w/aervium-core/blob/449b145725fe3fa22ae024e62143c0abff2bb31d/README.md) | [Core tests and receipts at 449b145](https://github.com/gonz0w/aervium-core/tree/449b145725fe3fa22ae024e62143c0abff2bb31d/docs/testing) |
-| Console | [Console implementation history](https://github.com/gonz0w/aervium-core/blob/449b145725fe3fa22ae024e62143c0abff2bb31d/console/README.md) | [Console test records](../../console/docs/testing/) |
-| Conformance | [Probe and operator evidence](https://github.com/gonz0w/aervium-core/blob/449b145725fe3fa22ae024e62143c0abff2bb31d/conformance/README.md) | [Conformance test records](../../conformance/docs/testing/) |
+| Core | [Core evidence and implementation history](https://github.com/gonz0w/aervium-core/blob/0de0f24fba7c8166819fbc19c90e8357decc0df7/README.md) | [Core tests and receipts at 0de0f24](https://github.com/gonz0w/aervium-core/tree/0de0f24fba7c8166819fbc19c90e8357decc0df7/docs/testing) |
+| Console | [Console implementation history](https://github.com/gonz0w/aervium-core/blob/0de0f24fba7c8166819fbc19c90e8357decc0df7/console/README.md) | [Console test records](../../console/docs/testing/) |
+| Conformance | [Probe and operator evidence](https://github.com/gonz0w/aervium-core/blob/0de0f24fba7c8166819fbc19c90e8357decc0df7/conformance/README.md) | [Conformance test records](../../conformance/docs/testing/) |
 
 For offline access in a clone with that commit, run the following from the
 root. Replace the path with `console/README.md`, `conformance/README.md`,
 `docs/README.md` or `docs/testing/README.md` to view the other snapshots.
 
 ```sh
-git show 449b145725fe3fa22ae024e62143c0abff2bb31d:README.md
+git show 0de0f24fba7c8166819fbc19c90e8357decc0df7:README.md
 ```
 
 Old repository URLs and the BSD Cloud name identify historical inputs.

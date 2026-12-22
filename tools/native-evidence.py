@@ -42,8 +42,9 @@ HOSTED_TARGETS = {
         'anyvm_sha256': '36b6f1e6ce978f22c1614725ad22b33b0df3476ee5496f993ac7b0960e561c79',
     },
     'OpenBSD': {
-        **LOCAL_TARGETS['OpenBSD'], 'anyvm_version': '0.7.2',
-        'anyvm_sha256': '40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d',
+        'release': '7.9', 'action': 'f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3',
+        'builder': '2.1.1', 'python': 'python3.13', 'anyvm_version': '0.7.4',
+        'anyvm_sha256': 'a1471b3238f367e10b92a47cb42a2ee868835d94a136c0fa9a02dee415b4db03',
     },
 }
 

@@ -42,6 +42,12 @@ Use [one checkout](../docs/engineering/development.md). From its root,
 `make -C conformance check lint secrets` checks this component using prepared
 tools. Run `make monorepo-source` for all components.
 
+The client uses the [AWS SDK for Go v2 and Smithy versions in go.mod](go.mod)
+for signing and identity requests. CI regenerates the [six synthetic signing
+vectors](testdata/sdk-vectors.json) and compares them with the reviewed
+fixtures. See the [dependency review](docs/engineering/go-dependencies.md)
+for SDK and analyzer changes.
+
 The SDK label comes from the Go modules linked into the probe. For older
 reports, [compare the label with the retained binary](../docs/compatibility/M1-identity-probe.md)
 before using a version as evidence. Keep the original report unchanged.

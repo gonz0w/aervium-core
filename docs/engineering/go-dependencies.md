@@ -45,3 +45,31 @@ binaries do not run xDS servers, and this module is absent from both runtime
 graphs. The patch retains gRPC's Apache-2.0 license and existing analyzer versions;
 Go's checksum database verifies the replacement lockfile entries. Rebuild and
 rerun the three locked analyzers after updating the tooling graph.
+
+## Combined analyzer update for Core and Conformance
+
+The [Core analyzer module](../../tools/go-tools/go.mod) and
+[Conformance analyzer module](../../conformance/tools/go-tools/go.mod)
+resolve the same development tools under Go 1.27.5. This update supersedes
+the original analyzer versions above. Product module files stay separate.
+
+| Tool | Selected release | Compatibility review |
+| --- | --- | --- |
+| govulncheck | [v1.11.0](https://github.com/golang/vuln/compare/v1.8.0...v1.11.0) | Updates shared Go dependencies. Both modules select x/tools v0.54.0. |
+| gosec | [v2.30.0](https://github.com/securego/gosec/compare/v2.29.0...v2.30.0) | Revises checks including HTTP timeouts and slice bounds. The existing local flags and package scope remain in force. |
+| Staticcheck | [v0.8.2](https://github.com/dominikh/go-tools/compare/v0.8.1...v0.8.2) | Updates nilness analysis and the intermediate representation. The same packages remain in scope. |
+
+All three upstream license files match their preceding pins. The
+[gosec graph](https://github.com/securego/gosec/blob/v2.30.0/go.mod)
+introduces two indirect requirements in the analyzer manifests.
+[websocket v1.8.15](https://github.com/coder/websocket/blob/v1.8.15/LICENSE.txt)
+uses ISC. [go-yaml v0.1.1](https://github.com/pb33f/go-yaml/blob/v0.1.1/LICENSE)
+uses Apache-2.0 with [MIT notices for the libyaml port](https://github.com/pb33f/go-yaml/blob/v0.1.1/NOTICE).
+Preserve the applicable license and notice files if distributing these tools.
+The update does not enable remote AI analysis or change product credentials.
+
+Resolve the three pins together so shared requirements have one selected
+version. Verify both module caches and compare the two checksum files.
+Run the existing combined checks before merging. For a rollback, restore
+both analyzer manifests and their checksum files together and rebuild the
+tools. Keep the application modules unchanged.
