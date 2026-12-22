@@ -36,7 +36,8 @@ of the design while runtime activation remains disabled.
 - **Recovery.** Run `make recovery-check` from the root with [prepared tools](../engineering/development.md).
   [Compare audit copies](M2-audit-export-source.md#check-an-audit-interval) to check that a selected interval survived unchanged.
   The [offline backup rehearsal](../milestones/M2-bootstrap-control-plane/backup-manifest-v1.md#rehearse-recovery-decisions-offline)
-  uses synthetic inputs. A real restore needs its own verification.
+  uses synthetic inputs to [build restore and rotation candidates](../milestones/M2-bootstrap-control-plane/backup-manifest-v1.md#build-a-recovery-candidate).
+  A real restore needs its own verification.
 
 ## Historical record
 

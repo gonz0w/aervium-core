@@ -135,6 +135,37 @@ first three questions.
 | Can the retained ring read the committed set? | [TestRecoveryRetainedAndRotatedSets](../../../internal/secretformat/recovery_test.go) rewraps IAM, STS, CA, leaf and cursor records. Of 32 combinations, only the all-old set opens under the old active ID and only the all-new set opens under the new ID. Even with both keys, all 30 mixed sets fail. Losing the old key can leave the new set readable while breaking the retained backup. |
 | Can this binary read the installation metadata? | [TestRecoveryRestartCompatibility](../../../internal/statecontrol/recovery_test.go) supplies the example's versions and inventory digest to the restart reader through a fake session. Version `0` or `2` in any field, an altered digest, or a missing or duplicate installation row must cause rollback before the account read. |
 
+### Build a recovery candidate
+
+The [Core builders](../../../internal/recoverycheck/build.go) construct a
+proposed restart state in memory from one detached source image and a set of
+already sealed replacements. They use the existing record formats and never
+read the proposed backup manifest. Run `make recovery-check` to exercise both
+paths with [synthetic inputs](../../../internal/recoverycheck/build_test.go).
+
+| Operation | Supply | Core derives |
+| --- | --- | --- |
+| `BuildRestore` | Rewrapped keys for other users, one fresh bootstrap key, new CA, leaf and cursor records and both public certificates | Remove all sessions and previous bootstrap keys, disable retained user keys, advance the allocation floor and switch each endpoint purpose to its unused slot. |
+| `BuildRotation` | All retained credentials and all three endpoint records rewrapped under the new key | Preserve identities, sessions, status, expiry, certificates and endpoint slots. Only the wrapping version and sealed bytes change for each retained record. |
+
+Both paths preserve principals, policies and trust. Each replacement must
+match the expected environment, account, record ID, wrapping version and
+purpose. Order does not matter for rewrapped records. Missing, duplicated
+or extra entries reject the entire change.
+
+Each candidate includes a canonical operator attempt and success record.
+The builder checks room for two maximum-size records before constructing
+the new state, charges their exact encoded lengths and leaves the export
+checkpoint unchanged. It runs the result through the restart assembler
+and the comparison below before returning any state.
+
+The supplied decision time, event IDs, new wrapping lifetime, attempt count
+and prepared envelopes still need independent verification against locked
+history and retained keys. Detached metadata cannot prove that sealed bytes
+open to the intended plaintext, that retired IDs and slots are unused, or
+that a reservation or transaction committed. These functions perform no
+file or database writes and cannot issue a profile or start a service.
+
 ### What must change after recovery?
 
 The [comparison](../../../internal/recoverycheck/check.go) reads two detached

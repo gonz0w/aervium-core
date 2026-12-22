@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Package recoverycheck compares detached restart metadata immediately before
+// Package recoverycheck builds and compares detached restart metadata before
 // and after one offline operation. It cannot verify plaintext, prove commit,
 // switch targets or authorize startup.
 package recoverycheck
@@ -114,6 +114,10 @@ func compare(source, result *statecontrol.StateIterator, reset bool) error {
 	if err != nil {
 		return err
 	}
+	return compareSnapshots(old, next, reset)
+}
+
+func compareSnapshots(old, next *snapshot, reset bool) error {
 	a, b := old.Control, next.Control
 	if a.Binding != b.Binding || a.BootstrapID != b.BootstrapID || a.BootstrapGeneration != b.BootstrapGeneration ||
 		!ordered(a.Watermark, b.Watermark) || a.ActiveKey.ID == b.ActiveKey.ID || a.ActiveKey.Slot == b.ActiveKey.Slot ||
