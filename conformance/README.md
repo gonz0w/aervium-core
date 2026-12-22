@@ -155,14 +155,13 @@ Its identity/IAM JSON report includes case booleans and no credentials. Use `-ia
 approved bootstrap boundary; API assertions remain independent of Core internals.
 No AWS reference calls or infrastructure provisioning occur.
 
-Pinned Go SDK root v1.47.3 / IAM v1.64.4 / STS v1.51.4 supplies real GetCallerIdentity requests
-and the signer. `cmd/signing-vectors` emits six fixed synthetic vectors;
+The client uses AWS SDK for Go v2 root v1.47.8, credentials v1.20.17, IAM v1.64.9,
+STS v1.51.9 and Smithy v1.28.9. It uses the SDK for request signing and
+GetCallerIdentity calls. `cmd/signing-vectors` emits six fixed synthetic vectors;
 `testdata/sdk-vectors.json` is a reviewed copy of Core's verifier fixture. CI
 regenerates and compares it exactly. Change both reviewed copies together when
 updating the signer; never put live credentials in fixtures. Runtime and analysis
-dependency review is in [Go dependencies](docs/engineering/go-dependencies.md), with the
-[October 15 grouped patch review](docs/engineering/sdk-patch-review-2026-10-15.md)
-covering credentials v1.20.9, Smithy v1.28.5 and their selected module graph.
+dependency reviews are in [Go dependencies](docs/engineering/go-dependencies.md).
 The [CLI artifact preflight](docs/engineering/awscli-artifact-review.md) records
 verified installer inputs and unresolved dependency review. The
 [isolated-use proposal](docs/engineering/awscli-isolated-use-review.md) traces
