@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package statecontrol
+
+import (
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"slices"
+	"strconv"
+	"testing"
+)
+
+// Project the public backup vector into the existing fake session. No SQL,
+// native catalog or product backup reader participates in this test.
+func TestRecoveryRestartCompatibility(t *testing.T) {
+	raw, err := os.ReadFile("../../docs/milestones/M2-bootstrap-control-plane/backup-manifest-vectors-v1.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var vector struct {
+		Body string `json:"body_hex"`
+	}
+	if err := json.Unmarshal(raw, &vector); err != nil {
+		t.Fatal(err)
+	}
+	body, err := hex.DecodeString(vector.Body)
+	if err != nil || len(body) != 218 {
+		t.Fatal("invalid backup vector body")
+	}
+
+	// All versions currently equal one. Check the order by name as well.
+	contracts := [...]string{"schema", "source_inventory", "catalog", "config", "key_file",
+		"envelope", "payload", "policy", "binding", "reservation", "time", "audit", "certificate", "cursor"}
+	row := make([][]byte, 16)
+	row[0] = []byte("1")
+	for i, name := range contracts {
+		if qManifest.columns[i+1].name != name+"_contract" {
+			t.Fatal("installation projection changed", name)
+		}
+		version := binary.BigEndian.Uint16(body[74+2*i:])
+		row[i+1] = []byte(strconv.Itoa(int(version)))
+	}
+	row[15] = byteaText(body[102:134])
+
+	check := func(t *testing.T, rows [][][]byte, compatible bool) {
+		t.Helper()
+		c, f, _ := pureFixture(t, false)
+		f.rows[qManifest.sql] = rows
+		state, out, err := c.LoadRestartControl()
+		if !slices.Contains(f.calls, qManifest.sql) {
+			t.Fatal("missing installation check")
+		}
+		if compatible {
+			if err != nil || out.Commit != Committed || state.ActiveKey != f.key || state.Binding != f.binding {
+				t.Fatal("exact v1 metadata refused")
+			}
+			return
+		}
+		if err != ErrRejected || out.Commit != RolledBack || state != (RestartControl{}) ||
+			slices.Contains(f.calls, qAccount.sql) || slices.Contains(f.calls, "COMMIT") {
+			t.Fatal("incompatible installation reached account state or escaped rollback")
+		}
+	}
+
+	check(t, [][][]byte{row}, true)
+	check(t, nil, false)
+	check(t, [][][]byte{row, row}, false)
+	for i, name := range contracts {
+		t.Run(name, func(t *testing.T) {
+			for _, version := range []string{"0", "2"} {
+				changed := slices.Clone(row)
+				changed[i+1] = []byte(version)
+				check(t, [][][]byte{changed}, false)
+			}
+		})
+	}
+	body[102] ^= 1
+	changed := slices.Clone(row)
+	changed[15] = byteaText(body[102:134])
+	check(t, [][][]byte{changed}, false)
+}

@@ -1,0 +1,60 @@
+{
+  "input_graphs": [{"file": "freebsd-zfs-ubuntu-hook-imports-2026-12-01.json", "sha256": "cbf10930efdbf93878bf11501ccdebf027399d043abf6d22146e4ef81f27d7b4"}, {"file": "freebsd-zfs-ubuntu-hook-targets-2026-12-01.json", "sha256": "2e21f9698219831f8c2f0e9a1906843a3b4c39679c603969192dbfb8feba6414"}],
+  "release": {
+    "suite": "noble",
+    "archive": "https://archive.ubuntu.com/ubuntu/",
+    "signer_fingerprint": "F6ECB3762474EDA9D21B7022871920D1991BC93C",
+    "InRelease_sha256": "cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0",
+    "indexes": {"Contents-amd64.gz": {"bytes": 51301092, "sha256": "c8718dbbacd1ab72675513cf0674ff9921fcf781d9f49c4c0eaf68a49c18adc1"}, "Contents-amd64": {"bytes": 829119597, "sha256": "e945cdeadad8067c9b569e66c058f709d5aa4cd11d8099cc088dc192705e7bc7"}, "main/binary-amd64/Packages.xz": {"bytes": 1401160, "sha256": "2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451"}, "universe/binary-amd64/Packages.xz": {"bytes": 15037908, "sha256": "ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a"}}
+  },
+  "packages": {
+    "cython3": {"version": "3.0.8-1ubuntu3", "path": "pool/universe/c/cython/cython3_3.0.8-1ubuntu3_amd64.deb", "sha256": "c953617a98ccba9dfa27de007d05ce038318551ceb81ab5fa646c05b3d258163", "bytes": 3961298},
+    "cython3-legacy": {"version": "0.29.37-2ubuntu1", "path": "pool/universe/c/cython-legacy/cython3-legacy_0.29.37-2ubuntu1_amd64.deb", "sha256": "f9f68b1051db582aef037a1bb164e70cac3c52a068403bb0d81a17ef9f029707", "bytes": 2014194},
+    "libpython3.12-stdlib": {"version": "3.12.3-1", "path": "pool/main/p/python3.12/libpython3.12-stdlib_3.12.3-1_amd64.deb", "sha256": "d5428fb7fc16f2b930d6df489bdb69a94f72adb7ed21541c9e76f2d5c2a444e1", "bytes": 2066890},
+    "python3-ipython": {"version": "8.20.0-1", "path": "pool/universe/i/ipython/python3-ipython_8.20.0-1_all.deb", "sha256": "1b13c7eb56d78c6858190c51591eb8fa1e43f4711ec351fa17a265a3584f059d", "bytes": 560706},
+    "python3-lxml": {"version": "5.2.1-1", "path": "pool/main/l/lxml/python3-lxml_5.2.1-1_amd64.deb", "sha256": "e9c883e7a99c61cf519706a6d127f1b39fcf327f0cf8b203310c71fd24217d1b", "bytes": 1243344},
+    "python3-numpy": {"version": "1:1.26.4+ds-6ubuntu1", "path": "pool/main/n/numpy/python3-numpy_1.26.4+ds-6ubuntu1_amd64.deb", "sha256": "480e35b664e381dc6bb9627b728e138ae13acd3ebb9dffd220fb8806709e69f1", "bytes": 4436924},
+    "python3-pygments": {"version": "2.17.2+dfsg-1", "path": "pool/main/p/pygments/python3-pygments_2.17.2+dfsg-1_all.deb", "sha256": "c26c308f21f99cd7543bc71e9a31cebff8a1eb0077b02800b73bf43dfd616ad0", "bytes": 819086},
+    "python3-pythran": {"version": "0.15.0+ds-2", "path": "pool/universe/p/pythran/python3-pythran_0.15.0+ds-2_amd64.deb", "sha256": "99d24668fd6255fdffda15086d56aedfbe925609ee2e44da28a09a3fa3a9f999", "bytes": 440296},
+    "python3-zombie-imp": {"version": "0.0.2-2", "path": "pool/universe/p/python-zombie-imp/python3-zombie-imp_0.0.2-2_all.deb", "sha256": "7cd53dc0b7ca71670a409c946c8421e5f81918edca76b64ef1e570051ba0c4a9", "bytes": 11950}
+  },
+  "queried_names_without_index_match": ["ConfigParser", "Cython.Parser", "StringIO", "UserDict", "__builtin__", "_manylinux", "_overlapped", "_scproxy", "_sha256", "_uuid", "_winapi", "_winreg", "_wmi", "brotlicffi", "cStringIO", "ca_certs_locater", "comtypes.server.inprocserver", "ctypes.macholib.dyld", "dl", "dummy_threading", "java.lang", "jnius", "md5", "msvcrt", "nt", "pywintypes", "urllib3_secure_extra", "urlparse", "usercustomize", "vms_lib", "win32cred", "win32ctypes.pywin32", "win_inet_pton", "winreg", "xml.dom.DOMImplementation", "zstandard.backend_rust"],
+  "queried_names_with_verified_files": {
+    "Cython.Distutils.build_ext": [{"package": "cython3", "path": "usr/lib/python3/dist-packages/Cython/Distutils/build_ext.py", "sha256": "402a04a44333dcd436b3a910b5407be37cdeb88155748cf9564003b6a61b91e1", "imports": ["Cython.Build.Dependencies", "__builtin__", "distutils.command.build_ext", "os", "setuptools.command.build_ext", "sys"]}, {"package": "cython3-legacy", "path": "usr/lib/python3/dist-packages/Cython/Distutils/build_ext.py", "sha256": "15cfdc239c0dd1f4f531fda4e41e671fe3e067c1aada52fa3a5cc5feacf2ddd0", "imports": [".old_build_ext", "Cython.Build.Dependencies", "distutils.command.build_ext", "setuptools.command.build_ext", "sys"]}],
+    "IPython.core": [{"package": "python3-ipython", "path": "usr/lib/python3/dist-packages/IPython/core/__init__.py", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "imports": []}],
+    "IPython.core.magic": [{"package": "python3-ipython", "path": "usr/lib/python3/dist-packages/IPython/core/magic.py", "sha256": "67d36dc3ee371992b3e973490730546186c1d713dadc64d9df864198f8771f97", "imports": [".", "..utils.ipstruct", "..utils.process", "..utils.text", ".error", ".inputtransformer2", "getopt", "logging", "os", "re", "sys", "traitlets", "traitlets.config.configurable"]}],
+    "IPython.paths": [{"package": "python3-ipython", "path": "usr/lib/python3/dist-packages/IPython/paths.py", "sha256": "88e5b502b518c824115f05597ef1ce141f8072a54042a6f678bbc639ef7cc5f7", "imports": ["IPython", "IPython.core.profiledir", "IPython.utils.importstring", "IPython.utils.path", "os.path", "tempfile", "warnings"]}],
+    "IPython.utils.path": [{"package": "python3-ipython", "path": "usr/lib/python3/dist-packages/IPython/utils/path.py", "sha256": "be122521502c76690d408f58d1878efa46ca918b15ca3b33b9d7e9ea0dfff77a", "imports": ["IPython.utils.process", "ctypes", "errno", "glob", "os", "random", "shutil", "sys", "winreg"]}],
+    "IPython.utils.text": [{"package": "python3-ipython", "path": "usr/lib/python3/dist-packages/IPython/utils/text.py", "sha256": "bf0935ddd268252f03679a7d998c3eb1135e9dfffde6333bc31caed520e8e12e", "imports": ["os", "pathlib", "re", "string", "sys", "textwrap", "typing", "warnings"]}],
+    "imp": [{"package": "python3-zombie-imp", "path": "usr/lib/python3/dist-packages/imp.py", "sha256": "422ce7ad1889adaf68fb1ec0b64e00c68a45bdcafb42bc0e8d29c0c906445c2e", "imports": ["zombie_imp", "zombie_imp.imp_3_11"]}],
+    "lxml": [{"package": "python3-lxml", "path": "usr/lib/python3/dist-packages/lxml/__init__.py", "sha256": "9ae59aed920a0c95bbcfb8409a69623b79d130b4457861c18e8eea9e77f69889", "imports": ["os"]}],
+    "numpy": [{"package": "python3-numpy", "path": "usr/lib/python3/dist-packages/numpy/__init__.py", "sha256": "22cd1535fa14d74ef6f457cca149ffdc80875f460be313b8f895273f78bc402e", "imports": [".", "._globals", ".core", ".exceptions", ".lib", ".matrixlib", ".version", "builtins", "math", "numpy.__config__", "numpy._pytesttester", "numpy.testing", "os", "pathlib", "sys", "warnings"]}],
+    "pygments": [{"package": "python3-pygments", "path": "usr/lib/python3/dist-packages/pygments/__init__.py", "sha256": "84e562dc5c16bab7350a3e7b689432af5b42899e9d54cf7ce367985e414f9989", "imports": ["io", "pygments.formatter", "pygments.lexer"]}],
+    "pygments.formatters": [{"package": "python3-pygments", "path": "usr/lib/python3/dist-packages/pygments/formatters/__init__.py", "sha256": "d60005db5b7c1460290d7a43a71e5ba94d0caea23bc653c59cf320dae5e7d109", "imports": ["fnmatch", "os.path", "pygments.formatters._mapping", "pygments.plugin", "pygments.util", "re", "sys", "types"]}],
+    "pygments.lexers": [{"package": "python3-pygments", "path": "usr/lib/python3/dist-packages/pygments/lexers/__init__.py", "sha256": "b9db095dd79fca1c1451f8ac0b71366e35a1ddc00d4c4d195de5c188ab64f037", "imports": ["fnmatch", "os.path", "pygments.lexers._mapping", "pygments.modeline", "pygments.plugin", "pygments.util", "re", "sys", "types"]}],
+    "pythran": [{"package": "python3-pythran", "path": "usr/lib/python3/dist-packages/pythran/__init__.py", "sha256": "8e6213bdc80ccdb9324bed7c70cbbe42119abd485a4f30d601005c4663c0d004", "imports": ["importlib", "pythran.config", "pythran.dist", "pythran.log", "pythran.spec", "pythran.toolchain", "pythran.version"]}],
+    "zombie_imp": [{"package": "python3-zombie-imp", "path": "usr/lib/python3/dist-packages/zombie_imp/__init__.py", "sha256": "b1d0db0b2ddcd5ffb0515928e2ee5ca07ccd2c6035996fdcc7d9db5552d64fa0", "imports": [".imp_3_11"]}]
+  },
+  "positive_controls": {
+    "imaplib": [{"package": "libpython3.12-stdlib", "path": "usr/lib/python3.12/imaplib.py", "sha256": "81a8a1705087119d7ba1eba17bac27fdb49ed9127a28c6f7678f6013257ce0dd", "imports": ["binascii", "calendar", "datetime", "errno", "getopt", "getpass", "hmac", "io", "random", "re", "socket", "ssl", "subprocess", "sys", "time"]}],
+    "poplib": [{"package": "libpython3.12-stdlib", "path": "usr/lib/python3.12/poplib.py", "sha256": "08609dc8298e62bf9232de174f5ae4307f27ebef490bf7996625f88d837f08ad", "imports": ["errno", "hashlib", "re", "socket", "ssl", "sys"]}]
+  },
+  "previously_unresolved_by_case": {
+    "absent": {"apt-check": {"names": 32, "indexed": 2}, "cnf-update-db": {"names": 32, "indexed": 2}, "apt-news": {"names": 33, "indexed": 2}, "esm-cache": {"names": 33, "indexed": 2}, "package-data-downloader": {"names": 33, "indexed": 2}},
+    "cython3": {"apt-check": {"names": 45, "indexed": 12}, "cnf-update-db": {"names": 45, "indexed": 12}, "apt-news": {"names": 46, "indexed": 12}, "esm-cache": {"names": 46, "indexed": 12}, "package-data-downloader": {"names": 46, "indexed": 12}},
+    "cython3-legacy": {"apt-check": {"names": 47, "indexed": 13}, "cnf-update-db": {"names": 47, "indexed": 13}, "apt-news": {"names": 48, "indexed": 13}, "esm-cache": {"names": 48, "indexed": 13}, "package-data-downloader": {"names": 48, "indexed": 13}}
+  },
+  "optional_package_source_scan": {
+    "python3-ipython": {"sources": 274, "parsed": 274, "source_manifest_sha256": "04a95a252f06cf6670ddceeb92f1147688685209abed0b653b6f5a17d815b390", "exceptions": {}, "advisory_imports": {}},
+    "python3-lxml": {"sources": 24, "parsed": 24, "source_manifest_sha256": "bdf38704e223bdb4609397af65bd7e870e45783a0283c7ba9472597e5a669853", "exceptions": {}, "advisory_imports": {}},
+    "python3-numpy": {"sources": 409, "parsed": 409, "source_manifest_sha256": "79ffbe6f0a0bc58b5b4b8dcc1e1e14cd9b7441caff672e7251aa90aa527ea469", "exceptions": {}, "advisory_imports": {}},
+    "python3-pygments": {"sources": 321, "parsed": 321, "source_manifest_sha256": "f6a9b36d60e4e99d4d1fa81acfaf2f8d90b653cecab4168a6c04c7f16c9adc7d", "exceptions": {}, "advisory_imports": {}},
+    "python3-pythran": {"sources": 116, "parsed": 116, "source_manifest_sha256": "34994d52a9a390472051a2d5c63cacdd6f689f593a5bf12cbbecdbfd69fd7583", "exceptions": {}, "advisory_imports": {}},
+    "python3-zombie-imp": {"sources": 4, "parsed": 4, "source_manifest_sha256": "7634e9936de4e3d679e864d56db671f1dcf80a13d7a1fc469b28bbb4a653c36e", "exceptions": {}, "advisory_imports": {}}
+  },
+  "pygments_lexer_lookup": {
+    "group": "pygments.lexers",
+    "entries_in_ipython_archive": {"ipython": "IPython.lib.lexers:IPythonLexer", "ipython3": "IPython.lib.lexers:IPython3Lexer", "ipythonconsole": "IPython.lib.lexers:IPythonConsoleLexer"},
+    "artifacts": {"entry_points": {"package": "python3-ipython", "path": "usr/lib/python3/dist-packages/ipython-8.20.0.dist-info/entry_points.txt", "sha256": "d74efc78669756e859c83bb0966a75a560dcdc7b43ad83bd099a171807060b0f"}, "lexer_module": {"package": "python3-ipython", "path": "usr/lib/python3/dist-packages/IPython/lib/lexers.py", "sha256": "2ebdb2ff589719bc9cd931b5d7f2dec8183b217151fbed270d48fbd8a30d69a5"}, "plugin_loader": {"package": "python3-pygments", "path": "usr/lib/python3/dist-packages/pygments/plugin.py", "sha256": "93f82d24706b8830d688d8a743e87faa70d49bb1273cbb97693187dc2779a59c"}, "lookup": {"package": "python3-pygments", "path": "usr/lib/python3/dist-packages/pygments/lexers/__init__.py", "sha256": "b9db095dd79fca1c1451f8ac0b71366e35a1ddc00d4c4d195de5c188ab64f037"}}
+  }
+}

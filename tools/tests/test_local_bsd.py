@@ -15,6 +15,48 @@ SPEC.loader.exec_module(LOCAL)
 
 
 class LocalBSDTests(unittest.TestCase):
+    def test_boot_check_requires_zfs_only_on_freebsd(self):
+        for osname, mounts, accepted in (
+                ('FreeBSD', b'/dev/ufs/root / ufs rw 1 1\n', False),
+                ('FreeBSD', b'zroot/ROOT/default / zfs rw 0 0\n', True),
+                ('OpenBSD', None, True)):
+            with self.subTest(os=osname, mounts=mounts), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                process = Mock()
+                process.poll.return_value = None
+                checks = []
+
+                def command(argv, **kwargs):
+                    if argv[0] == 'ssh-keygen':
+                        Path(argv[argv.index('-f') + 1] + '.pub').write_bytes(b'fixture')
+                    else:
+                        self.assertEqual(argv[0], 'ssh')
+                        self.assertEqual(argv[-2:], ['freebsd', '/sbin/mount -p'])
+                        config = Path(argv[argv.index('-F') + 1])
+                        self.assertIn('checkpoint.key', config.read_text())
+                        checks.append(argv[-1])
+                        return SimpleNamespace(returncode=0, stdout=mounts)
+
+                with patch.object(LOCAL, 'fetch', return_value=(root, root / 'disk')), \
+                        patch.object(LOCAL.socket, 'socket') as sock, \
+                        patch.object(LOCAL.subprocess, 'Popen', return_value=process), \
+                        patch.object(LOCAL.subprocess, 'run', side_effect=command), \
+                        patch.object(LOCAL, 'connection', return_value=SimpleNamespace(
+                            returncode=0, stdout=(osname + '\namd64\n').encode())), \
+                        patch.object(LOCAL, 'verify_image') as verify, patch('builtins.print') as report:
+                    sock.return_value.__enter__.return_value.getsockname.return_value = ('127.0.0.1', 22123)
+                    args = SimpleNamespace(mode='boot-check', os=osname)
+                    if accepted:
+                        LOCAL.run(args)
+                        report.assert_called_once()
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'root filesystem must be ZFS'):
+                            LOCAL.run(args)
+                        report.assert_not_called()
+                    self.assertEqual(checks, ['/sbin/mount -p'] if osname == 'FreeBSD' else [])
+                    process.terminate.assert_called_once()
+                    verify.assert_called_once_with(root, osname)
+
     def test_openbsd_workspace_maps_all_candidates_to_persistent_private_storage(self):
         args = SimpleNamespace(conformance=Path('/project/source/conformance'),
                                previous_core=Path('/project/source/core/.tools/previous'))

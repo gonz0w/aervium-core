@@ -194,16 +194,17 @@ def run(args):
             ssh_config(config, args.os, port, key, work)
             if connection(config, args.os, 'true').returncode:
                 raise ValueError('local guest key rotation failed')
+            native.SSH_CONFIG = config
+            if args.mode == 'boot-check' and args.os == 'FreeBSD':
+                # Full runs perform this check before transfer and again after reboot.
+                native.require_freebsd_zfs_root()
             # OpenBSD's builder can retain resolver settings from its build host.
             # Match the explicit QEMU user-network DNS endpoint, inside this VM only.
             response = connection(config, args.os, "printf 'nameserver 192.168.122.3\\n' > /etc/resolv.conf")
             if response.returncode:
                 raise ValueError('local guest resolver setup failed')
-            if args.mode == 'boot-check':
-                print(args.os + ': checksum-verified AMD64 boot and private SSH rotation passed (TCG; no product acceptance claim).')
-            else:
+            if args.mode == 'run':
                 workspace = prepare_openbsd_workspace(config, args) if args.os == 'OpenBSD' else None
-                native.SSH_CONFIG = config
                 native.execute(SimpleNamespace(os=args.os, vm_data=directory, local=True,
                                                actions_dir=None, conformance=args.conformance,
                                                previous_core=args.previous_core, report_dir=work / 'report',
@@ -211,6 +212,8 @@ def run(args):
         finally:
             stop(process)
             verify_image(directory, args.os)
+        if args.mode == 'boot-check':
+            print(args.os + ': checksum-verified AMD64 boot and private SSH rotation passed (TCG; no product acceptance claim).')
         if args.mode == 'run':
             report.parent.mkdir(exist_ok=True)
             report.write_bytes((work / 'report' / report.name).read_bytes())

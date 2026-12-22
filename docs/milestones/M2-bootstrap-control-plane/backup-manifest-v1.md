@@ -1,0 +1,148 @@
+# M2 backup manifest and recovery decisions
+
+This is a proposal for [#412](https://github.com/gonz0w/aervium-core/issues/412)
+under [#116](https://github.com/gonz0w/aervium-core/issues/116). Reviewers can
+check the example today. No product command reads or writes this format.
+
+The [recovery design](EDD.md#backup-restore-and-key-rotation) requires a
+stopped writer, an isolated restore target and fresh authority before restart.
+The manifest binds one exact dump to its source and its decision time.
+A valid tag alone cannot authorize a restore or prove the dump is the latest.
+
+## Proposed v1 bytes
+
+Use a fixed 250-byte manifest beside one dump. Offsets start at zero. Encode
+unsigned integers in big-endian order. Digests and identifiers are raw bytes.
+Reject truncation, trailing bytes and unknown versions. There is no padding,
+filename, command, connection string or optional field.
+
+| Offset | Bytes | Meaning |
+| ---: | ---: | --- |
+| 0 | 8 | ASCII `AERVBKP` followed by one zero byte |
+| 8 | 2 | Manifest version 1 |
+| 10 | 16 | Nonzero source environment ID from the account anchor |
+| 26 | 12 | Account ID as ASCII digits, including leading zeros |
+| 38 | 16 | Nonzero active wrapping-key ID at backup |
+| 54 | 20 | Raw Git SHA-1 of the reviewed source commit |
+| 74 | 28 | Fourteen installation contract versions, two bytes each |
+| 102 | 32 | SHA-256 of the exact [source inventory](schema-source-inventory-v1.json) bytes |
+| 134 | 32 | SHA-256 of the separately approved source build and dump-tool profile |
+| 166 | 8 | [Decision watermark](time-state-contract-v1.md) in UTC Unix seconds, 0 through 253402300799 |
+| 174 | 4 | Nanoseconds within that second, 0 through 999999999 |
+| 178 | 8 | Nonzero dump byte count |
+| 186 | 32 | SHA-256 of the complete dump bytes |
+| 218 | 32 | HMAC-SHA-256 over bytes 0 through 217 inclusive |
+
+The [installation row](schema-manifest-v1.md#immutable-installation-record-and-compatibility)
+defines the order of the fourteen versions. They are schema, source inventory,
+catalog, config, key file, envelope, payload, policy, binding, reservation,
+time, audit, certificate and cursor. V1 requires fourteen ones. The inventory
+digest identifies source declarations. The separate profile must identify the
+approved binaries, PostgreSQL build, native catalog baseline, dump and restore
+tools, options and privileges. No profile is admitted yet. A missing profile
+or null catalog baseline stops product use.
+
+For v1, require every live encrypted record to use the one active version.
+Historical key identifiers in the ledger do not select a key for backup.
+Reject mixed live versions before capture and again on the isolated target.
+Keep the [key ring](key-envelope-format-v1.md), one-time profiles and all
+plaintext key material outside the backup. The dump contains private metadata
+even when its secret records are encrypted.
+
+## Authentication and input checks
+
+1. Stop the writer and retain both ownership locks. Bind the dump, manifest
+   and watermark to one consistent snapshot. Check the held backup location
+   against the [target contract](config-target-contract-v1.md). Never replace
+   an existing backup or accept a partial pair.
+2. On recovery, obtain the expected source environment, account, reviewed
+   revision, inventory, profile and selected key ID independently from the
+   operator's retained backup record. At capture, retain SHA-256 of the entire
+   250-byte manifest, including the tag, in that same independent record.
+   Require both the source fields and the selected digest to match. Two valid
+   dumps can share every source field and the same watermark. Never take the
+   selection digest from the offered pair. Missing records, unapproved
+   combinations and unavailable key versions stop recovery.
+3. Derive 32 bytes with HKDF-SHA-256. Use the retained 32-byte wrapping
+   material as input, the 16-byte environment ID as salt and the following
+   concatenation as info. Start with ASCII `aervium/backup-manifest/v1`, append
+   one zero byte, then the 12 account bytes and 16 key-ID bytes. Use this
+   derived key only for the manifest tag. Compare the full tag in constant time.
+4. Apply the separately admitted size and time limits before reading the dump.
+   Stream the held file through SHA-256 with an exact byte count and require EOF.
+   Never allocate from the declared length. Reject a changed file even if its
+   adjacent checksum also changed. Preserve custody of the verified bytes
+   through use. A valid manifest supplies no database privileges.
+5. Restore only into an isolated empty target. Independently compare the
+   restored installation, anchor, key bindings and exact watermark with the
+   authenticated snapshot. Admit a non-regressing decision time before any
+   new authority is created. Keep the original stopped target unchanged.
+
+## Recovery cases for review
+
+These scenarios extend [the test plan](TDD.md) for PRD-M2-ID-007 through
+010. They require installed tests before acceptance.
+
+| Case and input | Required outcome |
+| --- | --- |
+| M2-BACKUP-001, cancellation during capture | Preserve earlier backups. Reject the partial pair. Verify cleanup and inspect the entire artifact for excluded material. |
+| M2-RESTORE-001, valid older dump from a different source or a substituted dump and checksum | Refuse before restore. A valid older backup from the intended source still requires explicit selection. |
+| M2-RESTORE-002, two bootstrap keys at snapshot and a later revocation | Preserve principal IDs and policy and trust bindings. Remove both bootstrap keys before issuing exactly one fresh key. Deactivate other users' old keys, delete sessions and replace endpoint and cursor trust. Prove old authority fails and the new profile works before switching targets. |
+| M2-RESTORE-002, bootstrap identity missing or replaced by a namesake | Stop without switching. Never select by name or recreate a deleted principal implicitly. Resolve the missing-identity policy in the operator review. |
+| M2-ROTATE-001, interruption after ring replacement but before database commit | Retain both versions. Confirm the old committed set remains readable. After a confirmed commit require the complete new set, unchanged record IDs and the older backup still readable using its retained version. |
+| M2-ROTATE-002, uncertain commit or missing version | Keep the writer stopped. Inspect authoritative state before further work. Never replay blindly or delete the previous key. A full 16-key ring or exhausted lifetime slots stops rotation before staging. |
+| M2-UPGRADE-001/002, migration failure or older binary | Keep the checked pre-migration backup and source record. Permit binary rollback only for an explicitly compatible tuple and inventory. Otherwise require isolated restore and authority reset. |
+
+Restore must persist fresh wrapping material before new writes. Use old material
+only to read retained data. Each new encryption needs a confirmed
+[reservation](reservation-contract-v1.md) under the fresh version. Preserve
+the audit trail, commit the reset and verify the result before switch or bind.
+A backup cannot reveal decisions made after its watermark. The reset protects
+against reviving credentials from an earlier snapshot.
+
+## Reproduce the public example
+
+From the repository root with the prepared development tools, run
+`.tools/venv/bin/python3 -B -m unittest -v tools.tests.test_backup_manifest`.
+The [fixture](backup-manifest-vectors-v1.json) stores the body and tag in
+lowercase hex for review. The on-disk proposal uses their concatenated bytes.
+
+The example uses ascending octets 0–31 as public input material, 16–31 for
+the environment, 48–63 for the key ID and 64–83 for the synthetic revision.
+Use account `000000000001`, watermark `(1800000000, 123456789)` and the linked
+inventory as committed. Hash ASCII `synthetic build profile v1` followed by one
+LF for the profile and use ASCII `synthetic dump v1` followed by one LF as the
+18-byte dump. The synthetic profile grants no execution authority.
+
+Go 1.27.5 standard-library HKDF and HMAC produced the example. The Python
+tests rebuild the frame independently and exercise changed bytes, every
+truncation, a changed checksum, wrong material, incompatible provenance and
+time limits. If the inventory changes, review compatibility before replacing
+this vector. A passing fixture does not exercise PostgreSQL or prove recovery.
+
+## Rehearse recovery decisions offline
+
+The [#420 rehearsal](https://github.com/gonz0w/aervium-core/issues/420) uses
+public fixtures only. From the repository root, run the Python command above
+and the two Go tests together with the prepared toolchain.
+
+```sh
+sh tools/go.sh test -count=1 -v -run '^TestRecovery' ./internal/secretformat ./internal/statecontrol
+```
+
+| Question | Check and expected result |
+| --- | --- |
+| Which backup did the operator select? | The Python test pins `e5d3cc614bcc89f2414e55163f74e549ff8d45039838793d4cc2c19588f7d816` for the example. An earlier watermark or a one-byte dump change produces a different authenticated frame under the same source key. Both fail the original selection. A matching selection still requires a valid tag and dump digest. |
+| Can the retained ring read the committed set? | [TestRecoveryRetainedAndRotatedSets](../../../internal/secretformat/recovery_test.go) rewraps IAM, STS, CA, leaf and cursor records. Of 32 combinations, only the all-old set opens under the old active ID and only the all-new set opens under the new ID. Even with both keys, all 30 mixed sets fail. Losing the old key can leave the new set readable while breaking the retained backup. |
+| Can this binary read the installation metadata? | [TestRecoveryRestartCompatibility](../../../internal/statecontrol/recovery_test.go) supplies the example's versions and inventory digest to the restart reader through a fake session. Version `0` or `2` in any field, an altered digest, or a missing or duplicate installation row must cause rollback before the account read. |
+
+The Go cases use separate synthetic records and installation rows. The example
+dump contains only text. These checks cannot establish which transaction
+committed, qualify a binary for rollback or prove a restore reset. An uncertain
+commit still requires inspection with the writer stopped. Keep each retained
+backup and its required key together in the retention plan. Store them separately.
+
+[Schema qualification](https://github.com/gonz0w/aervium-core/issues/110)
+and [operator review](https://github.com/gonz0w/aervium-core/issues/111)
+must settle the profile bytes, retained record, size cap, command and role
+boundaries, publication, switch and interruption handling before adoption.

@@ -2,9 +2,33 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Attach an explicitly selected component cache within the Core namespace."""
 import argparse
+import importlib.util
 import os
 import platform
+import shutil
 from pathlib import Path
+
+# Sibling loading preserves path-based caller imports without changing sys.path.
+_guard_spec = importlib.util.spec_from_file_location('storage_guard', Path(__file__).with_name('storage_guard.py'))
+_guard = importlib.util.module_from_spec(_guard_spec)
+_guard_spec.loader.exec_module(_guard)
+allocated_bytes, check_capacity = _guard.allocated_bytes, _guard.check_capacity
+
+
+def storage_preflight(paths):
+    if not paths:
+        raise ValueError('no existing output root for storage preflight')
+    if len({path.stat().st_dev for path in paths}) != 1:
+        raise ValueError('cache roots need separate budgets for different filesystems')
+    used = allocated_bytes(paths)
+    disk = shutil.disk_usage(paths[0])
+    free = disk.free
+    reserve = min(200_000_000_000, disk.total // 10)
+    problems = check_capacity(used, free, 2_000_000_000, 20_000_000_000, reserve)
+    print(f'cache_allocated_bytes={used} host_free_bytes={free} peak_bytes=2000000000')
+    if problems:
+        raise ValueError('; '.join(problems))
+
 
 REPOSITORIES = {'aervium-core', 'bsdcloud-core'}
 COMPONENTS = {'core': '', 'console': 'console', 'conformance': 'conformance'}
@@ -53,19 +77,33 @@ def attach(root, tool_cache, repository, component='core'):
     namespace = base / 'aervium' / 'aervium-core'
     destination = namespace / profile if component == 'core' else namespace / 'components' / component / profile
     contained_directory(destination, base)
-    legacy = base / 'bsdcloud' / 'bsdcloud-core' / profile
+    legacy_namespace = base / 'bsdcloud' / 'bsdcloud-core'
+    legacy = legacy_namespace / profile
     # Only Core retains its own pre-rename alias. Children have no sibling fallback.
     if component == 'core' and not destination.exists() and legacy.exists():
         contained_directory(legacy, base)
         destination = legacy
     link = checkout / '.tools'
-    if link.is_symlink() and link.resolve() == destination and destination.is_dir():
-        return destination
-    if link.exists() or link.is_symlink():
-        raise ValueError('checkout must clean .tools before attaching the cache')
-    destination.mkdir(parents=True, exist_ok=True, mode=0o700)
-    contained_directory(destination, base)
-    link.symlink_to(destination, target_is_directory=True)
+    reuse = link.is_symlink() and link.resolve() == destination and destination.is_dir()
+    if not reuse:
+        if link.exists() or link.is_symlink():
+            raise ValueError('checkout must clean .tools before attaching the cache')
+        destination.mkdir(parents=True, exist_ok=True, mode=0o700)
+        contained_directory(destination, base)
+
+    # Only the inactive namespace may be absent. Never silently omit an unreadable root.
+    active, other = (legacy_namespace, namespace) if destination == legacy else (namespace, legacy_namespace)
+    contained_directory(other, base)
+    roots = [active]
+    try:
+        other.stat()
+    except FileNotFoundError:
+        pass
+    else:
+        roots.append(other)
+    storage_preflight(roots)
+    if not reuse:
+        link.symlink_to(destination, target_is_directory=True)
     return destination
 
 

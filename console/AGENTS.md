@@ -6,6 +6,7 @@ its `policy.toml` paths resolve from this directory. Component rules add to root
 requirements and grant no separate waiver, hook scope or integration authority.
 Install hooks only from the repository root; use root aggregate checks for the
 combined candidate.
+Use the [component backlog guidance](docs/engineering/agent-tasks.md#backlog-delivery) when selecting work.
 
 Read the pinned [Agent Temper method](.agent-temper/METHOD.md#start-here),
 [local reading route](PROJECT.md#stage-specific-guidance),

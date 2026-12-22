@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/gonz0w/aervium-core/internal/auditcopy"
 	"github.com/gonz0w/aervium-core/internal/durableaudit"
 	"github.com/gonz0w/aervium-core/internal/statecontrol"
 )
@@ -179,11 +180,18 @@ func TestDurableExportPureShortWriteAndEveryFlushBoundary(t *testing.T) {
 }
 func TestDurableExportPureFixedNameAndNullGate(t *testing.T) {
 	_, f, _ := exportParentFixture(t)
-	name, e := auditExportName(f.batch, [16]byte{1})
-	if e != nil || name != "audit-v1-00000000000000000001-00000000000000000001-01000000000000000000000000000000.jsonl" {
+	image, e := auditcopy.Prepare(f.batch, [16]byte{1})
+	if e != nil || image.Name != "audit-v1-00000000000000000001-00000000000000000001-01000000000000000000000000000000.jsonl" {
 		t.Fatal("derived filename")
 	}
-	if _, e = auditExportName(f.batch, [16]byte{}); e == nil {
+	retry, e := auditcopy.Prepare(f.batch, [16]byte{2})
+	if e != nil || image.Name == retry.Name {
+		t.Fatal("retry filename")
+	}
+	if got, err := auditcopy.Inspect(f.batch.Binding, image, retry); err != nil || got != (auditcopy.Summary{Unique: 1, Duplicates: 1}) {
+		t.Fatal("detached retry")
+	}
+	if _, e = auditcopy.Prepare(f.batch, [16]byte{}); e == nil {
 		t.Fatal("zero randomness")
 	}
 	if (*durableServiceOwner)(nil).exportAudit(context.Background()) == nil {

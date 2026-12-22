@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Failure/redaction and candidate-integrity regressions for native evidence."""
+import hashlib
 import importlib.util
 import io
 import json
@@ -16,6 +17,9 @@ from urllib.parse import unquote
 SPEC = importlib.util.spec_from_file_location('native_evidence', Path(__file__).resolve().parents[1] / 'native-evidence.py')
 NATIVE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(NATIVE)
+
+
+SDK_LABEL = 'root v1.47.3 / IAM v1.64.4 / STS v1.51.4'
 
 
 class NativeEvidenceTests(unittest.TestCase):
@@ -205,14 +209,196 @@ class NativeEvidenceTests(unittest.TestCase):
                 self.assertEqual(receipt['failure'], valid if retrieval == 'valid' else None)
                 self.assertEqual(path.stat().st_mode & 0o777, 0o600)
 
+    def test_freebsd_staging_publishes_only_a_verified_baseline(self):
+        target = NATIVE.HOSTED_TARGETS['FreeBSD']
+        hashes = {'qcow2_sha256': hashlib.sha256(b'disk').hexdigest(),
+                  'image_archive_sha256': hashlib.sha256(b'archive').hexdigest()}
+        for archive, disk in ((b'wrong', b'disk'), (b'archive', b'wrong'), (b'archive', b'disk')):
+            with self.subTest(archive=archive, disk=disk), tempfile.TemporaryDirectory() as temp:
+                data = Path(temp)
+                programs = []
+
+                def run(argv, **kwargs):
+                    programs.append(argv[0])
+                    if argv[0] == 'curl':
+                        Path(argv[argv.index('--output') + 1]).write_bytes(archive)
+                    elif argv[0] == 'zstd':
+                        kwargs['stdout'].write(disk)
+                    else:
+                        self.fail('unexpected staging command')
+
+                with patch.dict(target, hashes), patch.object(NATIVE.subprocess, 'run', side_effect=run):
+                    if archive == b'archive' and disk == b'disk':
+                        NATIVE.stage_freebsd_image(data)
+                        image = data / 'freebsd/v2.2.9/freebsd-15.1-zfs.qcow2'
+                        self.assertEqual(image.read_bytes(), disk)
+                        profile = image.with_suffix('.profile.json')
+                        self.assertTrue(profile.is_file(), 'launch profile must be staged beside the disk')
+                        self.assertEqual(NATIVE.digest(profile), target['launch_profile_sha256'])
+                        self.assertEqual(profile.stat().st_mode & 0o777, 0o400)
+                        self.assertEqual(image.stat().st_mode & 0o777, 0o400)
+                    else:
+                        with self.assertRaises(NATIVE.GateError):
+                            NATIVE.stage_freebsd_image(data)
+                        self.assertEqual(list(data.iterdir()), [])
+                self.assertEqual(programs, ['curl', 'zstd'] if archive == b'archive' else ['curl'])
+
+    def test_freebsd_staging_refuses_changed_bundled_profile_before_download(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / 'tools/hosted-freebsd/freebsd-15.1-zfs.profile.json'
+            source.parent.mkdir(parents=True)
+            source.write_bytes(b'{}')
+            data = root / 'vm'
+            data.mkdir()
+            with patch.object(NATIVE, 'ROOT', root), patch.object(NATIVE.subprocess, 'run') as run:
+                with self.assertRaisesRegex(NATIVE.GateError, 'launch profile checksum mismatch'):
+                    NATIVE.stage_freebsd_image(data)
+                run.assert_not_called()
+            self.assertEqual(list(data.iterdir()), [])
+
+    def test_hosted_freebsd_checks_disk_and_profile_before_guest_contact(self):
+        pins = {'anyvm_sha256': hashlib.sha256(b'helper').hexdigest(),
+                'qcow2_sha256': hashlib.sha256(b'disk').hexdigest(),
+                'launch_profile_sha256': hashlib.sha256(b'profile').hexdigest()}
+        for disk_bytes, profile_bytes, error in (
+                (b'wrong', b'profile', 'baseline'),
+                (b'disk', None, 'launch profile'),
+                (b'disk', b'changed', 'launch profile')):
+            with self.subTest(error=error, profile=profile_bytes), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                disk = root / 'freebsd/v2.2.9/freebsd-15.1-zfs.qcow2'
+                disk.parent.mkdir(parents=True)
+                disk.write_bytes(disk_bytes)
+                if profile_bytes is not None:
+                    disk.with_suffix('.profile.json').write_bytes(profile_bytes)
+                helper = root / 'vmactions/freebsd-vm/ref/anyvm.py'
+                helper.parent.mkdir(parents=True)
+                helper.write_bytes(b'helper')
+                args = SimpleNamespace(os='FreeBSD', vm_data=root, actions_dir=root)
+                with patch.dict(NATIVE.HOSTED_TARGETS['FreeBSD'], pins), \
+                        patch.object(NATIVE, 'ssh') as ssh, patch.object(NATIVE, 'transfer') as transfer:
+                    with self.assertRaisesRegex(NATIVE.GateError, error + ' checksum mismatch'):
+                        NATIVE.execute(args)
+                    ssh.assert_not_called()
+                    transfer.assert_not_called()
+
+    def test_freebsd_hosted_image_explicitly_selects_zfs(self):
+        workflow = yaml.safe_load((NATIVE.ROOT / '.github/workflows/bsd-smoke.yml').read_text())
+        step, = (step for step in workflow['jobs']['freebsd']['steps']
+                 if step.get('uses') == './.tools/hosted-actions/vmactions/freebsd-vm/verified')
+        self.assertEqual(step['with']['release'], '15.1-zfs')
+
+    def test_freebsd_root_filesystem_evidence(self):
+        for mounts, accepted in (
+                (b'zroot/ROOT/default / zfs rw 0 0\ndevfs /dev devfs rw 0 0', True),
+                (b'/dev/ufs/root / ufs rw 1 1\nzroot/data /data zfs rw 0 0', False),
+                (b'zroot/data /data zfs rw 0 0', False),
+                (b'zroot/ROOT/default / zfs', False),
+                (b'zroot/ROOT/default / zfs rw 0 0\n/dev/ufs/root / ufs rw 1 1', False)):
+            with self.subTest(mounts=mounts), patch.object(NATIVE, 'ssh') as ssh:
+                ssh.return_value.stdout = mounts
+                if accepted:
+                    NATIVE.require_freebsd_zfs_root()
+                else:
+                    with self.assertRaises(NATIVE.GateError):
+                        NATIVE.require_freebsd_zfs_root()
+                ssh.assert_called_once_with('FreeBSD', '/sbin/mount -p', timeout=30)
+
+    def test_hosted_freebsd_refuses_ufs_before_transfer_or_after_reboot(self):
+        for initial_zfs in (False, True):
+            with self.subTest(initial_zfs=initial_zfs), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                disk = root / 'freebsd/v2.2.9/freebsd-15.1-zfs.qcow2'
+                disk.parent.mkdir(parents=True)
+                disk.touch()
+                disk.with_suffix('.profile.json').touch()
+                helper = root / 'vmactions/freebsd-vm/ref/anyvm.py'
+                helper.parent.mkdir(parents=True)
+                helper.touch()
+                (root / '.tools').mkdir()
+                (root / '.tools/native-input.json').write_text('{"core": {}}')
+                args = SimpleNamespace(os='FreeBSD', vm_data=root, actions_dir=root, conformance=None)
+                mounts = [b'/dev/ufs/root / ufs rw 1 1']
+                if initial_zfs:
+                    mounts.insert(0, b'zroot/ROOT/default / zfs rw 0 0')
+                boot_times = iter((b'before', b'after'))
+
+                def transport(os_name, command, **kwargs):
+                    if command == '/sbin/mount -p':
+                        return SimpleNamespace(stdout=mounts.pop(0))
+                    if command == '/sbin/sysctl -n kern.boottime':
+                        return SimpleNamespace(returncode=0, stdout=next(boot_times))
+                    if 'tools/bsd-native-prepare.sh' in command or command == '/sbin/shutdown -r now':
+                        self.assertTrue(initial_zfs)
+                        return SimpleNamespace(returncode=0)
+                    self.fail('unexpected guest command: ' + command)
+
+                with patch.object(NATIVE, 'ROOT', root), patch.object(NATIVE, 'ssh', side_effect=transport), \
+                        patch.object(NATIVE, 'digest', side_effect=[NATIVE.HOSTED_TARGETS['FreeBSD'][key]
+                                                                    for key in ('anyvm_sha256', 'qcow2_sha256', 'launch_profile_sha256')]), \
+                        patch.object(NATIVE, 'capture', return_value='QEMU test'), \
+                        patch.object(NATIVE.time, 'sleep'), patch.object(NATIVE, 'transfer') as transfer:
+                    with self.assertRaisesRegex(NATIVE.GateError, 'root filesystem must be ZFS'):
+                        NATIVE.execute(args)
+                    self.assertEqual(transfer.call_count, int(initial_zfs))
+                self.assertEqual(mounts, [])
+
     def test_hosted_workflow_matches_recorded_action_and_release(self):
         workflow = yaml.safe_load((NATIVE.ROOT / '.github/workflows/bsd-smoke.yml').read_text())
-        for os_name, pins in NATIVE.TARGETS.items():
+        for os_name, pins in NATIVE.HOSTED_TARGETS.items():
             job = workflow['jobs'][os_name.lower()]
-            step = next(step for step in job['steps']
-                        if step.get('uses', '').startswith('vmactions/'))
-            self.assertEqual(step['uses'].split('@')[1], pins['action'])
+            if os_name == 'FreeBSD':
+                checkout, = (step for step in job['steps']
+                             if step.get('with', {}).get('repository') == 'vmactions/freebsd-vm')
+                self.assertEqual(checkout['with']['ref'], pins['action'])
+                step, = (step for step in job['steps']
+                         if step.get('uses') == './' + checkout['with']['path'])
+                prepare, = (s for s in job['steps'] if 'verify-anyvm.patch' in s.get('run', ''))
+                self.assertLess(job['steps'].index(checkout), job['steps'].index(prepare))
+                self.assertLess(job['steps'].index(prepare), job['steps'].index(step))
+                self.assertEqual(prepare['working-directory'], checkout['with']['path'])
+                stage, = (s for s in job['steps'] if 'stage-freebsd-image' in s.get('run', ''))
+                self.assertLess(job['steps'].index(stage), job['steps'].index(step))
+                directory = '${{ steps.' + stage['id'] + '.outputs.directory }}'
+                self.assertEqual(step['with']['data-dir'], directory)
+                self.assertIs(step['with']['disable-cache'], True)
+                collect, = (s for s in job['steps'] if '--os FreeBSD' in s.get('run', ''))
+                self.assertEqual(collect['env']['VM_DATA'], directory)
+                self.assertEqual(step['env']['AERVIUM_ANYVM_SHA256'], pins['anyvm_sha256'])
+            else:
+                step, = (step for step in job['steps'] if step.get('uses', '').startswith('vmactions/'))
+                self.assertEqual(step['uses'].split('@')[1], pins['action'])
             self.assertEqual(step['with']['release'], pins['release'])
+
+    def test_openbsd_hosted_release_and_helper_are_independent_of_local_image(self):
+        hosted = NATIVE.HOSTED_TARGETS['OpenBSD']
+        self.assertEqual((hosted['release'], hosted['builder'], hosted['anyvm_version']),
+                         ('7.9', '2.1.1', '0.7.4'))
+        self.assertEqual(hosted['anyvm_sha256'],
+                         'a1471b3238f367e10b92a47cb42a2ee868835d94a136c0fa9a02dee415b4db03')
+        local = NATIVE.LOCAL_TARGETS['OpenBSD']
+        image = json.loads((NATIVE.ROOT / 'tools/local-bsd-images.json').read_text())['openbsd']
+        for key in ('release', 'builder'):
+            self.assertEqual(local[key], image[key])
+        self.assertEqual(local['action'], '5f7b2c933b8846a138361d6843c52af4bef5d945')
+
+    def test_hosted_openbsd_rejects_previous_helper_before_transfer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'openbsd-7.9.qcow2').touch()
+            helper = root / 'vmactions/openbsd-vm/ref/anyvm.py'
+            helper.parent.mkdir(parents=True)
+            helper.touch()
+            args = SimpleNamespace(os='OpenBSD', vm_data=root, actions_dir=root)
+            previous = '40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d'
+            with patch.object(NATIVE, 'digest', return_value=previous) as digest, \
+                    patch.object(NATIVE, 'capture', side_effect=AssertionError('accepted stale helper')), \
+                    patch.object(NATIVE, 'transfer') as transfer:
+                with self.assertRaisesRegex(NATIVE.GateError, 'unreviewed anyvm helper'):
+                    NATIVE.execute(args)
+                digest.assert_called_once_with(helper.resolve())
+                transfer.assert_not_called()
 
     def test_local_go_budget_keeps_all_tests_and_the_reviewed_previous_wrapper(self):
         previous = Path('/private/earlier-core')
@@ -451,17 +637,35 @@ class NativeEvidenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 NATIVE.verify_snapshot(root, candidate)
 
+    def test_native_sdk_label_follows_selected_conformance_requirements(self):
+        root = 'github.com/aws/aws-sdk-go-v2'
+        modules = [{'Path': root + '/service/iam', 'Version': 'v1.64.4'},
+                   {'Path': root + '/credentials', 'Version': 'v1.20.9'},
+                   {'Path': root + '/service/sts', 'Version': 'v1.51.4'},
+                   {'Path': root, 'Version': 'v1.47.3'}]
+        self.assertEqual(NATIVE.sdk_pins(modules), SDK_LABEL)
+        for changed in (modules[:-1], modules + modules[:1],
+                        [dict(modules[0], Version='v1.2.3-private'), *modules[1:]],
+                        [dict(modules[0], Indirect=True), *modules[1:]]):
+            with self.assertRaises(NATIVE.GateError):
+                NATIVE.sdk_pins(changed)
+        modules[-1]['Version'] = 'v1.99.0'
+        self.assertEqual(NATIVE.sdk_pins(modules), 'root v1.99.0 / IAM v1.64.4 / STS v1.51.4')
+
     def test_sdk_report_requires_full_success_and_drops_response_fields(self):
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1', 'endpoint': 'private',
+        report = {'passed': True, 'sdk': SDK_LABEL, 'endpoint': 'private',
                   'cases': [{'id': 'M1-AUDIT-001', 'name': 'audit', 'passed': True,
                              'response': 'private'} for _ in range(180)]}
-        self.assertNotIn('private', json.dumps(NATIVE.sdk_summary(report)))
+        self.assertNotIn('private', json.dumps(NATIVE.sdk_summary(report, SDK_LABEL)))
+        for bad in ('root v1.47.1 / IAM v1.64.1 / STS v1.51.1', None, 'private'):
+            with self.assertRaises(NATIVE.GateError):
+                NATIVE.sdk_summary({**report, 'sdk': bad}, SDK_LABEL)
         report['cases'][0]['passed'] = False
         with self.assertRaises(ValueError):
-            NATIVE.sdk_summary(report)
+            NATIVE.sdk_summary(report, SDK_LABEL)
         report['cases'].pop(0)
         with self.assertRaises(ValueError):
-            NATIVE.sdk_summary(report)
+            NATIVE.sdk_summary(report, SDK_LABEL)
 
     def test_source_transfer_excludes_git_credentials_caches_and_fixtures(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -488,12 +692,13 @@ class NativeEvidenceTests(unittest.TestCase):
                 'no-previous-roles', 'previous-marker-rejected', 'replacement-stop',
                 'replacement-fixture-removal'))
         names.update('setup-case-' + str(i) for i in range(60 - len(names)))
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+        report = {'passed': True, 'sdk': SDK_LABEL,
                   'private': 'discard-me', 'cases': [
                       {'id': 'M1-RESET-001', 'name': name, 'passed': True, 'response': 'discard-me'}
                       for name in sorted(names)]}
-        self.assertNotIn('discard-me', json.dumps(NATIVE.reset_summary(report)))
+        self.assertNotIn('discard-me', json.dumps(NATIVE.reset_summary(report, SDK_LABEL)))
         for changed in (
+                {**report, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1'},
                 {**report, 'passed': False},
                 {**report, 'cases': report['cases'][:-1]},
                 {**report, 'cases': [report['cases'][0]] * 60},
@@ -503,7 +708,7 @@ class NativeEvidenceTests(unittest.TestCase):
                                      for i, case in enumerate(report['cases'])]},
         ):
             with self.assertRaises(ValueError):
-                NATIVE.reset_summary(changed)
+                NATIVE.reset_summary(changed, SDK_LABEL)
 
     def test_isolation_report_requires_both_accounts_directions_controls_and_cleanup(self):
         names = {'operator-root-cleanup'}
@@ -528,12 +733,13 @@ class NativeEvidenceTests(unittest.TestCase):
                     'own-user-policy-positive-control', 'own-policy-does-not-expand',
                     'public-state-unchanged', 'stop', 'fixture-removal'))
         names.update('setup-case-' + str(i) for i in range(181 - len(names)))
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+        report = {'passed': True, 'sdk': SDK_LABEL,
                   'credentials': 'discard-me', 'cases': [
                       {'id': 'IAM-ISOLATION-001', 'name': name, 'passed': True, 'response': 'discard-me'}
                       for name in sorted(names)]}
-        self.assertNotIn('discard-me', json.dumps(NATIVE.isolation_summary(report)))
+        self.assertNotIn('discard-me', json.dumps(NATIVE.isolation_summary(report, SDK_LABEL)))
         for changed in (
+                {**report, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1'},
                 {**report, 'passed': False},
                 {**report, 'cases': report['cases'][:-1]},
                 {**report, 'cases': [report['cases'][0]] * 181},
@@ -546,7 +752,7 @@ class NativeEvidenceTests(unittest.TestCase):
                                      for case in report['cases']]},
         ):
             with self.assertRaises(ValueError):
-                NATIVE.isolation_summary(changed)
+                NATIVE.isolation_summary(changed, SDK_LABEL)
 
     def test_recovery_report_rejects_missing_fault_boundaries_and_secret_checks(self):
         names = {'bootstrap-positive-control', 'user-policy-positive-control',
@@ -574,12 +780,13 @@ class NativeEvidenceTests(unittest.TestCase):
                       'fresh-key-does-not-reuse-secret', 'fresh-key-positive-control',
                       'fresh-key-list-still-no-secret'))
         names.update('setup-' + str(i) for i in range(77 - len(names)))
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+        report = {'passed': True, 'sdk': SDK_LABEL,
                   'response': 'discard-me', 'cases': [
                       {'id': 'IAM-ATOMIC-001', 'name': name, 'passed': True, 'secret': 'discard-me'}
                       for name in sorted(names)]}
-        self.assertNotIn('discard-me', json.dumps(NATIVE.recovery_summary(report)))
+        self.assertNotIn('discard-me', json.dumps(NATIVE.recovery_summary(report, SDK_LABEL)))
         for changed in (
+                {**report, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1'},
                 {**report, 'passed': False},
                 {**report, 'cases': report['cases'][:-1]},
                 {**report, 'cases': [report['cases'][0]] * 77},
@@ -593,7 +800,7 @@ class NativeEvidenceTests(unittest.TestCase):
                                      else case for case in report['cases']]},
         ):
             with self.assertRaises(ValueError):
-                NATIVE.recovery_summary(changed)
+                NATIVE.recovery_summary(changed, SDK_LABEL)
 
 
     def test_startup_report_requires_exact_faults_permission_controls_and_cleanup(self):
@@ -608,12 +815,13 @@ class NativeEvidenceTests(unittest.TestCase):
                 'sts-port-refused', 'same-ports-positive-start', 'positive-bootstrap-sdk',
                 'positive-fixture-protected', 'positive-stop', 'positive-fixture-removal',
                 'positive-iam-port-refused', 'positive-sts-port-refused'))
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+        report = {'passed': True, 'sdk': SDK_LABEL,
                   'private': 'discard-me', 'cases': [
                       {'id': 'M1-RESET-001', 'name': name, 'passed': True, 'response': 'discard-me'}
                       for name in sorted(names)]}
-        self.assertNotIn('discard-me', json.dumps(NATIVE.startup_summary(report)))
+        self.assertNotIn('discard-me', json.dumps(NATIVE.startup_summary(report, SDK_LABEL)))
         for changed in (
+                {**report, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1'},
                 {**report, 'passed': False},
                 {**report, 'cases': report['cases'][:-1]},
                 {**report, 'cases': [report['cases'][0]] * 170},
@@ -627,7 +835,7 @@ class NativeEvidenceTests(unittest.TestCase):
                                      for case in report['cases']]},
         ):
             with self.assertRaises(ValueError):
-                NATIVE.startup_summary(changed)
+                NATIVE.startup_summary(changed, SDK_LABEL)
 
     def test_startup_worker_drops_root_groups_and_ambient_environment(self):
         with tempfile.TemporaryDirectory() as name:
@@ -680,13 +888,14 @@ class NativeEvidenceTests(unittest.TestCase):
                     'replacement-stop', 'replacement-fixture-removal'))
                 if mode == 'graceful':
                     names.add(prefix + 'graceful-fixture-removal')
-        report = {'passed': True, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1',
+        report = {'passed': True, 'sdk': SDK_LABEL,
                   'private': 'discard-me', 'cases': [
                       {'id': 'M1-RESET-001', 'name': name, 'passed': True, 'response': 'discard-me'}
                       for name in sorted(names)]}
         self.assertEqual(len(names), 120)
-        self.assertNotIn('discard-me', json.dumps(NATIVE.upgrade_summary(report)))
+        self.assertNotIn('discard-me', json.dumps(NATIVE.upgrade_summary(report, SDK_LABEL)))
         for changed in (
+                {**report, 'sdk': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1'},
                 {**report, 'passed': False},
                 {**report, 'cases': report['cases'][:-1]},
                 {**report, 'cases': [report['cases'][0]] * 120},
@@ -700,7 +909,7 @@ class NativeEvidenceTests(unittest.TestCase):
                                      for case in report['cases']]},
         ):
             with self.assertRaises(ValueError):
-                NATIVE.upgrade_summary(changed)
+                NATIVE.upgrade_summary(changed, SDK_LABEL)
 
     def test_revision_pair_rejects_equal_docs_only_and_unreviewed_modules(self):
         files = {name: 'c' * 64 for name in ('.go-version', 'go.mod', 'tools/go-artifacts.json',

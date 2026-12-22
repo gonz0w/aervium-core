@@ -5,6 +5,35 @@ and [peer entries](../milestones/M2-bootstrap-control-plane/catalog-full-peer-en
 connect the original foreground PostgreSQL owner, fixed native controller,
 owners and observers to both complete catalog candidates.
 
+## Go 1.27.5 source builds, December 13, 2026
+
+The [three entry builds](M2-full-catalog-entries-source-build-2026-12-13.json)
+and [full worker build](M2-full-catalog-qualifier-worker-source-build-2026-12-13.json)
+share source revision `81887309d59e8907ac1f8b244d9b18dba7517b4b`.
+The observer builder copied 209 inputs and the worker builder copied 73.
+All 63 shared inputs matched. Each of the four FreeBSD amd64/v1 binaries
+matched byte for byte across two offline builds with fresh copies and caches.
+
+To reproduce the builds, use the pinned Darwin arm64 Go 1.27.5 toolchain and
+the cached modules. Set `GOENV=off GOWORK=off GOTOOLCHAIN=local GOPROXY=off`
+and give each build pass its own empty `GOCACHE`. Run each record's preparation
+and build commands from the repository root, substituting a fresh module
+directory and a distinct output file per binary. Compare the recorded input
+digests, output sizes and SHA-256 values. Do not execute the binaries.
+
+The entry tests copy `internal/databaseworker/testdata/catalog-invented-public.json`.
+The collection tool streams this one 4,260,865-byte fixture and checks its
+exact path, size and SHA-256 at intake and recheck. Other source files retain
+the 4 MiB cap. The catalog message limits remain unchanged.
+
+The collection tool requires a matching Go 1.27.5 pair. Older or mixed records
+are rejected. The Go reader independently checks the worker bytes and hash.
+The independent entry profile and native baseline remain unset. The held
+descriptor candidate still refers to its original source. These builds cannot
+substitute for that candidate or authorize a native run.
+
+## October 2026 evidence
+
 Focused tests use invented public metadata, in-memory streams and intercepted
 callbacks. They cover original admission/EOF/deadline refusal, exact complete
 held inventory and pins, metadata substitutions, two-candidate output withholding,

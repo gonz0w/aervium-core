@@ -133,7 +133,10 @@ func fetchDiagnostics(ctx context.Context, client *http.Client, b Bundle, servic
 // root-only transport. This suite needs a clean ephemeral bootstrap fixture.
 func RunDiagnostics(ctx context.Context, fixture Fixture) (report Report) {
 	b := fixture.bundle
-	report = Report{SDK: "root v1.47.1 / IAM v1.64.1 / STS v1.51.1", Endpoint: b.STSEndpoint, Passed: true}
+	report = sdkReport(b.STSEndpoint, true)
+	if !report.Passed {
+		return
+	}
 	add := func(name string, ok bool) {
 		report.Cases = append(report.Cases, Case{"M1-AUDIT-001", name, ok})
 		report.Passed = report.Passed && ok
