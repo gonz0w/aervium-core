@@ -4,7 +4,24 @@ Status: Approved, 2026-10-10. Owner: @gonz0w.
 
 Approved by maintainer merge of [Core PR #72](https://github.com/gonz0w/aervium-core/pull/72), 2026-10-10, revision `403b93d408699615ad6d2064ff3969324b7b2a6f`.
 
-Only the durable identity/bootstrap slice is active. Dependency admission is
+Only durable identity and bootstrap are active. The developer server still
+uses in-memory state. The durable runtime stays disabled until native
+verification is complete. [Issue #105](https://github.com/gonz0w/aervium-core/issues/105)
+tracks the remaining work.
+
+| Read about | Start with |
+| --- | --- |
+| Scope and requirements | [Product requirements](PRD.md) · [Design](EDD.md) · [Test cases](TDD.md) |
+| Setup and state | [Operator contract](operator-contract-v1.md) · [Offline schema check](schema-install-source-v1.md#check-the-installer-offline) · [Restart](durable-restart-composition-v1.md) |
+| Requests and recovery | [IAM and STS](durable-iam-source-v1.md) · [Audit export](audit-export-source-v1.md) · [Proposed backup and recovery](backup-manifest-v1.md) |
+
+## Design and implementation history
+
+The sequence below records individual decisions and the evidence available
+at each step. See the [evidence guide](../../testing/README.md) for later
+checks and their limits.
+
+Dependency admission is
 accepted; key-file/envelope v1 byte formats are admitted through
 [Core #79](https://github.com/gonz0w/aervium-core/pull/79), merge
 `23d1aad9b3fb7a0db6514d356aac0156846022ac`. Other persistent formats and

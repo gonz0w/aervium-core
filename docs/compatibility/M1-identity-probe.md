@@ -1,11 +1,15 @@
 # M1 identity probe implementation matrix
 
+The maintainer [accepted M1 development](https://github.com/gonz0w/aervium-core/issues/1)
+on December 15, 2026. [Beta testing and release decisions](https://github.com/gonz0w/aervium-core/issues/120)
+remain open. Use the [operation contract](../milestones/M1-compatibility-identity/operation-scope.md)
+for the supported fields. The rows below retain their original evidence dates.
+
 **October 9 patched local qualification:** the [same-source receipt](../testing/M1-patched-local-qualification-2026-10-09.md)
 passes both native BSD lanes, all eleven extended fuzz targets, offline CLI/SDK
 workflows and dated artifact review at merged Core `5a92996` / Conformance
-`d6755fb` with Go 1.27.2. Evidence review and personal testing remain next;
-AWS comparison and dedicated AMD64 performance stay deferred. Historical rows
-retain their exact sources. No M1 closure or released C1/C2 claim is declared.
+`d6755fb` with Go 1.27.2. AWS comparison and dedicated AMD64 performance stay deferred.
+This historical run established no released C1/C2 claim.
 
 The [frozen M1 candidate](https://github.com/gonz0w/aervium-core/issues/120)
 at Core `23460e6` with Conformance tree `5d0abf8` reported SDK root v1.47.1,

@@ -1,78 +1,47 @@
 # Aervium Console
 
-This component lives in `console/` inside the combined repository. Start with
-[root README](../README.md), [root contributing](../CONTRIBUTING.md), and
-[component guidance](CONTRIBUTING.md). Run component-local commands from
-`console/`; use root `make monorepo-source` or execution-gated
-`make monorepo-full` for combined acceptance. Install hooks only once with
-`make hooks` from root. Nested GitHub metadata is [inert source](.github/README.md).
-Historical receipts retain their original inputs and qualify no new cutover.
+The Console is a server-rendered Go client for Aervium. Sign in with temporary
+role credentials to see the current caller. When the operator configures IAM,
+you can also look up users and roles by name or browse one page at a time.
 
-Live work: [shared private Project](https://github.com/users/gonz0w/projects/4),
-[stable roadmap index](docs/milestones/github-roadmap-index.md) and
-[GitHub workflow](docs/engineering/github-workflow.md).
+**Development preview.** The implemented pages use HTML forms and CSS without
+client-side scripts. Browser, accessibility, native integration and deployment
+testing remain open. [Console scope](docs/compatibility/c0-identity.md) lists
+the exact limits.
 
-Formerly BSD Cloud. See the [rename guide](https://github.com/gonz0w/aervium-core/blob/main/docs/engineering/aervium-rename.md)
-for the repository and local CI transition.
+## What a user can do
 
-Independent Web Console for Aervium.
+| Task | API | Details |
+| --- | --- | --- |
+| Confirm the account and assumed role | STS `GetCallerIdentity` | [Sign-in and session lifecycle](docs/milestones/C0/IDENTITY-BETA.md) |
+| Look up a user or role | IAM `GetUser` or `GetRole` | [User metadata](docs/milestones/C0/IAM-USER.md) · [Role metadata](docs/milestones/C0/IAM-ROLE.md) |
+| Browse by path prefix | IAM `ListUsers` or `ListRoles` | [Paging limits](docs/milestones/C0/IAM-LISTS.md) · [Open a row](docs/milestones/C0/IAM-ROW-LOOKUP.md) |
 
-**Stack:** Go + server-rendered HTML5 + hand-authored CSS + HTMX.  
-**Boundary:** API client only. No direct database, hypervisor, storage, or control-plane access.
+Core authorizes every request. Selecting a row makes a new lookup, so a user
+can have permission to list roles and still be denied role details. The
+Console discards trust documents after validation. It cannot issue credentials,
+edit policies or mutate resources.
 
-## Product goal
+## Configuration
 
-An experienced AWS user should know where to look for common resources and actions with minimal retraining, while the product remains simpler and lighter than the AWS Console.
+The [Console command](cmd/aervium-console/) requires `-config` with an
+operator-owned file. Configure the HTTPS origin, listener, account,
+environment, STS origin and certificate paths. The optional `iam_origin`
+enables IAM reads. See the [field and trust requirements](docs/compatibility/c0-identity.md)
+before preparing a file. Keep user credentials out of configuration.
 
-## Deployment goal
+The [local identity demo](../docs/getting-started.md#run-the-local-identity-demo)
+runs Core and its test client. It does not start the Console or produce a
+Console sign-in profile.
 
-The Console is one of Aervium's first dogfood workloads and should be provisioned onto Aervium through the same public APIs/Terraform flows customers use.
+## Development
 
-**Current phase:** [C0.1 protected sign-in/caller identity](docs/milestones/C0/IDENTITY-BETA.md)
-and explicit IAM [user](docs/milestones/C0/IAM-USER.md)/
-[role](docs/milestones/C0/IAM-ROLE.md) lookup and bounded
-[IAM user/role lists](docs/milestones/C0/IAM-LISTS.md) source.
-Temporary scoped role credentials are the approved beta entry; SSO/MFA integration
-is post beta. Public STS GetCallerIdentity and an optional explicit-name IAM
-GetUser/GetRole and ListUsers/ListRoles metadata reads are implemented. Lists use
-explicit path prefixes, one page per action and single-use session-owned handles,
-and each row offers an explicit [metadata-read form](docs/milestones/C0/IAM-ROW-LOOKUP.md)
-through the existing protected lookup. Role trust documents are validated
-and discarded; trust-policy inspection and role issuance remain deferred. HTMX, browser/native/resource qualification and deployment remain open. This is
-portable source, not an accepted production UI or a deployed beta.
+Follow the [root setup guide](../docs/engineering/development.md). The Console
+has a [separate Go module](go.mod) and accesses Core only through APIs.
+From the repository root, `make -C console check lint secrets` checks Console
+source with prepared tools. Use `make monorepo-source` for all components.
 
-## Foundation checks
-
-The [disposable Git fixture regression](docs/testing/foundation-git-fixtures.md)
-checks strict cleanup without background maintenance writers.
-
-Development tools install inside the ignored `.tools/` directory. Python 3.14.7
-is pinned for CI; PyYAML, actionlint, ShellCheck, and Gitleaks have version and checksum pins.
-
-```sh
-make tools
-make check lint test secrets
-make go-race go-fuzz
-```
-
-See [bootstrap status](docs/engineering/bootstrap-status.md) for outstanding M0 gates.
-`tools/go-artifacts.json` pins the checksums for the
-[combined Go toolchain](../docs/engineering/go-1.27.5-security-review.md). The runtime has
-no module dependencies or script assets. [Support boundaries](docs/compatibility/c0-identity.md)
-separate portable behavior from missing browser/native evidence.
-
-## License
-
-[BSD-3-Clause](LICENSE).
-
-The [dated Python tooling inventory](docs/engineering/python-tooling-review-2026-10-13.md)
-under Console #22 supplies source/artifact/import/input evidence to Core #76.
-It proposes no pin change or scanner suppression and grants no native/runtime
-acceptance. GitHub owns live review status and dependencies.
-
-## Development method
-
-Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
-[local project policy](PROJECT.md) and [contribution guide](CONTRIBUTING.md).
-The existing GitHub workflow owns live work; product/platform requirements,
-verification and operational authority remain local to Aervium Console.
+- [Console design](docs/milestones/C0/EDD.md) and [test plan](docs/milestones/C0/TDD.md)
+- [Component contribution rules](CONTRIBUTING.md) and [project policy](PROJECT.md)
+- [Evidence and historical sources](../docs/testing/README.md) · [Roadmap](docs/milestones/github-roadmap-index.md)
+- [Aervium](../README.md) · [Documentation](../docs/README.md) · [License](LICENSE)

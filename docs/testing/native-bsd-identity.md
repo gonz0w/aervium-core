@@ -198,7 +198,7 @@ use the root workflow for Core component evidence:
 gh workflow run bsd-smoke.yml --repo gonz0w/aervium-core --ref <trusted-branch> -f allow_hosted=true
 ```
 
-The [combined repository](../../.github/README.md) retains the old Conformance
+The [combined repository](../../.github/configuration.md) retains the old Conformance
 workflow as historical source. The root workflow accepts only `allow_hosted`
 and supplies neither companion checkout. For the full SDK and operator suite,
 use a separately authorized [paired local checkpoint](../engineering/local-ci.md#bsd-and-release-checkpoints)

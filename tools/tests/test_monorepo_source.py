@@ -34,6 +34,15 @@ def source_tool_entries(root):
             file.chmod(0o755)
 
 
+class RepositoryHomeTests(unittest.TestCase):
+    def test_product_readme_is_the_github_entry_point(self):
+        # GitHub chooses a README in .github before the repository root.
+        overrides = [p.name for p in (ROOT / '.github').iterdir()
+                     if p.is_file() and p.name.casefold().split('.')[0] == 'readme']
+        self.assertEqual(overrides, [], "Move configuration notes out of GitHub's README slot")
+        self.assertTrue((ROOT / 'README.md').is_file())
+
+
 class AggregateTests(unittest.TestCase):
     def test_sequential_success_and_each_component_failure(self):
         goals = {'monorepo-source': ['check', 'lint', 'secrets'],

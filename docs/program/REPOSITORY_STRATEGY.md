@@ -2,11 +2,13 @@
 
 ## Selected source layout
 
-Prepare Aervium in the existing Core repository with Core at root, Console in
-`console/`, and Conformance in `conformance/`. This supersedes the initial
-three-repository source layout below. It does not declare completed cutover,
-archival, publication, native qualification or release acceptance. Originals,
-issues, PR URLs, signed history and historical source-bound receipts remain.
+[PR #336](https://github.com/gonz0w/aervium-core/pull/336) consolidated
+Aervium source in the Core repository. Use one checkout with Core at the
+root, [Console](../../console/README.md) in `console/` and
+[Conformance](../../conformance/README.md) in `conformance/`. The earlier
+three-repository layout is recorded below. Original issues, PR URLs, signed
+history and test receipts retain their provenance. The [cutover tracker](https://github.com/gonz0w/aervium-core/issues/335)
+covers remaining native qualification.
 
 Keep three Go modules and their existing paths. Console remains an ordinary
 public/Admin API client; authorization and validation stay server/API-side.

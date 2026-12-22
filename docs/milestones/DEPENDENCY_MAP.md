@@ -43,9 +43,11 @@ M6 S3              M7 Route53         M7 ELBv2
                                       +-------> managed services
 ```
 
-The [limited M2 entry ADR](../adr/0002-m2-limited-entry.md) permits only durable
-identity/bootstrap work while M1 acceptance remains open. This map does not
-assert M1 closure or authorize the remaining M2 services.
+The [limited M2 entry decision](../adr/0002-m2-limited-entry.md) allowed
+durable identity and bootstrap work to begin before [M1 development
+acceptance](https://github.com/gonz0w/aervium-core/issues/1). The decision
+still limits M2 scope. [Release testing](https://github.com/gonz0w/aervium-core/issues/120)
+remains separate.
 
 ## Why identity comes first
 

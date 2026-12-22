@@ -1,5 +1,6 @@
 # Combined local verification
 
+First [prepare all three components](development.md#prepare-the-tools).
 Run the repository aggregates from the combined root, in order Core → Console →
 Conformance. Already prepared, pinned component tools are required; aggregates
 never install them or attach a cache implicitly.
@@ -141,6 +142,9 @@ adds an approved test plan. Dependency review remains conditional on the existin
 API capability setting and uses the local runner when enabled.
 
 ## Runner operations
+
+**Historical example from before consolidation.** This procedure starts listeners for all three original registrations.
+Do not use it to start a single combined runner.
 
 These are personal-account repositories, so each has a separate runner
 registration. The shared management script lives in the sibling Core checkout:

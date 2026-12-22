@@ -1,86 +1,71 @@
-# Contributing
+# Contributing to Aervium
 
-The combined repository is governed by root policy and one root hook. Read affected component project policies as well as root policy.
-Core lives at `.`, Console at `console/`, and Conformance at `conformance/`.
-From root, run `make hooks` once and `make monorepo-source` with already prepared
-component tools. `make monorepo-precommit` is the root hook's source/secret gate.
-The required full route is root `make monorepo-full`, admitted separately because
-it runs product and subprocess fixtures. Component-local commands below retain
-their local meanings and cannot establish combined acceptance. Do not install a
-component hook or assume root Go tests include child modules. See
-[verification](docs/policy/verification.md) and
-[local checks](docs/engineering/local-ci.md). Source preparation, local
-checkpoints and old bootstrap receipts grant no publication, native or merge
-permission. Keep historical tracker URLs/evidence and all remaining gates.
-
-Follow the canonical [execution policy](docs/policy/execution.md#current-execution-boundary)
-when selecting check hosts, affected target-OS coverage and required gates.
-
-Use the pinned [method](.agent-temper/METHOD.md) with
-[local project policy](PROJECT.md) and the existing workflow below. Its bounded
-work, persistent decisions and reader-oriented documentation requirements apply
-alongside local contracts; PROJECT selects Codex routing. GitHub and strict-test-first
-profiles remain inactive; no new tracker is activated.
-
-Thank you for contributing.
+Use one checkout, one root hook and one pull request for a coherent change.
+[Core](README.md), [Console](console/CONTRIBUTING.md) and
+[Conformance](conformance/CONTRIBUTING.md) keep separate Go modules and
+component checks.
 
 ## Before opening code changes
 
-1. Read `AGENTS.md` and the relevant architecture/process docs.
-2. Confirm the active milestone permits the change.
-3. For new behavior, ensure an approved PRD/EDD/TDD exists or the change is an approved spike.
-4. Open/associate an issue for non-trivial changes.
+1. Read the [repository instructions](AGENTS.md), [project policy](PROJECT.md)
+   and the policies of affected components. The pinned [Agent Temper method](.agent-temper/METHOD.md)
+   applies with local Codex routing. Its optional GitHub and strict-test-first
+   profiles remain inactive. Use the [existing GitHub workflow](docs/engineering/github-workflow.md).
+2. Inspect open pull requests, unblocked Ready issues and the
+   [roadmap](docs/milestones/github-roadmap-index.md). Reuse existing issues
+   and respect dependencies. Associate non-trivial work with an issue before
+   editing. Check the active milestone and relevant architecture decisions.
+3. For new behavior, confirm the product requirements, engineering design
+   and test design are approved, or work within an approved spike. Follow
+   the [document lifecycle](docs/process/document-lifecycle.md). Research
+   stays within its approved scope until adopted through design review.
+4. [Prepare the checkout and install the root hook](docs/engineering/development.md).
+   Install hooks only from the repository root.
+
+## Make and verify the change
+
+- Add a regression test for every fix. If a test is impossible, explain why
+  in the PR. Cover supported behavior against the active test design.
+- Follow the [dependency policy](docs/engineering/dependency-policy.md).
+  Justify runtime additions. Record an [architecture decision](docs/adr/README.md)
+  when a dependency changes architecture or operations.
+- Update the guides and compatibility tables with the behavior they describe.
+  Follow the [documentation standard](.agent-temper/docs/reference/documentation.md).
+  Check commands, expected results, recovery, links and rendered pages.
+  Keep GitHub notes in [configuration.md](.github/configuration.md). GitHub
+  displays a README inside `.github/` ahead of the product README.
+- Run focused checks as you work. From the root, run `make monorepo-source`
+  with prepared tools. The root hook runs `make monorepo-precommit`.
+  Root Go tests skip both child modules.
+- Follow [verification policy](docs/policy/verification.md) and the
+  [check guide](docs/engineering/local-ci.md) on the final candidate. The
+  full route, `make monorepo-full`, runs products and subprocess fixtures.
+  Follow the [execution policy](docs/policy/execution.md#current-execution-boundary)
+  for executor approval, native coverage and publication limits. Local checks
+  and historical receipts cannot authorize publication, native work or merge.
+  Leave AWS comparison and dedicated AMD64 performance setup and runs deferred.
 
 ## Pull requests
 
-Use a short-lived branch and a Conventional-Commit-style PR title.
-
-PRs must explain:
-
-- why the change is needed;
-- what changed;
-- tests run/added;
-- compatibility impact;
-- security/risk impact;
-- migration/rollback impact;
-- docs updated.
-
-Prefer a complete, reviewable capability or integration outcome per PR. Group
-related approved components, normal/fault integration tests, documentation and
-evidence in the same delivery. A PR may satisfy multiple bounded issues; describe
-the result and evidence for each. Split for repository boundaries, required design
-admission, independently risky migrations/security changes, or actual blockers.
-Keep unrelated changes separate. Use focused checks during iteration and required
-checks on the final candidate, preserving the existing CI selector and gates.
-
-## Tests
-
-Every bug fix adds a regression test unless the PR explicitly documents why that is impossible. New supported behavior must satisfy the active TDD.
-
-## Dependencies
-
-Do not add runtime dependencies casually. Follow the dependency policy and add an ADR when a dependency changes architecture or operations.
-
-## Commits
-
-Use verified signatures and DCO sign-off (`git commit -S -s`). The project uses squash merge by default; the PR title becomes the canonical commit summary.
+1. Use a short-lived branch. Group related approved work, integration and
+   failure tests, documentation and evidence. Split at repository boundaries,
+   design approvals, independently risky changes or actual blockers. Keep
+   unrelated work separate.
+2. Sign commits and include Developer Certificate of Origin (DCO) sign-off
+   with `git commit -S -s`. Use a Conventional Commit summary for commits
+   and the PR title. The title becomes the default squash summary.
+3. Complete the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Explain
+   the problem, result, tests, compatibility, security, migration, rollback
+   and documentation. Map evidence to each issue. Preserve exact revisions,
+   historical tracker links, failures and skipped checks. Keep the CI
+   selection rules and required gates intact.
+4. Leave the PR open for @gonz0w to review and merge. Preserve contributor
+   and final-author DCO trailers in the signed squash commit.
 
 ## Issue-driven pickup and evidence
 
-Read [the GitHub workflow](docs/engineering/github-workflow.md) and
-[stable roadmap index](docs/milestones/github-roadmap-index.md). Inspect existing
-PRs and unblocked Ready issues before creating work. Reuse trackers, respect native
-parent/blocker edges, and read approved requirement/design contracts before product
-implementation. Research must remain bounded until adopted by reviewed design.
-
-Manually synchronize one workflow status label, priority, milestone and Project
-Status/Phase/Priority on pickup, PR opening, validation and closure. Use fully
-qualified Refs for broader gates; Closes only when every specific issue criterion
-is satisfied. Merged components do not close native/integration/browser/performance
-or release gates. Preserve failed/skipped/historical evidence and exact revisions.
-
-Use Conventional Commit summaries and `git commit -S -s`; preserve contributor and
-final-author DCO trailers in signed canonical history. Run required repository
-checks and relevant focused verification. Leave PRs open for @gonz0w review/merge.
-AWS comparison and dedicated AMD64 performance remain explicitly deferred; do not
-perform setup/execution on their behalf while deferred.
+At pickup, PR opening, validation and closure, manually synchronize one
+workflow status label, priority and milestone with Project Status, Phase and
+Priority. Use fully qualified `Refs` for broader work and `Closes` only for
+issues whose criteria are all met. A component merge leaves outstanding
+native, integration, browser, performance and release requirements open.

@@ -1,21 +1,25 @@
 # Developer identity probe
 
-This implements steps 1–3 of the M1 design approved in Core PR #4. It is a
-single-account, loopback-only, ephemeral development process. It implements the 23 scoped IAM/STS operations with ephemeral identity/session state and deny-first authorization. Durable storage and production deployment follow later.
+Use the developer server to inspect IAM and STS requests from a local client.
+It supports [23 operations](../milestones/M1-compatibility-identity/operation-scope.md)
+for one account on loopback. Authorization defaults to deny. Identity and
+session state last only until the process exits. This implements steps 1–3
+of the M1 design approved in [Core PR #4](https://github.com/gonz0w/aervium-core/pull/4).
 
 ## Build and start
 
-From the Core repository:
+For a managed run with automatic cleanup, use the [identity demo](../getting-started.md#run-the-local-identity-demo).
+For manual inspection, prepare the [pinned tools](../engineering/development.md)
+and run the following commands from the combined repository root on an
+approved development host. The second command generates private credentials
+and starts two local HTTPS listeners. Keep this terminal open during the probe.
 
 ```sh
-make tools go-tools
-make check lint test secrets go-quality
 make go-build
 bin/aervium-dev
 ```
 
-Go 1.27.1 downloads into ignored `.tools/` from reviewed archive hashes. The
-executable uses only the Go standard library. Default account is `000000000001`,
+The default account is `000000000001`,
 region is `us-east-1`, and two listeners use `127.0.0.1:0`. `-account` accepts a
 12-digit account. `-iam-listen` and `-sts-listen` accept literal loopback addresses
 and explicit ports. Wildcard addresses and DNS names are rejected.
@@ -45,12 +49,19 @@ certificate interoperability; it does not extend the API or release acceptance.
 
 ## Independent SDK probe
 
-Build the companion Conformance repository with `make go-tools go-build`. While
-Core runs, execute from Conformance, replacing only the bundle path:
+Open a second terminal at the same repository root. Build the independent
+client, then pass the absolute `bundle_path` from the running server.
+Use the path only. Never paste the contents of the file.
 
 ```sh
-bin/identity-probe -roles -bundle /absolute/path/from/startup/credentials.json
+(cd conformance && sh tools/go.sh build -trimpath -o bin/identity-probe ./cmd/identity-probe)
+conformance/bin/identity-probe -roles -bundle /absolute/path/from/startup/credentials.json
 ```
+
+Expect a successful exit and a JSON report with `"passed": true`. Stop the
+server with Ctrl-C in the first terminal. Check that the temporary directory
+has disappeared. If the client fails, check that the server is still running
+and that both the path and CA belong to this run. Keep TLS verification on.
 
 The probe accepts protected files only. It disables ambient credentials/proxy
 configuration, requires the explicit fixture CA, rejects redirects, and permits
@@ -58,16 +69,6 @@ only the configured literal HTTPS loopback endpoints. It sends official AWS Go
 SDK STS requests and official signer requests, with no Core package imports.
 Credentials stay inside the protected bundle and process memory. Output includes
 case IDs, pass/fail and endpoint metadata only.
-
-For an automated operator run, from Conformance:
-
-```sh
-python3 tools/run-local-probe.py --roles --server /absolute/path/to/aervium-core/bin/aervium-dev
-```
-
-The runner starts Core, runs the probe, stops Core and verifies fixture cleanup
-before publishing the report.
-This is an explicitly categorized local operator test. It never calls AWS.
 
 ## Operator health and diagnostic acceptance
 
@@ -114,13 +115,8 @@ response writes: count, total/max microseconds and disjoint buckets ending at
 the TDD's separate FreeBSD p95/RSS measurement. Health shares the listener's
 64-slot pool; saturation returns 503 without entering Query counters/audit.
 
-From Conformance, the demonstrated combined acceptance command is:
-
-```sh
-python3 tools/run-local-probe.py --roles --diagnostics --server /absolute/path/to/aervium-core/bin/aervium-dev
-```
-
-This passes 180 local cases: the 161 SDK cases, 17 operator endpoint/workflow
+The [managed demo](../getting-started.md#run-the-local-identity-demo) selects
+the full local inventory of 180 cases, including the 161 SDK cases, 17 operator endpoint/workflow
 checks and two private runtime audit checks. `-diagnostics` on identity-probe
 adds endpoint/workflow checks only; `--diagnostics` on the runner also validates
 its bounded private stderr capture after shutdown. It checks known credential
@@ -160,10 +156,10 @@ credentials and tokens. Mutations admit an attempt event, apply under the state 
 
 `make go-quality` checks formatting, module hashes, vet, tests, race, Staticcheck,
 govulncheck, focused gosec, bounded parser fuzzing, and FreeBSD amd64/arm64 plus
-OpenBSD amd64 cross-builds. Required `repo-hygiene` includes this gate in CI.
-Tests and the independent SDK identity/IAM probe pass on the macOS arm64 developer
-host. Cross-builds are not native runtime evidence. Patched native BSD, AWS CLI,
-live reference, performance and full IAM/STS workflows remain M1 release gates.
+OpenBSD amd64 cross-builds. The full [combined CI route](../engineering/local-ci.md) includes this gate.
+See [historical results](README.md) for the exact candidates and platforms.
+Cross-builds establish compilation only. [Release review](https://github.com/gonz0w/aervium-core/issues/120)
+retains testing beyond M1 development acceptance.
 
 ## Users, rotation and policies
 

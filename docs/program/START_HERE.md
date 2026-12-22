@@ -1,41 +1,24 @@
-# Aervium Project Foundation
+# Aervium program guide
 
-**Status:** Planning baseline  
-**Baseline date:** 2026-10-01  
-**Purpose:** Establish the engineering, documentation, testing, repository, and execution model before production code is written.
+Aervium aims to host its own Console on BSD infrastructure provisioned
+through the same APIs that customers use. The first developer workflow
+exercises identity. [Start with the local demo](../getting-started.md)
+or [browse the documentation](../README.md).
 
-This package turns the initial Aervium research into an executable program structure. It intentionally does **not** contain full PRDs or engineering designs for future services. Those documents are created just-in-time when a milestone begins, after a fresh research pass against the versions and deployed artifacts that exist at that time.
+## Understand the plan
 
-## Start in this order
+1. Read the [project plan](PROJECT_PLAN.md) for the intended product and the [architecture overview](../architecture/README.md) for the implemented request path.
+2. Compare the [development milestones](../milestones/README.md) with the [dependency map](../milestones/DEPENDENCY_MAP.md) before treating a planned service as available.
+3. Follow the [design and evidence process](../process/document-lifecycle.md) when proposing new behavior.
 
-1. Read `PROJECT_PLAN.md`.
-2. Read `docs/architecture/principles.md` and `docs/architecture/baseline.md`.
-3. Read `docs/roadmap/milestones.md` and `docs/roadmap/dependency-map.md`.
-4. Read `docs/process/document-lifecycle.md` and `docs/testing/testing-strategy.md`.
-5. Execute `docs/milestones/M0-repository-foundation.md` completely.
-6. Only after M0 exit criteria are met, open Milestone M1 and perform its research refresh before writing the first product PRD/EDD/TDD.
+## Find the source
 
-## Repository model
+[PR #336](https://github.com/gonz0w/aervium-core/pull/336) brought Core,
+[Console](../../console/README.md) and [Conformance](../../conformance/README.md)
+into one repository. The [layout decision](REPOSITORY_STRATEGY.md) preserves
+the API and test boundaries between modules. [Issue #335](https://github.com/gonz0w/aervium-core/issues/335)
+tracks remaining native cutover work.
 
-The program is deliberately split into three repositories:
-
-- **`aervium-core`** — AWS-compatible control plane, controllers, BSD node agents, and platform services.
-- **`aervium-console`** — independent Go + HTML5 + CSS + HTMX customer/operator console that uses APIs only.
-- **`aervium-conformance`** — black-box compatibility and end-to-end test suite that treats AWS and Aervium as external systems.
-
-This separation is intentional. A broken or disabled console must not reduce API capability, and conformance testing must not accidentally reach into implementation internals.
-
-## What this package contains
-
-- Program charter and milestone roadmap.
-- Service dependency order.
-- Git/review/release standards.
-- CI and native BSD testing strategy.
-- Security and software-supply-chain baseline.
-- PRD, EDD, TDD, ADR, research, spike, and release templates.
-- Repository-ready scaffolds for all three initial repositories.
-- A copy of the v0.2 research document under `reference/`.
-
-## First principle
-
-> Build the smallest coherent cloud that can host and operate its own customer console through the same AWS-compatible APIs exposed to users.
+The [original October 2026 planning introduction](https://github.com/gonz0w/aervium-core/blob/449b145725fe3fa22ae024e62143c0abff2bb31d/docs/program/START_HERE.md)
+describes the earlier three-repository layout. Use the [current development
+guide](../engineering/development.md) for a new checkout.
