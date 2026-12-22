@@ -111,6 +111,7 @@ no historical exception, new executor, role or permission is activated here.
 Apply the pinned [artifact lifecycle](.agent-temper/docs/reference/artifact-lifecycle.md)
 guidance alongside existing local authority. Account for temporary outputs before
 allocation, keep bounded compact evidence and finish owned cleanup on exit.
+Use the [storage limits](docs/engineering/storage.md) for component caches and external run output.
 Generated caches, VM images and test artifacts do not belong in Git history.
 This guidance grants no new destructive, credential, security or native authority.
 

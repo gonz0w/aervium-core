@@ -46,7 +46,7 @@ next. The guide provides a focused 180-case SDK/diagnostic check and running-
 instance TLS/health, shutdown and restart instructions. It records no personal
 acceptance or released C1/C2 claim.
 
-Current source builds use the [Go 1.27.3 security prerequisite](docs/engineering/go-1.27.3-security-review.md).
+Current source builds use the [combined Go toolchain](../docs/engineering/go-1.27.5-security-review.md).
 The October 9 Go 1.27.2 preview and personal-testing evidence above are historical;
 they do not qualify the patched compiler or imply new native acceptance.
 
@@ -80,6 +80,12 @@ python3 tools/run-local-probe.py --roles --server /absolute/path/to/aervium-core
 
 Add `--diagnostics` for the operator health/counter and private runtime audit
 checks described below. Reports are published after shutdown and fixture cleanup.
+
+The report SDK field uses linked Go build metadata. Identity reports retain the
+root/STS format. IAM, role and diagnostic suites report root/IAM/STS. To check an older
+label, verify the retained binary against its evidence hash, then run
+`sh tools/go.sh version -m -json /path/to/retained/identity-probe` from
+`conformance/` and compare its dependency versions with the label.
 
 The [SDK response field checks](docs/testing/sdk-field-contract.md) map user,
 role, key and role-policy assertions to the approved contract; the readiness
@@ -149,14 +155,13 @@ Its identity/IAM JSON report includes case booleans and no credentials. Use `-ia
 approved bootstrap boundary; API assertions remain independent of Core internals.
 No AWS reference calls or infrastructure provisioning occur.
 
-Pinned Go SDK root v1.47.3 / IAM v1.64.4 / STS v1.51.4 supplies real GetCallerIdentity requests
-and the signer. `cmd/signing-vectors` emits six fixed synthetic vectors;
+The client uses AWS SDK for Go v2 root v1.47.8, credentials v1.20.17, IAM v1.64.9,
+STS v1.51.9 and Smithy v1.28.9. It uses the SDK for request signing and
+GetCallerIdentity calls. `cmd/signing-vectors` emits six fixed synthetic vectors;
 `testdata/sdk-vectors.json` is a reviewed copy of Core's verifier fixture. CI
 regenerates and compares it exactly. Change both reviewed copies together when
 updating the signer; never put live credentials in fixtures. Runtime and analysis
-dependency review is in [Go dependencies](docs/engineering/go-dependencies.md), with the
-[October 15 grouped patch review](docs/engineering/sdk-patch-review-2026-10-15.md)
-covering credentials v1.20.9, Smithy v1.28.5 and their selected module graph.
+dependency reviews are in [Go dependencies](docs/engineering/go-dependencies.md).
 The [CLI artifact preflight](docs/engineering/awscli-artifact-review.md) records
 verified installer inputs and unresolved dependency review. The
 [isolated-use proposal](docs/engineering/awscli-isolated-use-review.md) traces
@@ -560,6 +565,3 @@ Read the pinned [Agent Temper method](.agent-temper/METHOD.md),
 [local project policy](PROJECT.md) and [contribution guide](CONTRIBUTING.md).
 The existing GitHub workflow owns live work; product/platform requirements,
 verification and operational authority remain local to Aervium Conformance.
-
-Current combined source toolchain: [Go 1.27.4 prerequisite](../docs/engineering/go-1.27.4-security-review.md).
-Older patch review records above are historical, not current release acceptance.

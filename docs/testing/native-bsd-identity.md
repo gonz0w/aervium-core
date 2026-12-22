@@ -13,7 +13,7 @@ CA rejection, 0700/0600 bootstrap ownership modes, shutdown cleanup and new
 process credentials. OpenBSD has no Go race-detector execution claim. Arm64
 remains a cross-build target.
 
-The Conformance lane checks out an exact Core commit and runs those checks plus
+The paired Conformance lane uses an exact Core commit and runs those checks plus
 the independently locked SDK harness tests, native probe builds, all 180
 SDK/diagnostic, 60 process-reset, 181 independent-fixture isolation, 77
 response-recovery, 170 unprivileged startup and 120 upgrade/rollback operator cases
@@ -53,7 +53,7 @@ bind during initialization is made.
 Host staging requires clean tracked sources and records each candidate's full
 commit SHA and SHA-256 of every tracked file. The guest verifies those files
 before execution. Full SDK acceptance also requires a clean earlier Core checkout
-via `--previous-core`: the default workflow input is the approved role/session
+via `--previous-core`. The historical Conformance workflow default was the role/session
 revision `358c34b09c76031344c9ce579897ef0bab9cfef7` from Core PR #11. It supports all
 23 scoped APIs and precedes the current diagnostics implementation. This is a
 developer test baseline, not a released supported-upgrade matrix. Require different
@@ -64,8 +64,15 @@ Older bootstrap/build scripts are not executed. Record the earlier SHA, module
 digest, tests/race outcomes and binary hash separately; equal executable hashes
 reject. Changed dependency/toolchain pins require separate review.
 
-The current [Go 1.27.3 patch](../engineering/go-1.27.3-security-review.md) uses the reviewed native archives in
-`tools/go-artifacts.json`; the bootstrap verifies their SHA-256.
+The collector reads the selected Conformance checkout's direct SDK requirements
+with `sh tools/go.sh mod edit -json` in that checkout. All six reports must name
+the same root, IAM and STS versions in that order. A mismatch stops collection.
+Verify the retained executable hash and [inspect its linked modules](../compatibility/M1-identity-probe.md)
+before rebuilding from the selected sources. Keep any mismatched receipt with
+its original revision. A corrected build needs its own evidence.
+
+The [current Go toolchain](../engineering/go-1.27.5-security-review.md) uses the archives in
+`tools/go-artifacts.json`. The bootstrap verifies their SHA-256.
 It has no matching earlier-product native qualification here. Previous native
 evidence below remains historical; do not reuse an older toolchain pair as
 patched-build evidence or execute a new fixture without its separate authority.
@@ -77,11 +84,16 @@ select the reviewed security-only Core revision
 sources precede the certificate correction; its compiler/module/archive pins
 match the patched candidate. Record both exact revisions and distinct binaries.
 
-The VM actions are commit-pinned (FreeBSD v1.5.9, OpenBSD v1.4.8). Their release
-configuration selects anyvm 0.7.2 and builders FreeBSD 2.2.8/OpenBSD 2.1.0. Before
-product tests the host checks the downloaded anyvm helper against SHA-256
-`40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d`
-and records the exact baseline qcow2 digest and QEMU version. The VM uses
+The [hosted FreeBSD job](../engineering/ci-cd.md#gate-d--native-bsd-runtime-smoke)
+uses FreeBSD action v1.6.0, builder 2.2.9, release `15.1-zfs` and anyvm 0.7.7.
+It verifies the helper before first use and the disk and launch profile before
+boot. Local QEMU retains FreeBSD builder 2.2.8. Both FreeBSD collectors require
+a ZFS root before source transfer and after reboot. Check for
+`root_filesystem` set to `zfs` in the host evidence.
+
+Hosted OpenBSD retains action v1.4.8, builder 2.1.0 and anyvm 0.7.2.
+The [collector](../../tools/native-evidence.py) checks the OS-specific helper
+digest and records the baseline qcow2 digest and QEMU version. Hosted VMs use
 snapshot mode, two vCPUs, 4096 MiB, no cache, no VNC-on-error and no workspace
 sync/copyback. The host sends only verified tracked files and the input manifest
 over SSH; Git metadata, runner temporary files and ignored fixtures stay out. The baseline digest describes the retrieved builder image; it does
@@ -179,27 +191,18 @@ remains separate. Hosted placement is unchanged.
 
 ## Optional hosted dispatch
 
-For Core component evidence:
+Only after separate approval under the [execution policy](../policy/execution.md),
+use the root workflow for Core component evidence:
 
 ```sh
 gh workflow run bsd-smoke.yml --repo gonz0w/aervium-core --ref <trusted-branch> -f allow_hosted=true
 ```
 
-For full native SDK evidence, the Conformance workflow requires `core_sha` as a
-full 40-character commit containing this harness, and `previous_core_sha` as
-a distinct reviewed earlier Core commit. Dispatch a trusted Conformance
-branch; its own exact `github.sha` is recorded automatically. The repository
-secret `AERVIUM_CORE_READ_TOKEN` must be a fine-grained token with only Contents:
-read on `gonz0w/aervium-core`. It is used by the Core checkout step with
-`persist-credentials: false`; it is not supplied to guest environment variables,
-test processes or artifacts. The ordinary job token cannot read the other
-private repository. Never paste the token into an issue, PR or chat.
-
-```sh
-gh workflow run bsd-smoke.yml --repo gonz0w/aervium-conformance \
-  --ref <trusted-conformance-branch> -f core_sha=<exact-core-commit> \
-  -f previous_core_sha=<reviewed-earlier-core-commit> -f allow_hosted=true
-```
+The [combined repository](../../.github/README.md) retains the old Conformance
+workflow as historical source. The root workflow accepts only `allow_hosted`
+and supplies neither companion checkout. For the full SDK and operator suite,
+use a separately authorized [paired local checkpoint](../engineering/local-ci.md#bsd-and-release-checkpoints)
+with reviewed Conformance and earlier Core sources.
 
 Review both OS artifacts and link their run/candidate provenance in the matrix.
 Rerun full native evidence on the final release candidate; branch or squash

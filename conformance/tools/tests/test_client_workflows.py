@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 TOOLS = Path(__file__).resolve().parents[1]
@@ -13,6 +14,39 @@ w = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(w)
 
 class WorkflowTests(unittest.TestCase):
+    def test_sdk_report_checks_the_supplied_binary_before_lab_start(self):
+        root = 'github.com/aws/aws-sdk-go-v2'
+        pins = dict(line.split() for line in (TOOLS.parent / 'go.mod').read_text().splitlines()
+                    if line.strip().startswith(root) and len(line.split()) == 2)
+        modules = [{'Path': path, 'Version': version} for path, version in pins.items()]
+        info = {'Path': 'github.com/gonz0w/aervium-conformance/cmd/client-workflow', 'Deps': modules}
+        expected = (f"root {pins[root]} / IAM {pins[root + '/service/iam']} / "
+                    f"STS {pins[root + '/service/sts']} / credentials {pins[root + '/credentials']}")
+        args = SimpleNamespace(server=Path('server'), sdk=Path('alternate-client'))
+        with patch.object(w.resource, 'setrlimit'), patch.object(w.signal, 'signal'), \
+                patch.object(w.signal, 'alarm'), patch.object(w.vm, 'digest', return_value='a'*64) as digest, \
+                patch.object(w.vm, 'checked', return_value=json.dumps(info).encode()) as checked, \
+                patch.object(w.vm, 'qualify', return_value={'passed': False}) as qualify:
+            self.assertEqual(w.run(args)['sdk_versions'], expected)
+            self.assertEqual(checked.call_args.args[0][-1], str(args.sdk.resolve()))
+            qualify.assert_called_once()
+            digest.side_effect = lambda path: 'b'*64 if path == args.sdk and qualify.called else 'a'*64
+            qualify.reset_mock()
+            changed = w.run(args)
+            self.assertFalse(changed['passed'])
+            self.assertEqual(changed['failure_kind'], 'ValueError')
+            self.assertNotIn('qualification', changed)
+            qualify.reset_mock()
+            without_credentials = [d for d in modules if d['Path'] != root + '/credentials']
+            for bad in [dict(info, Path='other'), dict(info, Deps=without_credentials),
+                        dict(info, Deps=modules + modules[:1]),
+                        dict(info, Deps=[dict(modules[0], Version='v0.0.0'), *modules[1:]]),
+                        dict(info, Deps=[dict(modules[0], Replace={}), *modules[1:]])]:
+                checked.return_value = json.dumps(bad).encode()
+                with self.assertRaises(ValueError):
+                    w.run(args)
+            qualify.assert_not_called()
+
     def request(self):
         return {'operation': 'GetCallerIdentity', 'parameters': {}, 'ca': 'synthetic-ca',
                 'credentials': {'key': 'synthetic-key', 'secret': 'synthetic-secret', 'token': ''}}

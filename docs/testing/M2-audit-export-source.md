@@ -32,6 +32,15 @@ The actual original-parent guard is exercised with a private retained-file fake:
 changing its completed-copy check prevents checkpoint eligibility and successful
 final release. Native read-only descriptor/hash validation remains unexecuted.
 
+Run `sh tools/go.sh test -count=1 ./internal/auditcopy` from the repository root
+for detached copy inspection. The tests read the checked-in [synthetic v1
+vectors](../milestones/M2-bootstrap-control-plane/audit-record-vectors-v1.json)
+and exercise exact and overlapping retries, request ID reuse, conflicting IDs
+or bytes, malformed names and bodies, incomplete pairs, context and timestamp
+mismatches, and the 64-row limit through the maximum unsigned sequence.
+The parent fixture exercises the same preparation call as the FreeBSD writer.
+These tests use no export directory or database.
+
 Host/FreeBSD vet, static analysis and unexecuted cross-builds supplement these
 inspected selections. They do not satisfy planned native/public A09–A16, actual
 file/database crash cuts, complete driver/child cleanup, resource measurements or

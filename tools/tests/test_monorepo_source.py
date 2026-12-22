@@ -138,6 +138,9 @@ raise SystemExit(19 if component == os.environ.get('FAIL_COMPONENT') else 0)
 class ComponentCacheTests(unittest.TestCase):
     def setUp(self):
         self.cache = load_cache()
+        capacity = patch.object(self.cache, 'storage_preflight')
+        self.capacity = capacity.start()
+        self.addCleanup(capacity.stop)
         self.temporary = tempfile.TemporaryDirectory(prefix='monorepo-cache-fixture-')
         self.addCleanup(self.temporary.cleanup)
         self.root = (Path(self.temporary.name) / 'checkout').resolve()
@@ -162,18 +165,46 @@ class ComponentCacheTests(unittest.TestCase):
         (sibling / 'not-ours').write_text('synthetic marker')
         destinations = [self.attach(component) for component in COMPONENTS]
         self.assertEqual(len(set(destinations)), 3)
+        self.assertEqual(self.capacity.call_count, 3)
+        self.capacity.reset_mock()
         self.assertEqual(destinations[0], self.base / 'aervium/aervium-core' / profile)
         for component, destination in zip(COMPONENTS, destinations):
             self.assertTrue(destination.is_relative_to(self.base / 'aervium/aervium-core'))
             self.assertEqual(self.attach(component), destination)
             self.assertFalse((destination / 'not-ours').exists())
+        self.assertEqual(self.capacity.call_count, 3)
+
+    def test_redirected_legacy_namespace_stops_new_attachment_and_reuse(self):
+        destination = self.attach()
+        outside = Path(self.temporary.name) / 'outside'
+        (outside / 'bsdcloud-core').mkdir(parents=True)
+        (self.base / 'bsdcloud').symlink_to(outside, target_is_directory=True)
+        for component in ('console', 'core'):
+            with self.subTest(component=component), self.assertRaises(ValueError):
+                self.attach(component)
+        self.assertFalse((self.root / 'console/.tools').is_symlink())
+        self.assertEqual((self.root / '.tools').resolve(), destination)
 
     def test_core_legacy_alias_only(self):
         legacy = self.base / 'bsdcloud/bsdcloud-core/FixtureOS-FixtureArch-3.14.7'
         legacy.mkdir(parents=True)
         self.assertEqual(self.attach(repository='gonz0w/bsdcloud-core'), legacy)
-        self.assertNotEqual(self.attach('console'), legacy)
-        self.assertNotEqual(self.attach('conformance'), legacy)
+        self.capacity.assert_called_once_with([legacy.parent])
+        namespace = self.base / 'aervium/aervium-core'
+        for component in ('console', 'conformance'):
+            self.assertNotEqual(self.attach(component), legacy)
+            self.capacity.assert_called_with([namespace, legacy.parent])
+        self.assertEqual(self.attach(), legacy)
+        self.capacity.assert_called_with([legacy.parent, namespace])
+
+    def test_capacity_refusal_prevents_attachment_and_reuse(self):
+        destination = self.attach()
+        self.capacity.side_effect = ValueError('output budget exceeded')
+        for component in ('console', 'core'):
+            with self.subTest(component=component), self.assertRaisesRegex(ValueError, 'budget'):
+                self.attach(component)
+        self.assertFalse((self.root / 'console/.tools').is_symlink())
+        self.assertEqual((self.root / '.tools').resolve(), destination)
 
     def test_bad_repository_component_identity_and_path_refused(self):
         for repository in ('other/aervium-core', 'gonz0w/aervium-console', 'gonz0w/aervium-conformance',

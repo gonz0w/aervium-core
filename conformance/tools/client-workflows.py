@@ -28,6 +28,7 @@ def module(name, path):
 
 vm = module('workflow_vm', ROOT / 'tools/cli-vm.py')
 guest = module('workflow_guest', ROOT / 'tools/cli-guest.py')
+sdk = module('sdk_versions', ROOT / 'tools/sdk_versions.py')
 
 
 def timestamp(value):
@@ -317,11 +318,19 @@ def execute(args, report, run, port, deadline):
 
 
 
+def client_sdk_versions(binary):
+    info = json.loads(vm.checked(['sh', 'tools/go.sh', 'version', '-m', '-json', str(binary.resolve())]))
+    if info['Path'] != 'github.com/gonz0w/aervium-conformance/cmd/client-workflow':
+        raise ValueError('unexpected SDK client')
+    return sdk.pinned_label(sdk.CLIENT_MODULES, info)
+
+
 def run(args):
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    sdk_hash = vm.digest(args.sdk)
     report = {'schema': 'm1-client-workflows-v1', 'passed': False, 'cases': [], 'expiry_observations': [],
-              'cli_version': '2.37.7', 'sdk_versions': 'root v1.47.1 / IAM v1.64.1 / STS v1.51.1 / credentials v1.20.6',
-              'server_sha256': vm.digest(args.server), 'sdk_binary_sha256': vm.digest(args.sdk),
+              'cli_version': '2.37.7', 'sdk_versions': client_sdk_versions(args.sdk),
+              'server_sha256': vm.digest(args.server), 'sdk_binary_sha256': sdk_hash,
               'workflow_source_sha256': vm.digest(Path(__file__)), 'scope': 'local developer fixture; no AWS reference calls'}
     def interrupt(_signum, _frame):
         raise InterruptedError('workflow interrupted')
@@ -329,7 +338,10 @@ def run(args):
     signal.signal(signal.SIGALRM, interrupt)
     signal.alarm(1800)
     try:
-        report['qualification'] = vm.qualify(args, lambda run, port, deadline: execute(args, report, run, port, deadline))
+        qualification = vm.qualify(args, lambda run, port, deadline: execute(args, report, run, port, deadline))
+        if vm.digest(args.sdk) != sdk_hash:
+            raise ValueError('SDK client changed during qualification')
+        report['qualification'] = qualification
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as error:
         report['failure_kind'] = type(error).__name__
     finally:

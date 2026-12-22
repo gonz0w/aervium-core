@@ -64,18 +64,23 @@ func payloadFixtureBody(t testing.TB, p Purpose) []byte {
 	return nil
 }
 
-func sealedPayload(t testing.TB, plain []byte, c Context) []byte {
-	t.Helper()
+func payloadFixtureHeader(size int, c Context) ([]byte, []byte) {
 	h := make([]byte, 32)
 	copy(h, "AERVSEC\x00")
 	binary.BigEndian.PutUint16(h[8:10], 1)
 	h[10], h[11] = 1, byte(c.Purpose)
 	copy(h[12:28], c.WrappingKey[:])
-	binary.BigEndian.PutUint32(h[28:32], uint32(len(plain)+28))
+	binary.BigEndian.PutUint32(h[28:32], uint32(size+28))
 	aad := append([]byte("aervium/secret-aad/v1\x00"), h...)
 	aad = append(aad, c.Environment[:]...)
 	aad = append(aad, c.Account...)
 	aad = append(aad, c.Record[:]...)
+	return h, aad
+}
+
+func sealedPayload(t testing.TB, plain []byte, c Context) []byte {
+	t.Helper()
+	h, aad := payloadFixtureHeader(len(plain), c)
 	nonce := pattern(80, 12)
 	payload := append(bytes.Clone(nonce), fixtureAEAD(t, false, 0).Seal(nil, nonce, plain, aad)...)
 	return append(h, payload...)

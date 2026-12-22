@@ -240,7 +240,10 @@ func (g guardedTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 // Run uses official clients and never imports Aervium internal implementation.
 func Run(ctx context.Context, fixture Fixture) Report {
 	b := fixture.bundle
-	report := Report{SDK: "root v1.47.1 / STS v1.51.1", Endpoint: b.STSEndpoint, Passed: true}
+	report := sdkReport(b.STSEndpoint, false)
+	if !report.Passed {
+		return report
+	}
 	add := func(id, name string, passed bool) {
 		report.Cases = append(report.Cases, Case{id, name, passed})
 		report.Passed = report.Passed && passed

@@ -17,7 +17,10 @@ import (
 // RunIAM exercises only the documented public API using an independent SDK.
 func RunIAM(ctx context.Context, fixture Fixture) (report Report) {
 	b := fixture.bundle
-	report = Report{SDK: "root v1.47.1 / IAM v1.64.1 / STS v1.51.1", Endpoint: b.IAMEndpoint, Passed: true}
+	report = sdkReport(b.IAMEndpoint, true)
+	if !report.Passed {
+		return
+	}
 	add := func(id, name string, passed bool) {
 		report.Cases = append(report.Cases, Case{id, name, passed})
 		report.Passed = report.Passed && passed

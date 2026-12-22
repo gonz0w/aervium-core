@@ -53,20 +53,15 @@ historical build receipts remain distinct.
 
 Private full source constructors connect installed source/target selection,
 child custody, authenticated admission, owner collection, observer admission and
-host-controller scheduling. The full launch format and fixed paths are separate
-from the legacy launch profile and require Go 1.27.3 and the exact crossbuilt
-worker bytes. These comparisons do not supply a launch manifest, server ownership
-or native acceptance. No installed controller/owner/observer executable entries
-exist yet; the current controller remains a host-composition seam. Those original
-root/child/FD entry obligations must be implemented and qualified before an actual
-full native fixture can run. No arbitrary supplied executable or boolean supplies
-that missing authority.
+host-controller scheduling. The full launch format requires Go 1.27.5
+and the exact [full worker build](../../testing/M2-full-catalog-qualifier-worker-source-build-2026-12-13.json).
+The host checks both build records before assembling the bundle. The installed
+reader checks its version and the worker's exact size and SHA-256. The
+[controller, owner and observer](../../testing/M2-full-catalog-entries-source-build-2026-12-13.json)
+still need independent native admission and proof of server ownership.
 
-The [full qualifier worker source build](../../testing/M2-full-catalog-qualifier-worker-source-build-2026-10-23.json)
-and [installed database worker source build](../../testing/M2-complete-catalog-worker-source-build-2026-10-23.json)
-record compiler, inputs and crossbuilt bytes. Both are compile-only evidence;
-no worker was run. The database worker's parent-only artifact pin is updated,
-without enabling the compiled native admission gate.
+The legacy four-query profile and [separate database worker](../../testing/M2-complete-catalog-worker-source-build-2026-10-23.json)
+retain their own bindings. No native admission gate changes.
 
 ## Original guard and installed C13 path
 

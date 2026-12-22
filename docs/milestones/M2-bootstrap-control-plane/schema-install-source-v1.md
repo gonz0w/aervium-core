@@ -9,6 +9,37 @@ Installation creates no role/database/account/key/credential/profile/listener.
 Actual execution remains unavailable while compiled native acceptance is false
 and the complete native catalog expectation is null.
 
+## Check the installer offline
+
+From the repository root with the prepared development tools, run
+`make schema-check`. This read-only check needs no database or guest.
+It should report five schemas, 22 declarations and 150 matching steps.
+
+The [checker](../../../tools/check-schema-plan.py) verifies the pinned
+[October fixture receipt](schema-native-fixture-receipt-2026-10-12.json)
+and uses its digests for the [inventory](schema-source-inventory-v1.json)
+and [fixture](schema-native-fixture-v1/install.psql). It checks each declaration
+in its original design, including the full function bodies. It then compares
+the shared fixture statements in order with the
+[installer plan](../../../internal/statecontrol/schema_install.sql) and
+checks each expected PostgreSQL command tag. This covers the role switches,
+grants, revokes and installation record as well as object creation.
+
+The fixture sets up a session, creates roles and wraps its work in a
+transaction. The comparison starts at the first database revoke and stops
+before the final commit. It maps the four fixture database references to
+the installer's quoted database placeholder.
+
+On failure, inspect the named source or the reported step and marker line.
+For example, if a grant differs, compare its columns and recipient with the
+fixture. Resolve unintended drift in the changed source. An intentional
+contract change needs a new review. Preserve the historical receipt.
+
+This comparison checks source bytes only. The [native test plan](schema-manifest-test-design-v1.md)
+still requires installed catalog and effective privilege checks before use.
+
+## Installation sequence
+
 The command uses the existing original-root config/target/environment-file-lock,
 identity/native provenance and fixed root-to-existing-postgres worker route.
 Protocol 8 selects a distinct root-only installation mode. Writer/service and
