@@ -34,6 +34,7 @@ of the design while runtime activation remains disabled.
 - **Restart and requests.** Review [state loading](M2-durable-restart-composition.md),
   [IAM and STS](M2-durable-iam-source.md) and [audit export](M2-audit-export-source.md).
 - **Recovery.** Run `make recovery-check` from the root with [prepared tools](../engineering/development.md).
+  [Compare audit copies](M2-audit-export-source.md#check-an-audit-interval) to check that a selected interval survived unchanged.
   The [offline backup rehearsal](../milestones/M2-bootstrap-control-plane/backup-manifest-v1.md#rehearse-recovery-decisions-offline)
   uses synthetic inputs. A real restore needs its own verification.
 

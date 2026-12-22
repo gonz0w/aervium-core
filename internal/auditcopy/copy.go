@@ -51,6 +51,12 @@ func Prepare(b statecontrol.ExportBatch, suffix [16]byte) (Copy, error) {
 	return c, nil
 }
 
+// ValidName checks a detached leaf name before reading its contents.
+func ValidName(name string) bool {
+	_, _, ok := bounds(name)
+	return ok
+}
+
 func bounds(name string) (uint64, uint64, bool) {
 	const prefix, extension = "audit-v1-", ".jsonl"
 	if len(name) != len(prefix)+20+1+20+1+32+len(extension) {

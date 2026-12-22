@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: BSD-3-Clause
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/gonz0w/aervium-core/internal/statecontrol"
+)
+
+func TestCommand(t *testing.T) {
+	raw, err := os.ReadFile("../../docs/milestones/M2-bootstrap-control-plane/audit-record-vectors-v1.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Vectors []struct {
+			Line string `json:"record_ascii"`
+		}
+	}
+	if json.Unmarshal(raw, &fixture) != nil || len(fixture.Vectors) < 4 {
+		t.Fatal("missing vectors")
+	}
+	path := func(first, last int) string {
+		return filepath.Join(t.TempDir(), fmt.Sprintf("audit-v1-%020d-%020d-0123456789abcdef0123456789abcdef.jsonl", first, last))
+	}
+	write := func(first, last int) string {
+		p := path(first, last)
+		var data strings.Builder
+		for _, v := range fixture.Vectors[first-1 : last] {
+			data.WriteString(v.Line)
+		}
+		if err := os.WriteFile(p, []byte(data.String()), 0600); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	a, b, c := write(1, 3), write(2, 4), write(1, 4)
+	const env = "11111111111111111111111111111111"
+	input := []string{env, "000000000001", "1", "4"}
+	check := func(args []string, status int, stdout, stderr string) {
+		t.Helper()
+		var out, diag bytes.Buffer
+		if got := run(args, &out, &diag); got != status || out.String() != stdout || diag.String() != stderr {
+			t.Fatalf("status %d or output mismatch", got)
+		}
+	}
+	check(append(input, b, a), 0, "unique=4 duplicates=2\n", "")
+	check(append(input, b, a, "--against", c), 0, "match unique=4 before_duplicates=2 after_duplicates=0\n", "")
+	check(append(input, c, "--against", a), 1, "", "audit comparison rejected\n")
+	check(append(input, a), 1, "", "audit coverage rejected\n")
+	for _, args := range [][]string{nil, input, append(input, "--against", a), append(input, a, "--against"),
+		append(input, a, "--against", b, "--against", c), {env, "bad", "1", "4", c},
+		{strings.Repeat("A", 32), input[1], "1", "4", c}, {env, input[1], "1", "18446744073709551616", c}} {
+		check(args, 2, "", usage+"\n")
+	}
+	link, dir, large := path(1, 4), path(1, 4), path(1, 4)
+	if err := os.Symlink(c, link); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(large, make([]byte, statecontrol.MaxExportBytes+1), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{link, dir, large, path(1, 4), "private-invalid-name"} {
+		check(append(input, bad), 1, "", "audit input rejected\n")
+		check(append(input, c, "--against", bad), 1, "", "comparison input rejected\n")
+	}
+	if err := os.WriteFile(c, []byte("private malformed body"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check(append(input, a, b, "--against", c), 1, "", "audit comparison rejected\n")
+}
