@@ -231,7 +231,7 @@ func escapedUnit(b []byte, u int) (uint16, bool) {
 }
 
 // Encode returns private canonical bytes with one final LF. It has no file
-// write or startup rewrite behavior. Only parsed rings can contain material.
+// write or startup rewrite behavior. Staged rings contain only parsed entries.
 func (r *KeyRing) Encode() ([]byte, error) {
 	if r == nil || len(r.keys) < 1 || len(r.keys) > maxKeys {
 		return nil, ErrKeyRing

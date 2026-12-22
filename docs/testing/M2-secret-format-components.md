@@ -40,6 +40,7 @@ patterns and supplies synthetic random-nonce fixtures.
 
 | Test | Contract assertions |
 | --- | --- |
+| [TestRecoveryStageKeyRing](../../internal/secretformat/stage_test.go) | Preserve retained versions, reject duplicate material or IDs, enforce the 16-key limit and compare parsed readback independent of order. [Recovery staging](../milestones/M2-bootstrap-control-plane/backup-manifest-v1.md#stage-wrapping-keys-for-recovery) also checks the ledger. |
 | TestKeyRingCanonical | Approved two-entry length/SHA-256, sorted canonical bytes/LF, fresh output and redacted value/pointer formatting |
 | TestKeyRingAlternateJSONAndBounds | Whitespace/member/entry ordering, valid decoded escapes, exact 16-KiB byte boundary and 16/17-key boundary |
 | TestKeyRingRejectGrammar | Missing/unknown/case-altered/duplicate members including escaped aliases; wrong scalar/container types and exact version tokens; malformed UTF-8/BOM, surrogate escapes, ID/material encoding, duplicate IDs/material, nesting and truncation |
