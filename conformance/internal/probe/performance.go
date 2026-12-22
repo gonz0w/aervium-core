@@ -66,9 +66,14 @@ type PerformanceReport struct {
 // RunPerformance is a bounded lab/operator workload, not an AWS reference test.
 // Smoke runs exercise the same workload but can never accept the release gate.
 func RunPerformance(ctx context.Context, server string, smoke, controlled bool) (report PerformanceReport) {
-	report = PerformanceReport{SchemaVersion: 1, Requirement: "M1-PERF-001", Mode: "release", SDK: "root v1.47.1 / IAM v1.64.1 / STS v1.51.1", Clients: performanceClients, Requests: performanceRequests, WarmupRequests: performanceClients * performanceWarmupPerClient, RSSIntervalMS: 50, Passed: true}
+	label, sdkOK := linkedSDK(true)
+	report = PerformanceReport{SchemaVersion: 1, Requirement: "M1-PERF-001", Mode: "release", SDK: label, Clients: performanceClients, Requests: performanceRequests, WarmupRequests: performanceClients * performanceWarmupPerClient, RSSIntervalMS: 50, Passed: sdkOK}
 	if smoke {
 		report.Mode = "smoke"
+	}
+	if !report.Passed {
+		report.Cases = []Case{}
+		return
 	}
 	add := func(name string, ok bool) {
 		report.Cases = append(report.Cases, Case{"M1-PERF-001", name, ok})

@@ -25,12 +25,27 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
-ANYVM_SHA = '40a16e846bc07030759936d792343e770acdeb14d4c9991af7409648661a650d'
 PHASE = 'arguments'
 SSH_CONFIG = None
-TARGETS = {
+LOCAL_TARGETS = {
     'FreeBSD': {'release': '15.1', 'action': 'c46abacb49f09938ca4e1702d15d836285d694cc', 'builder': '2.2.8', 'python': 'python3.14'},
     'OpenBSD': {'release': '7.9', 'action': '5f7b2c933b8846a138361d6843c52af4bef5d945', 'builder': '2.1.0', 'python': 'python3.13'},
+}
+
+HOSTED_TARGETS = {
+    'FreeBSD': {
+        'release': '15.1-zfs', 'action': '811efaaac0668df8bfb8308c3ec997b5ab50037b',
+        'builder': '2.2.9', 'python': 'python3.14', 'anyvm_version': '0.7.7',
+        'image_archive_sha256': 'f79a71e6457455cb216146175aae83c7e280dc80a0c11ac433f86b025f1d279d',
+        'launch_profile_sha256': 'ffa47d1cbc2b77a1dff61abd04a9ccf3ca6a58d7a5493de1447aa57845782c06',
+        'qcow2_sha256': '5e86b09464ea6b0f04d14cb289fa2cb6934b6cb4e70b4567f4de800aeabbf824',
+        'anyvm_sha256': '36b6f1e6ce978f22c1614725ad22b33b0df3476ee5496f993ac7b0960e561c79',
+    },
+    'OpenBSD': {
+        'release': '7.9', 'action': 'f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3',
+        'builder': '2.1.1', 'python': 'python3.13', 'anyvm_version': '0.7.4',
+        'anyvm_sha256': 'a1471b3238f367e10b92a47cb42a2ee868835d94a136c0fa9a02dee415b4db03',
+    },
 }
 
 
@@ -391,12 +406,25 @@ def test_summary(lines):
             'tests': [{'package': key[0], 'test': key[1], 'outcome': value} for key, value in sorted(tests.items())]}
 
 
-def sdk_summary(report):
-    return client_summary(report, 180)
+def sdk_pins(requirements):
+    # Use the selected companion's direct requirements, independent of its reports.
+    root = 'github.com/aws/aws-sdk-go-v2'
+    labels = []
+    for name, path in (('root', root), ('IAM', root + '/service/iam'), ('STS', root + '/service/sts')):
+        pins = [m for m in requirements if m['Path'] == path]
+        if (len(pins) != 1 or pins[0].get('Indirect')
+                or not re.fullmatch(r'v1\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)', pins[0]['Version'])):
+            raise GateError('invalid Conformance SDK pin')
+        labels.append(name + ' ' + pins[0]['Version'])
+    return ' / '.join(labels)
 
 
-def reset_summary(report):
-    summary = client_summary(report, 60)
+def sdk_summary(report, expected_sdk):
+    return client_summary(report, 180, expected_sdk)
+
+
+def reset_summary(report, expected_sdk):
+    summary = client_summary(report, 60, expected_sdk)
     cases = summary['cases']
     names = {case['name'] for case in cases}
     required = {'operator-root-cleanup', 'graceful-graceful-fixture-removal'}
@@ -415,7 +443,7 @@ def reset_summary(report):
     return summary
 
 
-def client_summary(report, count):
+def client_summary(report, count, expected_sdk):
     if report.get('passed') is not True or len(report.get('cases', [])) != count:
         raise GateError('full native client/operator suite did not pass')
     cases = []
@@ -425,13 +453,13 @@ def client_summary(report, count):
         cases.append({'id': label(case['id']), 'name': label(case['name']), 'passed': True})
     # Exclude endpoints, errors, response values and any future added fields.
     sdk = report['sdk']
-    if not isinstance(sdk, str) or not re.fullmatch(r'root v[0-9.]+ / IAM v[0-9.]+ / STS v[0-9.]+', sdk):
+    if sdk != expected_sdk:
         raise GateError('unexpected SDK versions')
     return {'passed': True, 'sdk': sdk, 'cases': cases}
 
 
-def isolation_summary(report):
-    summary = client_summary(report, 181)
+def isolation_summary(report, expected_sdk):
+    summary = client_summary(report, 181, expected_sdk)
     cases = summary['cases']
     names = {case['name'] for case in cases}
     required = {'operator-root-cleanup'}
@@ -461,8 +489,8 @@ def isolation_summary(report):
     return summary
 
 
-def recovery_summary(report):
-    summary = client_summary(report, 77)
+def recovery_summary(report, expected_sdk):
+    summary = client_summary(report, 77, expected_sdk)
     cases = summary['cases']
     names = {case['name'] for case in cases}
     required = {'bootstrap-positive-control', 'user-policy-positive-control',
@@ -496,8 +524,8 @@ def recovery_summary(report):
     return summary
 
 
-def startup_summary(report):
-    summary = client_summary(report, 170)
+def startup_summary(report, expected_sdk):
+    summary = client_summary(report, 170, expected_sdk)
     names = {'unprivileged-operator', 'operator-root-cleanup'}
     for scenario in ('account-short', 'account-nondigit', 'iam-hostname',
                      'sts-hostname', 'iam-missing-port', 'sts-invalid-port',
@@ -516,8 +544,8 @@ def startup_summary(report):
     return summary
 
 
-def upgrade_summary(report):
-    summary = client_summary(report, 120)
+def upgrade_summary(report, expected_sdk):
+    summary = client_summary(report, 120, expected_sdk)
     required = {'distinct-reviewed-binaries', 'operator-root-cleanup'}
     for direction in ('upgrade', 'rollback'):
         for mode in ('graceful', 'killed'):
@@ -703,6 +731,8 @@ def guest(args):
         verify_snapshot(companion, document['conformance'])
         capture([sys.executable, 'tools/bootstrap-go.py'], companion)
         capture(['sh', 'tools/go.sh', 'mod', 'verify'], companion)
+        manifest = json.loads(capture(['sh', 'tools/go.sh', 'mod', 'edit', '-json'], companion))
+        expected_sdk = sdk_pins(manifest['Require'])
         capture(['sh', 'tools/go.sh', 'vet', './...'], companion)
         if local and target == 'OpenBSD':
             report['conformance_tests'], report['sdk_test_shards'] = local_sdk_tests(companion, document['conformance'])
@@ -712,32 +742,32 @@ def guest(args):
         report['probe_binary_sha256'] = digest(companion / 'bin/identity-probe')
         PHASE = 'guest-sdk-operator-probe'
         report['sdk'] = sdk_summary(json.loads(capture([sys.executable, 'tools/run-local-probe.py', '--roles', '--diagnostics',
-                                                      '--server', str(ROOT / 'bin/aervium-dev')], companion)))
+                                                      '--server', str(ROOT / 'bin/aervium-dev')], companion)), expected_sdk)
         PHASE = 'guest-process-reset-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/reset-probe', './cmd/reset-probe'], companion)
         report['reset_binary_sha256'] = digest(companion / 'bin/reset-probe')
         report['process_reset'] = reset_summary(json.loads(capture([
-            str(companion / 'bin/reset-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)))
+            str(companion / 'bin/reset-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)), expected_sdk)
         PHASE = 'guest-isolation-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/isolation-probe', './cmd/isolation-probe'], companion)
         report['isolation_binary_sha256'] = digest(companion / 'bin/isolation-probe')
         report['isolation'] = isolation_summary(json.loads(capture([
-            str(companion / 'bin/isolation-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)))
+            str(companion / 'bin/isolation-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)), expected_sdk)
         PHASE = 'guest-recovery-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/recovery-probe', './cmd/recovery-probe'], companion)
         report['recovery_binary_sha256'] = digest(companion / 'bin/recovery-probe')
         report['recovery'] = recovery_summary(json.loads(capture([
-            str(companion / 'bin/recovery-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)))
+            str(companion / 'bin/recovery-probe'), '-server', str(ROOT / 'bin/aervium-dev')], companion, timeout=300)), expected_sdk)
         PHASE = 'guest-startup-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/startup-probe', './cmd/startup-probe'], companion)
         report['startup_binary_sha256'] = digest(companion / 'bin/startup-probe')
-        report['startup'] = startup_summary(json.loads(startup_capture(companion)))
+        report['startup'] = startup_summary(json.loads(startup_capture(companion)), expected_sdk)
         PHASE = 'guest-upgrade-build-probe'
         capture(['sh', 'tools/go.sh', 'build', '-trimpath', '-o', 'bin/upgrade-probe', './cmd/upgrade-probe'], companion)
         report['upgrade_binary_sha256'] = digest(companion / 'bin/upgrade-probe')
         report['upgrade'] = upgrade_summary(json.loads(capture([
             str(companion / 'bin/upgrade-probe'), '-server', str(ROOT / 'bin/aervium-dev'),
-            '-previous-server', str(previous / 'bin/aervium-dev')], companion, timeout=300)))
+            '-previous-server', str(previous / 'bin/aervium-dev')], companion, timeout=300)), expected_sdk)
         report['conformance_sha'] = document['conformance']['sha']
         report['sdk_go_sum_sha256'] = digest(companion / 'go.sum')
         report['scope'] = 'core-components-sdk-operator-reset-isolation-recovery-startup-upgrade'
@@ -796,6 +826,49 @@ def decode_native_report(data):
     return report
 
 
+def hosted_freebsd_disk(data):
+    pins = HOSTED_TARGETS['FreeBSD']
+    return data / 'freebsd' / ('v' + pins['builder']) / ('freebsd-' + pins['release'] + '.qcow2')
+
+
+def stage_freebsd_image(data):
+    """Prepopulate anyvm's pinned builder directory on the disposable hosted runner."""
+    pins = HOSTED_TARGETS['FreeBSD']
+    disk = hosted_freebsd_disk(data)
+    builder_dir = disk.parent
+    url = f'https://github.com/anyvm-org/freebsd-builder/releases/download/{builder_dir.name}/{disk.name}.zst'
+    with tempfile.TemporaryDirectory(dir=data) as temporary:
+        bundle = Path(temporary) / 'bundle'
+        bundle.mkdir()
+        image = bundle / disk.name
+        profile = image.with_suffix('.profile.json')
+        shutil.copyfile(ROOT / 'tools/hosted-freebsd' / profile.name, profile)
+        if digest(profile) != pins['launch_profile_sha256']:
+            raise GateError('FreeBSD launch profile checksum mismatch')
+        profile.chmod(0o400)
+        archive = Path(temporary) / (disk.name + '.zst')
+        subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location',
+                        '--proto', '=https', '--proto-redir', '=https', '--max-time', '480',
+                        '--max-filesize', '1026113328', '--output', str(archive), url], check=True)
+        if digest(archive) != pins['image_archive_sha256']:
+            raise GateError('FreeBSD archive checksum mismatch')
+        with image.open('xb') as output:
+            subprocess.run(['zstd', '-dcq', '-M128MB', str(archive)], stdout=output, check=True, timeout=600)
+        if digest(image) != pins['qcow2_sha256']:
+            raise GateError('FreeBSD baseline checksum mismatch')
+        image.chmod(0o400)
+        builder_dir.parent.mkdir(exist_ok=True)
+        bundle.rename(builder_dir)
+
+
+def require_freebsd_zfs_root():
+    mounts = ssh('FreeBSD', '/sbin/mount -p', timeout=30).stdout.splitlines()
+    roots = [fields for fields in (line.split() for line in mounts)
+             if len(fields) >= 2 and fields[1] == b'/']
+    if len(roots) != 1 or len(roots[0]) != 6 or roots[0][2] != b'zfs':
+        raise GateError('FreeBSD root filesystem must be ZFS')
+
+
 def execute(args):
     global PHASE
     PHASE = 'host-image-provenance'
@@ -804,11 +877,13 @@ def execute(args):
     images = list(data.rglob('*.qcow2'))
     if len(images) != 1:
         raise GateError('expected one baseline VM image')
-    if getattr(args, 'local', False):
+    local = getattr(args, 'local', False)
+    target = (LOCAL_TARGETS if local else HOSTED_TARGETS)[args.os]
+    if local:
         pins = json.loads((ROOT / 'tools/local-bsd-images.json').read_text())[args.os.lower()]
         if digest(images[0]) != pins['qcow2_sha256'] or SSH_CONFIG is None:
             raise GateError('unreviewed local VM baseline or missing private SSH configuration')
-        host = {**TARGETS[args.os], 'backend': 'local-qemu', 'acceleration': 'tcg',
+        host = {**target, 'backend': 'local-qemu', 'acceleration': 'tcg',
                 'host_os': platform.system(), 'host_arch': platform.machine(),
                 'image_archive_sha256': pins['assets'][images[0].name + '.zst']['sha256'],
                 'baseline_qcow2_sha256': digest(images[0]), **LOCAL_VM_PROFILE,
@@ -817,11 +892,21 @@ def execute(args):
             host['guest_workspace'] = workspace_summary(args.guest_workspace)
     else:
         helpers = list(args.actions_dir.resolve().glob('vmactions/*/*/anyvm.py'))
-        if len(helpers) != 1 or digest(helpers[0]) != ANYVM_SHA:
+        if len(helpers) != 1 or digest(helpers[0]) != target['anyvm_sha256']:
             raise GateError('unreviewed anyvm helper')
-        host = {**TARGETS[args.os], 'anyvm_version': '0.7.2', 'anyvm_sha256': ANYVM_SHA,
-                'baseline_qcow2_sha256': digest(images[0]), 'cpu': 2, 'memory_mib': 4096,
+        baseline_digest = digest(images[0])
+        if args.os == 'FreeBSD':
+            disk = hosted_freebsd_disk(data)
+            if images[0] != disk or disk.is_symlink() or baseline_digest != target['qcow2_sha256']:
+                raise GateError('FreeBSD baseline checksum mismatch')
+            profile = disk.with_suffix('.profile.json')
+            if profile.is_symlink() or not profile.is_file() or digest(profile) != target['launch_profile_sha256']:
+                raise GateError('FreeBSD launch profile checksum mismatch')
+        host = {**target,
+                'baseline_qcow2_sha256': baseline_digest, 'cpu': 2, 'memory_mib': 4096,
                 'qemu': capture(['qemu-system-x86_64', '--version']).splitlines()[0]}
+    if args.os == 'FreeBSD':
+        require_freebsd_zfs_root()
     manifest = json.loads((ROOT / '.tools/native-input.json').read_text())
     PHASE = 'host-verified-source-transfer'
     transfer(args.os, ROOT, manifest['core'], manifest)
@@ -829,7 +914,6 @@ def execute(args):
         transfer(args.os, args.conformance, manifest['conformance'])
         transfer(args.os, args.previous_core, manifest['previous_core'])
     PHASE = 'host-native-preparation'
-    local = getattr(args, 'local', False)
     ssh(args.os, 'cd ' + shlex.quote(str(ROOT)) + ' && sh tools/bsd-native-prepare.sh', timeout=7200 if local else 1800)
     before = ssh(args.os, '/sbin/sysctl -n kern.boottime', timeout=30).stdout
     PHASE = 'host-patched-reboot'
@@ -842,7 +926,10 @@ def execute(args):
             break
     else:
         raise GateError('patched VM did not reboot before deadline')
-    command = [TARGETS[args.os]['python'], str(ROOT / 'tools/native-evidence.py'), 'guest', '--os', args.os]
+    if args.os == 'FreeBSD':
+        require_freebsd_zfs_root()
+        host['root_filesystem'] = 'zfs'
+    command = [target['python'], str(ROOT / 'tools/native-evidence.py'), 'guest', '--os', args.os]
     if local:
         command.append('--local')
     if args.conformance:
@@ -897,8 +984,8 @@ def execute(args):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('mode', choices=['stage', 'guest', 'execute'])
-    parser.add_argument('--os', choices=list(TARGETS))
+    parser.add_argument('mode', choices=['stage', 'stage-freebsd-image', 'guest', 'execute'])
+    parser.add_argument('--os', choices=list(HOSTED_TARGETS))
     parser.add_argument('--conformance', type=Path)
     parser.add_argument('--previous-core', type=Path)
     parser.add_argument('--vm-data', type=Path)
@@ -908,6 +995,10 @@ def main():
     try:
         if args.mode == 'stage':
             stage(args)
+        elif args.mode == 'stage-freebsd-image':
+            if args.vm_data is None:
+                parser.error('stage-freebsd-image requires --vm-data')
+            stage_freebsd_image(args.vm_data)
         elif args.mode == 'guest':
             guest(args)
         else:

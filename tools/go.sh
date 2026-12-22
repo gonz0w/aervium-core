@@ -7,6 +7,9 @@ if [ ! -x "$task_go" ]; then
     echo 'Run make go-tools (or make go-toolchain on a BSD VM) first.' >&2
     exit 1
 fi
+# Resolve the cache link and keep capacity diagnostics out of Go version and JSON output.
+task_output=$(cd -- "$task_root/.tools" && pwd -P)
+PYTHONDONTWRITEBYTECODE=1 python3 "$task_root/tools/storage-preflight.py" --output "$task_output" >&2
 task_version=$(cat "$task_root/.go-version")
 case $("$task_go" version) in
     "go version go$task_version "*) ;;

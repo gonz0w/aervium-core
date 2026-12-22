@@ -507,7 +507,7 @@ class BootstrapTests(unittest.TestCase):
         jobs = workflow()['jobs']
         steps = jobs['hygiene']['steps']
         python = next(step for step in steps if step['name'] == 'Prepare exact Python for finite hosted bootstrap')
-        self.assertEqual(python['uses'], 'actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1')
+        self.assertEqual(python['uses'], 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0')
         self.assertEqual(python['with'], {'python-version': '3.14.7', 'architecture': 'x64', 'check-latest': False})
         prep = next(step for step in steps if step['name'] == 'Prepare pinned development tools for finite hosted bootstrap')
         selected = next(i for i, step in enumerate(steps) if step.get('id') == 'docs_scope')
@@ -523,7 +523,8 @@ class BootstrapTests(unittest.TestCase):
         for name in ('pr-title', 'dco'):
             self.assertEqual(jobs[name]['steps'][-1]['name'], 'Recheck finite bootstrap deadline')
             self.assertIn('wait=False', jobs[name]['steps'][-1]['run'])
-        self.assertEqual(jobs['hygiene']['timeout-minutes'].split('&&')[1].strip().split()[0], '10')
+        self.assertEqual(jobs['hygiene']['timeout-minutes'],
+                         "${{ vars.TEMPER_CI_BOOTSTRAP != '' && 10 || 55 }}")
         self.assertEqual(jobs['pr-title']['timeout-minutes'], 5)
         self.assertEqual(jobs['dco']['timeout-minutes'], 5)
 

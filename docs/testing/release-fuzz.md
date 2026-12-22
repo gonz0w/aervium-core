@@ -107,10 +107,9 @@ total (at least 230 mutation minutes). Native custody and durable reservation
 tests remain separate from byte-parser fuzzing.
 
 For release evidence, use reviewed clean exact Core and Conformance candidates
-and equal reviewed toolchain/module/archive pins. Core's current patch is
-[Go 1.27.3](../engineering/go-1.27.3-security-review.md); another repository must
-be independently updated/reviewed before paired evidence. In each repository, invoke its own
-wrapper from that repository's root. Run each inventory target separately:
+and equal reviewed toolchain/module/archive pins. Check the [current Go toolchain](../engineering/go-1.27.5-security-review.md)
+in each component before pairing evidence. Review any separate repository
+independently. Invoke each wrapper from its own module root. Run each inventory target separately:
 
 ```sh
 sh tools/go.sh mod verify

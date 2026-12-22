@@ -7,6 +7,16 @@ workflows and dated artifact review at merged Core `5a92996` / Conformance
 AWS comparison and dedicated AMD64 performance stay deferred. Historical rows
 retain their exact sources. No M1 closure or released C1/C2 claim is declared.
 
+The [frozen M1 candidate](https://github.com/gonz0w/aervium-core/issues/120)
+at Core `23460e6` with Conformance tree `5d0abf8` reported SDK root v1.47.1,
+IAM v1.64.1 and STS v1.51.1. Its linked versions were root v1.47.3, IAM
+v1.64.4 and STS v1.51.4. The historical evidence and frozen pair remain
+unchanged. To check an old label, verify the retained probe binary against its
+evidence hash and run `sh tools/go.sh version -m -json /path/to/retained/identity-probe`
+from `conformance/`. Compare the dependency versions in the output with the
+label. Current probe reports derive the SDK field from linked Go build metadata.
+This correction makes no new release claim.
+
 Status: developer snapshot, 2026-10-09. Approved scope: Core PR #4. This implements steps 1–3,
 with C0 implementation evidence only; no released C1/C2 compatibility claim.
 

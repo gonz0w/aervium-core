@@ -12,7 +12,11 @@ command is evidence only for what it actually exercised.
 | New behavior | Define success, rejection, and failure cases first. Prefer red, green, then refactor. |
 | Refactoring | Establish relevant existing behavior, add missing characterization where useful, and preserve it. |
 | UI or interaction | Exercise real interactions and inspect rendered output, usability, accessibility, and applicable fallbacks. |
-| Storage or protocols | Test compatibility, malformed inputs, boundaries, failure, recovery, and affected consumers. |
+| Calculation or parsing | Exercise representative values, boundaries and rejection cases close to the logic. |
+| Shared interface or protocol | Check the contract against affected callers. Exercise a real component boundary when serialization, ordering or permissions can change the result. |
+| Storage or migration | Exercise older data, malformed input, interrupted writes and recovery. Check preserved data after failure. |
+| Access or trust boundary | Exercise allowed and denied actions. Check for unintended effects or sensitive output on rejection. |
+| Performance claim | Compare the same workload and environment before and after. Check correctness, repeat where variation matters and report uncertainty. |
 | Configuration or CI | Check observable behavior in a suitable fixture; syntax alone may be insufficient. |
 | Documentation | Check accuracy, links, examples, command results, navigation, and relevant rendering. |
 | Research | Define the question and decision criteria; preserve observations, failed candidates, and limits. Prototype code still needs appropriate behavior checks. |
@@ -20,7 +24,17 @@ command is evidence only for what it actually exercised.
 Tests derive expectations from the requirement, independent examples, or stable
 contracts. Assertions that duplicate the implementation can repeat its mistake.
 Use the cheapest layer that provides the needed evidence, and add integration or
-real-system checks where mocks cannot establish the contract.
+real-system checks where mocks cannot establish the contract. Repeat a case
+at another layer when that layer can reveal a distinct failure or a gate
+requires it. Keep all required delivery checks.
+
+For shared behavior, start at the changed decision and follow its result to each
+affected caller. Match each distinct consequence to a check in the project's
+check map. A reader test might prove that an invalid row is rejected. A preview
+must also explain the error, and an export must preserve the previous file.
+Run the direct check and cover both consequences at the checkpoint. If you
+cannot establish who consumes the result, investigate or broaden coverage.
+Refresh [affected evidence](#reuse-evidence-after-a-change) after a correction.
 
 ## Use test-first work honestly
 
@@ -96,6 +110,12 @@ Reference existing project policy instead of repeating it. A routine focused
 check can be one run followed by inspection of any failure; it needs no separate
 plan or arbitrary universal time allowance. A larger campaign needs a finite
 budget appropriate to the project and its execution authority.
+
+Before repeating an optional search, read or test, ask what new result could
+change the next action. A corrected fixture can justify a rerun. A second search
+through the same files for the same name will not find a renamed operation.
+Follow a caller instead, or checkpoint the unanswered question if the limit is
+reached. Always perform required checks at their specified boundaries.
 
 Use these outcomes:
 
@@ -182,6 +202,12 @@ resource bounds. Keep tuning examples separate from evaluation where practical.
 Repeat or vary execution order when needed to assess noise, cache effects, and
 sample limits. Record differences that prevent a fair comparison. A small sample
 can support a bounded trial; it does not establish a universal ranking.
+
+For successive issues, start each approach from the same source. Give each
+approach its own preceding result for the next issue. Identify which earlier
+expectations still apply and which the new issue deliberately changes. Check
+both at each step. Count repairs and blocked steps. If a prerequisite fails,
+record the gap instead of silently substituting a clean implementation.
 
 Measure the whole task through acceptance, including the lead, delegates, context
 and available input/output/cache token usage, tool calls, retries, coordination,
