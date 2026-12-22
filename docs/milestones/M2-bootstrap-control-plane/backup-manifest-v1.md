@@ -156,7 +156,9 @@ in `make recovery-check`.
 3. `CheckRegistration` compares a supplied readback with that zero-count
    registration, every original ledger row and every expected key. File and
    row order may change. An exhausted old counter stays exhausted.
-4. After reservations, `KeyStage.BuildRestore` and `KeyStage.BuildRotation`
+4. [Plan the replacement records](#plan-the-replacement-records) before
+   requesting any reservations.
+5. After reservations, `KeyStage.BuildRestore` and `KeyStage.BuildRotation`
    require a readback with the planned ID and slot, unchanged prior rows and
    the exact new attempt count, including failed attempts. They construct
    the candidate below from the same source snapshot.
@@ -166,6 +168,27 @@ trusted backup requirements, fresh generation, native file replacement
 and sync, locked history, confirmed registration and actual reservation
 evidence. Comparing a ring cannot establish that it decrypts a backup.
 The stage never installs key files, registers a lifetime or authorizes a retry.
+
+### Plan the replacement records
+
+Use `KeyStage.PlanRestore` or `KeyStage.PlanRotation` with the observed
+ring and complete ledger. The [planner](../../../internal/recoverycheck/plan.go)
+returns source and destination contexts for retained records, live records
+to retire and purposes requiring fresh IDs. It orders existing records by
+immutable record ID. Retirement leaves lifetime history intact.
+
+In the [synthetic example](../../../internal/recoverycheck/plan_test.go),
+rotation rewraps four user keys, one session and three endpoint records.
+Restore retires both bootstrap keys, the session and the old endpoint records.
+It disables and rewraps the two other user keys and needs fresh bootstrap,
+CA, leaf and cursor material. With six attempts left, only restore fits.
+
+The planner counts one attempt per retained or fresh record and includes
+prior consumption against the new version's 2^24 limit. A plan cannot
+reserve capacity, permit encryption or authorize a retry. Each operation
+still needs independent [confirmed reservations](reservation-contract-v1.md).
+The builders derive their own work from the original snapshot, so changing
+a returned list cannot change what they accept.
 
 ### Build a recovery candidate
 

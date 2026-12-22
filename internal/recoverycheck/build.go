@@ -71,6 +71,10 @@ func buildSnapshot(old *snapshot, c Change, f *FreshAuthority) (*Candidate, erro
 		!validTime(c.Decision) || !ordered(old.Control.Watermark, c.Decision) || len(c.Rewrapped) > len(old.records) {
 		return nil, statecontrol.ErrRejected
 	}
+	plan, err := recordPlan(old, c.Key, f != nil)
+	if err != nil || len(c.Rewrapped) != len(plan.Rewrap) || c.Attempts < plan.Required {
+		return nil, statecontrol.ErrRejected
+	}
 	// Match by the complete expected context, independent of input ordering.
 	replacements := make(map[secretformat.Context][]byte, len(c.Rewrapped))
 	for _, r := range c.Rewrapped {
@@ -79,10 +83,12 @@ func buildSnapshot(old *snapshot, c Change, f *FreshAuthority) (*Candidate, erro
 		}
 		replacements[r.Context] = r.Bytes
 	}
-	take := func(ctx secretformat.Context) []byte {
-		b := replacements[ctx]
-		delete(replacements, ctx)
-		return b
+	retained := make(map[secretformat.ID]Rewrap, len(plan.Rewrap))
+	for _, work := range plan.Rewrap {
+		if replacements[work.To] == nil {
+			return nil, statecontrol.ErrRejected
+		}
+		retained[work.From.Record] = work
 	}
 
 	next := old.HydratedState
@@ -95,7 +101,6 @@ func buildSnapshot(old *snapshot, c Change, f *FreshAuthority) (*Candidate, erro
 	if f != nil {
 		action = "Restore"
 		if f.Generation <= old.Control.AllocationFloor || len(f.Signing.Context.Account) != 12 ||
-			old.Endpoint.Lifetimes > 4096-3 || old.Endpoint.Certificates > 4096-2 ||
 			len(f.ID) != 20 || len(f.Signing.Bytes) != 106 || len(f.CA) > 8192 || len(f.Leaf) > 8192 {
 			return nil, statecontrol.ErrRejected
 		}
@@ -114,7 +119,7 @@ func buildSnapshot(old *snapshot, c Change, f *FreshAuthority) (*Candidate, erro
 		ctx := secretformat.Context{Environment: row.Binding.Environment, Account: row.Binding.Account,
 			Record: row.RecordID, WrappingKey: c.Key.ID, Purpose: purpose}
 		if f == nil {
-			row.Envelope = take(ctx)
+			row.Envelope = replacements[ctx]
 		} else {
 			// Stage a new lifetime in the other of the two per-purpose slots.
 			fresh := f.Secrets[i]
@@ -129,21 +134,16 @@ func buildSnapshot(old *snapshot, c Change, f *FreshAuthority) (*Candidate, erro
 		}
 	}
 	for _, k := range old.Credentials {
-		if f != nil {
-			if k.Kind == session || k.OwnerID == old.Control.BootstrapID {
-				continue
-			}
+		work, keep := retained[k.Secret.Context.Record]
+		if !keep {
+			continue
+		}
+		if work.Disable {
 			k.Status = "Inactive"
 		}
-		k.Secret.Context.WrappingKey = c.Key.ID
-		k.Secret.Bytes = take(k.Secret.Context)
-		if k.Secret.Bytes == nil {
-			return nil, statecontrol.ErrRejected
-		}
+		k.Secret.Context = work.To
+		k.Secret.Bytes = replacements[work.To]
 		next.Credentials = append(next.Credentials, k)
-	}
-	if len(replacements) != 0 {
-		return nil, statecontrol.ErrRejected
 	}
 
 	pair, err := appendPair(&next, c, action)
