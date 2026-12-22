@@ -135,6 +135,38 @@ first three questions.
 | Can the retained ring read the committed set? | [TestRecoveryRetainedAndRotatedSets](../../../internal/secretformat/recovery_test.go) rewraps IAM, STS, CA, leaf and cursor records. Of 32 combinations, only the all-old set opens under the old active ID and only the all-new set opens under the new ID. Even with both keys, all 30 mixed sets fail. Losing the old key can leave the new set readable while breaking the retained backup. |
 | Can this binary read the installation metadata? | [TestRecoveryRestartCompatibility](../../../internal/statecontrol/recovery_test.go) supplies the example's versions and inventory digest to the restart reader through a fake session. Version `0` or `2` in any field, an altered digest, or a missing or duplicate installation row must cause rollback before the account read. |
 
+### Stage wrapping keys for recovery
+
+Restore and rotation both need the prior keys while adding a new wrapping
+version. The [in-memory stage](../../../internal/recoverycheck/keys.go) keeps
+the original restart image together with its expected ring and ledger rows.
+Use these steps to follow the [synthetic example](../../../internal/recoverycheck/keys_test.go)
+in `make recovery-check`.
+
+1. `StageKeys` takes the source image, the retained ring, all wrapping
+   lifetimes and attempt counts, one separately parsed addition and the
+   distinct key IDs required by backups. The current active ID and every
+   required backup ID must already be present. The addition cannot reuse
+   retained material or any ID in the ring or supplied history.
+2. `Prepare` returns private canonical ring bytes and one proposed registration
+   with a zero attempt count. Keep the bytes out of output and logs. In the
+   example, slots 1, 3 and 4096 are occupied, so the stage chooses slot 2.
+   The 16-entry ring and 4,096-slot history have independent limits. A full
+   ring or history stops preparation without evicting a version.
+3. `CheckRegistration` compares a supplied readback with that zero-count
+   registration, every original ledger row and every expected key. File and
+   row order may change. An exhausted old counter stays exhausted.
+4. After reservations, `KeyStage.BuildRestore` and `KeyStage.BuildRotation`
+   require a readback with the planned ID and slot, unchanged prior rows and
+   the exact new attempt count, including failed attempts. They construct
+   the candidate below from the same source snapshot.
+
+These are independent checks on supplied data. The caller still needs
+trusted backup requirements, fresh generation, native file replacement
+and sync, locked history, confirmed registration and actual reservation
+evidence. Comparing a ring cannot establish that it decrypts a backup.
+The stage never installs key files, registers a lifetime or authorizes a retry.
+
 ### Build a recovery candidate
 
 The [Core builders](../../../internal/recoverycheck/build.go) construct a
@@ -142,6 +174,8 @@ proposed restart state in memory from one detached source image and a set of
 already sealed replacements. They use the existing record formats and never
 read the proposed backup manifest. Run `make recovery-check` to exercise both
 paths with [synthetic inputs](../../../internal/recoverycheck/build_test.go).
+The standalone functions accept metadata without a ring. The staged methods
+above add ring and lifetime checks before using the same builders.
 
 | Operation | Supply | Core derives |
 | --- | --- | --- |

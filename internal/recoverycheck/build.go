@@ -45,20 +45,29 @@ func (f FreshAuthority) GoString() string { return f.String() }
 func (Candidate) String() string          { return "[recovery candidate redacted]" }
 func (c Candidate) GoString() string      { return c.String() }
 
-// BuildRotation retains all live identities and endpoint bindings.
+// BuildRotation retains all live identities and endpoint bindings. This
+// metadata-only path does not inspect a ring. Use KeyStage for readback.
 func BuildRotation(source *statecontrol.StateIterator, c Change) (*Candidate, error) {
 	return build(source, c, nil)
 }
 
 // BuildRestore replaces bootstrap and endpoint authority, discards sessions
-// and disables every other retained key. Neither builder opens sealed data.
+// and disables every other retained key. Use KeyStage to also check ring and
+// lifetime readback. Neither builder opens sealed data.
 func BuildRestore(source *statecontrol.StateIterator, c Change, f FreshAuthority) (*Candidate, error) {
 	return build(source, c, &f)
 }
 
 func build(source *statecontrol.StateIterator, c Change, f *FreshAuthority) (*Candidate, error) {
 	old, err := read(source)
-	if err != nil || old.Control.WrappingLifetimes >= 4096 || !statecontrol.AuditCapacity(old.Audit, 2) ||
+	if err != nil {
+		return nil, err
+	}
+	return buildSnapshot(old, c, f)
+}
+
+func buildSnapshot(old *snapshot, c Change, f *FreshAuthority) (*Candidate, error) {
+	if old.Control.WrappingLifetimes >= maxLifetimes || !statecontrol.AuditCapacity(old.Audit, 2) ||
 		!validTime(c.Decision) || !ordered(old.Control.Watermark, c.Decision) || len(c.Rewrapped) > len(old.records) {
 		return nil, statecontrol.ErrRejected
 	}
