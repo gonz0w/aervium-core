@@ -45,3 +45,71 @@ Host/FreeBSD vet, static analysis and unexecuted cross-builds supplement these
 inspected selections. They do not satisfy planned native/public A09–A16, actual
 file/database crash cuts, complete driver/child cleanup, resource measurements or
 genuine backlog/capacity recovery. No aggregate or publication hold is waived.
+
+## Check an audit interval
+
+Use the [developer checker](../../tools/audit-check/main.go) to answer two
+questions. Do the supplied files contain every expected sequence? If a second
+set is available, did every event survive byte for byte?
+
+Run from the repository root with [prepared tools](../engineering/development.md).
+Use detached, immutable fixtures in trusted private directories. Command arguments
+can appear in shell history and process listings. Keep live exports, customer
+data and secrets out of this workflow.
+
+```text
+sh tools/go.sh run ./tools/audit-check ENV ACCOUNT FIRST LAST FILE... [--against FILE...]
+```
+
+Supply the expected nonzero environment ID in 32 lowercase hex digits, the
+12-digit account and positive decimal sequence bounds from an independent
+source. Inferring the interval from available files could hide a missing first
+or last file. Choose whole files within those inclusive bounds. Each side
+accepts up to 256 regular files in any order, each with its original v1 name,
+at most 64 records and at most 131,072 bytes. The checker rejects symlink
+leaves, incomplete files, gaps, extra records, conflicts and backwards time.
+An interval starting above one can begin with a result whose attempt predates
+the interval. The checker cannot validate that earlier attempt.
+
+Try the first four synthetic vectors. The original exports overlap at sequences
+2 and 3. The comparison set contains all four events once.
+
+```sh
+python3 -B - <<'PY'
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+source = Path("docs/milestones/M2-bootstrap-control-plane/audit-record-vectors-v1.json")
+rows = [v["record_ascii"] for v in json.loads(source.read_text())["vectors"][:4]]
+with tempfile.TemporaryDirectory() as directory:
+    def batch(first, last):
+        leaf = f"audit-v1-{first:020d}-{last:020d}-{'a' * 32}.jsonl"
+        path = Path(directory) / leaf
+        path.write_bytes("".join(rows[first - 1:last]).encode("ascii"))
+        return path
+
+    command = ["sh", "tools/go.sh", "run", "./tools/audit-check",
+               "1" * 32, "000000000001", "1", "4"]
+    before = [batch(2, 4), batch(1, 3)]
+    subprocess.run([*command, *before], check=True)
+    subprocess.run([*command, *before, "--against", batch(1, 4)], check=True)
+PY
+```
+
+Expected standard output
+
+```text
+unique=4 duplicates=2
+match unique=4 before_duplicates=2 after_duplicates=0
+```
+
+Each side must independently cover the entire interval. Retries count only
+when canonical bytes match. A repeated request ID alone never merges events.
+On rejection the checker exits nonzero with a fixed diagnostic and no counts.
+It never repairs files, verifies provenance, moves a checkpoint or decides
+whether a restored service may start.
+
+Run `sh tools/go.sh test -count=1 ./internal/durableaudit ./internal/auditcopy ./tools/audit-check`
+for the record, coverage and command tests.

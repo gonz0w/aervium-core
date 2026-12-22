@@ -78,9 +78,13 @@ overlap matches byte for byte. A changed record for an existing event ID or a
 different ID at the same sequence invalidates the whole comparison. The reader
 returns only counts on success. Request IDs may span distinct events.
 
-Inspection opens no path and proves neither the completeness of history between
-files nor their origin, synchronization or checkpoint status. The original
-retained descriptor and checkpoint checks still apply.
+Pair inspection opens no path and leaves gaps between files unchecked.
+For a known inclusive interval, the [offline developer tool](../../testing/M2-audit-export-source.md#check-an-audit-interval)
+reads detached files and checks coverage across retries. It can also compare
+two complete sets after a restore or upgrade. A match establishes equal bytes
+inside the interval only. Origin, synchronization, checkpoint status and records
+outside the interval require separate evidence. The original retained descriptor
+and checkpoint checks still apply.
 
 ## Cleanup, duplicates and acceptance
 

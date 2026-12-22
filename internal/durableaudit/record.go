@@ -87,6 +87,14 @@ func mutation(service, action string) (bool, bool) {
 	}
 	return false, false
 }
+
+// RequiresAttempt reports whether a validated record must follow a mutation
+// attempt in the full history. A detached prefix may omit that predecessor.
+func (r Record) RequiresAttempt() bool {
+	m, _ := mutation(r.Service, r.Action)
+	return m && r.Result == "success"
+}
+
 func code(s string) bool {
 	switch s {
 	case "AccessDenied", "DeleteConflict", "EntityAlreadyExists", "ExpiredTokenException", "IncompleteSignature", "InternalFailure", "InvalidAction", "InvalidParameterValue", "InvalidQueryParameter", "LimitExceeded", "MalformedPolicyDocument", "MissingAction", "MissingAuthenticationToken", "MissingParameter", "NoSuchEntity", "RequestExpired", "ServiceUnavailable", "SignatureDoesNotMatch", "UnrecognizedClientException", "ValidationError":

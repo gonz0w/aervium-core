@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: BSD-3-Clause
+
+// Command audit-check verifies detached copies in trusted private directories.
+package main
+
+import (
+	"encoding/hex"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"syscall"
+
+	"github.com/gonz0w/aervium-core/internal/auditcopy"
+	"github.com/gonz0w/aervium-core/internal/statecontrol"
+)
+
+const usage = "usage: audit-check ENV ACCOUNT FIRST LAST FILE... [--against FILE...]"
+
+func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
+
+func run(args []string, out, diag io.Writer) int {
+	if len(args) < 5 {
+		fmt.Fprintln(diag, usage)
+		return 2
+	}
+	w, ok := window(args[:4])
+	paths := args[4:]
+	split := slices.Index(paths, "--against")
+	if !ok || split == 0 || split == len(paths)-1 || (split >= 0 && slices.Contains(paths[split+1:], "--against")) {
+		fmt.Fprintln(diag, usage)
+		return 2
+	}
+	var other []string
+	if split >= 0 {
+		paths, other = paths[:split], paths[split+1:]
+	}
+	copies, ok := readSet(paths)
+	if !ok {
+		fmt.Fprintln(diag, "audit input rejected")
+		return 1
+	}
+	if other == nil {
+		counts, err := w.Check(copies)
+		if err != nil {
+			fmt.Fprintln(diag, "audit coverage rejected")
+			return 1
+		}
+		fmt.Fprintf(out, "unique=%d duplicates=%d\n", counts.Unique, counts.Duplicates)
+		return 0
+	}
+	recovered, ok := readSet(other)
+	if !ok {
+		fmt.Fprintln(diag, "comparison input rejected")
+		return 1
+	}
+	counts, err := w.Compare(copies, recovered)
+	if err != nil {
+		fmt.Fprintln(diag, "audit comparison rejected")
+		return 1
+	}
+	fmt.Fprintf(out, "match unique=%d before_duplicates=%d after_duplicates=%d\n", counts[0].Unique, counts[0].Duplicates, counts[1].Duplicates)
+	return 0
+}
+
+func window(args []string) (auditcopy.Window, bool) {
+	var b statecontrol.Binding
+	if len(args[0]) != 2*len(b.Environment) || len(args[1]) != len(b.Account) {
+		return auditcopy.Window{}, false
+	}
+	if _, err := hex.Decode(b.Environment[:], []byte(args[0])); err != nil || hex.EncodeToString(b.Environment[:]) != args[0] || b.Environment == ([16]byte{}) {
+		return auditcopy.Window{}, false
+	}
+	if _, err := strconv.ParseUint(args[1], 10, 64); err != nil {
+		return auditcopy.Window{}, false
+	}
+	copy(b.Account[:], args[1])
+	first, e1 := strconv.ParseUint(args[2], 10, 64)
+	last, e2 := strconv.ParseUint(args[3], 10, 64)
+	return auditcopy.Window{Binding: b, First: first, Last: last}, e1 == nil && e2 == nil && first > 0 && last >= first
+}
+
+func readSet(paths []string) ([]auditcopy.Copy, bool) {
+	if len(paths) == 0 || len(paths) > auditcopy.MaxCopies {
+		return nil, false
+	}
+	copies := make([]auditcopy.Copy, 0, len(paths))
+	for _, path := range paths {
+		name := filepath.Base(path)
+		if !auditcopy.ValidName(name) {
+			return nil, false
+		}
+		data, ok := readFile(path)
+		if !ok {
+			return nil, false
+		}
+		copies = append(copies, auditcopy.Copy{Name: name, Data: data})
+	}
+	return copies, true
+}
+
+// Ancestors must be trusted and stable. Reject links and special leaves, and
+// cap the read even if the size changed between inspection and open.
+func readFile(path string) ([]byte, bool) {
+	info, err := os.Lstat(path)
+	if err != nil || !info.Mode().IsRegular() || info.Size() < 1 || info.Size() > statecontrol.MaxExportBytes {
+		return nil, false
+	}
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil, false
+	}
+	opened, err := f.Stat()
+	if err != nil || !opened.Mode().IsRegular() || !os.SameFile(info, opened) {
+		_ = f.Close()
+		return nil, false
+	}
+	data, err := io.ReadAll(io.LimitReader(f, statecontrol.MaxExportBytes+1))
+	closed := f.Close()
+	return data, err == nil && closed == nil && int64(len(data)) == info.Size()
+}

@@ -86,7 +86,6 @@ func (s *Stream) AddEvent(row EventRow) (Record, error) {
 	if st.count > 0 && (r.Time.Seconds < st.lastTime.Seconds || r.Time.Seconds == st.lastTime.Seconds && r.Time.Nanoseconds < st.lastTime.Nanoseconds) {
 		return Record{}, s.fail()
 	}
-	m, _ := mutation(r.Service, r.Action)
 	if st.pair != nil {
 		p := st.pair
 		if r.Phase != "result" || r.Result != "success" || r.Binding != p.Binding || r.RequestID != p.RequestID || r.Service != p.Service || r.Action != p.Action || r.PrincipalID != p.PrincipalID || r.Time != p.Time || r.EventID == p.EventID || r.LatencyUS < p.LatencyUS {
@@ -96,7 +95,7 @@ func (s *Stream) AddEvent(row EventRow) (Record, error) {
 	} else if r.Phase == "attempt" {
 		copy := r
 		st.pair = &copy
-	} else if m && r.Result == "success" {
+	} else if r.RequiresAttempt() {
 		return Record{}, s.fail()
 	}
 	st.last = row.Sequence
