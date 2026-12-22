@@ -132,3 +132,10 @@ database matched all twenty archive and manifest hashes. The SDK root changed
 how its SigV4 signer encodes query parameters. The updated signer reproduced
 the six signing fixtures and three query-order fixtures byte for byte.
 [Combined dependency review](https://github.com/gonz0w/aervium-core/pull/340#issuecomment-7264488433)
+
+## Current development analyzers
+
+The [combined analyzer review](../../../docs/engineering/go-dependencies.md#combined-analyzer-update-for-core-and-conformance)
+supersedes the original tool versions above. The [isolated analyzer module](../../tools/go-tools/go.mod)
+shares Core's analyzer requirements and checksums. The client SDK remains in
+the separate [Conformance module](../../go.mod).
