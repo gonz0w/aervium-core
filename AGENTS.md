@@ -114,3 +114,9 @@ allocation, keep bounded compact evidence and finish owned cleanup on exit.
 Use the [storage limits](docs/engineering/storage.md) for component caches and external run output.
 Generated caches, VM images and test artifacts do not belong in Git history.
 This guidance grants no new destructive, credential, security or native authority.
+
+## Shared backlog delivery
+
+Follow the [central delivery standard](https://github.com/gonz0w/suite-standards/blob/4aeb70ae4d7423c4ae7d52c025f94af4fb53ff22/docs/backlog-delivery.md)
+and [local owner, WIP and acceptance](docs/engineering/agent-tasks.md#backlog-delivery).
+Existing design, security, native acceptance and review requirements remain in force.

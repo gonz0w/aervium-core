@@ -119,7 +119,7 @@ func Inspect(binding statecontrol.Binding, copies ...Copy) (Summary, error) {
 		return Summary{}, err
 	}
 	result := Summary{Unique: len(first)}
-	if len(copies) == 1 {
+	if len(copies) < 2 {
 		return result, nil
 	}
 	second, err := copies[1].rows(binding)

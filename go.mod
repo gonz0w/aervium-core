@@ -2,7 +2,7 @@ module github.com/gonz0w/aervium-core
 
 go 1.27.5
 
-require github.com/jackc/pgx/v5 v5.11.0
+require github.com/jackc/pgx/v5 v5.13.0
 
 require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect
