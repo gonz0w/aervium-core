@@ -26,3 +26,13 @@ Naming a command does not authorize native effects, downloads, credentials or
 retries. Record exact commands actually run, tested base/head/tree, outcomes and
 remaining blocked/not-run gates. Keep dirty work, active owners and failed evidence
 intact; a focused source check does not replace a required final gate.
+
+## Backlog delivery
+
+Use the [shared delivery standard and WIP limits](../../../docs/engineering/agent-tasks.md#backlog-delivery)
+and the component checks above. The Aervium lead tracks Console adoption in [#351](https://github.com/gonz0w/aervium-core/issues/351).
+The C0 scenario is a temporary-role sign-in, read-only identity, user and role
+views through the public API, then sign-out and rejection of the old session.
+#376 owns design and review of the existing dashboard drafts. Durable browser
+and resource acceptance needs the reviewed Core public adapter and its native
+evidence. [C0 design #376](https://github.com/gonz0w/aervium-core/issues/376)
