@@ -139,7 +139,7 @@ func (c *Control) loadRead(at UTC, endpoint, iam bool) (HydratedState, Outcome, 
 	if c.runtimeRead.mutation {
 		need = 2
 	}
-	if !endpoint && !runtimeAuditCapacity(state.Audit, need) {
+	if !endpoint && !AuditCapacity(state.Audit, need) {
 		return bad()
 	}
 	if iam {
@@ -298,8 +298,8 @@ func (c *Control) AbortRead() (Outcome, error) {
 	return out, e
 }
 
-// Admission reserves the complete worst-case record pair before parent entropy
+// AuditCapacity checks space for the worst-case record set before parent entropy
 // or private use. Exact encoded bytes are charged again before the actual write.
-func runtimeAuditCapacity(a durableaudit.Summary, need uint64) bool {
+func AuditCapacity(a durableaudit.Summary, need uint64) bool {
 	return need >= 1 && need <= 2 && a.Records <= math.MaxUint64-need && uint64(a.PendingRecords) <= 10000-need && a.PendingBytes <= 16777216-2048*need
 }

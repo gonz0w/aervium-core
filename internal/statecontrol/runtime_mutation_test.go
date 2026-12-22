@@ -524,7 +524,7 @@ func TestRuntimeIAMPureQuotaSlotsAndReadClone(t *testing.T) {
 func TestRuntimeIAMPureWorstCaseAuditCapacity(t *testing.T) {
 	for _, need := range []uint64{1, 2} {
 		s := durableaudit.Summary{Records: math.MaxUint64 - need, PendingRecords: 10000 - need, PendingBytes: 16777216 - 2048*need}
-		if !runtimeAuditCapacity(s, need) {
+		if !AuditCapacity(s, need) {
 			t.Fatal("exact capacity refused")
 		}
 		for _, mode := range []string{"sequence", "count", "bytes"} {
@@ -537,7 +537,7 @@ func TestRuntimeIAMPureWorstCaseAuditCapacity(t *testing.T) {
 			case "bytes":
 				bad.PendingBytes++
 			}
-			if runtimeAuditCapacity(bad, need) {
+			if AuditCapacity(bad, need) {
 				t.Fatal("worst-case capacity not reserved before private use")
 			}
 		}
