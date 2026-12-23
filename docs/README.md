@@ -10,6 +10,7 @@ actually receives.
 - [Follow a caller identity request](getting-started.md#follow-a-caller-identity-request) from the API contract to a recorded SDK result. No build or network access is needed after checkout.
 - [Run the local identity demo](getting-started.md#run-the-local-identity-demo) to exercise users, keys, roles and sessions against a temporary server.
 - [Check the durable installer offline](getting-started.md#check-the-durable-installer-offline) to compare the SQL plan with the reviewed schema.
+- [Check bootstrap inputs](getting-started.md#check-bootstrap-inputs) to try the durable configuration and account rules with synthetic data.
 
 ## How-to guides
 

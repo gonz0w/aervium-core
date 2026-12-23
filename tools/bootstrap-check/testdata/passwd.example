@@ -1,0 +1,4 @@
+root:*:0:0:Root:/root:/bin/sh
+writer_test:*:20001:201:Writer:/var/empty:/usr/sbin/nologin
+migrator_test:*:20002:202:Migrator:/var/empty:/usr/sbin/nologin
+postgres_test:*:770:203:Postgres:/var/empty:/usr/sbin/nologin

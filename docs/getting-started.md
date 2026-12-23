@@ -62,6 +62,42 @@ compare your changes with the [reviewed plan](milestones/M2-bootstrap-control-pl
 Keep local changes intact. Do not update a receipt just to make the check pass.
 A successful comparison says nothing about an installed database.
 
+## Check bootstrap inputs
+
+With the [Core Go tools prepared](engineering/development.md), run this
+example from the repository root. The checker reads a proposed configuration
+from standard input and compares its IDs with synthetic public account files.
+
+```sh
+sh tools/go.sh run ./tools/bootstrap-check --inventory tools/bootstrap-check/testdata \
+  < docs/milestones/M2-bootstrap-control-plane/config-target-v1.example.json
+```
+
+Expected standard output
+
+```text
+offline config=passed targets=8 provision_request=passed inventory=passed
+```
+
+Omit `--inventory tools/bootstrap-check/testdata` to check only the
+[configuration](milestones/M2-bootstrap-control-plane/config-target-contract-v1.md),
+eight disjoint directory paths and the derived provisioning request.
+The last field then reads `inventory=skipped`. The command rejects environment
+variables beginning with uppercase `PG`. Run it in a clean shell if needed.
+
+To try a failure, change the writer UID in a copy of the example to 20005.
+The configuration alone passes, but the inventory check reports a mismatch
+and exits nonzero. Compare the configured UIDs and GIDs with the primary and
+supplementary memberships in your fixtures.
+
+Use a trusted, stable directory containing synthetic `passwd.example`,
+`group.example` and `nsswitch.conf.example` files like the
+[included set](../tools/bootstrap-check/testdata). Keep real account files,
+keys and profiles out of this exercise. The checker never opens configured
+targets, queries host accounts, connects to PostgreSQL or provisions anything.
+Native ownership, filesystem aliases and actual account lookup still need
+separate verification.
+
 ## Run the local identity demo
 
 Use this operator exercise on an [approved development host](policy/execution.md#current-execution-boundary)
