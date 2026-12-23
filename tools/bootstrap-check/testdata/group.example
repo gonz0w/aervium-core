@@ -1,0 +1,6 @@
+wheel:*:0:root
+writer_group:*:201:
+migrator_group:*:202:
+postgres_group:*:203:
+operators:*:20003:writer_test,migrator_test
+sockets:*:20004:writer_test,migrator_test,postgres_test

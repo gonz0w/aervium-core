@@ -88,8 +88,24 @@ func Read(r io.Reader) (*Config, error) {
 // Every decoded string has an ASCII-only grammar. Consequently JSON's Unicode
 // replacement of an unpaired surrogate cannot be admitted as a valid string.
 func Parse(b []byte) (*Config, error) {
-	if len(b) < 1 || len(b) > MaxBytes || !utf8.Valid(b) {
+	c, problem := parse(b)
+	if problem != "" {
 		return nil, ErrConfig
+	}
+	return c, nil
+}
+
+// Diagnose reports a fixed hint for offline development. It never returns
+// supplied values, unknown field names or decoder errors. Parse and Read
+// retain their single generic error at the operator boundary.
+func Diagnose(b []byte) string {
+	_, problem := parse(b)
+	return problem
+}
+
+func parse(b []byte) (*Config, string) {
+	if len(b) < 1 || len(b) > MaxBytes || !utf8.Valid(b) {
+		return nil, "expected 1 to 16384 bytes of UTF-8"
 	}
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.UseNumber()
@@ -103,36 +119,45 @@ func Parse(b []byte) (*Config, error) {
 		"paths":      func() bool { return paths(d, &v.Paths) },
 		"listen":     func() bool { return listen(d, &v.Listen) },
 	}
-	if !object(d, fields) {
-		return nil, ErrConfig
+	if field, ok := readObject(d, fields); !ok {
+		if field != "" {
+			return nil, "check the " + field + " field"
+		}
+		return nil, "check JSON syntax and required, unique v1 fields"
 	}
 	if _, err := d.Token(); err != io.EOF {
-		return nil, ErrConfig
+		return nil, "expected one JSON object without trailing data"
 	}
 	c := &Config{values: v, valid: true}
 	if _, err := c.Targets(); err != nil {
-		return nil, ErrConfig
+		return nil, "separate all eight directory targets, including the key file parent"
 	}
-	return c, nil
+	return c, ""
 }
 
 func object(d *json.Decoder, fields map[string]func() bool) bool {
+	_, ok := readObject(d, fields)
+	return ok
+}
+
+// Only a recognized field can be named in a diagnostic.
+func readObject(d *json.Decoder, fields map[string]func() bool) (string, bool) {
 	if !delimiter(d, '{') {
-		return false
+		return "", false
 	}
 	seen := make(map[string]bool, len(fields))
 	for d.More() {
 		name, ok := stringToken(d)
 		read, known := fields[name]
 		if !ok || !known || seen[name] {
-			return false
+			return "", false
 		}
 		seen[name] = true
 		if !read() {
-			return false
+			return name, false
 		}
 	}
-	return len(seen) == len(fields) && delimiter(d, '}')
+	return "", len(seen) == len(fields) && delimiter(d, '}')
 }
 
 func owners(d *json.Decoder, o *Owners) bool {

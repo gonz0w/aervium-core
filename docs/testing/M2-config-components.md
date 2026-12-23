@@ -7,7 +7,10 @@ maintainer-merged [Core #85](https://github.com/gonz0w/aervium-core/pull/85) at
 
 `internal/durableconfig` accepts bounded bytes or an already supplied reader.
 It opens no path, changes no environment, creates no files and connects to no
-database. No operator command or caller integration is added. Deployment values
+database. The [offline bootstrap checker](../getting-started.md#check-bootstrap-inputs)
+combines the parser with provisioning request and optional public inventory
+checks. Only the developer checker requests field hints. The operator parser
+retains the same generic error on rejection. Deployment values
 are expectations for later admission, not authoritative state or custody proof.
 
 ## Implemented assertions
