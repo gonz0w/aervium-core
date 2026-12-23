@@ -223,6 +223,31 @@ open to the intended plaintext, that retired IDs and slots are unused, or
 that a reservation or transaction committed. These functions perform no
 file or database writes and cannot issue a profile or start a service.
 
+### Inspect an interrupted recovery
+
+When the outer commit acknowledgement is lost, keep the writer stopped.
+The [detached inspector](../../../internal/recoverycheck/inspect.go) compares
+one supplied snapshot with the original stage and attempted change. This
+comparison assumes registration, reservations and decision time were already
+confirmed and no later operation or export has run.
+
+Use `KeyStage.InspectRotation` or `KeyStage.InspectRestore` with the original
+proposal, observed ring and ledger, restart records and all audit rows after
+the source's last sequence. Restore also needs the original proposed fresh
+authority. The [synthetic cases](../../../internal/recoverycheck/inspect_test.go)
+exercise three results.
+
+| Result | Observed state |
+| --- | --- |
+| `PriorAuthority` | Original identities, encrypted records, endpoint and audit counters, with no new audit rows. The independent registration, consumed attempts and decision watermark remain. |
+| `ReplacementAuthority` | The exact proposed replacement, including sealed bytes, updated counters and both canonical operator audit rows in order. |
+| `Unresolved` with an error | Neither complete image matches, or required inputs are inconsistent. Keep the target isolated for investigation. |
+
+The comparison cannot authenticate the supplied history or prove a database
+commit. No result grants permission to replay, refund attempts, deliver a
+credential, switch targets or start a listener. See the
+[interruption rules](reservation-contract-v1.md#failure-ambiguity-and-recovery).
+
 ### What must change after recovery?
 
 The [comparison](../../../internal/recoverycheck/check.go) reads two detached
