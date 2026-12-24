@@ -128,16 +128,25 @@ independent framework work follows its own recorded priority and authority.
 Find the component that owns the behavior, a similar implementation and its
 tests. Follow the project's conventions and configured tools. For a routine
 edit, establish expected behavior and work directly in the owning component.
-Reuse code when its contract fits. Keep names clear and responsibilities
-focused. Explain non-obvious constraints in comments. Leave unrelated cleanup
-and formatting for separate work.
+Reuse code when its contract fits. Keep names clear, control flow simple and
+mutable state close to its owner. Use types or checks to protect conditions
+that must always hold. Explain non-obvious constraints in comments. Leave
+unrelated cleanup and formatting for separate work.
 
 When a change crosses a boundary, trace one request to its visible result.
 Check affected callers, older inputs and compatibility promises. Consider what
 can happen if the operation fails partway, repeats or overlaps another operation.
-Make errors visible to callers and preserve recoverable state. Resolve the
-main uncertainty with one working path before extending the design. Record
-the choice in the issue unless future changes need a lasting contract.
+Make errors visible to callers and preserve recoverable state. Bound retries,
+waits and input-driven work. Define what happens at the limit. A long-running
+service can bound each request and support shutdown. Resolve the main uncertainty
+with one working path before extending the design. Record the choice in the issue
+unless future changes need a lasting contract.
+
+Before adding a dependency or a second implementation of a decision, check
+who owns it and which callers may depend on that owner. For example, a
+fictional report service owns export eligibility. A new preview should ask
+the service for the decision. Check the dependency with an existing import
+rule or trace the call in review.
 
 For a complex repair, use the issue's acceptance to name the change, the behavior
 to preserve and the check that distinguishes them. At the checkpoint, compare the
@@ -326,10 +335,16 @@ An unintegrated or abandoned change leaves unfinished work open. Reconcile linke
 dependencies and parent outcomes; a merged component cannot establish untested
 system acceptance.
 
-At milestone review, look for recurring repairs in existing issues and reviews.
-Distinguish repeated work caused by a design choice from changes in requirements.
-If a pattern warrants action, link the evidence and its cost for prioritization.
-Keep current acceptance defects in scope. No separate audit is needed.
+At milestone review, look for recurring repairs and repeated manual checks
+in existing issues and reviews. Distinguish design problems from changed
+requirements. If a stable example can reproduce a mistake, compare the repeated
+effort with the cost of maintaining a test or lint rule and handling false alarms.
+Link worthwhile findings for prioritization. Keep current acceptance defects
+in scope. No separate audit is needed.
+
+When selected, show that the check rejects the mistake and accepts a valid
+alternative. Point instructions to the check. Keep judgment in review if the
+check cannot tell the cases apart. Retire duplicate steps only with authority.
 
 ## Release and operate
 
