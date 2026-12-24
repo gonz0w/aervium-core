@@ -98,6 +98,27 @@ targets, queries host accounts, connects to PostgreSQL or provisions anything.
 Native ownership, filesystem aliases and actual account lookup still need
 separate verification.
 
+### Diagnose an interrupted first provision
+
+Use a detached synthetic observation to see where the first installer
+attempt stopped. Run this from the repository root.
+
+```sh
+sh tools/go.sh run ./tools/bootstrap-check --inventory tools/bootstrap-check/testdata \
+  --observe tools/bootstrap-check/testdata/provision.example \
+  < docs/milestones/M2-bootstrap-control-plane/config-target-v1.example.json
+```
+
+The example adds `observation=complete-profile` to the usual output.
+Change `profile=complete` to `profile=absent` in a copy and point `--observe`
+at that copy. The checker reports `offline observation=committed-undelivered`
+on standard error and exits 1. Keep the existing state intact. A missing
+profile never authorizes another provisioning attempt.
+
+Use only synthetic metadata. The checker never reads the actual key or
+profile. See [observation fields and outcomes](testing/M2-operator-protocol.md#first-provision-observations)
+for the other states and their limits.
+
 ### Compare an isolated restore layout
 
 Before planning a restore, including recovery after an incompatible upgrade,

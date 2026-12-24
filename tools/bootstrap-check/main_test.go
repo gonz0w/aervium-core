@@ -28,7 +28,7 @@ func TestBootstrapCheck(t *testing.T) {
 	}
 	check(sample, nil, nil, 0, success+"skipped\n", "")
 	check(sample, inventory, nil, 0, success+"passed\n", "")
-	const usage = "usage: bootstrap-check [--inventory DIR] [--restore-target FILE] < config.json\n"
+	const usage = "usage: bootstrap-check [--inventory DIR] [--restore-target FILE | --observe FILE] < config.json\n"
 	for _, args := range [][]string{{"private"}, {"--restore-target"}, {"--restore-target", "a", "--restore-target", "b"}, {"--inventory", "--restore-target"}} {
 		check(sample, args, nil, 2, "", usage)
 	}

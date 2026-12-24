@@ -7,6 +7,38 @@ Authority: [admitted operator v1 design](../milestones/M2-bootstrap-control-plan
 admitted by [PR #306](https://github.com/gonz0w/aervium-core/pull/306), canonical
 `34067779b6441b32af923503aac20514052252b6`.
 
+## First provision observations
+
+The [bootstrap checker](../getting-started.md#diagnose-an-interrupted-first-provision)
+applies `ClassifyFirstProvision` to a single synthetic observation of the
+original installer attempt, before service activity. Use `--observe` separately
+from `--restore-target`. The optional inventory still checks the source config.
+
+Copy [the example](../../tools/bootstrap-check/testdata/provision.example)
+into a trusted directory. Supply a regular file of at most 4096 bytes with
+each field exactly once, one `name=value` per line. Use lowercase hexadecimal
+environment and key IDs, a 12-digit observed account, decimal counters and
+watermark, and literal `true` or `false` flags. The configuration supplies
+the expected account. Both key ID values must be empty before key creation.
+Use `absent`, `complete`, `invalid` or `unknown` for the seven presence fields.
+Unknown observations, retained failure or unconfirmed cleanup require recovery.
+
+| Observation | Meaning for this fixture |
+| --- | --- |
+| `installed-empty` | Installation present, no key, registration, account or profile effects |
+| `key-only` | Key present before registration |
+| `registered-only` | One lifetime and attempt row, zero to four reservations, no account or profile |
+| `committed-undelivered` | Account present after four reservations, profile absent |
+| `complete-profile` | Same account state with profile reported complete |
+| `not-compatible` | Installation, binding, catalog or configured identity mismatch |
+| `recovery-required` | Uncertain or inconsistent evidence, including unexpected first-attempt counts |
+
+Only installed-empty and complete-profile return zero. All other classifications
+return 1 without a success line. Invalid fixture syntax also returns 1 with a
+fixed input diagnostic. Invalid options return 2. These are developer tool
+results. No observation proves freshness, commit, credential delivery or
+cleanup, or grants permission to retry or start a service.
+
 ## Complete portable boundary
 
 `internal/operatorprotocol` composes the existing durable configuration parser and

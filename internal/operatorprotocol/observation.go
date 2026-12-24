@@ -110,6 +110,23 @@ const (
 	NotCompatible        Classification = "not-compatible"
 )
 
+// ClassifyFirstProvision narrows Classify to one initial installer attempt,
+// before any service activity. Registration establishes one lifetime. The
+// bootstrap key, CA, leaf and cursor each require their own reservation.
+func ClassifyFirstProvision(s Snapshot) (Classification, error) {
+	state, err := Classify(s)
+	if err != nil {
+		return "", err
+	}
+	switch state {
+	case RegisteredOnly, CommittedUndelivered, CompleteProfile:
+		if s.LifetimeCount != 1 || s.AttemptCount > 4 || (state != RegisteredOnly && s.AttemptCount != 4) {
+			return NeedsRecovery, nil
+		}
+	}
+	return state, nil
+}
+
 // Classify cannot grant freshness, permission to resume, profile disclosure or
 // runtime readiness. Its output type is distinct from an operator ResultState.
 func Classify(s Snapshot) (Classification, error) {
