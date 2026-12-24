@@ -4,6 +4,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/hex"
 	"fmt"
 	"io"
@@ -17,7 +18,7 @@ import (
 	"github.com/gonz0w/aervium-core/internal/statecontrol"
 )
 
-const usage = "usage: audit-check ENV ACCOUNT FIRST LAST FILE... [(--against|--after-restore|--after-rotation) FILE...]"
+const usage = "usage: audit-check [--expect-pair FILE] ENV ACCOUNT FIRST LAST FILE... [(--against|--after-restore|--after-rotation) FILE...]"
 
 func separator(arg string) bool {
 	return arg == "--against" || arg == "--after-restore" || arg == "--after-rotation"
@@ -26,7 +27,11 @@ func separator(arg string) bool {
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 
 func run(args []string, out, diag io.Writer) int {
-	if len(args) < 5 {
+	var expected string
+	if len(args) >= 2 && args[0] == "--expect-pair" && args[1] != "" {
+		expected, args = args[1], args[2:]
+	}
+	if len(args) < 5 || slices.Contains(args, "--expect-pair") {
 		fmt.Fprintln(diag, usage)
 		return 2
 	}
@@ -48,6 +53,10 @@ func run(args []string, out, diag io.Writer) int {
 		}
 		paths, other = paths[:split], paths[split+1:]
 	}
+	if expected != "" && action == "" {
+		fmt.Fprintln(diag, usage)
+		return 2
+	}
 	copies, ok := readSet(paths)
 	if !ok {
 		fmt.Fprintln(diag, "audit input rejected")
@@ -68,13 +77,27 @@ func run(args []string, out, diag io.Writer) int {
 		return 1
 	}
 	if action != "" {
-		counts, err := w.CompareRecovery(copies, recovered, action)
+		var counts [2]auditcopy.Summary
+		var err error
+		var match string
+		if expected != "" {
+			data, ok := readFile(expected)
+			if !ok {
+				fmt.Fprintln(diag, "expected pair input rejected")
+				return 1
+			}
+			end := bytes.IndexByte(data, '\n') + 1
+			counts, err = w.CompareProposal(copies, recovered, action, [2][]byte{data[:end], data[end:]})
+			match = " pair=matched"
+		} else {
+			counts, err = w.CompareRecovery(copies, recovered, action)
+		}
 		if err != nil {
 			fmt.Fprintln(diag, "audit recovery rejected")
 			return 1
 		}
-		fmt.Fprintf(out, "preserved=%d operation=%s appended=2 before_duplicates=%d after_duplicates=%d\n",
-			counts[0].Unique, action, counts[0].Duplicates, counts[1].Duplicates)
+		fmt.Fprintf(out, "preserved=%d operation=%s appended=2 before_duplicates=%d after_duplicates=%d%s\n",
+			counts[0].Unique, action, counts[0].Duplicates, counts[1].Duplicates, match)
 		return 0
 	}
 	counts, err := w.Compare(copies, recovered)

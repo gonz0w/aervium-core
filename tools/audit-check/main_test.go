@@ -62,6 +62,24 @@ func TestCommand(t *testing.T) {
 			t.Fatal(err)
 		}
 		check(append(input, b, a, flag, tail, c), 0, "preserved=4 operation="+action+" appended=2 before_duplicates=2 after_duplicates=0\n", "")
+		expected := filepath.Join(t.TempDir(), "expected.jsonl")
+		bound := append([]string{"--expect-pair", expected}, input...)
+		args := append(bound, b, a, flag, tail, c)
+		check(args, 1, "", "expected pair input rejected\n")
+		writePair := func(data string) {
+			t.Helper()
+			if err := os.WriteFile(expected, []byte(data), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		writePair(attempt + result)
+		check(args, 0, "preserved=4 operation="+action+" appended=2 before_duplicates=2 after_duplicates=0 pair=matched\n", "")
+		for _, bad := range []string{attempt, result, attempt + result + "private", strings.TrimSuffix(attempt+result, "\n"), strings.ReplaceAll(attempt+result, strings.Repeat("3", 32), strings.Repeat("9", 32))} {
+			writePair(bad)
+			check(args, 1, "", "audit recovery rejected\n")
+		}
+		check(append(bound, c, "--against", c), 2, "", usage+"\n")
+		check(append(bound, c), 2, "", usage+"\n")
 		check(append(input, c, flag, c), 1, "", "audit recovery rejected\n")
 		check(append(input, c, flag, c, "--against", tail), 2, "", usage+"\n")
 		check(append(input, c, flag), 2, "", usage+"\n")

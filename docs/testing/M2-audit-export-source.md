@@ -58,7 +58,7 @@ can appear in shell history and process listings. Keep live exports, customer
 data and secrets out of this workflow.
 
 ```text
-sh tools/go.sh run ./tools/audit-check ENV ACCOUNT FIRST LAST FILE... [(--against|--after-restore|--after-rotation) FILE...]
+sh tools/go.sh run ./tools/audit-check [--expect-pair FILE] ENV ACCOUNT FIRST LAST FILE... [(--against|--after-restore|--after-rotation) FILE...]
 ```
 
 Supply the expected nonzero environment ID in 32 lowercase hex digits, the
@@ -83,6 +83,14 @@ original interval. Select LAST independently from the pre-operation record.
 Recovery comparisons require the operator attempt at LAST + 1 and matching
 success at LAST + 2. Supply whole copies ending there, before later activity.
 The two sets can use different batch boundaries and retry counts.
+
+To identify a particular operation, supply `--expect-pair FILE` before ENV
+with either recovery mode. Save the two canonical audit lines from the
+original synthetic proposal independently, including both final LFs. Supply
+only those lines in a regular file in a trusted directory. Deriving them from
+the observed export would make this check circular. A different request ID,
+event ID, time or latency fails even when the operation type is correct.
+The option is invalid for single sets and `--against`.
 
 Try the first four synthetic vectors. The original exports overlap at sequences
 2 and 3. The example also adapts the synthetic operator vector to add a
@@ -115,7 +123,11 @@ with tempfile.TemporaryDirectory() as directory:
     rows.append(json.dumps(event, separators=(",", ":")) + "\n")
     event.update(event_id="8" * 32, sequence="6", phase="result", result="success")
     rows.append(json.dumps(event, separators=(",", ":")) + "\n")
+    expected = Path(directory) / "expected.jsonl"
+    expected.write_bytes("".join(rows[4:]).encode("ascii"))
     subprocess.run([*command, *before, "--after-restore", batch(1, 6)], check=True)
+    bound = [*command[:-4], "--expect-pair", expected, *command[-4:]]
+    subprocess.run([*bound, *before, "--after-restore", batch(1, 6)], check=True)
 PY
 ```
 
@@ -125,6 +137,7 @@ Expected standard output
 unique=4 duplicates=2
 match unique=4 before_duplicates=2 after_duplicates=0
 preserved=4 operation=Restore appended=2 before_duplicates=2 after_duplicates=0
+preserved=4 operation=Restore appended=2 before_duplicates=2 after_duplicates=0 pair=matched
 ```
 
 Each side must independently cover its entire interval. Retries count only
