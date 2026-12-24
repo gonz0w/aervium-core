@@ -20,14 +20,16 @@ import (
 func main() { os.Exit(run(os.Args[1:], os.Stdin, os.Environ(), os.Stdout, os.Stderr)) }
 
 func run(args []string, in io.Reader, env []string, out, diag io.Writer) int {
-	var inventoryDir, targetFile string
+	var inventoryDir, targetFile, observationFile string
 options:
 	for len(args) >= 2 && args[1] != "" && !strings.HasPrefix(args[1], "--") {
 		switch {
 		case args[0] == "--inventory" && inventoryDir == "":
 			inventoryDir = args[1]
-		case args[0] == "--restore-target" && targetFile == "":
+		case args[0] == "--restore-target" && targetFile == "" && observationFile == "":
 			targetFile = args[1]
+		case args[0] == "--observe" && observationFile == "" && targetFile == "":
+			observationFile = args[1]
 		default:
 			break options
 		}
@@ -35,7 +37,7 @@ options:
 		args = args[2:]
 	}
 	if len(args) != 0 {
-		fmt.Fprintln(diag, "usage: bootstrap-check [--inventory DIR] [--restore-target FILE] < config.json")
+		fmt.Fprintln(diag, "usage: bootstrap-check [--inventory DIR] [--restore-target FILE | --observe FILE] < config.json")
 		return 2
 	}
 	reject := func(message string) int { fmt.Fprintln(diag, message); return 1 }
@@ -60,6 +62,16 @@ options:
 		inventory = "passed"
 	}
 	result := "offline config=passed targets=8 provision_request=passed inventory=" + inventory
+	if observationFile != "" {
+		state, err := observe(source, observationFile)
+		if err != nil {
+			return reject("check the detached provisioning observation")
+		}
+		if state != operatorprotocol.CompleteProfile && state != operatorprotocol.InstalledEmpty {
+			return reject("offline observation=" + string(state))
+		}
+		result += " observation=" + string(state)
+	}
 	if targetFile != "" {
 		if msg := checkTarget(source, targetFile, env, accounts); msg != "" {
 			return reject("restore target " + msg)
@@ -91,18 +103,22 @@ func checkConfig(in io.Reader, env []string) (*durableconfig.Config, string) {
 	return config, ""
 }
 
-func checkTarget(source *durableconfig.Config, path string, env []string, accounts *localidentity.Inventory) string {
-	const unavailable = "requires a readable regular configuration file of at most 16384 bytes"
+func openDetached(path string, limit int64) (*os.File, error) {
 	dir, name := filepath.Split(path)
 	if dir == "" {
 		dir = "."
 	}
 	root, err := os.OpenRoot(dir)
 	if err != nil {
-		return unavailable
+		return nil, err
 	}
 	defer root.Close()
-	file, err := openFixture(root, name, durableconfig.MaxBytes)
+	return openFixture(root, name, limit)
+}
+
+func checkTarget(source *durableconfig.Config, path string, env []string, accounts *localidentity.Inventory) string {
+	const unavailable = "requires a readable regular configuration file of at most 16384 bytes"
+	file, err := openDetached(path, durableconfig.MaxBytes)
 	if err != nil {
 		return unavailable
 	}
