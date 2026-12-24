@@ -59,6 +59,7 @@ data and secrets out of this workflow.
 
 ```text
 sh tools/go.sh run ./tools/audit-check [--expect-pair FILE] ENV ACCOUNT FIRST LAST FILE... [(--against|--after-restore|--after-rotation) FILE...]
+sh tools/go.sh run ./tools/audit-check --plan-drain ENV ACCOUNT FIRST LAST FILE...
 ```
 
 Supply the expected nonzero environment ID in 32 lowercase hex digits, the
@@ -71,7 +72,21 @@ leaves, incomplete files, gaps, extra records, conflicts and backwards time.
 An interval starting above one can begin with a result whose attempt predates
 the interval. The checker cannot validate that earlier attempt.
 
-Choose one comparison mode. In all modes, FIRST and LAST describe the
+Use `--plan-drain` with one set to model the full pending interval. Set FIRST
+to the known checkpoint plus one and LAST to the last committed sequence.
+Use synthetic copies representing those rows, since a file alone cannot
+establish whether its rows are still pending. The plan counts identical retries
+once, includes newlines in byte totals and keeps successful pairs together.
+It rejects more than 10,000 pending records or 16,777,216 pending bytes.
+
+`read_after` and `mutation_after` count projected batches that would need to
+reach a confirmed checkpoint before one or two maximum-size records fit.
+Zero means space already exists. Minus one means even a full drain cannot
+recover the needed sequence numbers. Restore and rotation both need the
+two-record budget. These projections assume no concurrent additions and
+do not grant admission or advance the checkpoint.
+
+For comparisons, FIRST and LAST describe the
 original interval. Select LAST independently from the pre-operation record.
 
 | Option | Required history on the right |
@@ -117,6 +132,7 @@ with tempfile.TemporaryDirectory() as directory:
                "1" * 32, "000000000001", "1", "4"]
     before = [batch(2, 4), batch(1, 3)]
     subprocess.run([*command, *before], check=True)
+    subprocess.run([*command[:-4], "--plan-drain", *command[-4:], *before], check=True)
     subprocess.run([*command, *before, "--against", batch(1, 4)], check=True)
     event = json.loads(vectors[5]["record_ascii"])
     event.update(action="Restore", phase="attempt", result="attempt")
@@ -135,6 +151,8 @@ Expected standard output
 
 ```text
 unique=4 duplicates=2
+pending=4 bytes=1839 duplicates=2 batches=1 read_after=0 mutation_after=0
+batch=1 first=1 last=4 bytes=1839
 match unique=4 before_duplicates=2 after_duplicates=0
 preserved=4 operation=Restore appended=2 before_duplicates=2 after_duplicates=0
 preserved=4 operation=Restore appended=2 before_duplicates=2 after_duplicates=0 pair=matched

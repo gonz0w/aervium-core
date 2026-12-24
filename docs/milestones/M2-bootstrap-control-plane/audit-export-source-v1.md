@@ -16,6 +16,12 @@ and cleanup. There is no replacement context, extra deadline or new supervisor.
 Export needs no signing material, Seal reservation, time advancement, public
 request or recursive audit event, so it can drain a full pending backlog.
 
+For a detached projection, [plan a backlog drain](../../testing/M2-audit-export-source.md#check-an-audit-interval)
+with `audit-check --plan-drain`. The planner shares the exporter's prefix
+selection and the admission capacity calculation. It cannot observe a live
+checkpoint, publish files or release capacity. Only the original transaction
+can establish the current counters after a batch completes.
+
 The fourth original runtime connection is retained before its first dial during
 service startup, alongside the original guard, outer and sequential bookkeeping
 connections. It participates in all service idle/epoch/shutdown checks and closes

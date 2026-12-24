@@ -29,7 +29,7 @@ func (v ExportBatch) GoString() string { return v.String() }
 // Validate checks bounded canonical public evidence only, not native custody,
 // committed server provenance, file completion or authority to checkpoint.
 func (b ExportBatch) Validate() error {
-	if !validBinding(b.Binding) || b.ExportedThrough > b.LastSequence || len(b.Rows) > MaxExportRecords || b.LastSequence-b.ExportedThrough > 10000 {
+	if !validBinding(b.Binding) || b.ExportedThrough > b.LastSequence || len(b.Rows) > MaxExportRecords || b.LastSequence-b.ExportedThrough > MaxPendingRecords {
 		return ErrRejected
 	}
 	if len(b.Rows) == 0 {
@@ -106,6 +106,24 @@ func (x *ExportControl) usable() bool {
 	return x != nil && x.state != nil && x.state.c != nil && x.state.c.controlState != nil && !x.state.c.installer
 }
 
+// ExportPrefix trims a trailing attempt from a bounded capture so a successful
+// pair stays together. The caller must still validate the selected batch.
+func ExportPrefix(rows []durableaudit.EventRow) ([]durableaudit.EventRow, error) {
+	if len(rows) > MaxExportRecords {
+		return nil, ErrRejected
+	}
+	if len(rows) > 0 {
+		r, err := durableaudit.Parse(rows[len(rows)-1].Canonical)
+		if err != nil {
+			return nil, ErrRejected
+		}
+		if r.Phase == "attempt" {
+			rows = rows[:len(rows)-1]
+		}
+	}
+	return rows, nil
+}
+
 // CaptureExport completes its original read transaction before returning bytes.
 // It does not hold the account anchor across any future file operation.
 func (x *ExportControl) CaptureExport() (ExportBatch, Outcome, error) {
@@ -140,17 +158,10 @@ func (x *ExportControl) CaptureExport() (ExportBatch, Outcome, error) {
 		if uint64(len(rows)) != expected {
 			return ErrRejected
 		}
-		// Do not cut a committed successful mutation pair at the batch boundary.
-		if len(rows) > 0 {
-			r, e := durableaudit.Parse(rows[len(rows)-1].Canonical)
-			if e != nil {
-				return ErrRejected
-			}
-			if r.Phase == "attempt" {
-				rows = rows[:len(rows)-1]
-			}
+		batch.Rows, e = ExportPrefix(rows)
+		if e != nil {
+			return ErrRejected
 		}
-		batch.Rows = rows
 		return batch.Validate()
 	})
 	if e != nil {

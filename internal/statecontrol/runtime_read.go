@@ -298,8 +298,15 @@ func (c *Control) AbortRead() (Outcome, error) {
 	return out, e
 }
 
+// Pending audit limits apply to the uncheckpointed suffix only.
+const (
+	MaxPendingRecords = 10000
+	MaxPendingBytes   = 16777216
+)
+
 // AuditCapacity checks space for the worst-case record set before parent entropy
 // or private use. Exact encoded bytes are charged again before the actual write.
 func AuditCapacity(a durableaudit.Summary, need uint64) bool {
-	return need >= 1 && need <= 2 && a.Records <= math.MaxUint64-need && uint64(a.PendingRecords) <= 10000-need && a.PendingBytes <= 16777216-2048*need
+	return need >= 1 && need <= 2 && a.Records <= math.MaxUint64-need &&
+		a.PendingRecords <= MaxPendingRecords-need && a.PendingBytes <= MaxPendingBytes-durableaudit.MaxRecordBytes*need
 }
