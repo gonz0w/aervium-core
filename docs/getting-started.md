@@ -98,6 +98,31 @@ targets, queries host accounts, connects to PostgreSQL or provisions anything.
 Native ownership, filesystem aliases and actual account lookup still need
 separate verification.
 
+### Compare an isolated restore layout
+
+Before planning a restore, including recovery after an incompatible upgrade,
+keep the source configuration on standard input and pass a detached copy of
+the proposed target configuration as a regular file in a trusted directory.
+
+```sh
+sh tools/go.sh run ./tools/bootstrap-check --inventory tools/bootstrap-check/testdata \
+  --restore-target tools/bootstrap-check/testdata/restore-target.example.json \
+  < docs/milestones/M2-bootstrap-control-plane/config-target-v1.example.json
+```
+
+Success adds `restore_account=matched lexical_pairs=64`. Both configurations
+must pass the same input checks. Omit the inventory option if they do not
+share a synthetic account inventory. The comparison requires the same account
+ID and checks each of eight source directories against every target directory.
+Equal paths and paths nested in either direction fail. For example, placing
+the new database under the original backup directory reports
+`restore target database-data overlaps source backup`.
+
+This checks path spellings only. Keep the stopped source and original backup
+intact. The [recovery requirements](milestones/M2-bootstrap-control-plane/backup-manifest-v1.md)
+still require native isolation, an empty target, verified provenance and fresh
+authority before restart.
+
 ## Run the local identity demo
 
 Use this operator exercise on an [approved development host](policy/execution.md#current-execution-boundary)

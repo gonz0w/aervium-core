@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"strings"
 	"syscall"
 
 	"github.com/gonz0w/aervium-core/internal/durableconfig"
@@ -18,42 +20,120 @@ import (
 func main() { os.Exit(run(os.Args[1:], os.Stdin, os.Environ(), os.Stdout, os.Stderr)) }
 
 func run(args []string, in io.Reader, env []string, out, diag io.Writer) int {
-	if len(args) != 0 && (len(args) != 2 || args[0] != "--inventory" || args[1] == "") {
-		fmt.Fprintln(diag, "usage: bootstrap-check [--inventory DIR] < config.json")
+	var inventoryDir, targetFile string
+options:
+	for len(args) >= 2 && args[1] != "" && !strings.HasPrefix(args[1], "--") {
+		switch {
+		case args[0] == "--inventory" && inventoryDir == "":
+			inventoryDir = args[1]
+		case args[0] == "--restore-target" && targetFile == "":
+			targetFile = args[1]
+		default:
+			break options
+		}
+
+		args = args[2:]
+	}
+	if len(args) != 0 {
+		fmt.Fprintln(diag, "usage: bootstrap-check [--inventory DIR] [--restore-target FILE] < config.json")
 		return 2
 	}
 	reject := func(message string) int { fmt.Fprintln(diag, message); return 1 }
 	if durableconfig.CheckEnvironment(env) != nil {
 		return reject("remove environment variables starting with PG")
 	}
-	data, err := io.ReadAll(io.LimitReader(in, durableconfig.MaxBytes+1))
-	if err != nil {
-		return reject("cannot read configuration")
-	}
-	config, err := durableconfig.Parse(data)
-	if err != nil {
-		return reject(durableconfig.Diagnose(data))
-	}
-	path, lock, err := config.ControlFiles()
-	if err != nil || len(lock) > 1023 {
-		return reject("shorten control_dir to fit the environment lock path")
-	}
-	if _, err := operatorprotocol.DecodeRequest([]string{string(operatorprotocol.Provision), "--config", path}, data, env); err != nil {
-		return reject("check control_dir and profile_dir against the derived file path limits")
+	source, msg := checkConfig(in, env)
+	if msg != "" {
+		return reject(msg)
 	}
 	inventory := "skipped"
-	if len(args) != 0 {
-		i, err := readInventory(args[1])
+	var accounts *localidentity.Inventory
+	if inventoryDir != "" {
+		i, err := readInventory(inventoryDir)
 		if err != nil {
 			return reject("check the three public inventory fixtures and their syntax")
 		}
-		if _, err := i.Plan(config); err != nil {
-			return reject("check configured owner IDs, aliases and group memberships")
+		accounts = i
+		if _, err := accounts.Plan(source); err != nil {
+			return reject(ownerError)
 		}
 		inventory = "passed"
 	}
-	fmt.Fprintln(out, "offline config=passed targets=8 provision_request=passed inventory="+inventory)
+	result := "offline config=passed targets=8 provision_request=passed inventory=" + inventory
+	if targetFile != "" {
+		if msg := checkTarget(source, targetFile, env, accounts); msg != "" {
+			return reject("restore target " + msg)
+		}
+		result += " restore_account=matched lexical_pairs=64"
+	}
+	fmt.Fprintln(out, result)
 	return 0
+}
+
+const ownerError = "check configured owner IDs, aliases and group memberships"
+
+func checkConfig(in io.Reader, env []string) (*durableconfig.Config, string) {
+	data, err := io.ReadAll(io.LimitReader(in, durableconfig.MaxBytes+1))
+	if err != nil {
+		return nil, "cannot read configuration"
+	}
+	config, err := durableconfig.Parse(data)
+	if err != nil {
+		return nil, durableconfig.Diagnose(data)
+	}
+	path, lock, err := config.ControlFiles()
+	if err != nil || len(lock) > 1023 {
+		return nil, "shorten control_dir to fit the environment lock path"
+	}
+	if _, err := operatorprotocol.DecodeRequest([]string{string(operatorprotocol.Provision), "--config", path}, data, env); err != nil {
+		return nil, "check control_dir and profile_dir against the derived file path limits"
+	}
+	return config, ""
+}
+
+func checkTarget(source *durableconfig.Config, path string, env []string, accounts *localidentity.Inventory) string {
+	const unavailable = "requires a readable regular configuration file of at most 16384 bytes"
+	dir, name := filepath.Split(path)
+	if dir == "" {
+		dir = "."
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return unavailable
+	}
+	defer root.Close()
+	file, err := openFixture(root, name, durableconfig.MaxBytes)
+	if err != nil {
+		return unavailable
+	}
+	defer file.Close()
+	target, msg := checkConfig(file, env)
+	if msg != "" {
+		return msg
+	}
+	if accounts != nil {
+		if _, err := accounts.Plan(target); err != nil {
+			return ownerError
+		}
+	}
+	a, errA := source.Values()
+	b, errB := target.Values()
+	if errA != nil || errB != nil || a.AccountID != b.AccountID {
+		return "account_id must match the source"
+	}
+	from, errA := source.Targets()
+	to, errB := target.Targets()
+	if errA != nil || errB != nil {
+		return "requires valid directory anchors"
+	}
+	for _, src := range from {
+		for _, dst := range to {
+			if src.Overlaps(dst) {
+				return dst.Kind + " overlaps source " + src.Kind
+			}
+		}
+	}
+	return ""
 }
 
 // Only fixed example leaves in an explicitly supplied, trusted directory.
@@ -66,20 +146,29 @@ func readInventory(dir string) (*localidentity.Inventory, error) {
 	defer root.Close()
 	var files [3]*os.File
 	for i, name := range [...]string{"passwd.example", "group.example", "nsswitch.conf.example"} {
-		info, err := root.Lstat(name)
-		if err != nil || !info.Mode().IsRegular() || info.Size() > localidentity.MaxBytes {
-			return nil, localidentity.ErrIdentity
-		}
-		file, err := root.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
+		file, err := openFixture(root, name, localidentity.MaxBytes)
 		if err != nil {
-			return nil, localidentity.ErrIdentity
+			return nil, err
 		}
 		defer file.Close()
-		opened, err := file.Stat()
-		if err != nil || !opened.Mode().IsRegular() || !os.SameFile(info, opened) {
-			return nil, localidentity.ErrIdentity
-		}
 		files[i] = file
 	}
 	return localidentity.Read(files[0], files[1], files[2])
+}
+
+func openFixture(root *os.Root, name string, maxBytes int64) (*os.File, error) {
+	info, err := root.Lstat(name)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > maxBytes {
+		return nil, os.ErrInvalid
+	}
+	file, err := root.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return nil, err
+	}
+	opened, err := file.Stat()
+	if err != nil || !opened.Mode().IsRegular() || !os.SameFile(info, opened) {
+		file.Close()
+		return nil, os.ErrInvalid
+	}
+	return file, nil
 }

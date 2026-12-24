@@ -9,6 +9,12 @@ stopped writer, an isolated restore target and fresh authority before restart.
 The manifest binds one exact dump to its source and its decision time.
 A valid tag alone cannot authorize a restore or prove the dump is the latest.
 
+For detached development inputs, [compare the proposed layout with the
+source](../../getting-started.md#compare-an-isolated-restore-layout) to catch
+directory reuse before restore or rollback recovery. Matching account IDs and
+disjoint path names cannot establish installation identity or exclude native
+aliases, external WAL or tablespaces.
+
 ## Proposed v1 bytes
 
 Use a fixed 250-byte manifest beside one dump. Offsets start at zero. Encode
