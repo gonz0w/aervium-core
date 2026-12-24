@@ -18,7 +18,8 @@ import (
 	"github.com/gonz0w/aervium-core/internal/statecontrol"
 )
 
-const usage = "usage: audit-check [--expect-pair FILE] ENV ACCOUNT FIRST LAST FILE... [(--against|--after-restore|--after-rotation) FILE...]"
+const usage = "usage: audit-check [--expect-pair FILE] ENV ACCOUNT FIRST LAST FILE... [(--against|--after-restore|--after-rotation) FILE...]\n" +
+	"       audit-check --plan-drain ENV ACCOUNT FIRST LAST FILE..."
 
 func separator(arg string) bool {
 	return arg == "--against" || arg == "--after-restore" || arg == "--after-rotation"
@@ -28,10 +29,13 @@ func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 
 func run(args []string, out, diag io.Writer) int {
 	var expected string
-	if len(args) >= 2 && args[0] == "--expect-pair" && args[1] != "" {
+	drain := len(args) > 0 && args[0] == "--plan-drain"
+	if drain {
+		args = args[1:]
+	} else if len(args) >= 2 && args[0] == "--expect-pair" && args[1] != "" {
 		expected, args = args[1], args[2:]
 	}
-	if len(args) < 5 || slices.Contains(args, "--expect-pair") {
+	if len(args) < 5 || slices.Contains(args, "--expect-pair") || slices.Contains(args, "--plan-drain") {
 		fmt.Fprintln(diag, usage)
 		return 2
 	}
@@ -53,7 +57,7 @@ func run(args []string, out, diag io.Writer) int {
 		}
 		paths, other = paths[:split], paths[split+1:]
 	}
-	if expected != "" && action == "" {
+	if (expected != "" && action == "") || (drain && other != nil) {
 		fmt.Fprintln(diag, usage)
 		return 2
 	}
@@ -61,6 +65,19 @@ func run(args []string, out, diag io.Writer) int {
 	if !ok {
 		fmt.Fprintln(diag, "audit input rejected")
 		return 1
+	}
+	if drain {
+		plan, err := w.PlanDrain(copies)
+		if err != nil {
+			fmt.Fprintln(diag, "audit drain plan rejected")
+			return 1
+		}
+		fmt.Fprintf(out, "pending=%d bytes=%d duplicates=%d batches=%d read_after=%d mutation_after=%d\n",
+			plan.Unique, plan.Bytes, plan.Duplicates, len(plan.Batches), plan.ReadAfter, plan.MutationAfter)
+		for i, batch := range plan.Batches {
+			fmt.Fprintf(out, "batch=%d first=%d last=%d bytes=%d\n", i+1, batch.First, batch.Last, batch.Bytes)
+		}
+		return 0
 	}
 	if other == nil {
 		counts, err := w.Check(copies)

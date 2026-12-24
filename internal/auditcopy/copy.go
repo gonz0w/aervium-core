@@ -81,6 +81,21 @@ func bounds(name string) (uint64, uint64, bool) {
 	return first, last, err == nil && suffix != ([16]byte{}) && name == filename(first, last, suffix)
 }
 
+func decodeRow(line []byte) (durableaudit.EventRow, durableaudit.UTC, error) {
+	n := len(line)
+	if n < 1 || n > durableaudit.MaxRecordBytes || line[n-1] != '\n' {
+		return durableaudit.EventRow{}, durableaudit.UTC{}, durableaudit.ErrAudit
+	}
+	r, err := durableaudit.Parse(line)
+	if err != nil {
+		return durableaudit.EventRow{}, durableaudit.UTC{}, durableaudit.ErrAudit
+	}
+	return durableaudit.EventRow{
+		Binding: r.Binding, Sequence: r.Sequence, EventID: r.EventID,
+		Contract: 1, Canonical: line, RecordBytes: uint32(n),
+	}, r.Time, nil
+}
+
 func (c Copy) rows(binding statecontrol.Binding) ([]durableaudit.EventRow, error) {
 	first, last, ok := bounds(c.Name)
 	if !ok || len(c.Data) == 0 || len(c.Data) > statecontrol.MaxExportBytes {
@@ -90,19 +105,15 @@ func (c Copy) rows(binding statecontrol.Binding) ([]durableaudit.EventRow, error
 	b := statecontrol.ExportBatch{Binding: binding, ExportedThrough: first - 1, LastSequence: last}
 	var prev durableaudit.UTC
 	for line := range bytes.Lines(c.Data) {
-		n := len(line)
-		if remaining == 0 || n < 1 || n > durableaudit.MaxRecordBytes || line[n-1] != '\n' {
+		if remaining == 0 {
 			return nil, durableaudit.ErrAudit
 		}
-		r, err := durableaudit.Parse(line)
-		if err != nil || r.Time.Seconds < prev.Seconds || (r.Time.Seconds == prev.Seconds && r.Time.Nanoseconds < prev.Nanoseconds) {
+		row, timestamp, err := decodeRow(line)
+		if err != nil || timestamp.Seconds < prev.Seconds || (timestamp.Seconds == prev.Seconds && timestamp.Nanoseconds < prev.Nanoseconds) {
 			return nil, durableaudit.ErrAudit
 		}
-		prev = r.Time
-		b.Rows = append(b.Rows, durableaudit.EventRow{
-			Binding: r.Binding, Sequence: r.Sequence, EventID: r.EventID,
-			Contract: 1, Canonical: line, RecordBytes: uint32(n),
-		})
+		prev = timestamp
+		b.Rows = append(b.Rows, row)
 		remaining--
 	}
 	// Validate allows a selected prefix. A named file must cover its full

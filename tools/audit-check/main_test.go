@@ -51,6 +51,11 @@ func TestCommand(t *testing.T) {
 		}
 	}
 	check(append(input, b, a), 0, "unique=4 duplicates=2\n", "")
+	drain := append([]string{"--plan-drain"}, input...)
+	check(append(drain, b, a), 0, "pending=4 bytes=1839 duplicates=2 batches=1 read_after=0 mutation_after=0\nbatch=1 first=1 last=4 bytes=1839\n", "")
+	check(append(drain, a), 1, "", "audit drain plan rejected\n")
+	check(append(drain, a, "--against", c), 2, "", usage+"\n")
+	check(append(drain, "--plan-drain", c), 2, "", usage+"\n")
 	check(append(input, b, a, "--against", c), 0, "match unique=4 before_duplicates=2 after_duplicates=0\n", "")
 	check(append(input, c, "--against", a), 1, "", "audit comparison rejected\n")
 	check(append(input, a), 1, "", "audit coverage rejected\n")
