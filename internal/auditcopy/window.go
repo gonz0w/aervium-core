@@ -3,6 +3,7 @@ package auditcopy
 
 import (
 	"bytes"
+	"math"
 	"slices"
 
 	"github.com/gonz0w/aervium-core/internal/durableaudit"
@@ -29,13 +30,38 @@ func (w Window) Check(copies []Copy) (Summary, error) {
 // Compare requires two independently complete sets with identical history.
 // Counts follow input order. File boundaries and retry counts may differ.
 func (w Window) Compare(before, after []Copy) ([2]Summary, error) {
+	return w.compare(before, after, "")
+}
+
+// CompareRecovery requires the same prefix followed immediately by one
+// successful operator pair. Last is the independently known pre-operation
+// sequence. No later activity is allowed in the supplied copies.
+func (w Window) CompareRecovery(before, after []Copy, action string) ([2]Summary, error) {
+	if (action != "Restore" && action != "RotateWrappingKey") || w.Last > math.MaxUint64-2 {
+		return [2]Summary{}, durableaudit.ErrAudit
+	}
+	return w.compare(before, after, action)
+}
+
+func (w Window) compare(before, after []Copy, action string) ([2]Summary, error) {
 	left, a, err := w.coverage(before)
 	if err != nil {
 		return [2]Summary{}, err
 	}
+	if action != "" {
+		w.Last += 2
+	}
 	right, b, err := w.coverage(after)
-	if err != nil || !slices.EqualFunc(left, right, bytes.Equal) {
+	if err != nil || !slices.EqualFunc(left, right[:len(left)], bytes.Equal) {
 		return [2]Summary{}, durableaudit.ErrAudit
+	}
+	if action != "" {
+		// coverage validates every file with ExportBatch.Validate, so an
+		// attempt here already has a matching success in the final slot.
+		r, err := durableaudit.Parse(right[len(left)])
+		if err != nil || r.Service != "operator" || r.Action != action || r.Phase != "attempt" {
+			return [2]Summary{}, durableaudit.ErrAudit
+		}
 	}
 	return [2]Summary{a, b}, nil
 }
