@@ -12,6 +12,12 @@ type Target struct {
 func (Target) String() string     { return "[deployment target redacted]" }
 func (t Target) GoString() string { return t.String() }
 
+// Overlaps reports lexical equality or ancestry between validated anchors.
+func (t Target) Overlaps(other Target) bool {
+	a, b := t.Path, other.Path
+	return a == b || strings.HasPrefix(a, b+"/") || strings.HasPrefix(b, a+"/")
+}
+
 // Targets returns the eight disjoint directory anchors in contract order.
 // Whole-component comparisons detect only lexical equality/ancestry. Native
 // inode, mount, symlink and edge checks remain mandatory before any action.
@@ -31,8 +37,7 @@ func (c *Config) Targets() ([8]Target, error) {
 	}
 	for i := range targets {
 		for j := i + 1; j < len(targets); j++ {
-			a, b := targets[i].Path, targets[j].Path
-			if a == b || strings.HasPrefix(a, b+"/") || strings.HasPrefix(b, a+"/") {
+			if targets[i].Overlaps(targets[j]) {
 				return [8]Target{}, ErrConfig
 			}
 		}

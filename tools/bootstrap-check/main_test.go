@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/gonz0w/aervium-core/internal/durableconfig"
 )
 
 func TestBootstrapCheck(t *testing.T) {
@@ -26,7 +28,10 @@ func TestBootstrapCheck(t *testing.T) {
 	}
 	check(sample, nil, nil, 0, success+"skipped\n", "")
 	check(sample, inventory, nil, 0, success+"passed\n", "")
-	check(sample, []string{"private"}, nil, 2, "", "usage: bootstrap-check [--inventory DIR] < config.json\n")
+	const usage = "usage: bootstrap-check [--inventory DIR] [--restore-target FILE] < config.json\n"
+	for _, args := range [][]string{{"private"}, {"--restore-target"}, {"--restore-target", "a", "--restore-target", "b"}, {"--inventory", "--restore-target"}} {
+		check(sample, args, nil, 2, "", usage)
+	}
 	check(sample, nil, []string{"PGUNEXPECTED=private"}, 1, "", "remove environment variables starting with PG\n")
 	long := strings.Repeat("/"+strings.Repeat("a", 250), 4) + "/private"
 	for _, tc := range []struct{ before, after, message string }{
@@ -51,4 +56,61 @@ func TestBootstrapCheck(t *testing.T) {
 		t.Fatal(err)
 	}
 	check(sample, bad, nil, 1, "", unavailable)
+	const fixture = "testdata/restore-target.example.json"
+	target, err := os.ReadFile(fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restore := []string{"--restore-target", fixture}
+	const suffix = " restore_account=matched lexical_pairs=64\n"
+	check(sample, restore, nil, 0, success+"skipped"+suffix, "")
+	check(sample, append(inventory, restore...), nil, 0, success+"passed"+suffix, "")
+	file := filepath.Join(dir, "private.json")
+	args := []string{"--restore-target", file, "--inventory", "testdata"}
+	const missing = "restore target requires a readable regular configuration file of at most 16384 bytes\n"
+	check(sample, args, nil, 1, "", missing)
+	write := func(data string) {
+		t.Helper()
+		if err := os.WriteFile(file, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(strings.Repeat(" ", 16385))
+	check(sample, args, nil, 1, "", missing)
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(file, link); err != nil {
+		t.Fatal(err)
+	}
+	write(string(target))
+	check(sample, []string{"--restore-target", link}, nil, 1, "", missing)
+	for _, tc := range []struct{ before, after, msg string }{
+		{"111111111111", "222222222222", "account_id must match the source"},
+		{"20001", "20005", ownerError},
+		{"/recovery/var/db/aervium-profiles", long, "check control_dir and profile_dir against the derived file path limits"},
+		{"/recovery/var/db/aervium-pg", "/var/backups", "database-data overlaps source backup"},
+		{"/recovery/var/db/aervium-pg", "/var/backups/aervium/private", "database-data overlaps source backup"},
+	} {
+		write(strings.Replace(string(target), tc.before, tc.after, 1))
+		check(sample, args, nil, 1, "", "restore target "+tc.msg+"\n")
+	}
+	write(strings.Replace(string(target), "/recovery/var/db/aervium-pg", "/var/backups/aervium2", 1))
+	check(sample, args, nil, 0, success+"passed"+suffix, "")
+	anchors := func(data []byte) [8]durableconfig.Target {
+		t.Helper()
+		config, err := durableconfig.Parse(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		targets, err := config.Targets()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return targets
+	}
+	for _, src := range anchors(raw) {
+		for _, dst := range anchors(target) {
+			write(strings.Replace(string(target), dst.Path, src.Path, 1))
+			check(sample, args, nil, 1, "", "restore target "+dst.Kind+" overlaps source "+src.Kind+"\n")
+		}
+	}
 }
