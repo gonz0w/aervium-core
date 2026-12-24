@@ -6,6 +6,13 @@ command is evidence only for what it actually exercised.
 
 ## Choose checks by change and consequence
 
+Estimate impact from who can be affected and how hard recovery would be.
+For a local label edit, start with a focused rendering check. A change of the
+same size to a shared default can alter every new record. Check the callers.
+For costly or irreversible effects, examine failure and recovery before proceeding.
+If reach is unclear, investigate or broaden coverage. Use the existing work item.
+No score is required. Keep all required checks and review.
+
 | Change | Expected approach |
 | --- | --- |
 | Defect | Reproduce expected versus actual behavior. Add a regression that fails for the defect and passes with the fix. |
@@ -267,6 +274,17 @@ Use such observations to choose questions to test, rather than transfer reported
 gains to a different workflow.
 
 ## Review the result
+
+When a change removes, skips or relaxes a check, identify the behavior it
+protected. Show where the replacement still detects the original failure, or
+link the authorized change in expectations and test the new contract. If
+neither holds, restore coverage before acceptance.
+
+**Fictional example:** A writer retries a busy device up to three times. A
+successful retry must produce one record. On exhaustion, return an error and
+leave the prior record intact. A test that checks only the error loses the
+preservation guarantee. Moving the same preservation check to a public read
+is valid if it still detects a partial write.
 
 Review acceptance, tests, implementation, documentation, dependencies, and applicable
 security/recovery effects together. Use a separate reviewer for consequential work
