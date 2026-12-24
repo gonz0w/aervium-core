@@ -58,7 +58,7 @@ can appear in shell history and process listings. Keep live exports, customer
 data and secrets out of this workflow.
 
 ```text
-sh tools/go.sh run ./tools/audit-check ENV ACCOUNT FIRST LAST FILE... [--against FILE...]
+sh tools/go.sh run ./tools/audit-check ENV ACCOUNT FIRST LAST FILE... [(--against|--after-restore|--after-rotation) FILE...]
 ```
 
 Supply the expected nonzero environment ID in 32 lowercase hex digits, the
@@ -71,8 +71,22 @@ leaves, incomplete files, gaps, extra records, conflicts and backwards time.
 An interval starting above one can begin with a result whose attempt predates
 the interval. The checker cannot validate that earlier attempt.
 
+Choose one comparison mode. In all modes, FIRST and LAST describe the
+original interval. Select LAST independently from the pre-operation record.
+
+| Option | Required history on the right |
+| --- | --- |
+| `--against` | The same events through LAST |
+| `--after-restore` | The same events followed by a successful Restore pair |
+| `--after-rotation` | The same events followed by a successful RotateWrappingKey pair |
+
+Recovery comparisons require the operator attempt at LAST + 1 and matching
+success at LAST + 2. Supply whole copies ending there, before later activity.
+The two sets can use different batch boundaries and retry counts.
+
 Try the first four synthetic vectors. The original exports overlap at sequences
-2 and 3. The comparison set contains all four events once.
+2 and 3. The example also adapts the synthetic operator vector to add a
+restore attempt and result.
 
 ```sh
 python3 -B - <<'PY'
@@ -82,7 +96,8 @@ import subprocess
 import tempfile
 
 source = Path("docs/milestones/M2-bootstrap-control-plane/audit-record-vectors-v1.json")
-rows = [v["record_ascii"] for v in json.loads(source.read_text())["vectors"][:4]]
+vectors = json.loads(source.read_text())["vectors"]
+rows = [v["record_ascii"] for v in vectors[:4]]
 with tempfile.TemporaryDirectory() as directory:
     def batch(first, last):
         leaf = f"audit-v1-{first:020d}-{last:020d}-{'a' * 32}.jsonl"
@@ -95,6 +110,12 @@ with tempfile.TemporaryDirectory() as directory:
     before = [batch(2, 4), batch(1, 3)]
     subprocess.run([*command, *before], check=True)
     subprocess.run([*command, *before, "--against", batch(1, 4)], check=True)
+    event = json.loads(vectors[5]["record_ascii"])
+    event.update(action="Restore", phase="attempt", result="attempt")
+    rows.append(json.dumps(event, separators=(",", ":")) + "\n")
+    event.update(event_id="8" * 32, sequence="6", phase="result", result="success")
+    rows.append(json.dumps(event, separators=(",", ":")) + "\n")
+    subprocess.run([*command, *before, "--after-restore", batch(1, 6)], check=True)
 PY
 ```
 
@@ -103,9 +124,10 @@ Expected standard output
 ```text
 unique=4 duplicates=2
 match unique=4 before_duplicates=2 after_duplicates=0
+preserved=4 operation=Restore appended=2 before_duplicates=2 after_duplicates=0
 ```
 
-Each side must independently cover the entire interval. Retries count only
+Each side must independently cover its entire interval. Retries count only
 when canonical bytes match. A repeated request ID alone never merges events.
 On rejection the checker exits nonzero with a fixed diagnostic and no counts.
 It never repairs files, verifies provenance, moves a checkpoint or decides

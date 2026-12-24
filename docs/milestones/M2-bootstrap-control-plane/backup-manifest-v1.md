@@ -254,6 +254,11 @@ commit. No result grants permission to replay, refund attempts, deliver a
 credential, switch targets or start a listener. See the
 [interruption rules](reservation-contract-v1.md#failure-ambiguity-and-recovery).
 
+For detached export copies, [compare audit intervals](../../testing/M2-audit-export-source.md#check-an-audit-interval)
+with `--after-restore` or `--after-rotation`. This checks preservation of the
+selected history and the next successful operator pair. It cannot link that
+pair to a specific proposal or verify the resulting authority.
+
 ### What must change after recovery?
 
 The [comparison](../../../internal/recoverycheck/check.go) reads two detached

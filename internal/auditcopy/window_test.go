@@ -3,6 +3,7 @@ package auditcopy
 
 import (
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -88,5 +89,83 @@ func TestWindowRejectsInvalidSets(t *testing.T) {
 	}
 	if got, err := w.Check(copies); err != durableaudit.ErrAudit || got != (Summary{}) {
 		t.Fatal("over copy limit", got, err)
+	}
+}
+
+func TestRecoveryRequiresPreservedPrefixAndOperatorPair(t *testing.T) {
+	b, lines := vectors(t)
+	w := Window{b, 1, 4}
+	file := func(first uint64, rows ...string) Copy {
+		return Copy{filename(first, first+uint64(len(rows)-1), [16]byte{1}), []byte(strings.Join(rows, ""))}
+	}
+	before := []Copy{file(1, lines[:3]...), file(2, lines[1:]...)}
+	prefix := file(1, lines...)
+	pair := func(action string) Copy {
+		r := durableaudit.Record{
+			Binding:   durableaudit.Binding{Environment: b.Environment, Account: string(b.Account[:])},
+			RequestID: [16]byte{1}, Time: durableaudit.UTC{Seconds: 1791820801},
+			Service: "operator", Action: action, Sequence: 5, EventID: [16]byte{7},
+			Phase: "attempt", Result: "attempt",
+		}
+		a, err := durableaudit.Encode(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r.Sequence, r.EventID, r.Phase, r.Result = 6, [16]byte{8}, "result", "success"
+		z, err := durableaudit.Encode(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return file(5, string(a), string(z))
+	}
+	restore, rotate := pair("Restore"), pair("RotateWrappingKey")
+	for action, p := range map[string]Copy{"Restore": restore, "RotateWrappingKey": rotate} {
+		after := []Copy{p, prefix, p}
+		if got, err := w.CompareRecovery(before, after, action); err != nil || got != ([2]Summary{{4, 2}, {6, 2}}) {
+			t.Fatal(got, err)
+		}
+		if _, err := w.Compare(before, after); err == nil {
+			t.Fatal("exact comparison accepted suffix")
+		}
+	}
+	changed := func(c Copy, old, new string) Copy {
+		c.Data = []byte(strings.ReplaceAll(string(c.Data), old, new))
+		return c
+	}
+	for _, after := range [][]Copy{
+		{prefix}, {prefix, rotate}, {prefix, pair("Provision")}, {prefix, restore, file(7, lines[0])},
+		{changed(prefix, `"latency_us":"43"`, `"latency_us":"44"`), restore},
+		{prefix, changed(restore, "1791820801", "1791820799")},
+		{prefix, changed(restore, "07000000000000000000000000000000", strings.Repeat("2", 32))},
+		{prefix, changed(restore, `"phase":"attempt"`, `"phase":"result"`)},
+	} {
+		if got, err := w.CompareRecovery(before, after, "Restore"); err != durableaudit.ErrAudit || got != ([2]Summary{}) {
+			t.Fatal("accepted invalid transition", got, err)
+		}
+	}
+	for _, action := range []string{"", "Provision", "Migrate"} {
+		if _, err := w.CompareRecovery(before, []Copy{prefix}, action); err == nil {
+			t.Fatal("unknown operation")
+		}
+	}
+	at := func(line string, seq uint64) string {
+		r, err := durableaudit.Parse([]byte(line))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Replace(line, `"sequence":"`+strconv.FormatUint(r.Sequence, 10)+`"`, `"sequence":"`+strconv.FormatUint(seq, 10)+`"`, 1)
+	}
+	const end = math.MaxUint64
+	first := file(end-2, at(lines[0], end-2))
+	a, z, _ := strings.Cut(string(restore.Data), "\n")
+	tail := file(end-1, at(a+"\n", end-1), at(z, end))
+	if _, err := (Window{b, end - 2, end - 2}).CompareRecovery([]Copy{first}, []Copy{first, tail}, "Restore"); err != nil {
+		t.Fatal("last representable pair", err)
+	}
+	for _, last := range []uint64{end - 1, end} {
+		source := []Copy{file(last, at(lines[0], last))}
+		if _, err := (Window{b, last, last}).CompareRecovery(source, source, "Restore"); err == nil {
+			t.Fatal("overflow")
+		}
 	}
 }

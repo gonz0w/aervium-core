@@ -17,7 +17,11 @@ import (
 	"github.com/gonz0w/aervium-core/internal/statecontrol"
 )
 
-const usage = "usage: audit-check ENV ACCOUNT FIRST LAST FILE... [--against FILE...]"
+const usage = "usage: audit-check ENV ACCOUNT FIRST LAST FILE... [(--against|--after-restore|--after-rotation) FILE...]"
+
+func separator(arg string) bool {
+	return arg == "--against" || arg == "--after-restore" || arg == "--after-rotation"
+}
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 
@@ -28,13 +32,20 @@ func run(args []string, out, diag io.Writer) int {
 	}
 	w, ok := window(args[:4])
 	paths := args[4:]
-	split := slices.Index(paths, "--against")
-	if !ok || split == 0 || split == len(paths)-1 || (split >= 0 && slices.Contains(paths[split+1:], "--against")) {
+	split := slices.IndexFunc(paths, separator)
+	if !ok || split == 0 || split == len(paths)-1 || (split >= 0 && slices.ContainsFunc(paths[split+1:], separator)) {
 		fmt.Fprintln(diag, usage)
 		return 2
 	}
 	var other []string
+	var action string
 	if split >= 0 {
+		switch paths[split] {
+		case "--after-restore":
+			action = "Restore"
+		case "--after-rotation":
+			action = "RotateWrappingKey"
+		}
 		paths, other = paths[:split], paths[split+1:]
 	}
 	copies, ok := readSet(paths)
@@ -55,6 +66,16 @@ func run(args []string, out, diag io.Writer) int {
 	if !ok {
 		fmt.Fprintln(diag, "comparison input rejected")
 		return 1
+	}
+	if action != "" {
+		counts, err := w.CompareRecovery(copies, recovered, action)
+		if err != nil {
+			fmt.Fprintln(diag, "audit recovery rejected")
+			return 1
+		}
+		fmt.Fprintf(out, "preserved=%d operation=%s appended=2 before_duplicates=%d after_duplicates=%d\n",
+			counts[0].Unique, action, counts[0].Duplicates, counts[1].Duplicates)
+		return 0
 	}
 	counts, err := w.Compare(copies, recovered)
 	if err != nil {

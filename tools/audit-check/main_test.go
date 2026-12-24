@@ -23,7 +23,7 @@ func TestCommand(t *testing.T) {
 			Line string `json:"record_ascii"`
 		}
 	}
-	if json.Unmarshal(raw, &fixture) != nil || len(fixture.Vectors) < 4 {
+	if json.Unmarshal(raw, &fixture) != nil || len(fixture.Vectors) < 6 {
 		t.Fatal("missing vectors")
 	}
 	path := func(first, last int) string {
@@ -54,6 +54,18 @@ func TestCommand(t *testing.T) {
 	check(append(input, b, a, "--against", c), 0, "match unique=4 before_duplicates=2 after_duplicates=0\n", "")
 	check(append(input, c, "--against", a), 1, "", "audit comparison rejected\n")
 	check(append(input, a), 1, "", "audit coverage rejected\n")
+	for flag, action := range map[string]string{"--after-restore": "Restore", "--after-rotation": "RotateWrappingKey"} {
+		result := strings.NewReplacer("Provision", action, `"sequence":"5"`, `"sequence":"6"`).Replace(fixture.Vectors[5].Line)
+		attempt := strings.NewReplacer("Provision", action, "success", "attempt", `"phase":"result"`, `"phase":"attempt"`, strings.Repeat("7", 32), strings.Repeat("8", 32)).Replace(fixture.Vectors[5].Line)
+		tail := path(5, 6)
+		if err := os.WriteFile(tail, []byte(attempt+result), 0600); err != nil {
+			t.Fatal(err)
+		}
+		check(append(input, b, a, flag, tail, c), 0, "preserved=4 operation="+action+" appended=2 before_duplicates=2 after_duplicates=0\n", "")
+		check(append(input, c, flag, c), 1, "", "audit recovery rejected\n")
+		check(append(input, c, flag, c, "--against", tail), 2, "", usage+"\n")
+		check(append(input, c, flag), 2, "", usage+"\n")
+	}
 	for _, args := range [][]string{nil, input, append(input, "--against", a), append(input, a, "--against"),
 		append(input, a, "--against", b, "--against", c), {env, "bad", "1", "4", c},
 		{strings.Repeat("A", 32), input[1], "1", "4", c}, {env, input[1], "1", "18446744073709551616", c}} {
