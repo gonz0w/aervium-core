@@ -256,8 +256,18 @@ credential, switch targets or start a listener. See the
 
 For detached export copies, [compare audit intervals](../../testing/M2-audit-export-source.md#check-an-audit-interval)
 with `--after-restore` or `--after-rotation`. This checks preservation of the
-selected history and the next successful operator pair. It cannot link that
-pair to a specific proposal or verify the resulting authority.
+selected history and the next successful operator pair. Add `--expect-pair`
+with the two original canonical lines to require an exact match.
+
+When the original stage is available, use
+[`KeyStage.VerifyRestoreExports` or `KeyStage.VerifyRotationExports`](../../../internal/recoverycheck/exports.go).
+Supply the original ring and ledger readback after reservations, the proposed
+change and, for restore, the proposed fresh authority. Supply the first expected
+sequence and the before and after copies in `Exports`. The stage selects the
+binding and final source sequence and reconstructs both expected rows. The
+comparison cannot distinguish proposals with identical audit bytes, authenticate
+the copies, prove a commit or verify the resulting authority. Keep the separate
+state inspection above for interrupted operations.
 
 ### What must change after recovery?
 

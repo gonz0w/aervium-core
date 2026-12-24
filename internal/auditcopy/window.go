@@ -30,20 +30,30 @@ func (w Window) Check(copies []Copy) (Summary, error) {
 // Compare requires two independently complete sets with identical history.
 // Counts follow input order. File boundaries and retry counts may differ.
 func (w Window) Compare(before, after []Copy) ([2]Summary, error) {
-	return w.compare(before, after, "")
+	return w.compare(before, after, "", nil)
 }
 
 // CompareRecovery requires the same prefix followed immediately by one
 // successful operator pair. Last is the independently known pre-operation
 // sequence. No later activity is allowed in the supplied copies.
 func (w Window) CompareRecovery(before, after []Copy, action string) ([2]Summary, error) {
+	return w.recovery(before, after, action, nil)
+}
+
+// CompareProposal also requires both original proposal records, including
+// their final LFs, to match the validated recovery suffix byte for byte.
+func (w Window) CompareProposal(before, after []Copy, action string, pair [2][]byte) ([2]Summary, error) {
+	return w.recovery(before, after, action, &pair)
+}
+
+func (w Window) recovery(before, after []Copy, action string, pair *[2][]byte) ([2]Summary, error) {
 	if (action != "Restore" && action != "RotateWrappingKey") || w.Last > math.MaxUint64-2 {
 		return [2]Summary{}, durableaudit.ErrAudit
 	}
-	return w.compare(before, after, action)
+	return w.compare(before, after, action, pair)
 }
 
-func (w Window) compare(before, after []Copy, action string) ([2]Summary, error) {
+func (w Window) compare(before, after []Copy, action string, pair *[2][]byte) ([2]Summary, error) {
 	left, a, err := w.coverage(before)
 	if err != nil {
 		return [2]Summary{}, err
@@ -60,6 +70,9 @@ func (w Window) compare(before, after []Copy, action string) ([2]Summary, error)
 		// attempt here already has a matching success in the final slot.
 		r, err := durableaudit.Parse(right[len(left)])
 		if err != nil || r.Service != "operator" || r.Action != action || r.Phase != "attempt" {
+			return [2]Summary{}, durableaudit.ErrAudit
+		}
+		if pair != nil && !slices.EqualFunc(right[len(left):], pair[:], bytes.Equal) {
 			return [2]Summary{}, durableaudit.ErrAudit
 		}
 	}
