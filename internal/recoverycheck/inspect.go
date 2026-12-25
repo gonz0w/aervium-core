@@ -31,15 +31,15 @@ func (o Observation) GoString() string { return o.String() }
 
 // InspectRestore compares a stopped target with the attempted authority reset.
 func (s *KeyStage) InspectRestore(o Observation, c Change, f FreshAuthority) (Image, error) {
-	return s.inspect(o, c, &f)
+	return s.inspect(o, c, &f, false)
 }
 
 // InspectRotation compares a stopped target with the attempted rewrap.
 func (s *KeyStage) InspectRotation(o Observation, c Change) (Image, error) {
-	return s.inspect(o, c, nil)
+	return s.inspect(o, c, nil, false)
 }
 
-func (s *KeyStage) inspect(o Observation, c Change, f *FreshAuthority) (Image, error) {
+func (s *KeyStage) inspect(o Observation, c Change, f *FreshAuthority, verifyPayloads bool) (Image, error) {
 	if len(o.Suffix) != 0 && len(o.Suffix) != 2 {
 		return Unresolved, statecontrol.ErrRejected
 	}
@@ -67,6 +67,9 @@ func (s *KeyStage) inspect(o Observation, c Change, f *FreshAuthority) (Image, e
 		return Unresolved, statecontrol.ErrRejected
 	}
 	if !matchesImage(observed, expected) {
+		return Unresolved, statecontrol.ErrRejected
+	}
+	if verifyPayloads && !s.payloadsMatch(observed, match, f != nil) {
 		return Unresolved, statecontrol.ErrRejected
 	}
 	return match, nil

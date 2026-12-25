@@ -254,6 +254,35 @@ commit. No result grants permission to replay, refund attempts, deliver a
 credential, switch targets or start a listener. See the
 [interruption rules](reservation-contract-v1.md#failure-ambiguity-and-recovery).
 
+### Verify the contents of a recovery image
+
+Matching the proposed ciphertext cannot show whether a rewrap preserved
+the original value. Use [`KeyStage.InspectRotationPayloads` or
+`KeyStage.InspectRestorePayloads`](../../../internal/recoverycheck/payloads.go)
+with the same inputs as the metadata inspector when the staged ring and
+the original sealed source records are available. Choose one inspector per
+readback. Each consumes the state iterator.
+
+Both methods first check the complete metadata, ledger, ring, audit suffix
+and proposed state. They then use the typed readers with the expected record
+bindings. A failed check returns `Unresolved` and a generic rejection. No
+decoded value, failing record identifier or partial result is returned.
+
+| Observed image | Additional checks |
+| --- | --- |
+| Prior authority | Open every original credential, CA, leaf and cursor record. Uncommitted replacements need no decryption. |
+| Replacement after rotation | Open both sets and require the same signing values by credential ID, the same CA and leaf keys by purpose and the same cursor key. |
+| Replacement after restore | Open both sets. Preserve other users' signing values. Reject a bootstrap value matching any source credential, reuse of either old TLS key in either new TLS role, identical replacement TLS keys or an unchanged cursor key. |
+
+The [synthetic recovery cases](../../../internal/recoverycheck/payloads_test.go)
+include a validly sealed substitution with the correct record binding. They
+also exercise unreadable records and interrupted changes. Run `make recovery-check`
+with the prepared Core tools. The comparison covers only the supplied images.
+Fresh generation, historical uniqueness, certificate chain and key matching,
+backup provenance, native custody and commit confirmation remain separate.
+
+### Compare exported audit records
+
 For detached export copies, [compare audit intervals](../../testing/M2-audit-export-source.md#check-an-audit-interval)
 with `--after-restore` or `--after-rotation`. This checks preservation of the
 selected history and the next successful operator pair. Add `--expect-pair`
