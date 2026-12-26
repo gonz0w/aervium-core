@@ -14,7 +14,13 @@ and [endpoint trust](endpoint-trust-schema-v1.md).
 
 ## Selected action and authority
 
-The exact future grammar remains
+This contract covers provisioning, startup and status. The separate
+[installation contract](schema-install-source-v1.md) defines the explicit
+`install` action, its `installed` result and its failure records. Installation
+creates the schema without provisioning an account or delivering a profile.
+None of the three actions below implicitly installs the schema.
+
+For these actions the command syntax is
 `aervium-ctl <provision|start|status> --config <absolute-config-file>`.
 Exactly three arguments follow the executable (four argv entries including it). Reject abbreviations, `--config=`,
 reordered/duplicate flags, other positional arguments and unknown actions before

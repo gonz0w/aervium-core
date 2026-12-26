@@ -38,6 +38,21 @@ contract change needs a new review. Preserve the historical receipt.
 This comparison checks source bytes only. The [native test plan](schema-manifest-test-design-v1.md)
 still requires installed catalog and effective privilege checks before use.
 
+## Check what provision reads
+
+The [query tests](../../../internal/statecontrol/installation_queries_test.go)
+compare the empty-state query with the 17 application tables outside the
+installation record. Reading one table twice would leave another unchecked
+even if the result still contained 17 flags. The tests also check each version
+column against its alias because every v1 version has the same value.
+
+The [operator tests](../../../internal/operatorprotocol/protocol_test.go)
+start with a complete first-provision observation, including a delivered
+profile. Missing or invalid installation, binding or catalog evidence must
+yield `not-compatible`. Unknown evidence requires `recovery-required`.
+These tests inspect SQL text and supplied observations without connecting to
+PostgreSQL or authorizing startup.
+
 ## Installation sequence
 
 The command uses the existing original-root config/target/environment-file-lock,

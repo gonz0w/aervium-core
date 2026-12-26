@@ -38,7 +38,7 @@ func request(t *testing.T, action string) *op.Request {
 }
 
 func TestExactRequestAndExistingConfigBinding(t *testing.T) {
-	for _, a := range []string{"provision", "start", "status"} {
+	for _, a := range []string{"install", "provision", "start", "status"} {
 		r := request(t, a)
 		if string(r.Action()) != a {
 			t.Fatal("action mismatch")
@@ -197,12 +197,17 @@ func TestLiteralResultsAndFailureCategories(t *testing.T) {
 			t.Fatal("result differs from literal")
 		}
 	}
-	for _, a := range []string{"provision", "start", "status"} {
-		for _, s := range []op.ResultState{"", op.Provisioned, op.Compatible, op.Stopped, "healthy"} {
-			valid := (a == "provision" && s == op.Provisioned) || (a == "start" && s == op.Stopped) || (a == "status" && s == op.Compatible)
-			_, e := op.EncodeResult(request(t, a), s)
-			if (e == nil) != valid {
-				t.Fatal("action/state pairing")
+	for action, want := range map[string]op.ResultState{
+		"install": op.Installed, "provision": op.Provisioned,
+		"start": op.Stopped, "status": op.Compatible,
+	} {
+		r := request(t, action)
+		for _, state := range []op.ResultState{"", op.Installed, op.Provisioned, op.Compatible, op.Stopped, "healthy"} {
+			if state == want {
+				continue // Exact success bytes are checked above and in TestInstallOperatorPureExplicitResult.
+			}
+			if got, err := op.EncodeResult(r, state); err != op.ErrProtocol || len(got) != 0 {
+				t.Fatalf("invalid result for %s with state %q", action, state)
 			}
 		}
 	}
@@ -321,6 +326,41 @@ func TestRedactedFormattingAndDetachedCopies(t *testing.T) {
 	next, e := p.Marshal()
 	if e != nil || string(next) != profileLiteral {
 		t.Fatal("returned bytes alias profile")
+	}
+}
+
+// A delivered profile cannot compensate for missing installation evidence.
+func TestFirstProvisionRequiresInstallationEvidence(t *testing.T) {
+	const env = "000102030405060708090a0b0c0d0e0f"
+	const key = "101112131415161718191a1b1c1d1e1f"
+	base := op.Snapshot{
+		Installation: op.Complete, Bindings: op.Complete, Catalog: op.Complete,
+		Key: op.Complete, Registration: op.Complete, Account: op.Complete, Profile: op.Complete,
+		ExpectedEnvironmentID: env, EnvironmentID: env, ExpectedAccountID: "111111111111", AccountID: "111111111111",
+		ExpectedKeyID: key, KeyID: key, LifetimeCount: 1, AttemptRows: 1, AttemptCount: 4,
+		WatermarkSeconds: 1760000000, CleanupConfirmed: true,
+	}
+	if got, err := op.ClassifyFirstProvision(base); err != nil || got != op.CompleteProfile {
+		t.Fatal("complete observation rejected")
+	}
+	for _, tc := range []struct {
+		presence op.Presence
+		want     op.Classification
+	}{
+		{op.Absent, op.NotCompatible},
+		{op.Invalid, op.NotCompatible},
+		{op.Unknown, op.NeedsRecovery},
+	} {
+		s := base
+		for field, value := range map[string]*op.Presence{
+			"installation": &s.Installation, "bindings": &s.Bindings, "catalog": &s.Catalog,
+		} {
+			*value = tc.presence
+			if got, err := op.ClassifyFirstProvision(s); err != nil || got != tc.want {
+				t.Fatalf("%s presence %d: got %q, want %q", field, tc.presence, got, tc.want)
+			}
+			*value = op.Complete
+		}
 	}
 }
 
