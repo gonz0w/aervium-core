@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // Package recoverycheck builds and compares detached restart metadata before
-// and after one offline operation. It cannot verify plaintext, prove commit,
-// switch targets or authorize startup.
+// and after one offline operation. Typed checks also open sealed payloads.
+// No comparison can prove commit, switch targets or authorize startup.
 package recoverycheck
 
 import (

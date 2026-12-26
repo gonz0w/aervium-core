@@ -175,6 +175,27 @@ and sync, locked history, confirmed registration and actual reservation
 evidence. Comparing a ring cannot establish that it decrypts a backup.
 The stage never installs key files, registers a lifetime or authorizes a retry.
 
+### Check retained backups before staging
+
+A key ID can match even when the file contains the wrong material. For restore
+or rotation with detached backup images, use
+[`StageWithBackups`](../../../internal/recoverycheck/backups.go) in place of
+`StageKeys` in step 1. Supply the distinct IDs required by the inventory.
+Group the single-use restart iterators by the key expected for each backup
+from that inventory. Include every backup, even when several share a version.
+
+Each declared ID needs at least one image. Extra groups, duplicate declarations
+and empty groups fail. Each image must match the source environment and account
+and use the expected active ID. The check opens all signing records (including
+inactive keys and sessions), both TLS keys and the cursor key with the original
+ring. One unreadable image rejects the entire stage. Historical certificate
+expiry does not prevent decryption. Check active trust separately before use.
+
+The [focused cases](../../../internal/recoverycheck/backups_test.go) cover
+multiple versions and damage to a later copy. This verifies supplied records
+only. Authenticate the inventory and dump separately and check that every
+retained copy was supplied. The ID-only path cannot establish readability.
+
 ### Plan the replacement records
 
 Use `KeyStage.PlanRestore` or `KeyStage.PlanRotation` with the observed
