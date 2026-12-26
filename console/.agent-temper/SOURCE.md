@@ -5,8 +5,8 @@ profile is active; GitHub and strict-test-first profiles remain inactive.
 Existing work authority and stronger local rules remain unchanged.
 
 Repository: https://github.com/gonz0w/agent-temper
-Revision: `d1c420049e2df5de7eee501d0e09b9e1b84bcdbe`
-Tree: `b888869f38da5fb676733c5b3b9f90ea9958aa85`
+Revision: `d1386e39e68af5f192d9fe94371d391e45648ef2`
+Tree: `6ae10f5d0be6e45a80eee18c51f71c6517613abc`
 - Historical routing update: [Terra routing issue](https://github.com/gonz0w/aervium-console/issues/45).
 - License: retained upstream [BSD-3-Clause](LICENSE), with local project and
   third-party licensing unchanged.

@@ -7,8 +7,8 @@ schema-check:
 	.tools/venv/bin/python3 -B tools/check-schema-plan.py
 
 recovery-check:
-	.tools/venv/bin/python3 -B -m unittest -v tools.tests.test_backup_manifest
-	sh tools/go.sh test -count=1 -v -run '^TestRecovery' ./internal/secretformat ./internal/statecontrol ./internal/recoverycheck
+	python3 -B tools/run_retained.py core-recovery-tools -- .tools/venv/bin/python3 -B -m unittest -v tools.tests.test_backup_manifest
+	python3 -B tools/run_retained.py core-recovery-go -- sh tools/go.sh test -count=1 -v -run '^TestRecovery' ./internal/secretformat ./internal/statecontrol ./internal/recoverycheck
 
 check:
 	python3 tools/storage_guard.py tree --repo .
@@ -20,7 +20,7 @@ lint:
 	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/bsd-smoke.yml .github/workflows/dependency-review.yml .github/workflows/repository.yml
 
 test:
-	.tools/venv/bin/python3 -m unittest discover -s tools/tests -v
+	python3 -B tools/run_retained.py core-tools -- .tools/venv/bin/python3 -m unittest discover -s tools/tests -v
 
 secrets:
 	.tools/bin/gitleaks dir --redact --no-banner --config .gitleaks.toml .
@@ -38,10 +38,10 @@ go-tools: go-toolchain
 	sh tools/bootstrap-go-tools.sh
 
 go-quality:
-	sh tools/go-quality.sh
+	python3 -B tools/run_retained.py core-go-quality -- sh tools/go-quality.sh
 
 go-focused:
-	python3 tools/go-focused.py $(if $(FILES),--files $(FILES))
+	python3 -B tools/run_retained.py core-go-focused -- python3 tools/go-focused.py $(if $(FILES),--files $(FILES))
 
 go-build:
 	sh tools/go.sh build -trimpath -o bin/aervium-dev ./cmd/aervium-dev
