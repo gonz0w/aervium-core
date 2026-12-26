@@ -38,7 +38,7 @@ func request(t *testing.T, action string) *op.Request {
 }
 
 func TestExactRequestAndExistingConfigBinding(t *testing.T) {
-	for _, a := range []string{"provision", "start", "status"} {
+	for _, a := range []string{"install", "provision", "start", "status"} {
 		r := request(t, a)
 		if string(r.Action()) != a {
 			t.Fatal("action mismatch")
@@ -197,12 +197,17 @@ func TestLiteralResultsAndFailureCategories(t *testing.T) {
 			t.Fatal("result differs from literal")
 		}
 	}
-	for _, a := range []string{"provision", "start", "status"} {
-		for _, s := range []op.ResultState{"", op.Provisioned, op.Compatible, op.Stopped, "healthy"} {
-			valid := (a == "provision" && s == op.Provisioned) || (a == "start" && s == op.Stopped) || (a == "status" && s == op.Compatible)
-			_, e := op.EncodeResult(request(t, a), s)
-			if (e == nil) != valid {
-				t.Fatal("action/state pairing")
+	for action, want := range map[string]op.ResultState{
+		"install": op.Installed, "provision": op.Provisioned,
+		"start": op.Stopped, "status": op.Compatible,
+	} {
+		r := request(t, action)
+		for _, state := range []op.ResultState{"", op.Installed, op.Provisioned, op.Compatible, op.Stopped, "healthy"} {
+			if state == want {
+				continue // Exact success bytes are checked above and in TestInstallOperatorPureExplicitResult.
+			}
+			if got, err := op.EncodeResult(r, state); err != op.ErrProtocol || len(got) != 0 {
+				t.Fatalf("invalid result for %s with state %q", action, state)
 			}
 		}
 	}
