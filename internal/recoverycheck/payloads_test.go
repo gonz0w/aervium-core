@@ -107,19 +107,24 @@ func testEnvelope(t *testing.T, c secretformat.Context, value byte) []byte {
 	return aead.Seal(header, nil, payload, aad)
 }
 
+func sealFixture(t *testing.T, old *statecontrol.HydratedState) {
+	t.Helper()
+	for i := range old.Credentials {
+		r := &old.Credentials[i].Secret
+		r.Bytes = testEnvelope(t, r.Context, r.Context.Record[0])
+	}
+	for i := range old.Endpoint.Secrets {
+		r := &old.Endpoint.Secrets[i]
+		ctx := secretformat.Context{Environment: r.Binding.Environment, Account: r.Binding.Account, Record: r.RecordID, WrappingKey: r.WrappingKeyID, Purpose: secretformat.Purpose(r.Purpose)}
+		r.Envelope = testEnvelope(t, ctx, ctx.Record[0])
+	}
+}
+
 func TestRecoveryPayloadInspection(t *testing.T) {
 	for _, reset := range []bool{false, true} {
 		old, _, _ := stagingFixture(t)
 		old.Endpoint.CA, old.Endpoint.Leaf = recoveryChain(t, 33, 34, 100)
-		for i := range old.Credentials {
-			r := &old.Credentials[i].Secret
-			r.Bytes = testEnvelope(t, r.Context, r.Context.Record[0])
-		}
-		for i := range old.Endpoint.Secrets {
-			r := &old.Endpoint.Secrets[i]
-			ctx := secretformat.Context{Environment: r.Binding.Environment, Account: r.Binding.Account, Record: r.RecordID, WrappingKey: r.WrappingKeyID, Purpose: secretformat.Purpose(r.Purpose)}
-			r.Envelope = testEnvelope(t, ctx, ctx.Record[0])
-		}
+		sealFixture(t, &old)
 		stage, keys := planFixture(t, old)
 		c, f := replacements(reset)
 		keys.History[3].Attempts = c.Attempts
