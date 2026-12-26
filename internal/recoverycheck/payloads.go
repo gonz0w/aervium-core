@@ -5,17 +5,18 @@ import (
 	"crypto/ecdsa"
 	"crypto/subtle"
 
+	"github.com/gonz0w/aervium-core/internal/durableendpoint"
 	"github.com/gonz0w/aervium-core/internal/secretformat"
 )
 
-// InspectRestorePayloads adds typed record checks to InspectRestore. It
-// cannot establish generation provenance, certificate validity or delivery.
+// InspectRestorePayloads checks typed records and the observed active chain
+// at the decision watermark. It cannot prove generation or delivery.
 func (s *KeyStage) InspectRestorePayloads(o Observation, c Change, f FreshAuthority) (Image, error) {
 	return s.inspect(o, c, &f, true)
 }
 
-// InspectRotationPayloads adds typed record checks to InspectRotation.
-// A prior image requires only the original committed payloads to open.
+// InspectRotationPayloads checks typed records and active endpoint trust.
+// A prior image uses only the original committed keys and certificates.
 func (s *KeyStage) InspectRotationPayloads(o Observation, c Change) (Image, error) {
 	return s.inspect(o, c, nil, true)
 }
@@ -24,6 +25,15 @@ func (s *KeyStage) InspectRotationPayloads(o Observation, c Change) (Image, erro
 // each credential against its own independently assembled record context.
 // Never use a header to select a key or return the decoded values.
 func (s *KeyStage) payloadsMatch(observed *snapshot, image Image, restore bool) bool {
+	// matchesImage bound this watermark to the attempted decision even on
+	// rollback. A successful restore may have retired an expired source CA.
+	b := s.source.Control.Binding
+	expected := durableendpoint.Binding{Environment: b.Environment, Account: string(b.Account[:])}
+	active := observed.Endpoint
+	if durableendpoint.CheckActiveMaterial(expected, active.Secrets, active.CA, active.Leaf,
+		durableendpoint.UTC(observed.Control.Watermark), s.ring) != nil {
+		return false
+	}
 	reset := image == ReplacementAuthority && restore
 	var fresh string
 	if reset {
@@ -66,9 +76,12 @@ func (s *KeyStage) payloadsMatch(observed *snapshot, image Image, restore bool) 
 			return false
 		}
 	}
+	if image == PriorAuthority {
+		return true // CheckActiveMaterial already opened the original endpoint.
+	}
 	oldCA, oldLeaf, oldCursor, ok := openEndpoint(s.ring, s.source)
-	if !ok || image == PriorAuthority {
-		return ok
+	if !ok {
+		return false
 	}
 	ca, leaf, cursor, ok := openEndpoint(s.ring, observed)
 	if !ok {
