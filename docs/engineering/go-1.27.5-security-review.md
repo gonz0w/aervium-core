@@ -15,7 +15,7 @@ same patch. Keep the current targets, dependency versions and scanner settings.
 
 ## Evidence boundary
 
-The signed [file descriptor candidate](../milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
+The signed [earlier file descriptor candidate](https://github.com/gonz0w/aervium-core/blob/254344db9fb54d1be67597ada92462b31c5fe3d4/docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
 and older packet evidence retain their original inputs. The new checks reject
 the earlier compiler. Before a new measurement, review the changed inputs,
 reproduce the build twice in fresh caches, and review a new signed candidate
@@ -25,3 +25,6 @@ revisions.
 Source review checks the metadata and synthetic profiles. Archive verification,
 combined full checks and any native qualification require their own execution
 evidence. A source review grants no execution or release authority.
+
+The [December 26 build record](../testing/M2-fd-source-review-2026-12-26.md)
+compares both fresh builds and identifies the outstanding native checks.
