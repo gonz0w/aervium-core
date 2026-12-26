@@ -2,8 +2,9 @@
 
 [Core #302](https://github.com/gonz0w/aervium-core/issues/302) supplies the
 descriptor prerequisite for [schema validation #110](https://github.com/gonz0w/aervium-core/issues/110).
-The [candidate](../milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
-is ready for source review. All six native cases remain **NOT_RUN**.
+The [p7 candidate](https://github.com/gonz0w/aervium-core/blob/5c0051bb83e66e498801139b632db10a19d1403e/docs/milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
+later [failed at entry](M2-fd-entry-2026-12-26.md). All six native cases
+remain **NOT_RUN**. The following evidence describes the original build.
 
 ## What changed
 

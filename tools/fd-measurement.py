@@ -167,6 +167,11 @@ def load(artifact, custody, signers):
     return pin  # clean signed final HEAD checked by host_binding; human review is separate
 
 
+def require_platform(versions):
+    if versions != ['15.1-RELEASE-p8'] * 3 + ['FreeBSD:15:amd64']:
+        raise ValueError('FD platform mismatch')
+
+
 def execute(guest, artifact, pin):
     validate(pin, artifact)
     status, _, err = guest.command('set -eu\nset -C\numask 077\ntest ! -L ' + GUEST + '\ntest ! -e ' + GUEST + '\ncat > ' + GUEST + '\nchmod 0555 ' + GUEST, data=artifact.read_bytes(), seconds=120)

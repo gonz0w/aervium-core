@@ -90,13 +90,17 @@ PATH=/usr/bin:/bin, LANG=C, LC_ALL=C, then the fixed binary and:
 -test.run=^TestNativeFDMeasurement$ -test.timeout=25s -- aervium-native-fd-measurement-v1
 ```
 
-Require exact 15.1-RELEASE-p7, Dir `/`, real/effective/saved UID/GID 0, untainted
+Require exact 15.1-RELEASE-p8, Dir `/`, real/effective/saved UID/GID 0, untainted
 state, precisely supplementary group 0 and a successful actual
 `security.jail.jailed` value of zero. Errors or any nonzero/unknown value refuse.
-The p7 selection matches the verified 18.7 runtime receipt in PR #393. It replaces
-the earlier p5 entry predicate only; portable release/error regressions and new
-source/build bindings supply no observed native p7 descriptor result. Other patch
-levels, malformed releases and release-syscall errors still refuse.
+The [December 26 attempt](../../testing/M2-fd-entry-2026-12-26.md)
+observed p8 after upkeep and failed the p7 candidate's shared entry gate.
+Keep the historical PostgreSQL 18.7 receipt at its observed p7 platform.
+For measure-fd only, check the exact p8 kernel and userland triplet and
+FreeBSD:15:amd64 ABI after reboot, before runtime upload. Drift stops in
+`fd-platform`. The executable independently checks the actual kernel release.
+Other patch levels, malformed releases and release-syscall errors still refuse.
+The replacement p8 profile has no native result.
 No PTY or login environment. The base
 prefix selects root credentials but chroot `/` is not filesystem confinement or
 an installed LC03/04 private-password-file-absence/SSH-entry trace qualification.
