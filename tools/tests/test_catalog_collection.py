@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import json
+import runpy
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -35,6 +36,13 @@ class FullBuildProfile(unittest.TestCase):
             self.assertIs(receipt['native_executed'], False)
             self.assertIsNone(receipt['native_catalog_baseline'])
             self.assertIsNone(receipt['primitive_entry_profile'])
+
+    def test_full_build_receipts_match_current_builder_inputs(self):
+        for role, path in (('observer', C.ENTRIES), ('worker', C.WORKER)):
+            with self.subTest(role=role), tempfile.TemporaryDirectory() as directory:
+                builder = runpy.run_path(str(C.ROOT / 'tools' / f'catalog-role-{role}.py'))
+                copied = builder['prepare'](Path(directory) / 'module')
+                self.assertEqual(C._source_rows(self.receipt(path)), copied)
 
     def test_public_fixture_source_is_bound_to_its_exact_bytes(self):
         name = 'internal/databaseworker/testdata/catalog-invented-public.json'

@@ -54,10 +54,10 @@ historical build receipts remain distinct.
 Private full source constructors connect installed source/target selection,
 child custody, authenticated admission, owner collection, observer admission and
 host-controller scheduling. The full launch format requires Go 1.27.5
-and the exact [full worker build](../../testing/M2-full-catalog-qualifier-worker-source-build-2026-12-13.json).
+and the exact [full worker build](../../testing/M2-full-catalog-qualifier-worker-source-build-2026-12-26.json).
 The host checks both build records before assembling the bundle. The installed
 reader checks its version and the worker's exact size and SHA-256. The
-[controller, owner and observer](../../testing/M2-full-catalog-entries-source-build-2026-12-13.json)
+[controller, owner and observer](../../testing/M2-full-catalog-entries-source-build-2026-12-26.json)
 still need independent native admission and proof of server ownership.
 
 The legacy four-query profile and [separate database worker](../../testing/M2-complete-catalog-worker-source-build-2026-10-23.json)
