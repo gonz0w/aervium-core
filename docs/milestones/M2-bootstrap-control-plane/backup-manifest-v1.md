@@ -268,6 +268,15 @@ and proposed state. They then use the typed readers with the expected record
 bindings. A failed check returns `Unresolved` and a generic rejection. No
 decoded value, failing record identifier or partial result is returned.
 
+The [active endpoint validator](../../../internal/durableendpoint/endpoint.go)
+uses the original account and environment and the observed decision watermark.
+It checks the CA self-signature, the loopback leaf chain, all three loopback
+names and both private key bindings under the [endpoint contract](endpoint-trust-schema-v1.md).
+Both certificates must be valid at that instant. The exact expiry second
+already fails. Rotation preserves the chain, so rotating a wrapping key cannot
+renew an expired leaf. A completed restore can replace an expired source chain.
+If the prior image remains active, its own chain must still pass.
+
 | Observed image | Additional checks |
 | --- | --- |
 | Prior authority | Open every original credential, CA, leaf and cursor record. Uncommitted replacements need no decryption. |
@@ -276,10 +285,12 @@ decoded value, failing record identifier or partial result is returned.
 
 The [synthetic recovery cases](../../../internal/recoverycheck/payloads_test.go)
 include a validly sealed substitution with the correct record binding. They
-also exercise unreadable records and interrupted changes. Run `make recovery-check`
+also exercise mismatched keys, the leaf expiry boundary, restore after source
+expiry, unreadable records and interrupted changes. Run `make recovery-check`
 with the prepared Core tools. The comparison covers only the supplied images.
-Fresh generation, historical uniqueness, certificate chain and key matching,
-backup provenance, native custody and commit confirmation remain separate.
+Fresh generation, historical uniqueness, live clock confirmation, backup
+provenance, native custody and commit confirmation remain separate. Recheck
+validity at actual use. The metadata-only inspectors do not check certificates.
 
 ### Compare exported audit records
 

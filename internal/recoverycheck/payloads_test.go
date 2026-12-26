@@ -7,14 +7,66 @@ import (
 	"crypto/cipher"
 	"crypto/ecdsa"
 	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/sha256"
 	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/base64"
 	"encoding/binary"
+	"math/big"
+	"net"
 	"testing"
+	"time"
 
 	"github.com/gonz0w/aervium-core/internal/secretformat"
 	"github.com/gonz0w/aervium-core/internal/statecontrol"
 )
+
+func fixtureTLSKey(t *testing.T, value byte) *ecdsa.PrivateKey {
+	t.Helper()
+	key, err := ecdsa.ParseRawPrivateKey(elliptic.P256(), bytes.Repeat([]byte{value}, 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return key
+}
+
+// Issue only in memory using the synthetic keys that testEnvelope wraps.
+func recoveryChain(t *testing.T, caValue, leafValue byte, start int64) ([]byte, []byte) {
+	t.Helper()
+	caKey, leafKey := fixtureTLSKey(t, caValue), fixtureTLSKey(t, leafValue)
+	point, err := caKey.PublicKey.Bytes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256(point)
+	at := time.Unix(start, 0).UTC()
+	ca := &x509.Certificate{
+		SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "Aervium local CA"},
+		NotBefore: at, NotAfter: at.Add(365 * 24 * time.Hour), BasicConstraintsValid: true,
+		IsCA: true, MaxPathLenZero: true, SubjectKeyId: digest[:20],
+		KeyUsage: x509.KeyUsageCertSign | x509.KeyUsageDigitalSignature,
+	}
+	caDER, err := x509.CreateCertificate(rand.Reader, ca, ca, &caKey.PublicKey, caKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	issuer, err := x509.ParseCertificate(caDER)
+	if err != nil {
+		t.Fatal(err)
+	}
+	leaf := &x509.Certificate{
+		SerialNumber: big.NewInt(2), Subject: pkix.Name{CommonName: "Aervium loopback endpoint"},
+		NotBefore: at, NotAfter: at.Add(30 * 24 * time.Hour), BasicConstraintsValid: true,
+		KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		DNSNames: []string{"localhost"}, IPAddresses: []net.IP{net.IPv4(127, 0, 0, 1), net.IPv6loopback},
+	}
+	leafDER, err := x509.CreateCertificate(rand.Reader, leaf, issuer, &leafKey.PublicKey, caKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return caDER, leafDER
+}
 
 // Synthetic v1 envelopes for the two versions from stagingFixture.
 // There is no production encryption or reservation path here.
@@ -26,10 +78,7 @@ func testEnvelope(t *testing.T, c secretformat.Context, value byte) []byte {
 	case secretformat.IAMSigning, secretformat.STSSigning:
 		payload, err = secretformat.EncodeSigning(c.Purpose, base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{value}, 30)))
 	case secretformat.TLSCA, secretformat.TLSLeaf:
-		k, e := ecdsa.ParseRawPrivateKey(elliptic.P256(), bytes.Repeat([]byte{value}, 32))
-		if e != nil {
-			t.Fatal(e)
-		}
+		k := fixtureTLSKey(t, value)
 		der, e := x509.MarshalPKCS8PrivateKey(k)
 		if e != nil {
 			t.Fatal(e)
@@ -61,6 +110,7 @@ func testEnvelope(t *testing.T, c secretformat.Context, value byte) []byte {
 func TestRecoveryPayloadInspection(t *testing.T) {
 	for _, reset := range []bool{false, true} {
 		old, _, _ := stagingFixture(t)
+		old.Endpoint.CA, old.Endpoint.Leaf = recoveryChain(t, 33, 34, 100)
 		for i := range old.Credentials {
 			r := &old.Credentials[i].Secret
 			r.Bytes = testEnvelope(t, r.Context, r.Context.Record[0])
@@ -80,6 +130,7 @@ func TestRecoveryPayloadInspection(t *testing.T) {
 		var fresh *FreshAuthority
 		if reset {
 			fresh = &f
+			f.CA, f.Leaf = recoveryChain(t, 43, 44, c.Decision.Seconds)
 			f.Signing.Bytes = testEnvelope(t, f.Signing.Context, 11)
 			for i := range f.Secrets {
 				r := &f.Secrets[i]
@@ -104,6 +155,28 @@ func TestRecoveryPayloadInspection(t *testing.T) {
 			}
 		}
 		check(ReplacementAuthority)
+		originalDecision := c.Decision
+		if reset {
+			ca, leaf := f.CA, f.Leaf
+			f.CA, f.Leaf = recoveryChain(t, 43, 90, c.Decision.Seconds)
+			check(Unresolved) // valid chain for another leaf key
+			f.CA, f.Leaf = recoveryChain(t, 90, 44, c.Decision.Seconds)
+			check(Unresolved) // valid chain for another CA key
+			f.CA, f.Leaf = recoveryChain(t, 43, 44, c.Decision.Seconds+1)
+			check(Unresolved)
+			f.CA, f.Leaf = ca, leaf
+			// The source CA has expired. Only the replacement chain must be current.
+			c.Decision.Seconds = 100 + 31536000
+			f.CA, f.Leaf = recoveryChain(t, 43, 44, c.Decision.Seconds)
+			check(ReplacementAuthority)
+			f.CA, f.Leaf = ca, leaf
+		} else {
+			c.Decision = statecontrol.UTC{Seconds: 100 + 2592000 - 1, Nanoseconds: 999999999}
+			check(ReplacementAuthority)
+			c.Decision = statecontrol.UTC{Seconds: 100 + 2592000}
+			check(Unresolved)
+		}
+		c.Decision = originalDecision
 		for i := range c.Rewrapped {
 			r := &c.Rewrapped[i]
 			saved := r.Bytes
@@ -121,7 +194,15 @@ func TestRecoveryPayloadInspection(t *testing.T) {
 				r := &f.Secrets[i]
 				saved := r.Bytes
 				r.Bytes = testEnvelope(t, r.Context, value)
+				ca, leaf := f.CA, f.Leaf
+				if i == 0 {
+					f.CA, f.Leaf = recoveryChain(t, value, 44, c.Decision.Seconds)
+				}
+				if i == 1 {
+					f.CA, f.Leaf = recoveryChain(t, 43, value, c.Decision.Seconds)
+				}
 				check(Unresolved)
+				f.CA, f.Leaf = ca, leaf
 				r.Bytes = saved
 			}
 		}
@@ -143,6 +224,13 @@ func TestRecoveryPayloadInspection(t *testing.T) {
 		if got, err := inspectPrior(); got != PriorAuthority || err != nil {
 			t.Fatal(got, err)
 		}
+		c.Decision.Seconds = 100 + 2592000
+		prior.Control.Watermark = c.Decision
+		if got, err := inspectPrior(); got != Unresolved || err != statecontrol.ErrRejected {
+			t.Fatal("expired prior endpoint", got, err)
+		}
+		c.Decision = originalDecision
+		prior.Control.Watermark = c.Decision
 		damaged := prior.Credentials[0].Secret.Bytes
 		damaged[len(damaged)-1] ^= 1
 		stage, keys = planFixture(t, old)
