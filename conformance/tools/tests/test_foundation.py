@@ -113,6 +113,23 @@ class FoundationTests(unittest.TestCase):
         path.write_text(path.read_text() + "\npermissions:\n  contents: write\n")
         self.assertIn("duplicate YAML key: permissions", self.check().stderr)
 
+    def test_scan_rejects_links_and_skips_nested_caches(self):
+        nested = self.repo / "scan fixture"
+        nested.mkdir()
+        (nested / "broken").symlink_to("absent")
+        (nested / "directory").symlink_to("../tools", target_is_directory=True)
+        for name in (".git", ".tools", "__pycache__"):
+            cache = nested / name
+            cache.mkdir()
+            (cache / "ignored.key").touch()
+        (nested / "visible.key").touch()
+        result = self.check()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("scan fixture/broken: symlinks", result.stderr)
+        self.assertIn("scan fixture/directory: symlinks", result.stderr)
+        self.assertIn("scan fixture/visible.key: private-key", result.stderr)
+        self.assertNotIn("ignored.key", result.stderr)
+
     def test_secret_filename_with_spaces_is_rejected(self):
         (self.repo / "key with spaces.key").write_text("not a real key\n")
         self.assertIn("key with spaces.key: private-key", self.check().stderr)
