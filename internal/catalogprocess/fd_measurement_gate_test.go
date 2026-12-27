@@ -15,7 +15,7 @@ const fdMeasurementChildRun = "-test.run=^TestNativeFDMeasurementChild$"
 const fdMeasurementChildSelector = "aervium-native-fd-child-v1"
 
 func fdMeasurementRelease(release string, err error) bool {
-	return err == nil && release == "15.1-RELEASE-p7"
+	return err == nil && release == "15.1-RELEASE-p8"
 }
 
 func fdMeasurementUnjailed(read func() (uint32, error)) bool {
@@ -322,16 +322,17 @@ func TestFDMeasurementReleaseGuard(t *testing.T) {
 		err     error
 		pass    bool
 	}{
-		{"15.1-RELEASE-p7", nil, true},
-		{"15.1-RELEASE-p7", errCleanup, false},
+		{"15.1-RELEASE-p8", nil, true},
+		{"15.1-RELEASE-p8", errCleanup, false},
 		{"15.1-RELEASE-p5", nil, false},
 		{"15.1-RELEASE-p6", nil, false},
-		{"15.1-RELEASE-p8", nil, false},
+		{"15.1-RELEASE-p7", nil, false},
+		{"15.1-RELEASE-p9", nil, false},
 		{"15.1-RELEASE", nil, false},
-		{"15.1-RELEASE-p07", nil, false},
-		{"15.1-RELEASE-p7\n", nil, false},
+		{"15.1-RELEASE-p08", nil, false},
+		{"15.1-RELEASE-p8\n", nil, false},
 		{"15.1-STABLE", nil, false},
-		{"15.2-RELEASE-p7", nil, false},
+		{"15.2-RELEASE-p8", nil, false},
 		{"OpenBSD", nil, false},
 		{"", nil, false},
 	} {

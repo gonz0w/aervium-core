@@ -5,6 +5,22 @@ and [peer entries](../milestones/M2-bootstrap-control-plane/catalog-full-peer-en
 connect the original foreground PostgreSQL owner, fixed native controller,
 owners and observers to both complete catalog candidates.
 
+## Go 1.27.5 source builds, December 26, 2026
+
+The [entry records](M2-full-catalog-entries-source-build-2026-12-26.json)
+and [worker record](M2-full-catalog-qualifier-worker-source-build-2026-12-26.json)
+use signed revision `c3b8e1d54b0d85accf0efae14941211bd1b24c5b`.
+Changes to `internal/durableconfig/config.go` and `targets.go` invalidated
+the December 13 entry inventory. The new inventory also binds the p8
+release test. Two offline builds using the procedure below
+agreed on all 209 entry inputs, 73 worker inputs and all four binaries.
+The controller, owner and observer hashes changed. The worker still matches
+the December 13 fixture used by the installed reader test.
+
+The collection tests compare each inventory to a fresh copy from its builder.
+They check for added and removed files as well as changes to recorded bytes.
+These compile checks leave the native profile and catalog baseline unset.
+
 ## Go 1.27.5 source builds, December 13, 2026
 
 The [three entry builds](M2-full-catalog-entries-source-build-2026-12-13.json)
