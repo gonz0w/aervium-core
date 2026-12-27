@@ -20,15 +20,22 @@ CAMPAIGN_SPEC.loader.exec_module(C)
 
 
 class OriginalCollectionWall(unittest.TestCase):
-    def run_case(self, *, start_delay=0, select_delay=0, deadline=103., stdin_deadline=101., output=b'public', data=b'frame\n'):
+    def run_case(self, *, start_delay=0, select_delay=0, deadline=103., stdin_deadline=101., output=b'public', data=b'frame\n',
+                 close_delay=0, wait_delay=0):
         now, calls = [100.], []
         class Stream:
             def __init__(self, fd): self.fd, self.closed = fd, False
             def fileno(self): return self.fd
-            def close(self): self.closed = True
+            def close(self):
+                if self.fd == 10:
+                    now[0] += close_delay
+                self.closed = True
         child = SimpleNamespace(stdin=Stream(10), stdout=Stream(11), stderr=Stream(12), returncode=None)
         def wait(timeout):
-            calls.append(('wait', timeout)); child.returncode = 0; return 0
+            calls.append(('wait', timeout))
+            now[0] += wait_delay
+            child.returncode = 0
+            return 0
         child.wait = wait
         reads = {11: [output, b''], 12: [b'']}
         class Selector:
@@ -72,6 +79,37 @@ class OriginalCollectionWall(unittest.TestCase):
         self.assertEqual([c[0] for c in calls], ['start', 'write', 'wait'])
         self.assertFalse(uncertain)
         self.assertTrue(records[0]['joined'])
+
+    def test_empty_input_closes_without_a_write_inside_original_wall(self):
+        value, error, calls, uncertain, records = self.run_case(
+            data=b'', output=b'', start_delay=.5, close_delay=.25, select_delay=.5)
+        self.assertIsNone(error)
+        self.assertEqual(value, (0, b'', b''))
+        self.assertEqual([call[0] for call in calls], ['start', 'wait'])
+        self.assertEqual(calls[-1], ('wait', 1.75))
+        self.assertFalse(uncertain)
+        self.assertTrue(records[0]['joined'])
+
+    def test_empty_input_start_and_close_share_first_deadline(self):
+        for start, close in ((1., 0), (.75, .25), (0, 1.01)):
+            with self.subTest(start=start, close=close):
+                value, error, calls, uncertain, records = self.run_case(
+                    data=b'', output=b'', start_delay=start, close_delay=close)
+                self.assertIsNone(value)
+                self.assertRegex(str(error), 'command input deadline')
+                self.assertEqual([call[0] for call in calls], ['start', 'expire', 'wait'])
+                self.assertTrue(uncertain)
+                self.assertFalse(records[0]['joined'])
+
+    def test_empty_channel_join_at_outer_deadline_remains_a_failure(self):
+        value, error, calls, uncertain, records = self.run_case(
+            data=b'', output=b'', start_delay=.5, close_delay=.25, wait_delay=2.25)
+        self.assertIsNone(value)
+        self.assertRegex(str(error), 'command rejected')
+        self.assertEqual(calls[-1], ('wait', 2.25))
+        self.assertFalse(uncertain)
+        self.assertTrue(records[0]['joined'])
+        self.assertEqual(records[0]['exit'], 0)
 
     def test_expired_input_or_operation_wall_cannot_renew_after_start(self):
         for delay in (1.01, 3.01):

@@ -191,6 +191,24 @@ class ProcessTests(unittest.TestCase):
         self.assertTrue(c.close())
         self.assertNotIn(c, B.LIVE)
 
+    def test_empty_input_and_identical_exit_cannot_establish_entry(self):
+        # Synthetic local programs only. One checks clean input EOF and the
+        # other ignores stdin. The transport receipt alone cannot tell which.
+        check = 'import sys; raise SystemExit(7 if sys.stdin.buffer.read(1) == b"" else 8)'
+        ignore = 'raise SystemExit(7)'
+        c = self.custody()
+        for command, data, expected in ((check, b'', 7), (ignore, b'', 7),
+                                        (check, b'x', 8), (ignore, b'x', 7)):
+            with self.subTest(command=command, data=data):
+                result = c.run([sys.executable, '-I', '-c', command], data=data, allowed=(7, 8))
+                self.assertEqual(result, (expected, b'', b''))
+                self.assertTrue(c.records[-1]['joined'])
+                self.assertEqual(c.children[-1].poll(), expected)
+        first, second = (dict(record) for record in c.records[:2])
+        self.assertNotEqual(first.pop('index'), second.pop('index'))
+        self.assertEqual(first, second)
+        self.assertTrue(c.close())
+
     def test_actual_exact_output_and_one_over_are_distinct(self):
         for size, passing in ((1024, True), (1025, False)):
             c = self.custody(limit=1024)
