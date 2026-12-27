@@ -82,6 +82,29 @@ class CollectionPure(unittest.TestCase):
                 C.load(Path('/unused/artifacts'), custody, Path('/unused/signers'))
         custody.run.assert_not_called()
 
+    def test_collection_checks_dependency_receipt_before_artifacts(self):
+        # A synthetic profile supplies only the host checks under test. No
+        # artifact, Git command or guest may be reached with a different pin.
+        descriptor = C.ROOT / 'docs/milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json'
+        profile = {
+            'entry_build_receipt_sha256': C._hash((C.ROOT / C.ENTRIES).read_bytes()),
+            'worker_build_receipt_sha256': C._hash((C.ROOT / C.WORKER).read_bytes()),
+            'dependency_receipt_sha256': C._hash(descriptor.read_bytes()),
+        }
+        custody = SimpleNamespace(run=Mock(side_effect=AssertionError('process effect')))
+        directory = Path('/unused/artifacts')
+        read = C._file
+
+        def source_only(path, cap):
+            if path.parent == directory:
+                self.fail('artifact opened with mismatched dependency receipt')
+            return read(path, cap)
+
+        with patch.object(C, '_profile', return_value=profile), patch.object(C, '_file', side_effect=source_only):
+            with self.assertRaisesRegex(ValueError, 'dependency receipt'):
+                C.load(directory, custody, Path('/unused/signers'))
+        custody.run.assert_not_called()
+
     def test_original_live_handle_and_config_not_metadata_alias(self):
         process = SimpleNamespace(poll=lambda: None)
         config = Path('/unused/original-config')
@@ -167,6 +190,10 @@ class CollectionPure(unittest.TestCase):
         profile = dict(dependency_receipt_sha256=C._hash(dependency_raw),
                        **{k: {'sha256': 'f'*64, 'bytes': 1} for k in ('launch_env', 'sshd', 'login_shell')})
         pin = C._Pin(profile, (), (b'public binary',)*4, b'public bundle', b'', Path('/unused'))
+        with patch.object(C, '_file', return_value=dependency_raw + b'\n'), patch.object(C, '_command') as command:
+            with self.assertRaisesRegex(ValueError, 'dependency receipt'):
+                C._postsetup(object(), pin, b'public seed')
+            command.assert_not_called()
         expected = self.runtime_files(dependency_raw)
         expected.update({p: (C._hash(b'public binary'), len(b'public binary')) for p in C.PATHS})
         expected.update({p: ('f'*64, 1) for p in ('/usr/bin/env', '/usr/sbin/sshd', '/bin/sh')})

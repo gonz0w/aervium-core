@@ -62,6 +62,11 @@ catalog profile names, fixed controller pins, receipts, both worker and
 entry rebuilds and any affected signed descriptor inputs together. Preserve
 the old records and reject mixed versions.
 
+Collection checks the host dependency receipt against the reviewed profile
+before opening build artifacts or invoking Git. The signed source inventory
+uses the same bytes checked for each receipt. After setup the host reads and
+verifies the dependency receipt again before querying guest file identities.
+
 ## Entry and installation sequence
 
 1. Establish an independent source-derived expectation for the restricted
