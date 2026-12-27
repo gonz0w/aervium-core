@@ -46,6 +46,13 @@ installation record. Reading one table twice would leave another unchecked
 even if the result still contained 17 flags. The tests also check each version
 column against its alias because every v1 version has the same value.
 
+The same tests supply missing, duplicate, truncated, null, wrong-version and
+wrong-digest records to five separate fake transactions. Inspection, key
+registration, account setup, watermark advancement and attempt reservation
+must each check the manifest and roll back before use. Account setup locks
+the original anchor first. No watermark or attempt number may escape a
+refusal. These checks use synthetic sessions and establish no native result.
+
 The [operator tests](../../../internal/operatorprotocol/protocol_test.go)
 start with a complete first-provision observation, including a delivered
 profile. Missing or invalid installation, binding or catalog evidence must

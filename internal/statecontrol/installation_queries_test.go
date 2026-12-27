@@ -4,6 +4,7 @@ package statecontrol
 import (
 	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -55,5 +56,73 @@ func TestInstallationManifestProjection(t *testing.T) {
 	fields = append(fields, "source_inventory_sha256")
 	if qManifest.sql != "SELECT "+strings.Join(fields, ",")+" FROM aervium_manifest.installation LIMIT 2" {
 		t.Fatal("installation query must read each declared field under its own name")
+	}
+}
+
+// A successful inspection cannot authorize a later transaction. Every stage
+// must read its own installation record before use, even with valid account,
+// registration and key observations in the fake session.
+func TestInstallationRefusalBeforeProvision(t *testing.T) {
+	for _, stage := range []string{"inspect", "register", "begin", "advance", "reserve"} {
+		for _, fault := range []string{"missing", "duplicate", "version", "digest", "null", "short"} {
+			t.Run(stage+"/"+fault, func(t *testing.T) {
+				c, f, _ := freshFixture(t)
+				row := f.rows[qManifest.sql][0]
+				switch fault {
+				case "missing":
+					f.rows[qManifest.sql] = nil
+				case "duplicate":
+					f.rows[qManifest.sql] = [][][]byte{row, row}
+				case "version":
+					row[4] = []byte("2")
+				case "digest":
+					row[15][2] ^= 1
+				case "null":
+					row[1] = nil
+				case "short":
+					f.rows[qManifest.sql][0] = row[:15]
+				}
+				var out Outcome
+				var err error
+				switch stage {
+				case "inspect":
+					out, err = c.InspectFresh()
+				case "register":
+					out, err = c.RegisterFresh(f.key, f.at)
+				case "begin":
+					out, err = c.BeginFresh(f.key)
+				case "advance":
+					var at UTC
+					at, out, err = c.AdvanceTime(f.at)
+					if at != (UTC{}) {
+						t.Fatal("incompatible installation returned a watermark")
+					}
+				case "reserve":
+					var ordinal uint32
+					ordinal, out, err = c.ReserveAttempt(f.key.ID)
+					if ordinal != 0 {
+						t.Fatal("incompatible installation returned an attempt")
+					}
+				}
+				if err != ErrRejected || out.Commit != RolledBack || f.state != 'I' || c.fresh != nil {
+					t.Fatal("incompatible installation did not roll back cleanly")
+				}
+				// Ignore timeout values, which depend on the remaining deadline.
+				var got []string
+				for _, sql := range f.calls {
+					if !strings.HasPrefix(sql, "SET LOCAL statement_timeout = ") && !strings.HasPrefix(sql, "SET LOCAL lock_timeout = ") {
+						got = append(got, sql)
+					}
+				}
+				want := []string{qSession.sql, beginSQL}
+				if stage == "begin" {
+					want = append(want, qAnchor.sql)
+				}
+				want = append(want, qManifest.sql, "ROLLBACK")
+				if !slices.Equal(got, want) {
+					t.Fatal("expected installation check before use and immediate rollback")
+				}
+			})
+		}
 	}
 }
