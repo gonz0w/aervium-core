@@ -765,6 +765,9 @@ def prepare(args):
         if len(versions) != 4 or len(set(versions[:3])) != 1 or not re.fullmatch(r'15\.1-RELEASE(?:-p[0-9]+)?', versions[0]) or versions[3] != 'FreeBSD:15:amd64':
             raise Refusal('kernel userland ABI mismatch')
         result['platform'] = versions
+        if getattr(args, 'mode', 'prepare') == 'measure-fd':
+            result['phase'] = 'fd-platform'
+            measurement.require_platform(versions)
         result['phase'] = 'runtime-archives'
         data = io.BytesIO()
         with tarfile.open(fileobj=data, mode='w') as tar:

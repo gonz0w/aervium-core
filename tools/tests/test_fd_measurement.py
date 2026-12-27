@@ -18,6 +18,21 @@ S = importlib.util.spec_from_file_location('fd_builder', Path(__file__).resolve(
 B = importlib.util.module_from_spec(S); S.loader.exec_module(B)
 
 
+class FDPlatformTests(unittest.TestCase):
+    def test_exact_post_reboot_platform(self):
+        expected = ['15.1-RELEASE-p8'] * 3 + ['FreeBSD:15:amd64']
+        F.require_platform(expected)
+        for index in range(3):
+            for release in ('15.1-RELEASE-p7', '15.1-RELEASE-p9', '15.1-RELEASE-p08', ''):
+                changed = expected.copy()
+                changed[index] = release
+                with self.subTest(index=index, release=release), self.assertRaises(ValueError):
+                    F.require_platform(changed)
+        for changed in (expected[:-1], expected + [''], expected[:3] + ['FreeBSD:15:arm64']):
+            with self.assertRaises(ValueError):
+                F.require_platform(changed)
+
+
 class FDCandidateTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
