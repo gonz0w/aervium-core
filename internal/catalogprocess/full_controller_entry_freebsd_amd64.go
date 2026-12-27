@@ -56,10 +56,11 @@ func fullControllerMainNative() int {
 	if input == nil || output == nil {
 		return 1
 	}
-	if input.SetReadDeadline(started.Add(time.Second)) != nil || output.SetWriteDeadline(started.Add(30*time.Second)) != nil {
+	first := started.Add(time.Second)
+	if input.SetReadDeadline(first) != nil || output.SetWriteDeadline(started.Add(30*time.Second)) != nil {
 		return 1
 	}
-	initial, initialCancel := context.WithDeadline(ctx, started.Add(time.Second))
+	initial, initialCancel := context.WithDeadline(ctx, first)
 	table, e := captureNativeFDTable(initial)
 	initialCancel()
 	if e != nil {
@@ -67,7 +68,7 @@ func fullControllerMainNative() int {
 		_ = output.Close()
 		return 1
 	}
-	admission, e := readFullHostAdmission(ctx, input)
+	admission, e := readFullHostAdmission(ctx, input, first)
 	closeErr := input.Close()
 	if e != nil || closeErr != nil {
 		return 1

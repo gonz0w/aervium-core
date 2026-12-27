@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/gonz0w/aervium-core/internal/catalogroles"
@@ -23,20 +24,20 @@ func TestFullControllerPureAdmission(t *testing.T) {
 	d, _ := ctx.Deadline()
 	frame := map[string]any{"kind": "fixture_admit", "version": 1, "fixture_id": strings.Repeat("a", 32), "launch_manifest_sha256": strings.Repeat("b", 64), "seed_sha256": strings.Repeat("c", 64), "deadline_unix_ns": d.Add(-time.Millisecond).UnixNano()}
 	wire := installedTestWire(t, frame)
-	r, e := readFullHostAdmission(ctx, bytes.NewReader(wire))
+	r, e := readFullHostAdmission(ctx, bytes.NewReader(wire), d)
 	if e != nil || r.fixture != frame["fixture_id"] {
 		t.Fatal("original bound", e)
 	}
 	for _, bad := range [][]byte{append(slices.Clone(wire), wire...), append(slices.Clone(wire), 'x'), wire[:len(wire)-1], []byte("{}\n")} {
-		if _, e := readFullHostAdmission(ctx, bytes.NewReader(bad)); e == nil {
+		if _, e := readFullHostAdmission(ctx, bytes.NewReader(bad), d); e == nil {
 			t.Fatal("frame/EOF disagreement")
 		}
 	}
 	frame["deadline_unix_ns"] = d.Add(time.Second).UnixNano()
-	if _, e := readFullHostAdmission(ctx, bytes.NewReader(installedTestWire(t, frame))); e == nil {
+	if _, e := readFullHostAdmission(ctx, bytes.NewReader(installedTestWire(t, frame)), d); e == nil {
 		t.Fatal("clock disagreement/renewal")
 	}
-	if _, e := readFullHostAdmission(context.Background(), bytes.NewReader(wire)); e == nil {
+	if _, e := readFullHostAdmission(context.Background(), bytes.NewReader(wire), d); e == nil {
 		t.Fatal("unbounded wall")
 	}
 	args := []string{fullInstalledToolPaths[0]}
@@ -261,4 +262,108 @@ func TestFullControllerPureOriginalRetirement(t *testing.T) {
 	if p.originalRetired() {
 		t.Fatal("uncertainty not erased by joins")
 	}
+}
+
+type entryTimingReader struct {
+	*bytes.Reader
+	readDeadline time.Time
+	delay        time.Duration
+}
+
+func (r *entryTimingReader) Read(p []byte) (int, error) {
+	time.Sleep(r.delay)
+	return r.Reader.Read(p)
+}
+
+func (r *entryTimingReader) SetReadDeadline(d time.Time) error {
+	r.readDeadline = d
+	return nil
+}
+
+func TestFullControllerOriginalAdmissionWindow(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		start := time.Now()
+		ctx, cancel := context.WithDeadline(context.Background(), start.Add(30*time.Second))
+		defer cancel()
+		first := start.Add(time.Second)
+		frame := map[string]any{"kind": "fixture_admit", "version": 1, "fixture_id": strings.Repeat("a", 32), "launch_manifest_sha256": strings.Repeat("b", 64), "seed_sha256": strings.Repeat("c", 64)}
+		reader := func(host time.Time) *entryTimingReader {
+			frame["deadline_unix_ns"] = host.UnixNano()
+			return &entryTimingReader{Reader: bytes.NewReader(installedTestWire(t, frame)), readDeadline: first}
+		}
+		// Root checks and descriptor capture consumed part of the first second.
+		time.Sleep(750 * time.Millisecond)
+		r := reader(start.Add(1500 * time.Millisecond))
+		if _, err := readFullHostAdmission(ctx, r, first); err != nil || !r.readDeadline.Equal(first) {
+			t.Error("host deadline extended original input window")
+		}
+		tighter := start.Add(900 * time.Millisecond)
+		r = reader(tighter)
+		if _, err := readFullHostAdmission(ctx, r, first); err != nil || !r.readDeadline.Equal(tighter) {
+			t.Error("earlier host deadline did not tighten input")
+		}
+		r = reader(start.Add(20 * time.Second))
+		r.delay = 250 * time.Millisecond
+		if _, err := readFullHostAdmission(ctx, r, first); err == nil {
+			t.Error("read completed at the original deadline")
+		}
+		r = reader(start.Add(20 * time.Second))
+		n := r.Len()
+		if _, err := readFullHostAdmission(ctx, r, first); err == nil || r.Len() != n {
+			t.Error("expired first second allowed buffered admission")
+		}
+	})
+}
+
+// Synthetic source hypothesis only. No native table is observed or admitted.
+func TestInstalledEntrySourceVector(t *testing.T) {
+	rows := []fdTableEntry{{-5, 1, 1}, {-1, 1, 1}, {-2, 1, 1}, {0, 3, 35}, {1, 3, 35}, {2, 3, 35}, {3, 5, 3}}
+	var expected fdTable
+	expected.n = copy(expected.rows[:], rows)
+	digest := strings.Repeat("d", 64)
+	proposal := fullEntryPrimitive{digest: digest, controllerFD: expected}
+	exercise := func(label string, input []fdTableEntry, parse, match bool) {
+		t.Helper()
+		var packed []byte
+		for _, r := range input {
+			packed = append(packed, fdTableVector(r.fd, r.kind, r.flags, "")...)
+		}
+		actual, err := parseFDTable(packed)
+		if (err == nil) != parse {
+			t.Fatalf("%s: parser", label)
+		}
+		if proposal.matches(digest, actual) != match || compiledFullEntryPrimitive().matches(digest, actual) || proposal.matches(strings.Repeat("c", 64), actual) {
+			t.Fatalf("%s: admission", label)
+		}
+	}
+	exercise("candidate", rows, true, true)
+	for i := range rows {
+		copyRows := append([]fdTableEntry(nil), rows...)
+		exercise("missing", append(copyRows[:i], copyRows[i+1:]...), true, false)
+		copyRows = append([]fdTableEntry(nil), rows...)
+		copyRows[i].flags ^= 32
+		exercise("flag", copyRows, true, false)
+		copyRows[i] = rows[i]
+		copyRows[i].kind = 2
+		exercise("kind", copyRows, i >= 3, false)
+		copyRows = append([]fdTableEntry(nil), rows[:i]...)
+		copyRows = append(copyRows, rows[i])
+		exercise("duplicate", append(copyRows, rows[i:]...), false, false)
+	}
+	for i := 0; i < len(rows)-1; i++ {
+		reordered := append([]fdTableEntry(nil), rows...)
+		reordered[i], reordered[i+1] = reordered[i+1], reordered[i]
+		exercise("swapped", reordered, i < 2, false)
+	}
+	for _, fd := range []int32{-3, -4, -6} {
+		changed := append([]fdTableEntry(nil), rows[:3]...)
+		changed = append(changed, fdTableEntry{fd, 1, 1})
+		exercise("unexpected pseudo", append(changed, rows[3:]...), true, false)
+	}
+	for _, kind := range []int32{1, 2, 3, 5} {
+		exercise("extra", append(rows, fdTableEntry{4, kind, 3}), true, false)
+	}
+	moved := append([]fdTableEntry(nil), rows...)
+	moved[6].fd = 4
+	exercise("unproven queue number", moved, true, false)
 }

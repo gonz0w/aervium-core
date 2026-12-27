@@ -20,10 +20,14 @@ import (
 
 // Read one original authenticated host binding, not a bearer permission or a
 // replacement for the separately owned same-lease host/SSH/native admission.
-func readFullHostAdmission(ctx context.Context, input io.Reader) (installedAdmission, error) {
+func readFullHostAdmission(ctx context.Context, input io.Reader, first time.Time) (installedAdmission, error) {
 	d, ok := installedWindow(ctx, time.Second)
 	if !ok {
 		return installedAdmission{}, errInstalled
+	}
+	// Entry checks and descriptor capture consume the original input window.
+	if first.Before(d) {
+		d = first
 	}
 	var result installedAdmission
 	e := installedReadFrames(ctx, input, d, 512, 1, func(b []byte, _ int) error {

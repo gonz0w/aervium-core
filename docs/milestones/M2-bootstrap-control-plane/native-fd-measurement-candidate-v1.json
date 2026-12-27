@@ -1,6 +1,6 @@
 {
   "schema": "aervium-native-fd-measurement-v1",
-  "source_commit": "c3b8e1d54b0d85accf0efae14941211bd1b24c5b",
+  "source_commit": "6193aea7741c17fce601ddc440761de6943499ab",
   "source_inventory": {
     ".go-version":
       "eb1d369c6cecb6ae3217b13669346d9dd0d76293741e613bd6cac689733fe4c0",
@@ -93,13 +93,13 @@
     "internal/catalogprocess/full_build_receipt_test.go":
       "3e53b3f4d944f981fa44de7350384b798f93fcd37b907d92075ccb6d9929ac45",
     "internal/catalogprocess/full_controller.go":
-      "10d04dd3ad1c36eb9ab6e86a2cce84a108176eba60f39f2b4dae1641bd393f8f",
+      "1e9ce90bf0e7c54d0dd8feddf33c75adbd1e8605c624a1973f32d77039ff6dda",
     "internal/catalogprocess/full_controller_entry.go":
       "9fd17757b974cadf331134f97989d79456b699b6d9a678d9f72b7c28b86fa9c6",
     "internal/catalogprocess/full_controller_entry_freebsd_amd64.go":
-      "adcde3f4cb5bc60e1f187105939b3c8d11e943dc7d578dc1a0c41c65844213f7",
+      "0d2d2cdd6621ee8d62350831f872657897a9a4b29d761fd5a004f50c3be0aa87",
     "internal/catalogprocess/full_controller_test.go":
-      "7da1492526b0a7642f2deb1f9f29ecd3a6230ec7e3718e3a0eeba3889233cb12",
+      "d9d66021107d7e2180149fdf81d149f529758741b7ebbf0fda6596840a006800",
     "internal/catalogprocess/full_entry.go":
       "a22c0c840b3e3539b359ca3c50f96404af72aa323b8cf081719218307457a317",
     "internal/catalogprocess/full_entry_freebsd_amd64.go":
@@ -440,7 +440,7 @@
   },
   "generated": {
     "testmain_sha256":
-      "8d0ed64ab6baa6a7f26bc902d1fdf37aad2e36209f3c20db4f00b0feee22ef8d"
+      "94a91537c66b1cd035026f23ad6a28de8b40c35aa336602ad324a0a99f74cc1d"
   },
   "build_argv": [
     "test",
@@ -470,9 +470,9 @@
   "cgo_enabled": false,
   "artifact": {
     "name": "catalog-native-fd-measurement-freebsd-amd64.test",
-    "bytes": 10199133,
+    "bytes": 10224583,
     "sha256":
-      "47716b5544e1e66570e5ce96edc37e00592c29f856748927cbdf0bbedbfa9245"
+      "0068f0f4503285f30e223a7395df0577f14fab691f627a3f5dc772af239edf21"
   },
   "guest_argv": [
     "/var/tmp/aervium-catalog-preparation/catalog-native-fd-measurement-freebsd-amd64.test",
