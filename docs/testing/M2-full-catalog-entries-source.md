@@ -5,6 +5,31 @@ and [peer entries](../milestones/M2-bootstrap-control-plane/catalog-full-peer-en
 connect the original foreground PostgreSQL owner, fixed native controller,
 owners and observers to both complete catalog candidates.
 
+## Admission stream controls, December 27, 2026
+
+Signed source `f05e17cb5c6ad45572973917cfb1d05c82b4bdcc` includes
+the [refusal test](../../internal/catalogprocess/entry_refusal_test.go)
+in the isolated observer module. It exercises every proper prefix of a
+valid admission frame, including empty input. It also checks that errors,
+stalled reads and trailing data discard any provisional admission. A valid
+frame must give the same complete result whether EOF arrives with the last
+byte or on the next read. The test uses a simulated clock and in-memory
+streams. It establishes no live controller identity or exit convention.
+
+Two independent offline builds with fresh caches agreed on all 210
+[entry inputs](M2-full-catalog-entries-source-build-2026-12-27-refusal.json)
+and 73 [worker inputs](M2-full-catalog-qualifier-worker-source-build-2026-12-27-refusal.json).
+Only the new test was added to the copied inputs. All four executables
+matched the earlier December 27 hashes and sizes.
+
+The [descriptor test build](../milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
+includes that extra test and the updated observer builder among 213 inputs.
+Its generated test main and binary changed. Both copies were 10,237,214
+bytes with SHA-256
+`821df017262b09480f8dc46de8d1579af98c6d80e12ebddbf7def25a6bd9a9c1`.
+The earlier p8 result applies only to its own candidate. No FreeBSD
+binary ran and no profile, native baseline or measurement was admitted.
+
 ## Go 1.27.5 source builds, December 27, 2026
 
 The [original admission deadline fix](M2-controller-admission-2026-12-27.md)
