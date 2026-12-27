@@ -51,12 +51,25 @@ for name in REQUIRED:
     if not (ROOT / name).is_file() or not (ROOT / name).stat().st_size:
         error(name, "required file missing or empty")
 
-for path in sorted(ROOT.rglob("*")):
+def repository_files():
+    # Path.walk lists directory symlinks with filenames and never follows them by default.
+    for directory, dirs, files in ROOT.walk(on_error=scan_error):
+        dirs[:] = [name for name in dirs if name not in EXCLUDED]
+        for name in files:
+            if name not in EXCLUDED:
+                yield directory / name
+
+
+def scan_error(exc):
+    error(exc.filename, exc.strerror)
+
+
+for path in sorted(repository_files()):
     rel = path.relative_to(ROOT)
-    if any(part in EXCLUDED for part in rel.parts) or not path.is_file():
-        continue
     if path.is_symlink():
         error(rel, "symlinks require an explicit policy before adoption")
+        continue
+    if not path.is_file():
         continue
     if path.suffix in {".pem", ".key"} or path.name in {"id_rsa", "id_ed25519", ".env"}:
         error(rel, "private-key or secret-file pattern")
