@@ -44,9 +44,9 @@ existing outer custody and occurs only after its confirmed joins.
 
 Before key transition, fixed postsetup comparisons recheck all six reviewed
 PostgreSQL tools and nineteen linked libraries, the staged four entries, base
-env/sshd/login-shell executables, bundle and seed against independent
-receipt/artifact size and digest expectations. The two SSH-chain expectations
-have fixed paths and require independent source-receipt binding; no values are
+env, sshd, its authentication and session helpers, login shell, ELF loader,
+bundle and seed against independent receipt/artifact size and digest
+expectations. The six entry-chain expectations have fixed paths and require independent source-receipt binding; no values are
 invented while the accepted profile is absent.
 Matching package inventory is not substituted for those byte comparisons. Root
 groups other than exactly `[0]` refuse; no observation is silently normalized
@@ -81,12 +81,15 @@ the actual entry/worker build receipts and independent native profile. The
 current signed candidate is obtained from Git, avoiding a source self-hash cycle.
 The accepted installed-catalog baseline remains null and durable activation false.
 
+The [installed entry review](M2-installed-entry-review-2026-12-27.md) covers
+public login checks, SSH configuration failures and remaining measurement gaps.
 Focused `tools/tests/test_catalog_collection.py` checks use public metadata and
-fully intercepted operations. They exercise missing-profile refusal before
+intercept guest operations. They exercise missing-profile refusal before
 effects, original handle/config identity, fixed setup lifecycle, canonical
 candidate envelopes, ordered key transition, original channel deadlines and
 withholding after setup/revocation/channel/late failures. No key bytes are
-generated/parsed, no SSH/VM/SQL/child/native/filesystem fixture runs. Existing
+generated or parsed. Local shell predicates use a temporary invented account
+file and fake stat and SSH configuration output. No SSH, VM or SQL runs. Existing
 builder interception tests separately exercise actual nonblocking-loop source.
 
 Once independent native profile adoption and the external containment/execution

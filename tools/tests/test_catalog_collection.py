@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: BSD-3-Clause
-"""Core #316 fixed LC04 stage, public metadata/fakes only; all effects intercepted."""
+"""Core #316 fixed LC04 stage, public fixtures and isolated shell predicates."""
 import copy
 import importlib.util
 import json
 import runpy
+import subprocess
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -23,6 +24,49 @@ class FullBuildProfile(unittest.TestCase):
     @staticmethod
     def receipt(path):
         return C._object(C._file(C.ROOT / path, 4 << 20), 4 << 20)
+
+    def test_offline_entry_inventory_closes_declared_dependencies_only(self):
+        review = self.receipt('docs/testing/M2-installed-entry-review-2026-12-27.json')
+        self.assertIsNone(review['admitted_profile'])
+        self.assertIs(review['native_executed'], False)
+        self.assertIs(review['index_signature_verified_offline'], True)
+        receipt = json.loads((C.ROOT / C.DEPS).read_bytes())
+        trust, = (r for r in receipt['repository_inputs_before_collector_removal']
+                  if r['path'] == '/usr/share/keys/pkgbase-15/trusted/awskms-15')
+        self.assertEqual(review['trust_file_sha256'], trust['sha256'])
+        files = review['files']
+        self.assertEqual({r['package'] for r in files.values()}, set(review['packages']))
+        self.assertEqual({k for k, v in review['packages'].items() if v['matched_update_digest']},
+                         {'FreeBSD-' + name for name in ('ssh', 'runtime', 'clibs', 'kerberos-lib', 'openssl-lib', 'libldns')})
+        entries = {'/usr/sbin/sshd', '/usr/libexec/sshd-auth', '/usr/libexec/sshd-session', '/bin/sh', '/usr/bin/env'}
+        loader = '/libexec/ld-elf.so.1'
+        libraries = {}
+        for path, row in files.items():
+            self.assertNotIn('DT_RPATH', row)
+            self.assertNotIn('DT_RUNPATH', row)
+            if path in entries:
+                self.assertEqual(row['interp'], loader)
+            elif path != loader:
+                name = Path(path).name
+                self.assertEqual(row['DT_SONAME'], [name])
+                self.assertNotIn(name, libraries)
+                libraries[name] = path
+        self.assertEqual(len(libraries), 22)
+        remaining = entries | {loader}
+        reached = set()
+        while remaining:
+            path = remaining.pop()
+            reached.add(path)
+            remaining.update(libraries[name] for name in files[path].get('DT_NEEDED', [])
+                             if libraries[name] not in reached)
+        self.assertEqual(reached, set(files))
+
+        descriptor = C.ROOT / 'docs/milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json'
+        runtime = json.loads(descriptor.read_bytes())['linked_library_hashes']
+        shared = {r['canonical']: r for r in runtime if r['canonical'] in files}
+        self.assertEqual(len(shared), 7)
+        for path, row in shared.items():
+            self.assertEqual((row['sha256'], row['bytes']), (files[path]['sha256'], files[path]['bytes']))
 
     def test_full_build_pair_uses_pinned_compiler(self):
         entries, worker = self.receipt(C.ENTRIES), self.receipt(C.WORKER)
@@ -158,6 +202,135 @@ class CollectionPure(unittest.TestCase):
         raw = candidate('runtime', descriptor)+candidate('migrator', descriptor)
         self.assertEqual(C._candidates(raw), (C._wire(descriptor), C._wire(descriptor)))
 
+    def test_entry_chain_requires_independent_source_and_fixed_paths(self):
+        paths = {'launch_env': '/usr/bin/env', 'login_shell': '/bin/sh', 'sshd': '/usr/sbin/sshd',
+                 'sshd_session': '/usr/libexec/sshd-session', 'sshd_auth': '/usr/libexec/sshd-auth',
+                 'entry_loader': '/libexec/ld-elf.so.1'}
+        profile = {key + '_sha256': 'a'*64 for key in ('entry_build_receipt', 'worker_build_receipt',
+                   'native_profile', 'packet_profile', 'observer_budget', 'dependency_receipt', 'notices')}
+        profile.update({key: dict(path=path, bytes=1, sha256='b'*64, source_receipt_sha256='c'*64)
+                        for key, path in paths.items()})
+        with patch.object(C, '_ACCEPTED_ENTRY', profile):
+            self.assertEqual(C._profile(), profile)
+        for key in paths:
+            missing = profile.copy()
+            del missing[key]
+            with patch.object(C, '_ACCEPTED_ENTRY', missing), self.assertRaises(ValueError):
+                C._profile()
+            for fault in (dict(path='/tmp/other'), dict(bytes=True), dict(sha256=None), dict(source_receipt_sha256='')):
+                altered = {**profile, key: {**profile[key], **fault}}
+                with patch.object(C, '_ACCEPTED_ENTRY', altered), self.assertRaisesRegex(ValueError, 'entry chain'):
+                    C._profile()
+
+    def test_public_login_shell_before_setup_and_key_transition(self):
+        with patch.object(C, '_command') as command:
+            C._restrict(object(), b'public placeholder')
+        restricted = command.call_args.args[1]
+        guard = C.PUBLIC_LOGIN
+        self.assertLess(C.SETUP.index(guard), C.SETUP.index('pw usermod root'))
+        self.assertLess(C.SETUP.index('pw usermod postgres'), C.SETUP.rindex(guard))
+        self.assertLess(C.SETUP.rindex(guard), C.SETUP.index('/usr/local/bin/initdb'))
+        self.assertLess(restricted.index(guard), restricted.index(': > /root/.ssh/authorized_keys'))
+        self.assertNotIn('getent', guard)
+        for private in ('master.passwd', 'pwd.db', 'spwd.db'):
+            self.assertNotIn(private, guard)
+
+        for script in (C.SETUP, restricted):
+            subprocess.run(['/bin/sh', '-n'], input=script.encode(), timeout=5, check=True)
+        # No account lookup. Substitute an invented public file and simulate
+        # FreeBSD stat output. The original input must survive for SQL/key use.
+        check = guard.replace('/etc/passwd', './public')
+        self.assertNotIn('/etc/', check)
+        stub = """set -eu
+stat() {
+  case "$2" in
+    %u:%g:%Lp:%l) echo "$meta" ;;
+    %z) echo "$size" ;;
+    *) exit 2 ;;
+  esac
+  return "$status"
+}
+"""
+        def verify(rows, ok, meta='0:0:644:1', size='100', status='0'):
+            with tempfile.TemporaryDirectory() as tmp:
+                (Path(tmp) / 'public').write_bytes(rows)
+                result = subprocess.run(['/bin/sh', '-c', stub + check + 'cat'], cwd=tmp,
+                                        input=b'pending', capture_output=True, timeout=5, check=False,
+                                        env={'PATH': '/usr/bin:/bin', 'meta': meta, 'size': size, 'status': status})
+            self.assertEqual((result.returncode == 0, result.stdout, result.stderr),
+                             (ok, b'pending' if ok else b'', b''))
+
+        root = b'root:*:0:0:Root:/root:/bin/sh\n'
+        alias = b'toor:*:0:0:Alias:/root:\n'
+        for rows, ok in ((root + alias, True), (alias, False), (root * 2, False),
+                         (root.replace(b'/bin/sh', b'/bin/csh'), False),
+                         (root.replace(b'/bin/sh', b''), False),
+                         (root.replace(b'/root', b'/tmp'), False),
+                         (root.replace(b':0:', b':00:'), False),
+                         (root.replace(b':0:0:', b':0:1:'), False),
+                         (root.replace(b'/bin/sh', b'/bin/sh:extra'), False)):
+            with self.subTest(rows=rows):
+                verify(rows, ok)
+        verify(root, False, meta='0:0:666:1')
+        verify(root, False, meta='0:0:644:2')
+        verify(root, False, size='1048577')
+        verify(root, False, size='0')
+        verify(root, False, status='1')
+
+    def test_effective_sshd_refuses_failed_producer_and_policy_drift(self):
+        with patch.object(C, '_command') as command:
+            C._restrict(object(), b'public placeholder')
+        script = command.call_args.args[1]
+        source = '/usr/sbin/sshd -T -C user=root,host=localhost,addr=127.0.0.1'
+        # Isolate the read-only check. Substitute a fake producer before running
+        # any shell. Neither sshd nor the surrounding key operations run.
+        check = script.split('/usr/sbin/sshd -t\n')[1].split('# The sole effective')[0]
+        self.assertIn('AllowStreamLocalForwarding no\n', script)
+        self.assertEqual(check.count(source), 1)
+        check = check.replace(source, 'emit_fixture')
+        self.assertNotIn('/usr/sbin/', check)
+        self.assertNotIn('/root/', check)
+        policy = b"""sshdsessionpath /usr/libexec/sshd-session
+sshdauthpath /usr/libexec/sshd-auth
+chrootdirectory none
+forcecommand none
+authenticationmethods publickey
+permitrootlogin forced-commands-only
+pubkeyauthentication yes
+authorizedkeysfile .ssh/authorized_keys
+authorizedkeyscommand none
+trustedusercakeys none
+passwordauthentication no
+kbdinteractiveauthentication no
+hostbasedauthentication no
+permituserenvironment no
+permituserrc no
+allowagentforwarding no
+allowtcpforwarding no
+allowstreamlocalforwarding no
+x11forwarding no
+permittunnel no
+permittty no
+allowusers root
+usepam no
+"""
+        for data, status, ok in ((policy, 0, True), (policy, 1, False),
+                                 (policy + b'acceptenv LANG\n', 0, False),
+                                 (policy + b'setenv LANG=bad\n', 0, False),
+                                 (policy.replace(b'forcecommand none', b'forcecommand alternate'), 0, False),
+                                 (policy.replace(b'chrootdirectory none', b'chrootdirectory /'), 0, False),
+                                 (policy.replace(b'/usr/libexec/sshd-auth', b'/tmp/other'), 0, False),
+                                 (policy.replace(b'/usr/libexec/sshd-session', b'/tmp/other'), 0, False),
+                                 (policy + b'permittty no\n', 0, False),
+                                 (policy.replace(b'allowstreamlocalforwarding no', b'allowstreamlocalforwarding yes'), 0, False),
+                                 (policy.replace(b'permituserrc no\n', b''), 0, False),
+                                 (policy.replace(b'allowusers root', b'allowusers root other'), 0, False)):
+            with self.subTest(data=data, status=status):
+                stub = 'set -eu\nemit_fixture() { cat; return "$status"; }\n'
+                result = subprocess.run(['/bin/sh', '-c', stub + check], input=data, capture_output=True,
+                                        env={'PATH': '/usr/bin:/bin', 'status': str(status)}, timeout=5, check=False)
+                self.assertEqual((result.returncode == 0, result.stdout, result.stderr), (ok, b'', b''))
+
     def test_setup_authentication_removed_before_collection_entry(self):
         with patch.object(C, '_command', return_value=b'') as command:
             C._restrict(object(), b'opaque test placeholder; no key parser')
@@ -188,7 +361,7 @@ class CollectionPure(unittest.TestCase):
     def test_postsetup_sources_match_reviewed_pins_not_current_observations(self):
         dependency_raw = (C.ROOT / C.DEPS).read_bytes()
         profile = dict(dependency_receipt_sha256=C._hash(dependency_raw),
-                       **{k: {'sha256': 'f'*64, 'bytes': 1} for k in ('launch_env', 'sshd', 'login_shell')})
+                       **{k: {'sha256': 'f'*64, 'bytes': 1} for k in C._ENTRY_PATHS})
         pin = C._Pin(profile, (), (b'public binary',)*4, b'public bundle', b'', Path('/unused'))
         with patch.object(C, '_file', return_value=dependency_raw + b'\n'), patch.object(C, '_command') as command:
             with self.assertRaisesRegex(ValueError, 'dependency receipt'):
@@ -196,7 +369,7 @@ class CollectionPure(unittest.TestCase):
             command.assert_not_called()
         expected = self.runtime_files(dependency_raw)
         expected.update({p: (C._hash(b'public binary'), len(b'public binary')) for p in C.PATHS})
-        expected.update({p: ('f'*64, 1) for p in ('/usr/bin/env', '/usr/sbin/sshd', '/bin/sh')})
+        expected.update({p: ('f'*64, 1) for p in C._ENTRY_PATHS.values()})
         expected.update({C.SHARE+'/launch-v1.json': (C._hash(pin.bundle), len(pin.bundle)),
                          C.SHARE+'/seed-v1.json': (C._hash(b'public seed'), len(b'public seed'))})
 
@@ -204,12 +377,14 @@ class CollectionPure(unittest.TestCase):
             raw = ''.join(f'{digest}\n{size}\n' for _, (digest, size) in sorted(files.items())).encode()
             with patch.object(C, '_command', return_value=raw) as command:
                 C._postsetup(object(), pin, b'public seed')
-                self.assertEqual(command.call_args.args[1].count('sha256 -q '), 34)
-                self.assertEqual(command.call_args.args[1].count('stat -f %z '), 34)
+                self.assertEqual(command.call_args.args[1].count('sha256 -q '), 37)
+                self.assertEqual(command.call_args.args[1].count('stat -f %z '), 37)
 
         check(expected)
-        with self.assertRaisesRegex(ValueError, 'substitution'):
-            check({**expected, '/usr/bin/env': ('e'*64, 1)})
+        for path in C._ENTRY_PATHS.values():
+            for wrong in (('e'*64, 1), ('f'*64, 2)):
+                with self.subTest(path=path, wrong=wrong), self.assertRaisesRegex(ValueError, 'substitution'):
+                    check({**expected, path: wrong})
 
         # P8 passed with a separately scoped runtime. Even one real changed
         # file must prevent collection under the historical admission.

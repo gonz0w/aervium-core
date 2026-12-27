@@ -1,0 +1,416 @@
+{
+  "signed_yaml_sha256": "bdafc20cc6155f0fd1333a245bd4972817c33b1f2dd24f0ab2ad917e7139d650",
+  "trust_file_sha256": "529c79e85a6ca152faa9d57ead85fe0111ffada8d0a0fa2f11fc510999fa50df",
+  "public_fingerprint_sha256": "1d7b45d20fa8d6ed26f9b4a13ac81a6b5df860b9fe644d07b87e92298ba72595",
+  "scope": "offline package comparison only",
+  "native_executed": false,
+  "admitted_profile": null,
+  "repository": "https://pkg.FreeBSD.org/FreeBSD:15:amd64/base_release_1/Hashed/",
+  "index_sha256": "d264c1c7c31bd72a9f483107063f2ba52cf689421d3c3bf890181f8fe948a84b",
+  "index_signature_verified_offline": true,
+  "p8_worker_receipt_sha256": "85d3fe74e2adecc8ab83360befc20d65b954174b3e8f1b55bbe5f67985ab5f33",
+  "update_stdout_sha256": "14b1bb2213db72a805d21a0abedb08f5503572fcc71f67ee0278c8520162e876",
+  "inventory_stdout_sha256": "d11218465216ea6efe006d6d85a0d4ddc191226cb28efff7f43b2ef1e9f43951",
+  "files": {
+    "/bin/sh": {
+      "DT_NEEDED": [
+        "libedit.so.8",
+        "libc.so.7"
+      ],
+      "bytes": 170088,
+      "interp": "/libexec/ld-elf.so.1",
+      "package": "FreeBSD-runtime",
+      "sha256": "4b5cfe8cd765a2ecd2724669ab12ce88194f39cc95e68639df5470862b2a3528"
+    },
+    "/lib/libc.so.7": {
+      "DT_NEEDED": [
+        "libsys.so.7"
+      ],
+      "DT_SONAME": [
+        "libc.so.7"
+      ],
+      "bytes": 2075688,
+      "package": "FreeBSD-clibs",
+      "sha256": "f03522018fd59409ab73cfc79dee207a87aa64cf56f2b3ec2659ccddda99d108"
+    },
+    "/lib/libcrypt.so.5": {
+      "DT_NEEDED": [
+        "libmd.so.7",
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libcrypt.so.5"
+      ],
+      "bytes": 34672,
+      "package": "FreeBSD-runtime",
+      "sha256": "bc5fe61c64ce56b8e903ce52bc17484cbadde0ca07afe8aa84fb3b43a017cbf5"
+    },
+    "/lib/libcrypto.so.35": {
+      "DT_NEEDED": [
+        "libthr.so.3",
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libcrypto.so.35"
+      ],
+      "bytes": 6296400,
+      "package": "FreeBSD-openssl-lib",
+      "sha256": "8d289b5222ff6f32a1d5d3338b07f64d7b145dc34060fd8effa83413d4601177"
+    },
+    "/lib/libedit.so.8": {
+      "DT_NEEDED": [
+        "libtinfow.so.9",
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libedit.so.8"
+      ],
+      "bytes": 218520,
+      "package": "FreeBSD-runtime",
+      "sha256": "98b1f9080be662bdc89d5651637a629ab148a48906ebee1528f9ad74891268bf"
+    },
+    "/lib/libmd.so.7": {
+      "DT_NEEDED": [
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libmd.so.7"
+      ],
+      "bytes": 121272,
+      "package": "FreeBSD-runtime",
+      "sha256": "a148410513724837affd9d293b39d4815e76e98948e998e868819106fa43074c"
+    },
+    "/lib/libsys.so.7": {
+      "DT_SONAME": [
+        "libsys.so.7"
+      ],
+      "bytes": 111392,
+      "package": "FreeBSD-clibs",
+      "sha256": "22c8b6035a5b7c3b91c258ab53b087b0c1b3c9baf800714d591172cd60f3a1e8"
+    },
+    "/lib/libthr.so.3": {
+      "DT_NEEDED": [
+        "libc.so.7",
+        "libsys.so.7"
+      ],
+      "DT_SONAME": [
+        "libthr.so.3"
+      ],
+      "bytes": 127768,
+      "package": "FreeBSD-clibs",
+      "sha256": "0dec1f746d9415c86dff7d719e6b55208e5e007bc1543ddd17e1e8e810c05537"
+    },
+    "/lib/libtinfow.so.9": {
+      "DT_NEEDED": [
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libtinfow.so.9"
+      ],
+      "bytes": 263776,
+      "package": "FreeBSD-ncurses-lib",
+      "sha256": "bcb1cb1c4b80e33364070631c0929bcd21a235712b31e2ad22436ec71f2c7588"
+    },
+    "/lib/libutil.so.10": {
+      "DT_NEEDED": [
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libutil.so.10"
+      ],
+      "bytes": 88832,
+      "package": "FreeBSD-runtime",
+      "sha256": "a116307eef6863406dec8337405ca53d8e7d36aef88bfec88e08408ada6684a0"
+    },
+    "/lib/libz.so.6": {
+      "DT_NEEDED": [
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libz.so.6"
+      ],
+      "bytes": 102728,
+      "package": "FreeBSD-zlib",
+      "sha256": "6cff47739a1ba1d179adf0eeb3756c28de135f6b3473d661b3bc1d94a8fa1c35"
+    },
+    "/libexec/ld-elf.so.1": {
+      "bytes": 120400,
+      "package": "FreeBSD-clibs",
+      "sha256": "305a0b7947a890c653e32a1ed9fc50c100416658dc422f2ca8de9ebcda9ddb6f"
+    },
+    "/usr/bin/env": {
+      "DT_NEEDED": [
+        "libutil.so.10",
+        "libc.so.7"
+      ],
+      "bytes": 14616,
+      "interp": "/libexec/ld-elf.so.1",
+      "package": "FreeBSD-runtime",
+      "sha256": "5ffee807a79d9ec7126c35daf0fdadcdc0bf4ad708a143078d502bf0e02b5e38"
+    },
+    "/usr/lib/libblocklist.so.0": {
+      "DT_NEEDED": [
+        "libthr.so.3",
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libblocklist.so.0"
+      ],
+      "bytes": 12000,
+      "package": "FreeBSD-blocklist",
+      "sha256": "cd4d9d1fee00f93f00a6fd6bccef68f75532e79dfabb1413ca1f7a4ffcec8262"
+    },
+    "/usr/lib/libbsm.so.3": {
+      "DT_NEEDED": [
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libbsm.so.3"
+      ],
+      "bytes": 108992,
+      "package": "FreeBSD-audit-lib",
+      "sha256": "2d1efcd783cd4b725298c6a09f2d7e4aba4b9890f8a31da66f996b5b04d56bfa"
+    },
+    "/usr/lib/libcom_err.so.122": {
+      "DT_NEEDED": [
+        "libkrb5support.so.122",
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libcom_err.so.122"
+      ],
+      "bytes": 11800,
+      "package": "FreeBSD-kerberos-lib",
+      "sha256": "a5b6a7387827d29c7df0d313f1c3fdda321175841fbe2584773ee926585e20ad"
+    },
+    "/usr/lib/libgssapi_krb5.so.122": {
+      "DT_NEEDED": [
+        "libkrb5.so.122",
+        "libk5crypto.so.122",
+        "libcom_err.so.122",
+        "libkrb5support.so.122",
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libgssapi_krb5.so.122"
+      ],
+      "bytes": 349432,
+      "package": "FreeBSD-kerberos-lib",
+      "sha256": "3edf4ec46e169f7359f64f4079ab5acc510346ba813da0a65ee886c56b3993eb"
+    },
+    "/usr/lib/libk5crypto.so.122": {
+      "DT_NEEDED": [
+        "libcom_err.so.122",
+        "libkrb5support.so.122",
+        "libcrypto.so.35",
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libk5crypto.so.122"
+      ],
+      "bytes": 90040,
+      "package": "FreeBSD-kerberos-lib",
+      "sha256": "f109c05624c559a33136d691178ca62059141e11575f90c588b01a3674d9544f"
+    },
+    "/usr/lib/libkrb5.so.122": {
+      "DT_NEEDED": [
+        "libk5crypto.so.122",
+        "libcom_err.so.122",
+        "libkrb5support.so.122",
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libkrb5.so.122"
+      ],
+      "bytes": 936336,
+      "package": "FreeBSD-kerberos-lib",
+      "sha256": "916f767b4b7c5f36f2a219466bf54005b87cb76639a2a52b1552eba4c320e878"
+    },
+    "/usr/lib/libkrb5support.so.122": {
+      "DT_NEEDED": [
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libkrb5support.so.122"
+      ],
+      "bytes": 47256,
+      "package": "FreeBSD-kerberos-lib",
+      "sha256": "c25df1625e53da929595a4ee5c5a94fb5e563905eb541b97e695a36c080c1a17"
+    },
+    "/usr/lib/libpam.so.6": {
+      "DT_NEEDED": [
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libpam.so.6"
+      ],
+      "bytes": 52616,
+      "package": "FreeBSD-pam-lib",
+      "sha256": "fa2408b52b86ef626ad40de853f9ff60a5d5ed4c0e5f069dfe8f2b140c944d6e"
+    },
+    "/usr/lib/libprivateldns.so.5": {
+      "DT_NEEDED": [
+        "libssl.so.35",
+        "libcrypto.so.35",
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libprivateldns.so.5"
+      ],
+      "bytes": 439200,
+      "package": "FreeBSD-libldns",
+      "sha256": "3f1547b4c374b2b8f436ac7a06ee33b4a6f8b6b8ede8b79bb0b98f8e2f41ac1a"
+    },
+    "/usr/lib/libprivatessh.so.5": {
+      "DT_NEEDED": [
+        "libprivateldns.so.5",
+        "libcrypto.so.35",
+        "libcrypt.so.5",
+        "libz.so.6",
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libprivatessh.so.5"
+      ],
+      "bytes": 839096,
+      "package": "FreeBSD-ssh",
+      "sha256": "e39711280fda1cefd21455c4f05a0cbe5fa7407d09eb1c24e204ce45c43ed4c2"
+    },
+    "/usr/lib/libssl.so.35": {
+      "DT_NEEDED": [
+        "libcrypto.so.35",
+        "libthr.so.3",
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libssl.so.35"
+      ],
+      "bytes": 1058040,
+      "package": "FreeBSD-openssl-lib",
+      "sha256": "d1dcd095d8603d3698c8ac4bb0039bb8d063fea9c35fc6d575c5f08fc1de7ab4"
+    },
+    "/usr/lib/libwrap.so.6": {
+      "DT_NEEDED": [
+        "libc.so.7"
+      ],
+      "DT_SONAME": [
+        "libwrap.so.6"
+      ],
+      "bytes": 37848,
+      "package": "FreeBSD-tcpd",
+      "sha256": "2394bf8b0446cfd2ed00730aca4e6c7c61fa6dc229bb90fbfac111a5d372df94"
+    },
+    "/usr/libexec/sshd-auth": {
+      "DT_NEEDED": [
+        "libpam.so.6",
+        "libprivatessh.so.5",
+        "libutil.so.10",
+        "libbsm.so.3",
+        "libblocklist.so.0",
+        "libgssapi_krb5.so.122",
+        "libkrb5.so.122",
+        "libcrypto.so.35",
+        "libc.so.7"
+      ],
+      "bytes": 355216,
+      "interp": "/libexec/ld-elf.so.1",
+      "package": "FreeBSD-ssh",
+      "sha256": "a42c30c07dc60723747002f565fa09d28d782597c628e24df77700745c05f6cc"
+    },
+    "/usr/libexec/sshd-session": {
+      "DT_NEEDED": [
+        "libpam.so.6",
+        "libprivatessh.so.5",
+        "libutil.so.10",
+        "libbsm.so.3",
+        "libblocklist.so.0",
+        "libgssapi_krb5.so.122",
+        "libkrb5.so.122",
+        "libwrap.so.6",
+        "libcrypto.so.35",
+        "libc.so.7"
+      ],
+      "bytes": 395024,
+      "interp": "/libexec/ld-elf.so.1",
+      "package": "FreeBSD-ssh",
+      "sha256": "e469a9b93f1fdf5e4e7dffa2abc1cac9c27e104af4b8536369a0772db036901d"
+    },
+    "/usr/sbin/sshd": {
+      "DT_NEEDED": [
+        "libprivatessh.so.5",
+        "libutil.so.10",
+        "libgssapi_krb5.so.122",
+        "libkrb5.so.122",
+        "libwrap.so.6",
+        "libcrypto.so.35",
+        "libc.so.7"
+      ],
+      "bytes": 161728,
+      "interp": "/libexec/ld-elf.so.1",
+      "package": "FreeBSD-ssh",
+      "sha256": "b0f7a9fa64cab1e2f7243bb7fc0ff86f6c115cc2900ba04d1a852dc12b142aa9"
+    }
+  },
+  "packages": {
+    "FreeBSD-audit-lib": {
+      "archive": "FreeBSD-audit-lib-15.1~fe264a023e.pkg",
+      "matched_update_digest": false,
+      "sha256": "fe264a023ea6b7c6d95eff00d26072ef8111cd356d3a4334fc53cc40af3192a5"
+    },
+    "FreeBSD-blocklist": {
+      "archive": "FreeBSD-blocklist-15.1~3ae029fe60.pkg",
+      "matched_update_digest": false,
+      "sha256": "3ae029fe609987ae41bbbb04ba9532ae45d48145e6c788e278e4ba4fb653919e"
+    },
+    "FreeBSD-clibs": {
+      "archive": "FreeBSD-clibs-15.1p4~d2b6c4f365.pkg",
+      "matched_update_digest": true,
+      "sha256": "d2b6c4f3654e8e5bb9b04866e91ed8f0fb59bc2c22a03297841ff693c39af413"
+    },
+    "FreeBSD-kerberos-lib": {
+      "archive": "FreeBSD-kerberos-lib-15.1p8~f36328a2c9.pkg",
+      "matched_update_digest": true,
+      "sha256": "f36328a2c995f298815c5267fc5915e783d4a2f59c155a7bc84f3d9865321025"
+    },
+    "FreeBSD-libldns": {
+      "archive": "FreeBSD-libldns-15.1p7~a654cf323b.pkg",
+      "matched_update_digest": true,
+      "sha256": "a654cf323bddc215f88faf88688c6ea5e0503383a7b6833de900ea9e31f53f0d"
+    },
+    "FreeBSD-ncurses-lib": {
+      "archive": "FreeBSD-ncurses-lib-15.1~8875aff9ae.pkg",
+      "matched_update_digest": false,
+      "sha256": "8875aff9ae766c7632856399117c6e4513516b327bb767f4b1c212fd59879fd6"
+    },
+    "FreeBSD-openssl-lib": {
+      "archive": "FreeBSD-openssl-lib-15.1p7~586b6525b9.pkg",
+      "matched_update_digest": true,
+      "sha256": "586b6525b93ffd4f45517168bdb08c6c9d017d5192e75d62f5887dd99618e34c"
+    },
+    "FreeBSD-pam-lib": {
+      "archive": "FreeBSD-pam-lib-15.1~1bde519fe0.pkg",
+      "matched_update_digest": false,
+      "sha256": "1bde519fe089bac06f68568049390c13d01b0cfeb51b06539a39dd7f1d4aa26d"
+    },
+    "FreeBSD-runtime": {
+      "archive": "FreeBSD-runtime-15.1p8~e7e689870f.pkg",
+      "matched_update_digest": true,
+      "sha256": "e7e689870f8377c4b691a2276f642d53f778a606aa98a49c4398759463cfa5b1"
+    },
+    "FreeBSD-ssh": {
+      "archive": "FreeBSD-ssh-15.1p7~ed83b2ebac.pkg",
+      "matched_update_digest": true,
+      "sha256": "ed83b2ebac36b000cd58b343ed06dc75dbf14d9ca5326b21de3ead5b14554851"
+    },
+    "FreeBSD-tcpd": {
+      "archive": "FreeBSD-tcpd-15.1~e6fb9ff3c4.pkg",
+      "matched_update_digest": false,
+      "sha256": "e6fb9ff3c4aa9ee4b373230a91678f7bbfea6db6030b387735f5d746780def70"
+    },
+    "FreeBSD-zlib": {
+      "archive": "FreeBSD-zlib-15.1~02cfb3936b.pkg",
+      "matched_update_digest": false,
+      "sha256": "02cfb3936b2426880d9f56ec250f1538686dccdf6ccbd27368e7381c4a71204d"
+    }
+  }
+}

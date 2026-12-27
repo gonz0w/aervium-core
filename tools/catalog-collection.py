@@ -113,6 +113,16 @@ def _file(path, cap):
     return path.read_bytes()
 
 
+_ENTRY_PATHS = {
+    'launch_env': '/usr/bin/env',
+    'sshd': '/usr/sbin/sshd',
+    'sshd_session': '/usr/libexec/sshd-session',
+    'sshd_auth': '/usr/libexec/sshd-auth',
+    'login_shell': '/bin/sh',
+    'entry_loader': '/libexec/ld-elf.so.1',
+}
+
+
 def _profile():
     p = _ACCEPTED_ENTRY
     if p is None:
@@ -120,15 +130,16 @@ def _profile():
     keys = {'entry_build_receipt_sha256', 'worker_build_receipt_sha256',
             'native_profile_sha256', 'packet_profile_sha256',
             'observer_budget_sha256', 'dependency_receipt_sha256',
-            'notices_sha256', 'launch_env', 'sshd', 'login_shell'}
-    if (not isinstance(p, dict) or set(p) != keys
-            or any(not re.fullmatch('[0-9a-f]{64}', p[k]) for k in keys - {'launch_env', 'sshd', 'login_shell'})):
+            'notices_sha256'}
+    if (not isinstance(p, dict) or set(p) != keys | set(_ENTRY_PATHS)
+            or any(not isinstance(p[k], str) or not re.fullmatch('[0-9a-f]{64}', p[k]) for k in keys)):
         raise ValueError('independent collection profile refused')
-    for key, path in (('launch_env', '/usr/bin/env'), ('sshd', '/usr/sbin/sshd'), ('login_shell', '/bin/sh')):
+    for key, path in _ENTRY_PATHS.items():
         row = p[key]
         if (not isinstance(row, dict) or set(row) != {'path', 'bytes', 'sha256', 'source_receipt_sha256'}
                 or row['path'] != path or type(row['bytes']) is not int or not 0 < row['bytes'] <= 33554432
-                or any(not re.fullmatch('[0-9a-f]{64}', row[k]) for k in ('sha256', 'source_receipt_sha256'))):
+                or any(not isinstance(row[k], str) or not re.fullmatch('[0-9a-f]{64}', row[k])
+                       for k in ('sha256', 'source_receipt_sha256'))):
             raise ValueError('independent fixed entry chain refused')
     return p
 
@@ -291,12 +302,31 @@ def _command(guest, script, data=None, seconds=120):
     return out
 
 
+# Public text only. This can disprove the proposed login chain, never
+# establish what the SSH session actually executed. Leave stdin for SQL/key.
+PUBLIC_LOGIN = r'''test ! -L /etc/passwd
+test -f /etc/passwd
+login_meta=$(stat -f '%u:%g:%Lp:%l' /etc/passwd)
+test "$login_meta" = '0:0:644:1'
+login_size=$(stat -f '%z' /etc/passwd)
+test "$login_size" -gt 0
+test "$login_size" -le 1048576
+LC_ALL=C /usr/bin/awk -F: '
+$1 == "root" {
+  count++
+  if (NF != 7 || $2 != "*" || $3 !~ /^0$/ || $4 !~ /^0$/ ||
+      $6 != "/root" || $7 != "/bin/sh") bad=1
+}
+END { exit (bad || count != 1) }' /etc/passwd
+'''
+
+
 # This is EXPLICIT disposable setup, never product install or controller DDL.
 # The shell retains the original foreground child ($!), stops and waits it in
 # this SAME invocation, including failure traps. No PID file becomes authority.
 SETUP = r'''set -eu
 umask 077
-test "$(id -u root)" -eq 0
+''' + PUBLIC_LOGIN + r'''test "$(id -u root)" -eq 0
 test "$(id -g root)" -eq 0
 pw usermod root -G ''
 test ! -e /var/db/aervium-schema-fixture
@@ -313,7 +343,7 @@ pw usermod postgres -G aerviumdb
 printf 'passwd: files\ngroup: files\nhosts: files dns\nservices: files\nprotocols: files\nnetworks: files\nshells: files\nrpc: files\n' > /etc/nsswitch.conf
 chmod 0644 /etc/nsswitch.conf
 chmod 0555 /usr/bin/getent
-install -d -o postgres -g postgres -m 0700 /var/db/aervium-schema-fixture
+''' + PUBLIC_LOGIN + r'''install -d -o postgres -g postgres -m 0700 /var/db/aervium-schema-fixture
 install -d -o postgres -g aerviumdb -m 0750 /var/run/aervium-schema-fixture
 install -d -o root -g wheel -m 0755 /var/run/aervium-schema-full /usr/local/share/aervium-schema-full
 chroot -u postgres -g postgres -G postgres,aerviumdb / /usr/bin/env -i -C / PATH=/usr/local/bin:/usr/bin:/bin LANG=C LC_ALL=C /usr/local/bin/initdb -D /var/db/aervium-schema-fixture --encoding=UTF8 --locale=C --auth-local=reject --auth-host=reject
@@ -468,7 +498,7 @@ def _postsetup(guest, pin, seed):
     if len(expected) != 25:
         raise ValueError('collection reviewed dependency inventory')
     expected.update({path: (_hash(data), len(data)) for path, data in zip(PATHS, pin.artifacts)})
-    for key, path in (('launch_env', '/usr/bin/env'), ('sshd', '/usr/sbin/sshd'), ('login_shell', '/bin/sh')):
+    for key, path in _ENTRY_PATHS.items():
         expected[path] = (pin.profile[key]['sha256'], pin.profile[key]['bytes'])
     expected.update({SHARE+'/launch-v1.json': (_hash(pin.bundle), len(pin.bundle)), SHARE+'/seed-v1.json': (_hash(seed), len(seed))})
     paths = sorted(expected)
@@ -487,7 +517,7 @@ def _restrict(guest, public):
     # Replace all setup/alternate authentication in this disposable root fixture.
     script = '''set -eu
 umask 077
-test -d /root/.ssh; test ! -L /root/.ssh
+''' + PUBLIC_LOGIN + r'''test -d /root/.ssh; test ! -L /root/.ssh
 : > /root/.ssh/authorized_keys
 chmod 0600 /root/.ssh/authorized_keys
 cat > /etc/ssh/sshd_config <<'SSHD'
@@ -507,6 +537,7 @@ PermitUserEnvironment no
 PermitUserRC no
 AllowAgentForwarding no
 AllowTcpForwarding no
+AllowStreamLocalForwarding no
 X11Forwarding no
 PermitTunnel no
 PermitTTY no
@@ -514,8 +545,13 @@ AllowUsers root
 Subsystem sftp internal-sftp
 SSHD
 /usr/sbin/sshd -t
-/usr/sbin/sshd -T -C user=root,host=localhost,addr=127.0.0.1 | awk '
+effective=$(/usr/sbin/sshd -T -C user=root,host=localhost,addr=127.0.0.1)
+printf '%s\n' "$effective" | /usr/bin/awk '
 BEGIN {
+  required["sshdsessionpath"]="/usr/libexec/sshd-session";
+  required["sshdauthpath"]="/usr/libexec/sshd-auth";
+  required["chrootdirectory"]="none";
+  required["forcecommand"]="none";
   required["authenticationmethods"]="publickey";
   required["permitrootlogin"]="forced-commands-only";
   required["pubkeyauthentication"]="yes";
@@ -529,6 +565,7 @@ BEGIN {
   required["permituserrc"]="no";
   required["allowagentforwarding"]="no";
   required["allowtcpforwarding"]="no";
+  required["allowstreamlocalforwarding"]="no";
   required["x11forwarding"]="no";
   required["permittunnel"]="no";
   required["permittty"]="no";
@@ -537,7 +574,7 @@ BEGIN {
 }
 { key=$1; $1=""; sub(/^ /, "");
   if (key in required) { if (seen[key]++ || $0 != required[key]) bad=1; }
-  if (key == "acceptenv") bad=1;
+  if (key == "acceptenv" || key == "setenv") bad=1;
 }
 END { for (key in required) if (seen[key] != 1) bad=1; exit bad; }'
 # The sole effective authorized key source is empty, all alternate auth is
