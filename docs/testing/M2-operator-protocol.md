@@ -39,6 +39,13 @@ fixed input diagnostic. Invalid options return 2. These are developer tool
 results. No observation proves freshness, commit, credential delivery or
 cleanup, or grants permission to retry or start a service.
 
+The [observation tests](../../tools/bootstrap-check/observe_test.go) vary
+installation, binding and catalog evidence for both zero-exit states.
+Unconfirmed cleanup takes precedence over a known incompatibility.
+The tests also compare the same reservation counts before and after
+account creation, with and without profile delivery. Each refusal checks
+the exact diagnostic, exit status and absence of success output.
+
 ## Complete portable boundary
 
 `internal/operatorprotocol` composes the existing durable configuration parser and
