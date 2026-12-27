@@ -82,6 +82,29 @@ class CollectionPure(unittest.TestCase):
                 C.load(Path('/unused/artifacts'), custody, Path('/unused/signers'))
         custody.run.assert_not_called()
 
+    def test_collection_checks_dependency_receipt_before_artifacts(self):
+        # A synthetic profile supplies only the host checks under test. No
+        # artifact, Git command or guest may be reached with a different pin.
+        descriptor = C.ROOT / 'docs/milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json'
+        profile = {
+            'entry_build_receipt_sha256': C._hash((C.ROOT / C.ENTRIES).read_bytes()),
+            'worker_build_receipt_sha256': C._hash((C.ROOT / C.WORKER).read_bytes()),
+            'dependency_receipt_sha256': C._hash(descriptor.read_bytes()),
+        }
+        custody = SimpleNamespace(run=Mock(side_effect=AssertionError('process effect')))
+        directory = Path('/unused/artifacts')
+        read = C._file
+
+        def source_only(path, cap):
+            if path.parent == directory:
+                self.fail('artifact opened with mismatched dependency receipt')
+            return read(path, cap)
+
+        with patch.object(C, '_profile', return_value=profile), patch.object(C, '_file', side_effect=source_only):
+            with self.assertRaisesRegex(ValueError, 'dependency receipt'):
+                C.load(directory, custody, Path('/unused/signers'))
+        custody.run.assert_not_called()
+
     def test_original_live_handle_and_config_not_metadata_alias(self):
         process = SimpleNamespace(poll=lambda: None)
         config = Path('/unused/original-config')
@@ -154,24 +177,61 @@ class CollectionPure(unittest.TestCase):
         self.assertEqual(command.call_count, 6)
         self.assertFalse(any('stat ' in c.args[1] for c in command.call_args_list))
 
+    @staticmethod
+    def runtime_files(receipt):
+        rows = C._object(receipt, 4 << 20, receipt=True)
+        files = {'/usr/local/bin/' + r['name']: (r['sha256'], r['bytes'])
+                 for r in rows['executable_hashes']}
+        files.update({r['path']: (r['sha256'], r['bytes']) for r in rows['linked_library_hashes']})
+        return files
+
     def test_postsetup_sources_match_reviewed_pins_not_current_observations(self):
-        dependency_raw = (C.ROOT/C.DEPS).read_bytes()
-        deps = C._object(dependency_raw, 4 << 20, receipt=True)
+        dependency_raw = (C.ROOT / C.DEPS).read_bytes()
         profile = dict(dependency_receipt_sha256=C._hash(dependency_raw),
-                       **{k:{'sha256':'f'*64, 'bytes':1} for k in ('launch_env','sshd','login_shell')})
+                       **{k: {'sha256': 'f'*64, 'bytes': 1} for k in ('launch_env', 'sshd', 'login_shell')})
         pin = C._Pin(profile, (), (b'public binary',)*4, b'public bundle', b'', Path('/unused'))
-        expected = {'/usr/local/bin/'+r['name']:(r['sha256'],r['bytes']) for r in deps['executable_hashes']}
-        expected.update({r['path']:(r['sha256'],r['bytes']) for r in deps['linked_library_hashes']})
-        expected.update({p:(C._hash(b'public binary'),len(b'public binary')) for p in C.PATHS})
-        expected.update({p:('f'*64,1) for p in ('/usr/bin/env','/usr/sbin/sshd','/bin/sh')})
-        expected.update({C.SHARE+'/launch-v1.json':(C._hash(b'public bundle'),len(b'public bundle')), C.SHARE+'/seed-v1.json':(C._hash(b'public seed'),len(b'public seed'))})
-        raw = ('\n'.join(v for p in sorted(expected) for v in (expected[p][0],str(expected[p][1])))+'\n').encode()
-        with patch.object(C, '_file', return_value=dependency_raw), patch.object(C, '_command', return_value=raw) as command:
-            C._postsetup(object(), pin, b'public seed')
-            self.assertEqual(command.call_args.args[1].count('sha256 -q '), 34)
-            self.assertEqual(command.call_args.args[1].count('stat -f %z '), 34)
-        with patch.object(C, '_file', return_value=dependency_raw), patch.object(C, '_command', return_value=raw.replace(b'f', b'e', 1)):
-            with self.assertRaisesRegex(ValueError, 'substitution'): C._postsetup(object(), pin, b'public seed')
+        with patch.object(C, '_file', return_value=dependency_raw + b'\n'), patch.object(C, '_command') as command:
+            with self.assertRaisesRegex(ValueError, 'dependency receipt'):
+                C._postsetup(object(), pin, b'public seed')
+            command.assert_not_called()
+        expected = self.runtime_files(dependency_raw)
+        expected.update({p: (C._hash(b'public binary'), len(b'public binary')) for p in C.PATHS})
+        expected.update({p: ('f'*64, 1) for p in ('/usr/bin/env', '/usr/sbin/sshd', '/bin/sh')})
+        expected.update({C.SHARE+'/launch-v1.json': (C._hash(pin.bundle), len(pin.bundle)),
+                         C.SHARE+'/seed-v1.json': (C._hash(b'public seed'), len(b'public seed'))})
+
+        def check(files):
+            raw = ''.join(f'{digest}\n{size}\n' for _, (digest, size) in sorted(files.items())).encode()
+            with patch.object(C, '_command', return_value=raw) as command:
+                C._postsetup(object(), pin, b'public seed')
+                self.assertEqual(command.call_args.args[1].count('sha256 -q '), 34)
+                self.assertEqual(command.call_args.args[1].count('stat -f %z '), 34)
+
+        check(expected)
+        with self.assertRaisesRegex(ValueError, 'substitution'):
+            check({**expected, '/usr/bin/env': ('e'*64, 1)})
+
+        # P8 passed with a separately scoped runtime. Even one real changed
+        # file must prevent collection under the historical admission.
+        receipt = C.ROOT / 'docs/milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json'
+        descriptor = self.runtime_files(receipt.read_bytes())
+        self.assertEqual(descriptor.keys(), self.runtime_files(dependency_raw).keys())
+        changed = {path: pair for path, pair in descriptor.items() if pair != expected[path]}
+        expected_changes = {'/usr/local/bin/' + name for name in
+                            ('postgres', 'psql', 'pg_dump', 'pg_restore', 'initdb', 'pg_ctl')}
+        expected_changes.update(('/lib/libcrypto.so.35', '/usr/lib/libssl.so.35', '/usr/local/lib/libpq.so.5'))
+        self.assertEqual(set(changed), expected_changes)
+        for path, (digest, size) in changed.items():
+            old_digest, old_size = expected[path]
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(ValueError, 'substitution'):
+                    check({**expected, path: (digest, old_size)})
+                self.assertNotEqual(digest, old_digest)
+                self.assertNotEqual(size, old_size)
+                with self.assertRaisesRegex(ValueError, 'substitution'):
+                    check({**expected, path: (old_digest, size)})
+        with self.assertRaisesRegex(ValueError, 'substitution'):
+            check({**expected, **descriptor})
 
     def run_stage(self, fault=None):
         events, calls = [], []

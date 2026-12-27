@@ -184,8 +184,17 @@ def _check_build_profile(entries, worker):
         raise ValueError('collection fixed build profile refused')
 
 
+def _reviewed_dependencies(profile):
+    raw = _file(ROOT / DEPS, 4 << 20)
+    digest = _hash(raw)
+    if digest != profile['dependency_receipt_sha256']:
+        raise ValueError('collection reviewed dependency receipt changed')
+    return raw
+
+
 def load(artifacts_dir, custody, signers):
     profile = _profile()  # MUST precede even filesystem/git/VM/key effects.
+    dependency_sha = _hash(_reviewed_dependencies(profile))
     directory = Path(artifacts_dir)
     entry_raw, worker_raw = _file(ROOT / ENTRIES, 4 << 20), _file(ROOT / WORKER, 4 << 20)
     entries, worker = _object(entry_raw, 4 << 20), _object(worker_raw, 4 << 20)
@@ -198,7 +207,8 @@ def load(artifacts_dir, custody, signers):
         if name in sources and sources[name] != sha:
             raise ValueError('collection shared source mismatch')
         sources[name] = sha
-    for name in (ENTRIES, WORKER, SQL, DEPS, 'tools/catalog-collection.py',
+    sources.update({ENTRIES: _hash(entry_raw), WORKER: _hash(worker_raw), DEPS: dependency_sha})
+    for name in (SQL, 'tools/catalog-collection.py',
                  'tools/catalog-builder.py', 'tools/catalog-campaign.py'):
         sources[name] = _hash(_file(ROOT / name, 4 << 20))
     binaries, tools = [], {}
@@ -442,9 +452,7 @@ def _collection_key(guest):
 
 
 def _postsetup(guest, pin, seed):
-    raw = _file(ROOT / DEPS, 4 << 20)
-    if _hash(raw) != pin.profile['dependency_receipt_sha256']:
-        raise ValueError('collection reviewed dependency receipt changed')
+    raw = _reviewed_dependencies(pin.profile)
     dependencies = _object(raw, 4 << 20, receipt=True)
     expected = {}
     executables = dependencies['executable_hashes']
