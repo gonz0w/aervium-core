@@ -5,6 +5,16 @@ and [peer entries](../milestones/M2-bootstrap-control-plane/catalog-full-peer-en
 connect the original foreground PostgreSQL owner, fixed native controller,
 owners and observers to both complete catalog candidates.
 
+## Go 1.27.5 source builds, December 27, 2026
+
+The [original admission deadline fix](M2-controller-admission-2026-12-27.md)
+changed three controller inputs. The [entry records](M2-full-catalog-entries-source-build-2026-12-27.json)
+and [worker record](M2-full-catalog-qualifier-worker-source-build-2026-12-27.json)
+bind signed source `6193aea7741c17fce601ddc440761de6943499ab`.
+Both offline builds agreed across 209 entry inputs, 73 worker inputs and
+all four artifacts. The controller, observer and owner digests changed.
+The worker still matches the December 26 build. No entry was executed.
+
 ## Go 1.27.5 source builds, December 26, 2026
 
 The [entry records](M2-full-catalog-entries-source-build-2026-12-26.json)
