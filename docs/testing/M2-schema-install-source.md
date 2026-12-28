@@ -27,3 +27,29 @@ pin. The final signed candidate binds these inputs and independent reviews.
 All historical artifacts
 and receipts retain their prior exact source bindings. The native expectation
 remains null and command activation false until separately qualified.
+
+## Manifest and empty-state checks before commit
+
+For [#110](https://github.com/gonz0w/aervium-core/issues/110) and
+[#111](https://github.com/gonz0w/aervium-core/issues/111), the
+[installer tests](../../internal/statecontrol/installation_commit_test.go)
+compare the recorded installation statement with the
+[writer projection](../../internal/statecontrol/sql.go) and the synthetic
+v1 row. Require one insert before readback. The fake session supplies its
+own readback, so it could otherwise hide a changed column order when all
+contract versions equal one.
+
+After a successful prepare, change one result in the held transaction.
+The 37 cases cover each of 16 manifest fields, each of 17 application
+table flags, and missing or duplicate results for each query. A bad
+manifest must stop before the empty-state query. Each case requires
+one confirmed rollback to idle, no commit and no further statement on
+a repeated commit request.
+
+Two temporary host test overlays independently exchanged certificate and
+cursor columns in the recorded insert and omitted the final check before
+commit. The corresponding tests failed. The unchanged installer passed
+the state control race suite. This extends the
+[writer compatibility checks](M2-operator-protocol.md#writer-compatibility-before-account-access)
+using intercepted calls only. It leaves live PostgreSQL behavior, catalog
+equivalence and installed operator acceptance open.
