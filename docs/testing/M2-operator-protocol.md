@@ -46,6 +46,30 @@ The tests also compare the same reservation counts before and after
 account creation, with and without profile delivery. Each refusal checks
 the exact diagnostic, exit status and absence of success output.
 
+## Writer compatibility before account access
+
+The [writer regression](../../internal/statecontrol/recovery_test.go)
+uses the [public backup vector](../milestones/M2-bootstrap-control-plane/backup-manifest-vectors-v1.json)
+to exercise the [v1 installation manifest](../milestones/M2-bootstrap-control-plane/schema-manifest-v1.md).
+It checks 33 incompatible inputs. These include a missing or duplicate row,
+singleton zero or two, zero or two in each of 14 contract fields, and a
+changed inventory digest.
+
+For each input, [discovery](../../internal/statecontrol/discovery.go)
+must read the original anchor, reject the installation and return no
+binding. In a separate session, discovery first commits with the valid
+manifest. The test then replaces the manifest on that same session before
+[loading state](../../internal/statecontrol/hydration.go). The new
+transaction must check again and return no partial state. Both refusals
+require rollback to idle without an account read or commit. A downstream
+account error alone would fail the test.
+
+Temporary host overlays skipped the discovery check and the streaming
+restart check separately. Each failed at the corresponding assertion.
+These intercepted transactions exercise the operator's storage dependency.
+They do not establish live catalog compatibility, native custody, listener
+readiness or acceptance of a final installation.
+
 ## Complete portable boundary
 
 `internal/operatorprotocol` composes the existing durable configuration parser and
