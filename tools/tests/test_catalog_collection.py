@@ -52,14 +52,37 @@ class FullBuildProfile(unittest.TestCase):
                 self.assertNotIn(name, libraries)
                 libraries[name] = path
         self.assertEqual(len(libraries), 22)
-        remaining = entries | {loader}
-        reached = set()
-        while remaining:
-            path = remaining.pop()
-            reached.add(path)
-            remaining.update(libraries[name] for name in files[path].get('DT_NEEDED', [])
-                             if libraries[name] not in reached)
-        self.assertEqual(reached, set(files))
+        # Independently decoded from the package program headers. A union
+        # alone would still pass if env acquired sshd's libwrap dependency.
+        common = {'libc.so.7', 'libsys.so.7'}
+        environment = common | {'libutil.so.10'}
+        ssh = environment | {
+            'libcom_err.so.122', 'libcrypt.so.5', 'libcrypto.so.35',
+            'libgssapi_krb5.so.122',
+            'libk5crypto.so.122', 'libkrb5.so.122',
+            'libkrb5support.so.122', 'libmd.so.7', 'libprivateldns.so.5',
+            'libprivatessh.so.5', 'libssl.so.35', 'libthr.so.3', 'libz.so.6',
+        }
+        auth = ssh | {'libblocklist.so.0', 'libbsm.so.3', 'libpam.so.6'}
+        expected = {
+            '/usr/sbin/sshd': ssh | {'libwrap.so.6'},
+            '/usr/libexec/sshd-auth': auth,
+            '/usr/libexec/sshd-session': auth | {'libwrap.so.6'},
+            '/bin/sh': common | {'libedit.so.8', 'libtinfow.so.9'},
+            '/usr/bin/env': environment,
+            loader: set(),
+        }
+        self.assertEqual(set(expected), entries | {loader})
+        self.assertEqual(set(libraries), set().union(*expected.values()))
+        for root, names in expected.items():
+            with self.subTest(root=root):
+                remaining = set(files[root].get('DT_NEEDED', []))
+                reached = set()
+                while remaining:
+                    name = remaining.pop()
+                    reached.add(name)
+                    remaining.update(set(files[libraries[name]].get('DT_NEEDED', [])) - reached)
+                self.assertEqual(reached, names)
 
         descriptor = C.ROOT / 'docs/milestones/M2-bootstrap-control-plane/dependency-fd-runtime-receipt-2026-11-29.json'
         runtime = json.loads(descriptor.read_bytes())['linked_library_hashes']
