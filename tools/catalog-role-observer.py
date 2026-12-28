@@ -43,6 +43,7 @@ CORE = (
     'internal/catalogprocess/controller.go',
     'internal/catalogprocess/controller_schedule_test.go',
     'internal/catalogprocess/controller_test.go',
+    'internal/catalogprocess/entry_refusal_test.go',
     'internal/catalogprocess/fd_measurement_exec_test.go',
     'internal/catalogprocess/fd_measurement_freebsd_amd64_test.go',
     'internal/catalogprocess/fd_measurement_gate_test.go',
