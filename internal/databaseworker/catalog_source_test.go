@@ -308,29 +308,51 @@ func TestCatalogInstalledPureReplacementDriftAndUncertainCleanup(t *testing.T) {
 	})
 	for _, fault := range []string{"drift", "rollback", "snapshot", "expired"} {
 		t.Run(fault, func(t *testing.T) {
-			c, link, ctx, cancel := catalogInterceptOwner(t)
-			defer cancel()
-			if c.begin(ctx) != nil {
-				t.Fatal("setup")
-			}
-			fresh := &catalogIntercept{fixture: link.fixture, status: 'I'}
-			switch fault {
-			case "drift":
-				fresh.drift = true
-			case "rollback":
-				fresh.failRollback = true
-			case "snapshot":
-				link.status = 'I'
-			case "expired":
-				c.deadline = time.Now().Add(-time.Second)
-			}
-			if c.preuseOn(ctx, fresh) == nil || !c.failed || !c.uncertain || !c.guard.failed {
-				t.Fatal("uncertain protected use admitted")
-			}
-			before := len(fresh.queries)
-			if c.preuseOn(ctx, fresh) == nil || len(fresh.queries) != before {
-				t.Fatal("failed attempt retried")
-			}
+			// Keep the five-second lease independent of fixture decoding
+			// and race instrumentation, as in the same-session control.
+			synctest.Test(t, func(t *testing.T) {
+				c, link, ctx, cancel := catalogInterceptOwner(t)
+				defer cancel()
+				if c.begin(ctx) != nil || !c.active || !c.live(ctx) {
+					t.Fatal("initial snapshot did not establish a live lease")
+				}
+				fresh := &catalogIntercept{fixture: link.fixture, status: 'I'}
+				switch fault {
+				case "drift":
+					fresh.drift = true
+				case "rollback":
+					fresh.failRollback = true
+				case "snapshot":
+					link.status = 'I'
+				case "expired":
+					// Only the snapshot expires. The caller remains live.
+					c.deadline = time.Now()
+				}
+				if c.preuseOn(ctx, fresh) == nil || !c.failed || !c.uncertain || !c.guard.failed {
+					t.Fatal("uncertain protected use admitted")
+				}
+				if ctx.Err() != nil {
+					t.Fatal("caller expired before the injected fault")
+				}
+				before := len(fresh.queries)
+				switch fault {
+				case "snapshot", "expired":
+					if before != 0 {
+						t.Fatal("invalid original snapshot reached the fresh connection")
+					}
+				case "drift":
+					if fresh.index != len(fresh.fixture.Rows) {
+						t.Fatal("did not reach the changed final result")
+					}
+				case "rollback":
+					if before != 39 || fresh.queries[before-1] != catalogRollbackSQL || fresh.status != 'T' {
+						t.Fatal("did not reach failed rollback")
+					}
+				}
+				if c.preuseOn(ctx, fresh) == nil || len(fresh.queries) != before {
+					t.Fatal("failed attempt retried")
+				}
+			})
 		})
 	}
 	// Null expected profile refuses before the first database callback.
