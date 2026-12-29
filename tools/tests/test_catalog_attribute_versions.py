@@ -167,3 +167,88 @@ class JoinedOwnerProposal(unittest.TestCase):
                 joined_pair(self.keys, self.slots, pair)
         with self.assertRaisesRegex(ValueError, 'owner count'):
             joined_pair(self.keys, (a.owner, a.owner), (a, b._replace(owner=a.owner)))
+
+
+def check_installed_span(expected, role, descriptor, original, bookkeeping, fresh):
+    """Check one invented C13 trace. Each fresh observation follows rollback."""
+    if role not in ('postgres', 'aervium_runtime') or original.session != role:
+        raise ValueError('guard role')
+    if original.owner is None or bookkeeping is None or original.owner is bookkeeping:
+        raise ValueError('connection identity')
+    if original.descriptor != descriptor:
+        raise ValueError('original descriptor')
+    baseline = peer_versions(expected, original.rows)
+    checked = False
+    for snapshot, rolled_back in fresh:
+        if rolled_back is not True:
+            raise ValueError('fresh cleanup')
+        if snapshot.owner is not bookkeeping or snapshot.session != role:
+            raise ValueError('fresh binding')
+        if snapshot.descriptor != descriptor:
+            raise ValueError('fresh descriptor')
+        if peer_versions(expected, snapshot.rows) != baseline:
+            raise ValueError('version drift')
+        checked = True
+    if not checked:
+        raise ValueError('missing pre-use check')
+
+
+class InstalledVersionProposal(unittest.TestCase):
+    def setUp(self):
+        self.keys = reviewed_columns()
+        self.tables = sorted({key[0] for key in self.keys})
+        self.rows = tuple((key, ((1, 1),), ('pg_attver=1',)) for key in self.keys)
+        self.original = Observation(object(), 'aervium_runtime', b'expected', self.rows)
+        self.fresh = self.original._replace(owner=object(), rows=self.rows[::-1])
+
+    def check(self, trace, original=None):
+        check_installed_span(self.keys, 'aervium_runtime', b'expected',
+                             original or self.original, self.fresh.owner, trace)
+
+    def test_each_fresh_snapshot_uses_the_original_versions(self):
+        good = (self.fresh, True)
+        self.check([good, good])
+        for table in self.tables:
+            # Every column on one table changes together. Local validation
+            # still passes, and the symbolic descriptor stays unchanged.
+            rows = tuple((key, bounds, ('pg_attver=2',) if key[0] == table else opts)
+                         for key, bounds, opts in self.fresh.rows)
+            changed = (self.fresh._replace(rows=rows), True)
+            for prefix in ([], [good]):
+                with self.assertRaisesRegex(ValueError, 'version drift'):
+                    self.check(prefix + [changed, good])
+
+    def test_original_and_fresh_checks_are_independent(self):
+        a, b = self.original, self.fresh
+        for role in ('postgres', 'aervium_runtime'):
+            check_installed_span(self.keys, role, b'expected', a._replace(session=role),
+                                 b.owner, [(b._replace(session=role), True)])
+        for field, value, initial, later in (
+                ('owner', None, 'connection identity', 'fresh binding'),
+                ('session', 'postgres', 'guard role', 'fresh binding'),
+                ('descriptor', b'other', 'original descriptor', 'fresh descriptor'),
+                ('rows', self.rows[:-1], 'coverage', 'coverage')):
+            with self.assertRaisesRegex(ValueError, initial):
+                self.check([(b, True)], a._replace(**{field: value}))
+            with self.assertRaisesRegex(ValueError, later):
+                self.check([(b, True), (b._replace(**{field: value}), True)])
+        with self.assertRaisesRegex(ValueError, 'connection identity'):
+            self.check([(b, True)], b)
+        with self.assertRaisesRegex(ValueError, 'fresh binding'):
+            self.check([(a, True)])
+        with self.assertRaisesRegex(ValueError, 'guard role'):
+            check_installed_span(self.keys, 'aervium_migrator', b'expected',
+                                 a._replace(session='aervium_migrator'), b.owner,
+                                 [(b._replace(session='aervium_migrator'), True)])
+
+    def test_failed_cleanup_stops_the_trace(self):
+        with self.assertRaisesRegex(ValueError, 'missing pre-use check'):
+            self.check([])
+        for status in (False, None, 1):
+            def trace():
+                yield self.fresh, True
+                yield self.fresh, status
+                self.fail('continued after uncertain rollback')
+
+            with self.assertRaisesRegex(ValueError, 'fresh cleanup'):
+                self.check(trace())

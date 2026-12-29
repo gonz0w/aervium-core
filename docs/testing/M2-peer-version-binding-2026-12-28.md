@@ -104,3 +104,29 @@ original transaction returned to idle on finish without clearing failure.
 These tests exercise today's boolean. They cannot detect a change between
 two individually valid version numbers. The future comparison needs that
 negative case before [operator validation](M2-operator-protocol.md).
+
+## Testing repeated installed observations
+
+The [portable span cases](../../tools/tests/test_catalog_attribute_versions.py)
+exercise the proposed comparison separately from two-owner qualification.
+Run `.tools/venv/bin/python3 -B -m unittest tools.tests.test_catalog_attribute_versions`.
+The [database guard](../../internal/databaseworker/database_backend.go)
+selects `postgres` for the administrator and `aervium_runtime` otherwise.
+Keep the original connection distinct from the sequential bookkeeping
+connection. Require the same guard role and independently expected
+descriptor at every observation.
+
+For each of the 18 ordinary tables, change all of its column versions
+together, leaving the symbolic bytes and the other 17 tables unchanged.
+Reject that observation both on first use and after a successful fresh
+check. A later good observation cannot repair the failure. The tests
+also require complete inventories and positive rollback evidence before
+accepting each fresh check. They reject an empty trace for a requested
+protected use. Ten temporary mutations failed, including early success
+after the first check and accepting a truthy integer as cleanup evidence.
+
+These are invented traces. The caller supplies the expected descriptor,
+connection identities and rollback outcomes. This model assumes the
+existing object, lock, transaction and deadline checks. It does not
+implement a database call or establish live custody. No private version
+map survives a trace.
