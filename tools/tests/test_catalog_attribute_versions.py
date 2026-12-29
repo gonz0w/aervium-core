@@ -29,10 +29,12 @@ def peer_versions(expected, rows):
     remaining = set(expected)
     versions = {}
     for key, bounds, options in rows:
-        if key not in remaining:
+        if (type(key) is not tuple or len(key) != 3 or type(key[0]) is not str
+                or type(key[1]) is not int or type(key[2]) is not str or key not in remaining):
             raise ValueError('column identity')
         remaining.remove(key)
-        if bounds != ((1, 1),) or type(options) is not tuple or len(options) != 1:
+        if (bounds != ((1, 1),) or any(type(n) is not int for n in bounds[0])
+                or type(options) is not tuple or len(options) != 1):
             raise ValueError('array shape')
         option = options[0]
         if type(option) is not str or not re.fullmatch(r'pg_attver=[1-9][0-9]{0,19}', option):
@@ -94,6 +96,18 @@ class AttributeVersionProposal(unittest.TestCase):
         migrator = [(key, bounds, (swapped.get(key[0], opts[0]),)) for key, bounds, opts in runtime]
         with self.assertRaisesRegex(ValueError, 'peer disagreement'):
             check_installation(self.keys, runtime, migrator)
+
+    def test_numeric_aliases_cannot_replace_integer_metadata(self):
+        rows = self.rows(1)
+        (table, ordinal, name), bounds, opts = rows[0]
+        self.assertEqual(ordinal, 1)
+        for alias in (True, 1.0):
+            # Python treats these as equal to 1 in both tuple and set comparisons.
+            with self.assertRaisesRegex(ValueError, 'column identity'):
+                peer_versions(self.keys, [((table, alias, name), bounds, opts)] + rows[1:])
+            for shape in (((alias, 1),), ((1, alias),)):
+                with self.assertRaisesRegex(ValueError, 'array shape'):
+                    peer_versions(self.keys, [(self.keys[0], shape, opts)] + rows[1:])
 
     def test_missing_extra_and_malformed_observations(self):
         rows = self.rows(1)
