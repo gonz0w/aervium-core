@@ -629,8 +629,8 @@ def _candidates(raw):
         if len(wire) > 4 << 20 or not wire.isascii() or _hash(wire) != m['sha256'] or _wire(m) != line:
             raise ValueError('collection candidate digest')
         slices.append(wire)
-    # Current-session peer field differs inside scope; exact full normalization
-    # and native baseline admission remain the existing Go catalogscope task.
+    # Go checks the session peer before encoding scope. Only the envelope
+    # identifies the slot here. Matching slices cannot prove session identity.
     return tuple(slices)
 
 

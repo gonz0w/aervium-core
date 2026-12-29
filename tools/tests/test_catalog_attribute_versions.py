@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import runpy
+from typing import NamedTuple
 import unittest
 
 
@@ -114,3 +115,55 @@ class AttributeVersionProposal(unittest.TestCase):
         for suffix in ('', '0', '01', '-1', '+1', '1.0', '1e0', ' 1', '1\n', '１', str(1 << 64), '9' * 21):
             with self.assertRaisesRegex(ValueError, 'version spelling|version range'):
                 peer_versions(self.keys, [(key, bounds, ('pg_attver=' + suffix,))] + rows[1:])
+
+
+class Observation(NamedTuple):
+    owner: object
+    session: str
+    descriptor: bytes
+    rows: tuple
+
+
+def joined_pair(expected, slots, observations):
+    """Model two original joined owners. Slot identity stands for retained custody."""
+    if len(slots) != 2 or slots[0] is slots[1] or len(observations) != 2:
+        raise ValueError('owner count')
+    for slot, peer, observation in zip(slots, ('runtime', 'migrator'), observations):
+        if slot is None or observation.owner is not slot or observation.session != peer:
+            raise ValueError('owner binding')
+    runtime, migrator = observations
+    check_installation(expected, runtime.rows, migrator.rows)
+    return runtime.descriptor, migrator.descriptor
+
+
+class JoinedOwnerProposal(unittest.TestCase):
+    def setUp(self):
+        self.keys = reviewed_columns()
+        self.slots = (object(), object())
+        rows = tuple((key, ((1, 1),), ('pg_attver=1',)) for key in self.keys)
+        self.runtime = Observation(self.slots[0], 'runtime', b'stable', rows)
+        self.migrator = Observation(self.slots[1], 'migrator', b'stable', rows[::-1])
+
+    def test_matching_descriptors_do_not_prove_version_agreement(self):
+        pair = (self.runtime, self.migrator)
+        self.assertEqual(joined_pair(self.keys, self.slots, pair), (b'stable', b'stable'))
+        # Both local validations pass. Only the private comparison can see drift.
+        other = tuple((key, bounds, ('pg_attver=2',)) for key, bounds, _ in self.migrator.rows)
+        with self.assertRaisesRegex(ValueError, 'peer disagreement'):
+            joined_pair(self.keys, self.slots, (self.runtime, self.migrator._replace(rows=other)))
+        with self.assertRaisesRegex(ValueError, 'coverage'):
+            joined_pair(self.keys, self.slots, (self.runtime, self.migrator._replace(rows=other[:-1])))
+
+    def test_crossed_repeated_missing_and_foreign_owners(self):
+        a, b = self.runtime, self.migrator
+        for pair in ((b, a), (a, a), (a, b._replace(owner=object())),
+                     (a, b._replace(session='runtime')), (a._replace(owner=object()), b)):
+            with self.assertRaisesRegex(ValueError, 'owner binding'):
+                joined_pair(self.keys, self.slots, pair)
+        with self.assertRaisesRegex(ValueError, 'owner binding'):
+            joined_pair(self.keys, (a.owner, None), (a, b._replace(owner=None)))
+        for pair in ((), (a,), (a, b, b)):
+            with self.assertRaisesRegex(ValueError, 'owner count'):
+                joined_pair(self.keys, self.slots, pair)
+        with self.assertRaisesRegex(ValueError, 'owner count'):
+            joined_pair(self.keys, (a.owner, a.owner), (a, b._replace(owner=a.owner)))
