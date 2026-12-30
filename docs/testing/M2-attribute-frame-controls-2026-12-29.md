@@ -52,3 +52,53 @@ These checks do not exercise SQL, the production writer, a native driver,
 private owner-to-root transport, resource timing or installation. The
 invented stream is one example, not a worst-case bound. The existing
 boolean contract still applies. No profile or acceptance limit changed.
+
+## Raw row conversion and delivery
+
+A second offline experiment on `87dfec9703dc4eef505b9ea214b1bb5ddeded461`
+checked both sides of the conversion using the same invented fixture
+and detached spec change. These are separate replays. No driver connected
+the two paths.
+
+| Stream | Frames | Boolean bytes | Text bytes | Increase |
+| --- | ---: | ---: | ---: | ---: |
+| Synthetic server responses | 6044 | 792170 | 796698 | 4528 |
+| Worker output | 5883 | 869275 | 873647 | 4372 |
+
+The wire increases by 29 bytes per changed field plus four bytes for
+the name. The JSON increase is one byte less per field because the
+original boolean takes four bytes in JSON and one on the wire, while
+the version string gains two quote characters in JSON. Neither count
+includes the private owner-to-root result.
+
+To repeat, use [prepare](../../tools/catalog-role-worker.py) in fresh
+temporary directories. Run the following package tests with overlays
+for each representation. Convert booleans to single-byte t or f, preserve
+nulls, encode integers as decimal and use the original string bytes.
+
+1. In [catalogwire](../../internal/catalogwire/full_test.go), start from
+   the full response fixture. Leave phase zero empty as in the fixture.
+   For each positive phase insert the corresponding length-prefixed
+   DataRows and correct SELECT count. Require exact delivery and completion
+   through `NewFullReader`. These are invented protocol frames, including
+   the control responses. They do not prove a successful SQL session.
+2. In [rolebackend](../../tools/qualification/catalog-role-worker/internal/rolebackend/full.go),
+   pass each row through `fullConvert` and use `fullOutput.emit` for the
+   complete worker sequence. Feed every emitted frame to `FullArrival`
+   with the command boundaries described above. Require exact delivery,
+   clean EOF and byte accounting. Both totals matched the earlier replay.
+   The first temporary test build had a duplicate helper name. Renaming
+   only that test helper allowed both builds to complete.
+
+At every text position the converter rejected null, a 31-byte option
+and a newline, but accepted a single printable t. A legacy boolean field
+description would still be a type mismatch. The raw t case supplies
+bytes under the proposed text description and shows why a semantic
+check remains necessary.
+
+The portable model rejects legacy booleans and their short and long
+text spellings. It also substitutes every other printable ASCII byte
+at every position of the maximum option. Of 2820 substitutions, 2641
+have invalid spelling, 93 overflow and 86 produce another valid number.
+All rows receive the same value so table disagreement cannot mask a
+missing validation step. This exercise covers scalar validation only.
