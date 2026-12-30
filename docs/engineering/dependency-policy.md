@@ -77,3 +77,26 @@ The 34 foundation tests passed, including duplicate YAML key rejection in each
 component. The October interpreter inventory describes the 6.0.3 environments
 examined at the time. The separate interpreter advisory remains open under
 [Core #76](https://github.com/gonz0w/aervium-core/issues/76).
+
+## PyYAML development parser review, 2026-12-30
+
+[Core #450](https://github.com/gonz0w/aervium-core/pull/450),
+[Console #451](https://github.com/gonz0w/aervium-core/pull/451) and
+[Conformance #452](https://github.com/gonz0w/aervium-core/pull/452) propose
+the same PyYAML 6.0.5 development pin. The [release notes](https://github.com/yaml/pyyaml/releases/tag/6.0.5)
+describe fixes for merge keys and a limit on base-60 integer parsing.
+All three repository checkers derive their strict loaders from SafeLoader.
+The MIT-licensed release requires Python 3.10 or newer and declares no
+additional Python dependencies.
+
+The three requirements files are byte-identical. Their 75 distinct SHA-256
+digests match the complete [release index](https://pypi.org/pypi/PyYAML/6.0.5/json).
+On macOS arm64 with Python 3.14.7, the selected wheel was
+`pyyaml-6.0.5-cp314-cp314-macosx_11_0_arm64.whl` with SHA-256
+`cc7d000b00dad317f2a7498e5a1dad502aab02e1e174e6bd209e9c7b4eaece4b`.
+Each component installed it in a separate environment using its own
+requirements file and pip's offline, binary-only, hash-enforced mode.
+In every environment all 23 wheel files outside RECORD matched byte for
+byte and the duplicate permissions key test passed. Other distributions
+were checked against index metadata only. This change affects development
+tools and leaves the separate interpreter review in [#76](https://github.com/gonz0w/aervium-core/issues/76) open.
