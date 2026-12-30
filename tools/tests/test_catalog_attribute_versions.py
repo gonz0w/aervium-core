@@ -109,6 +109,36 @@ class AttributeVersionProposal(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'array shape'):
                     peer_versions(self.keys, [(self.keys[0], shape, opts)] + rows[1:])
 
+    def test_printable_worker_text_still_requires_version_validation(self):
+        # Use complete uniform tables so a refusal cannot come from drift.
+        def observe(value):
+            rows = [(key, ((1, 1),), (value,)) for key in self.keys]
+            return peer_versions(self.keys, rows)
+
+        for legacy in (True, False, 't', 'f', 'true', 'false'):
+            with self.assertRaisesRegex(ValueError, 'version spelling'):
+                observe(legacy)
+
+        # Use lexical comparison at fixed width as an independent range oracle.
+        maximum = '18446744073709551615'
+        prefix = 'pg_attver='
+        option = prefix + maximum
+        for index, original in enumerate(option):
+            for replacement in map(chr, range(32, 127)):
+                if replacement == original:
+                    continue
+                changed = option[:index] + replacement + option[index + 1:]
+                digits = changed[len(prefix):]
+                with self.subTest(index=index, replacement=replacement):
+                    if not changed.startswith(prefix) or not digits.isdecimal() or digits[0] == '0':
+                        with self.assertRaisesRegex(ValueError, 'version spelling'):
+                            observe(changed)
+                    elif digits > maximum:
+                        with self.assertRaisesRegex(ValueError, 'version range'):
+                            observe(changed)
+                    else:
+                        self.assertEqual(observe(changed), dict.fromkeys(self.tables, int(digits)))
+
     def test_missing_extra_and_malformed_observations(self):
         rows = self.rows(1)
         key, bounds, opts = rows[0]
