@@ -139,3 +139,32 @@ The [combined analyzer review](../../../docs/engineering/go-dependencies.md#comb
 supersedes the original tool versions above. The [isolated analyzer module](../../tools/go-tools/go.mod)
 shares Core's analyzer requirements and checksums. The client SDK remains in
 the separate [Conformance module](../../go.mod).
+
+## Conformance client review — 2026-12-30
+
+[Core #454](https://github.com/gonz0w/aervium-core/pull/454) includes every
+module and checksum addition from [#453](https://github.com/gonz0w/aervium-core/pull/453)
+and [#455](https://github.com/gonz0w/aervium-core/pull/455). The SDK root moves
+to v1.51.1, credentials to v1.22.2, STS to v1.57.2 and Smithy to v1.31.2.
+IAM stays at v1.64.9. The SDK's Go 1.25 minimum fits the pinned Go 1.27.5
+toolchain. The [credentials changelog](https://github.com/aws/aws-sdk-go-v2/blob/credentials/v1.22.2/credentials/CHANGELOG.md)
+describes cache refresh changes. The client workflow still supplies a static
+provider. No new credential source or live AWS call is required.
+
+The [module and fixture receipt](sdk-review-2026-12-30.json) records the
+14 selected modules and their Apache-2.0 license digests. In an isolated
+cache, compare the archive and manifest sums from the Go checksum database
+with `go mod download -json all` and run `go mod verify`. Downloading all
+modules adds eight sums for IMDS, Signin, SSO and SSOOIDC. Offline
+`go mod tidy` restored the proposed 20 entries. On macOS arm64, building
+all nine commands with a read-only module file and inspecting each with
+`go version -m` confirmed ten linked modules across the binaries. The
+four additional modules appeared in none of them.
+
+Run the built signing-vectors command and the query-order generator's
+`main.go` from the Conformance module so both use this candidate's SDK.
+The six signing cases matched both reviewed copies byte for byte. The
+three query-order cases matched Core's separate fixture. Both generators
+retain historical version strings. The binary metadata establishes the
+linked versions independently. These local checks do not establish BSD
+qualification or transfer earlier native results.
