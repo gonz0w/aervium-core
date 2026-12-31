@@ -60,3 +60,51 @@ The reader and scanner tests used independent inputs. No real driver,
 SQL, guest, account or installed session ran. The detached text projection
 is a sizing and validation experiment only. The current boolean query,
 compiled profile and admission decision remain unchanged.
+
+## Refusing a null projection without partial assignment
+
+The [query builder](../../internal/catalogscope/source_queries.go)
+initializes each column with `Nullable: true`. This includes the current
+C01 boolean in both query modes. The current
+[relation validator](../../internal/catalogscope/relations.go) requires
+the flag to be true. A future [conditional text projection](M2-attribute-scalar-review-2026-12-29.md)
+must explicitly mark field 19 non-null in both modes for the proposed
+early refusal. Changing the name, OID and width alone would pass a null
+cell to the next layer. Keep the nullability of unrelated fields intact.
+
+Run `sh tools/go.sh test ./internal/databaseworker -run '^TestCatalogInstalledPureAttributeProjectionRefusal$' -count=1`.
+The scanner test uses raw rows and a copied specification. It bypasses
+description matching. Each rejected row must leave all 26 destinations
+untouched, including the 19 preceding the invalid cell.
+
+### Paired offline replay on 5b43bf6
+
+The first temporary probe stopped at its incorrect assumption that
+the boolean specification already rejected nulls. For the corrected
+probe copy the columns returned by `FullQuerySpec(11, installed)` in
+each mode. Apply the field 19 change above and vary only its nullability
+for the nullable control. Feed the same invented raw cells separately to
+[catalogRows.Scan](../../internal/databaseworker/catalog_backend.go)
+and [fullConvert](../../tools/qualification/catalog-role-worker/internal/rolebackend/full.go)
+in a temporary copy of the qualification module.
+
+| Input at each of 156 positions | Installed scanner | Qualification converter |
+| --- | --- | --- |
+| Null, non-null field | No destination changed | No returned row |
+| Null, nullable control | Null | Null |
+| Prefix followed by 1 and twenty zeroes | No destination changed | No returned row |
+| Canonical option per table | Original text | Original text |
+| Prefix followed by 18446744073709551616 | Original text | Original text |
+
+Assign each table the maximum unsigned 64-bit value minus its zero-based
+index in sorted qualified name order. Compare the converted 26-cell rows
+against the projected fixture, preserving types and nulls. Both matched
+exactly. Reconstruct the qualified table, ordinal and column keys, wrap
+the returned option in a synthetic singleton array and apply the
+[private frame model](M2-private-attribute-evidence-2026-12-31.md).
+The two vectors agreed. The overflow control shows why semantic validation
+must still precede framing.
+
+These are two conversions of the same invented data. They cannot prove
+array bounds on the server, independent peer observations, session
+custody, rollback or cleanup. No database or native worker ran.
