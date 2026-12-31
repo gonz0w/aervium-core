@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Offline design controls for fresh 18.7 ordinary tables only. No live input."""
+import hashlib
+import json
 from pathlib import Path
 import re
 import runpy
@@ -21,6 +23,24 @@ def reviewed_columns():
         for ordinal, column in enumerate(columns, 1):
             keys.append((table, ordinal, column.decode('ascii')))
     return tuple(keys)
+
+
+def project_option(bounds, options):
+    """Offline CASE model. Preserve the row with a null cell on refusal."""
+    if (bounds != ((1, 1),) or any(type(n) is not int for n in bounds[0])
+            or type(options) is not tuple or len(options) != 1):
+        return None
+    text = options[0]
+    prefix = 'pg_attver='
+    if (type(text) is not str or not 11 <= len(text) <= 30
+            or not text.isascii() or not text.startswith(prefix)):
+        return None
+    digits = text[len(prefix):]
+    if not digits.isdigit() or digits[0] == '0':
+        return None
+    if len(digits) == 20 and digits > '18446744073709551615':
+        return None
+    return text
 
 
 def peer_versions(expected, rows):
@@ -72,6 +92,48 @@ class AttributeVersionProposal(unittest.TestCase):
         # Equal values on different tables are permitted.
         shared = [(key, ((1, 1),), ('pg_attver=1',)) for key in self.keys]
         check_installation(self.keys, shared, shared)
+
+    def test_projection_never_selects_a_valid_element_from_a_bad_array(self):
+        valid = 'pg_attver=1'
+        for bounds, options in (
+                (None, None), ((), ()), (((1, 1),), (None,)),
+                (((1, 2),), (valid, valid)), (((1, 2),), (valid, None)),
+                (((0, 1),), ('other=1', valid)), (((1, 2),), (valid, 'other=1')),
+                (((0, 0),), (valid,)), (((1, 1), (1, 1)), (valid,)),
+                (((True, 1),), (valid,)), (((1, 1.0),), (valid,)),
+                (((1, 1),), (valid, valid)), (((1, 2),), (valid,))):
+            with self.subTest(bounds=bounds, options=options):
+                self.assertIsNone(project_option(bounds, options))
+
+    def test_projection_preserves_only_bounded_canonical_text(self):
+        bounds = ((1, 1),)
+        for power in range(21):
+            for delta in (-1, 0, 1):
+                number = 10 ** power + delta
+                value = f'pg_attver={number}'
+                expected = value if 0 < number < 1 << 64 else None
+                self.assertEqual(project_option(bounds, (value,)), expected)
+        for suffix in ('', '01', '+1', '1 ', '1\n', '1\x00', '１', '9' * 4096,
+                       '18446744073709551616', '1,other=1'):
+            self.assertIsNone(project_option(bounds, ('pg_attver=' + suffix,)))
+        self.assertIsNone(project_option(bounds, ('PG_ATTVER=1',)))
+
+    def test_projection_preserves_rows_and_refuses_null_before_peer_comparison(self):
+        rows = self.rows((1 << 64) - 18)
+
+        def project(source):
+            return [(key, ((1, 1),), (project_option(bounds, opts),))
+                    for key, bounds, opts in source]
+
+        self.assertEqual(project(rows), rows)
+        check_installation(self.keys, rows, project(rows[::-1]))
+        for i, (key, _, options) in enumerate(rows):
+            changed = rows.copy()
+            changed[i] = key, ((1, 2),), options + ('other=1',)
+            projected = project(changed)
+            self.assertEqual(projected[i], (key, ((1, 1),), (None,)))
+            with self.assertRaisesRegex(ValueError, 'version spelling'):
+                check_installation(self.keys, rows, projected)
 
     def test_changed_column_or_repeated_key_at_every_position(self):
         rows = self.rows(1)
@@ -131,13 +193,17 @@ class AttributeVersionProposal(unittest.TestCase):
                 changed = option[:index] + replacement + option[index + 1:]
                 digits = changed[len(prefix):]
                 with self.subTest(index=index, replacement=replacement):
+                    projected = project_option(((1, 1),), (changed,))
                     if not changed.startswith(prefix) or not digits.isdecimal() or digits[0] == '0':
+                        self.assertIsNone(projected)
                         with self.assertRaisesRegex(ValueError, 'version spelling'):
                             observe(changed)
                     elif digits > maximum:
+                        self.assertIsNone(projected)
                         with self.assertRaisesRegex(ValueError, 'version range'):
                             observe(changed)
                     else:
+                        self.assertEqual(projected, changed)
                         self.assertEqual(observe(changed), dict.fromkeys(self.tables, int(digits)))
 
     def test_installed_text_requires_exact_ascii_before_comparison(self):
@@ -202,6 +268,11 @@ OWNER_LIMIT = 4 << 20
 
 
 def private_frame(expected, observation):
+    # Bind AV01 positions to the reviewed schema even if both peers drift.
+    manifest = json.dumps(sorted(expected), separators=(',', ':')).encode('ascii')
+    reviewed = 'fd3861b2572984fbb1f89f83dadada7bb2a7873a951ff35553b72154ab9a3616'
+    if hashlib.sha256(manifest).hexdigest() != reviewed:
+        raise ValueError('AV01 schema')
     versions = peer_versions(expected, observation.rows)
     data = observation.descriptor
     if type(data) is not bytes or not 0 < len(data) <= OWNER_LIMIT - PRIVATE_HEADER.size:
@@ -244,6 +315,17 @@ class JoinedOwnerProposal(unittest.TestCase):
         rows = tuple((key, ((1, 1),), ('pg_attver=1',)) for key in self.keys)
         self.runtime = Observation(self.slots[0], 'runtime', b'stable', rows)
         self.migrator = Observation(self.slots[1], 'migrator', b'stable', rows[::-1])
+
+    def test_private_frame_rejects_consistent_schema_drift(self):
+        table, ordinal, column = self.keys[0]
+        renamed = tuple((name + '_new' if name == table else name, position, label)
+                        for name, position, label in self.keys)
+        relabeled = ((table, ordinal, column + '_new'),) + self.keys[1:]
+        for keys in (renamed, relabeled):
+            rows = tuple((key, ((1, 1),), ('pg_attver=1',)) for key in keys)
+            check_installation(keys, rows, rows)
+            with self.assertRaisesRegex(ValueError, 'AV01 schema'):
+                private_frame(keys, self.runtime._replace(rows=rows))
 
     def test_private_frames_bind_order_and_withhold_versions(self):
         tables = sorted({key[0] for key in self.keys})
