@@ -496,3 +496,117 @@ class InstalledVersionProposal(unittest.TestCase):
 
             with self.assertRaisesRegex(ValueError, 'fresh cleanup'):
                 self.check(trace())
+
+
+class Installation(NamedTuple):
+    fixture: object
+    roles: tuple
+    slots: tuple
+    deliveries: tuple
+    cleaned: bool
+
+
+PROTECTED = ('aervium_bookkeeping_executor', 'aervium_migrator',
+             'aervium_runtime', 'aervium_storage_owner')
+
+
+def compare_installations(first, second, expected):
+    """Offline RS01 proposal. Handles stand for original private custody."""
+    if first.fixture is None or second.fixture is None or first.fixture is second.fixture:
+        raise ValueError('fixture identity')
+    if type(expected) is not bytes or not expected:
+        raise ValueError('missing expectation')
+    owners = []
+    previous = {}
+    for sample in (first, second):
+        if sample.cleaned is not True:
+            raise ValueError('installation cleanup')
+        for owner in sample.slots:
+            if any(owner is seen for seen in owners):
+                raise ValueError('owner reuse')
+            owners.append(owner)
+        if len(sample.roles) != len(PROTECTED):
+            raise ValueError('role count')
+        current = {}
+        for row in sample.roles:
+            if type(row) is not tuple or len(row) != 2:
+                raise ValueError('role linkage')
+            name, oid = row
+            if type(name) is not str or name not in PROTECTED or name in current:
+                raise ValueError('role identity')
+            if type(oid) is not int or not 0 < oid < 1 << 32 or oid in current.values():
+                raise ValueError('role linkage')
+            if previous.get(name) == oid:
+                raise ValueError('unchanged role')
+            current[name] = oid
+        # Each pair must agree internally. Do not compare versions across fixtures.
+        private_pair(sample.slots, sample.deliveries, lambda data: data == expected)
+        previous = current
+
+
+class InstallationComparisonProposal(unittest.TestCase):
+    def setUp(self):
+        self.keys = reviewed_columns()
+        self.first = self.sample(20000, 1)
+        self.second = self.sample(30000, (1 << 64) - 1)
+
+    def sample(self, start, version):
+        roles = tuple((name, start + i) for i, name in enumerate(PROTECTED))
+        slots = object(), object()
+        rows = tuple((key, ((1, 1),), (f'pg_attver={version}',)) for key in self.keys)
+        deliveries = []
+        for owner, session in zip(slots, ('runtime', 'migrator')):
+            observation = Observation(owner, session, b'stable', rows)
+            deliveries.append((owner, private_frame(self.keys, observation)))
+        return Installation(object(), roles, slots, tuple(deliveries), True)
+
+    def test_compare_by_role_and_keep_versions_local(self):
+        fixture = Path(__file__).resolve().parents[2] / 'internal/catalogroles/testdata/role-slice.json'
+        self.assertEqual(tuple(role['name'] for role in json.loads(fixture.read_bytes())['roles']), PROTECTED)
+        for second in (self.second, self.sample(30000, 1)):
+            reversed_roles = second._replace(roles=second.roles[::-1])
+            self.assertIsNone(compare_installations(self.first, reversed_roles, b'stable'))
+        # All four numbers recur, but each belongs to a different role.
+        roles = self.first.roles
+        rotated = tuple((name, roles[i - 1][1]) for i, (name, _) in enumerate(roles))
+        self.assertIsNone(compare_installations(self.first, self.second._replace(roles=rotated), b'stable'))
+        for i in range(4):
+            roles = list(self.second.roles)
+            roles[i] = self.first.roles[i]
+            with self.assertRaisesRegex(ValueError, 'unchanged role'):
+                compare_installations(self.first, self.second._replace(roles=roles[::-1]), b'stable')
+
+    def test_refuse_ambiguous_private_linkage(self):
+        roles = self.second.roles
+        invalid = [(None,) + roles[1:], roles[:-1], roles + roles[:1], (roles[1],) + roles[1:],
+                   (('foreign', 30000),) + roles[1:]]
+        for oid in (None, True, 1.0, -1, 0, 1 << 32, roles[1][1]):
+            invalid.append(((roles[0][0], oid),) + roles[1:])
+        for changed in invalid:
+            with self.assertRaisesRegex(ValueError, '^role (count|identity|linkage)$'):
+                compare_installations(self.first, self.second._replace(roles=changed), b'stable')
+
+    def test_refuse_crossed_or_incomplete_installations(self):
+        a, b = self.first, self.second
+        for bad in (b._replace(fixture=a.fixture), b._replace(fixture=None),
+                    b._replace(cleaned=False), b._replace(cleaned=1),
+                    b._replace(slots=a.slots, deliveries=a.deliveries),
+                    b._replace(deliveries=a.deliveries)):
+            with self.assertRaises(ValueError):
+                compare_installations(a, bad, b'stable')
+        with self.assertRaisesRegex(ValueError, 'installation cleanup'):
+            compare_installations(a._replace(cleaned=False), b, b'stable')
+        for expected in (None, b'', b'foreign'):
+            with self.assertRaises(ValueError):
+                compare_installations(a, b, expected)
+        for i in range(2):
+            for offset, reason in ((PRIVATE_HEADER.size - 1, 'peer disagreement'), (-1, 'owner descriptor')):
+                deliveries = list(b.deliveries)
+                owner, data = deliveries[i]
+                changed = bytearray(data)
+                changed[offset] ^= 1
+                deliveries[i] = owner, bytes(changed)
+                with self.assertRaisesRegex(ValueError, reason):
+                    compare_installations(a, b._replace(deliveries=deliveries), b'stable')
+                with self.assertRaisesRegex(ValueError, reason):
+                    compare_installations(b._replace(deliveries=deliveries), a, b'stable')
