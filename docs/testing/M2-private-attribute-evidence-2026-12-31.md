@@ -41,7 +41,8 @@ Run `.tools/venv/bin/python3 -B -m unittest tools.tests.test_catalog_attribute_v
 Tests use symbolic descriptor validation and invented owners. They cover
 every truncated prefix of a short record, malformed lengths, trailing
 data, swapped slots, crossed handles, zero and drift at every position,
-swapped versions and the owner size boundary. Twelve temporary mutations
+swapped versions and the owner size boundary. Distinct public placeholders
+also catch swapped or duplicated output. Fourteen temporary mutations
 were detected, including a sorted comparison and private bytes in output.
 
 For the separate temporary Go replay, compact the descriptor in the

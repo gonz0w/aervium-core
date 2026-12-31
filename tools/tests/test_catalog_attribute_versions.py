@@ -287,6 +287,14 @@ class JoinedOwnerProposal(unittest.TestCase):
             with self.assertRaises(ValueError):
                 private_pair(self.slots, deliveries, lambda d: True)
 
+    def test_private_output_keeps_each_owners_descriptor(self):
+        # Distinct placeholders make a swap or repeated public result observable.
+        expected = (b'runtime result', b'migrator result')
+        owners = (self.runtime, self.migrator)
+        deliveries = tuple((peer.owner, private_frame(self.keys, peer._replace(descriptor=data)))
+                           for peer, data in zip(owners, expected))
+        self.assertEqual(private_pair(self.slots, deliveries, lambda d: d in expected), expected)
+
     def test_private_frame_shares_existing_owner_budget(self):
         limit = OWNER_LIMIT - 153
         first = private_frame(self.keys, self.runtime._replace(descriptor=b'x' * limit))
