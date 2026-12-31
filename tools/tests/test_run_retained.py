@@ -83,6 +83,77 @@ rt.retire(store, rt.inspect(store)['plan'])
         if expected == 0:
             return json.loads(result.stderr.removeprefix(b"retention "))
 
+    def ci_fixture(self):
+        project = next(line.split("'")[1] for line in self.script.read_text().splitlines()
+                       if line.startswith("PROJECT = '"))
+        home = self.home / (".temper-ci-" + project + "-v1")
+        home.mkdir(mode=0o700)
+        self.options["env"]["HOME"] = str(home)
+        rows = self.seed_old_store()
+        self.options["env"]["HOME"] = str(self.home)
+        return home, rows
+
+    def ci(self, *args, expected=0):
+        # Mock the OS account lookup in this disposable copy only.
+        code = """
+from types import SimpleNamespace
+from unittest.mock import patch
+import runpy, sys
+with patch("pwd.getpwuid", return_value=SimpleNamespace(pw_dir=sys.argv.pop(1))):
+    sys.argv.pop(0)
+    runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+        p = subprocess.run([sys.executable, "-B", "-c", code, str(self.home),
+                            str(self.script), *args], cwd=self.script.parent, timeout=10,
+                           env=self.options["env"], capture_output=True)
+        self.assertEqual(p.returncode, expected, p.stderr)
+        if not expected:
+            return json.loads(p.stderr.removeprefix(b"retention "))
+
+    def test_ci_transition_uses_only_previewed_private_store(self):
+        home, rows = self.ci_fixture()
+        self.check()
+        normal = self.home / ".temper-test-logs-v1"
+        before = {p: p.read_bytes() for p in self.home.rglob("*") if p.is_file()}
+        preview = self.ci("--preview-ci", "reader")
+        self.assertEqual(preview["eligible"], [rows[3]["id"]])
+        self.assertEqual(preview["held"], [r["id"] for r in rows if r["hold"]])
+        self.assertEqual(before, {p: p.read_bytes() for p in self.home.rglob("*") if p.is_file()})
+        result = self.ci("--migrate-ci", "reader", preview["plan"])
+        self.assertEqual(result["retired"], preview["eligible"])
+        rows[3]["retired"] = True
+        self.assertEqual(json.loads((self.store / "cycles.json").read_bytes())["state"]["reports"], rows)
+        self.assertTrue(all(p.read_bytes() == v for p, v in before.items() if normal in p.parents))
+        self.ci("--migrate-ci", "reader", preview["plan"], expected=125)
+        fresh = self.ci("--preview-ci", "reader")
+        self.assertEqual(self.ci("--migrate-ci", "reader", fresh["plan"])["retired"], [])
+
+    def test_ci_stale_plan_cannot_rebind_policy(self):
+        self.ci_fixture()
+        plan = self.ci("--preview-ci", "reader")["plan"]
+        subprocess.run([sys.executable, "-B", "-c",
+                        "import retention as rt,sys; rt.set_hold(sys.argv[1],"
+                        "rt.inspect(sys.argv[1])['reports'][3]['id'],True,'new hold')",
+                        str(self.store)], cwd=self.script.parent, check=True, timeout=8)
+        ledger = self.store / "cycles.json"
+        before = ledger.read_bytes()
+        self.ci("--migrate-ci", "reader", plan, expected=125)
+        self.assertEqual(ledger.read_bytes(), before)
+        self.assertEqual(self.ci("--preview-ci", "reader")["eligible"], [])
+
+    def test_ci_rejects_redirects_and_extra_arguments(self):
+        home, _ = self.ci_fixture()
+        preview = self.ci("--preview-ci", "reader")
+        self.ci("--migrate-ci", "reader", expected=125)
+        self.ci("--migrate-ci", "reader", preview["plan"], str(self.home), expected=125)
+        self.ci("--preview-ci", "../reader", expected=125)
+        self.options["env"]["HOME"] = str(home)
+        self.ci("--preview-ci", "reader", expected=125)
+        self.options["env"]["HOME"] = str(self.home)
+        original = home.rename(self.base / "moved")
+        home.symlink_to(original, target_is_directory=True)
+        self.ci("--migrate-ci", "reader", preview["plan"], expected=125)
+
     def test_transition_keeps_receipts_holds_and_interruptions(self):
         rows = self.seed_old_store()
         self.check("open('started','w').close()", 125)
