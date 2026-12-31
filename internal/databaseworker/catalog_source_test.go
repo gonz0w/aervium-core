@@ -219,6 +219,67 @@ func catalogInterceptOwner(t *testing.T) (*databaseCatalog, *catalogIntercept, c
 	return c, link, owner, cancel
 }
 
+func TestCatalogInstalledPureAttributeProjectionRefusal(t *testing.T) {
+	// Use the invented rows and a detached spec. Never submit a changed query.
+	q, ok := catalogscope.FullQuerySpec(11, true)
+	if !ok || len(q.Columns) != 26 || q.Columns[19].Name != "no_options" {
+		t.Fatal("revisit the C01 projection")
+	}
+	projection, ok := catalogStatement(q.SQL, 'T')
+	rows := catalogPublicFixture(t).Rows[11]
+	if !ok || len(rows) != 156 {
+		t.Fatal("C01 fixture shape")
+	}
+	q.Columns = append([]catalogscope.ColumnSpec(nil), q.Columns...)
+	q.Columns[19] = catalogscope.ColumnSpec{Name: "version_option", OID: 25, MaxBytes: 30}
+	for _, tc := range []struct {
+		value    []byte
+		nullable bool
+		refuse   bool
+	}{
+		{nil, false, true},
+		{nil, true, false},
+		{[]byte("pg_attver=100000000000000000000"), false, true},
+		{[]byte("pg_attver=18446744073709551615"), false, false},
+		// Text scanning preserves this overflow. The semantic check must reject it.
+		{[]byte("pg_attver=18446744073709551616"), false, false},
+	} {
+		q.Columns[19].Nullable = tc.nullable
+		raw := interceptedCatalogRows(projection, rows)
+		reader := catalogRows{rows: raw, spec: q}
+		for i, cells := range raw.data {
+			cells[19] = tc.value
+			if !raw.Next() {
+				t.Fatalf("missing fixture row %d", i)
+			}
+			var values, dest [26]any
+			for k := range dest {
+				values[k] = "untouched"
+				dest[k] = &values[k]
+			}
+			err := reader.Scan(dest[:]...)
+			if tc.refuse {
+				if err != ErrAdmission {
+					t.Fatalf("expected refusal at row %d", i)
+				}
+				for k, v := range values {
+					if v != "untouched" {
+						t.Fatalf("partial assignment at row %d field %d", i, k)
+					}
+				}
+				continue
+			}
+			var want any
+			if tc.value != nil {
+				want = string(tc.value)
+			}
+			if err != nil || values[19] != want {
+				t.Fatalf("unexpected conversion at row %d", i)
+			}
+		}
+	}
+}
+
 func TestCatalogInstalledPureSameSessionLockSnapshotAndFreshUse(t *testing.T) {
 	// Both full comparisons share one lease. Charge the first observation
 	// 4.5 seconds regardless of CPU contention or race instrumentation.
