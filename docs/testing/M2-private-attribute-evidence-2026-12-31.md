@@ -70,3 +70,37 @@ adoption, review same-query collection, table order binding, original
 process custody, private buffer lifetime, deadlines, resource use and
 cleanup together. Two independent native installations and the final
 [#111 operator comparison](M2-operator-protocol.md) remain open.
+
+## Comparing two installations
+
+The [RS01 design](../milestones/M2-bootstrap-control-plane/catalog-role-slice-test-design-v1.md)
+requires different actual protected-role OIDs across two fresh installations.
+The current [setup and collection](../../tools/catalog-collection.py)
+creates one cluster and runs one fixed installer per execution. It has no
+second-installation allocation step. Its seed records operating system
+identities. [R01](../../internal/catalogroles/queries/r01.sql) projects
+role names and attributes without their numeric OIDs. Neither distinct
+fixture IDs nor matching candidate hashes establish the OID difference.
+
+The [offline comparison](../../tools/tests/test_catalog_attribute_versions.py)
+models three separate checks for review.
+
+1. Require two distinct fixture handles, four distinct retained owner
+   handles and positive cleanup for each fixture. Bind each delivery to
+   its original slot.
+2. Keep four unique, nonzero 32-bit OIDs per installation in private
+   evidence. Compare by exact role name even when row order changes.
+   This proposal requires each role's OID to change. It does not require
+   the sets of numbers to be disjoint.
+3. Compare attribute versions within each original pair. Across installations
+   the versions may coincide or differ. Compare every public descriptor to
+   the same independently supplied expectation. Keep both sets of private
+   values out of diagnostics and public output.
+
+The test uses invented numbers, opaque handles and placeholder bytes.
+It assumes the role observations belong to the supplied fixture. It cannot
+establish that link, prove cleanup or admit a baseline. Before native work,
+review a second fixture setup with a different allocation history and an
+independent private observation bound to each held installation. Preserve
+the ordinary query and public output boundaries. The existing RS01 design
+names 18.6. Applying it to 18.7 still requires compatibility review.
