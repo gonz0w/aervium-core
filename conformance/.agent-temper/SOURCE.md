@@ -6,8 +6,8 @@ resources, fallback and action authority. GitHub and strict-test-first profiles
 remain inactive; bundled presence does not select a profile.
 
 Repository: https://github.com/gonz0w/agent-temper
-Revision: `238c13edcbcc69809dd7de228c1ecc6a050dcf0c`
-Tree: `ac7b1d7953a6b7286731f1b642f1be10ebe5b6ac`
+Revision: `e81d6eac1a8e7f0cb9be59300cf3a4756087197e`
+Tree: `b665687c3b470c9690330c709fc13185bb39b841`
 - Previous adoption: `588698ff019fbde5bfc01f426c02af66c4987b6d`, recoverable in consumer history.
 - Historical routing update: [Terra routing issue](https://github.com/gonz0w/aervium-conformance/issues/152).
 - Rights: complete upstream [BSD-3-Clause license](LICENSE). Original consumer
