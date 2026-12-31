@@ -243,3 +243,30 @@ func (o *fullPureOwner) Write(ctx context.Context, b []byte) (int, error) {
 	o.stage++
 	return n, nil
 }
+
+// Keep an adjacent nullable column on either side of the proposed C01 field.
+func TestFullQualificationPureAttributeWorkerCell(t *testing.T) {
+	q := catalogscope.QuerySpec{Columns: []catalogscope.ColumnSpec{
+		{Name: "before", OID: 16, MaxBytes: 1, Nullable: true},
+		{Name: "version_option", OID: 25, MaxBytes: 30},
+		{Name: "after", OID: 16, MaxBytes: 1, Nullable: true},
+	}}
+	for _, value := range []string{"pg_attver=1", "pg_attver=18446744073709551615",
+		"pg_attver=18446744073709551616", "t"} {
+		got, ok := fullCells([]any{nil, value, true}, q, false)
+		if !ok || len(got) != 3 || got[0] != nil || got[1] != value || got[2] != true {
+			t.Fatal("bounded text or adjacent cell changed")
+		}
+	}
+	for _, value := range []any{nil, true, false, json.Number("1"), "pg_attver=1\n",
+		"pg_attver=１", "pg_attver=100000000000000000000"} {
+		if got, ok := fullCells([]any{true, value, nil}, q, false); ok || got != nil {
+			t.Fatal("returned an invalid or partial row")
+		}
+	}
+	q.Columns[1].Nullable = true
+	got, ok := fullCells([]any{true, nil, false}, q, false)
+	if !ok || len(got) != 3 || got[0] != true || got[1] != nil || got[2] != false {
+		t.Fatal("nullable control changed the row")
+	}
+}

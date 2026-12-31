@@ -102,3 +102,24 @@ at every position of the maximum option. Of 2820 substitutions, 2641
 have invalid spelling, 93 overflow and 86 produce another valid number.
 All rows receive the same value so table disagreement cannot mask a
 missing validation step. This exercise covers scalar validation only.
+
+## Qualification null and type controls
+
+Run `sh tools/go.sh test ./internal/catalogwire ./internal/catalogworker -run '^TestFullQualificationPureAttribute' -count=1`.
+These tests use detached specifications for the proposed text field.
+The [wire test](../../internal/catalogwire/full_test.go) isolates a
+single length-prefixed cell. The [worker test](../../internal/catalogworker/full_test.go)
+places the field between nullable booleans and checks the returned row.
+
+Both helpers reject null for a non-null field, accept the nullable
+control, and refuse overlong text, a final newline and a full-width digit.
+The worker also rejects a JSON boolean or number in place of text and
+returns no partial row. The wire helper rejects a truncated length-delimited
+value and trailing bytes, including after a nullable null.
+
+Both accept printable text such as `t` and `pg_attver=18446744073709551616`.
+Neither value is a valid option. The
+[installed scanner](M2-installed-attribute-frames-2026-12-30.md) can also
+preserve a newline. Apply the same exact spelling and range check after
+conversion on either path. These tests exercise individual helpers without
+changing the query, generating a native profile or establishing custody.

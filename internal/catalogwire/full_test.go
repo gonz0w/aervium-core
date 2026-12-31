@@ -136,3 +136,38 @@ func TestFullQualificationPureWireRowsAndBounds(t *testing.T) {
 		t.Fatal("fixed source budgets", strconv.Itoa(sqlBytes), maxRow)
 	}
 }
+
+// Exercise just the proposed C01 cell, without changing the compiled query.
+func TestFullQualificationPureAttributeWireCell(t *testing.T) {
+	q := catalogscope.QuerySpec{Columns: []catalogscope.ColumnSpec{
+		{Name: "version_option", OID: 25, MaxBytes: 30},
+	}}
+	row := func(value string) []byte {
+		body := binary.BigEndian.AppendUint32([]byte{0, 1}, uint32(len(value)))
+		return append(body, value...)
+	}
+	for _, value := range []string{"pg_attver=1", "pg_attver=18446744073709551615",
+		"pg_attver=18446744073709551616", "t"} {
+		// Printable overflow and the old spelling still need semantic checks.
+		if !fullWireRow(row(value), q) {
+			t.Fatal("bounded printable text refused")
+		}
+	}
+	null := []byte{0, 1, 0xff, 0xff, 0xff, 0xff}
+	for name, body := range map[string][]byte{
+		"null":      null,
+		"overlong":  row("pg_attver=100000000000000000000"),
+		"control":   row("pg_attver=1\n"),
+		"non-ASCII": row("pg_attver=１"),
+		"truncated": row("pg_attver=1")[:16],
+		"trailing":  append(row("pg_attver=1"), 0),
+	} {
+		if fullWireRow(body, q) {
+			t.Fatalf("accepted %s", name)
+		}
+	}
+	q.Columns[0].Nullable = true
+	if !fullWireRow(null, q) || fullWireRow(append(null, 0), q) {
+		t.Fatal("nullable control must consume exactly one cell")
+	}
+}
