@@ -61,20 +61,31 @@ func TestObserve(t *testing.T) {
 			check(t, withCount(full), 1, "", "offline observation=recovery-required\n")
 		})
 	}
-	// Both zero-exit observations depend on the same installation evidence.
+	// No provisioning phase can override missing installation evidence.
 	for _, name := range []string{"installation", "bindings", "catalog"} {
 		t.Run(name, func(t *testing.T) {
-			for _, input := range []string{empty, full} {
+			for _, input := range []string{empty, keyOnly, registered, missing, full} {
 				for _, state := range []string{"absent", "invalid"} {
 					changed := strings.Replace(input, name+"=complete", name+"="+state, 1)
 					check(t, changed, 1, "", "offline observation=not-compatible\n")
 					uncertain := strings.Replace(changed, "cleanup_confirmed=true", "cleanup_confirmed=false", 1)
 					check(t, uncertain, 1, "", "offline observation=recovery-required\n")
+					retained := strings.Replace(changed, "retained_failure=false", "retained_failure=true", 1)
+					check(t, retained, 1, "", "offline observation=recovery-required\n")
 				}
 				check(t, strings.Replace(input, name+"=complete", name+"=unknown", 1), 1, "", "offline observation=recovery-required\n")
 			}
 		})
 	}
+	// Private evidence cannot stand in for the catalog classification.
+	t.Run("private-catalog-input", func(t *testing.T) {
+		const option = "pg_attver=18446744073709551615"
+		for _, input := range []string{empty, full} {
+			check(t, input+option+"\n", 1, "", bad)
+			check(t, strings.Replace(input, "catalog=complete", "catalog="+option, 1), 1, "", bad)
+			check(t, strings.Replace(input, "catalog=complete", "catalog=complete\ncatalog=invalid", 1), 1, "", bad)
+		}
+	})
 	for _, tc := range [][2]string{
 		{"cleanup_confirmed=true", "cleanup_confirmed=false"}, {"retained_failure=false", "retained_failure=true"},
 		{"profile=complete", "profile=invalid"},

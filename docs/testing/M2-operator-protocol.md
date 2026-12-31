@@ -40,8 +40,13 @@ results. No observation proves freshness, commit, credential delivery or
 cleanup, or grants permission to retry or start a service.
 
 The [observation tests](../../tools/bootstrap-check/observe_test.go) vary
-installation, binding and catalog evidence for both zero-exit states.
-Unconfirmed cleanup takes precedence over a known incompatibility.
+installation, binding and catalog evidence across all five phases from
+installed-empty through complete-profile. Unconfirmed cleanup or a retained
+failure takes precedence over a known incompatibility. For both zero-exit
+states the checker rejects duplicate catalog fields and a private
+`pg_attver` option supplied as a field or as the catalog value. Only the
+fixed input diagnostic is emitted. The detached checker cannot establish
+that a producer actually compared the private versions.
 The tests also compare the same reservation counts before and after
 account creation, with and without profile delivery. Each refusal checks
 the exact diagnostic, exit status and absence of success output.
