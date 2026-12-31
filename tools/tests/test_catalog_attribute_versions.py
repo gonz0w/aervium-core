@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import runpy
+import struct
 from typing import NamedTuple
 import unittest
 
@@ -139,6 +140,20 @@ class AttributeVersionProposal(unittest.TestCase):
                     else:
                         self.assertEqual(observe(changed), dict.fromkeys(self.tables, int(digits)))
 
+    def test_installed_text_requires_exact_ascii_before_comparison(self):
+        # A bounded installed text cell can still contain control characters
+        # or non-ASCII text. Keep every example within the 30-byte limit.
+        rows = self.rows(1)
+        key, bounds, _ = rows[0]
+        valid = 'pg_attver=1'
+        for char in map(chr, [*range(32), 127, 160, 0x200b, 0x2028, 0xfeff]):
+            for at in range(len(valid) + 1):
+                value = valid[:at] + char + valid[at:]
+                with self.subTest(codepoint=ord(char), at=at):
+                    self.assertLessEqual(len(value.encode('utf-8')), 30)
+                    with self.assertRaisesRegex(ValueError, 'version spelling'):
+                        peer_versions(self.keys, [(key, bounds, (value,))] + rows[1:])
+
     def test_missing_extra_and_malformed_observations(self):
         rows = self.rows(1)
         key, bounds, opts = rows[0]
@@ -180,6 +195,48 @@ def joined_pair(expected, slots, observations):
     return runtime.descriptor, migrator.descriptor
 
 
+# Test-only alternative for the original private owner pipes. The table order
+# is fixed by this proposal, never supplied by an observation.
+PRIVATE_HEADER = struct.Struct('>4sBI18Q')
+OWNER_LIMIT = 4 << 20
+
+
+def private_frame(expected, observation):
+    versions = peer_versions(expected, observation.rows)
+    data = observation.descriptor
+    if type(data) is not bytes or not 0 < len(data) <= OWNER_LIMIT - PRIVATE_HEADER.size:
+        raise ValueError('owner size')
+    slot = ('runtime', 'migrator').index(observation.session)
+    return PRIVATE_HEADER.pack(b'AV01', slot, len(data),
+                               *(versions[name] for name in sorted(versions))) + data
+
+
+def private_pair(slots, deliveries, validate):
+    # The owner handle comes from the controller, outside the untrusted bytes.
+    if len(slots) != 2 or slots[0] is slots[1] or len(deliveries) != 2:
+        raise ValueError('owner count')
+    public = []
+    baseline = None
+    for index, (owner, data) in enumerate(deliveries):
+        if owner is None or owner is not slots[index]:
+            raise ValueError('owner binding')
+        if type(data) is not bytes or not PRIVATE_HEADER.size < len(data) <= OWNER_LIMIT:
+            raise ValueError('owner size')
+        tag, slot, size, *versions = PRIVATE_HEADER.unpack_from(data)
+        if (tag != b'AV01' or slot != index or size != len(data) - PRIVATE_HEADER.size
+                or 0 in versions):
+            raise ValueError('owner header')
+        descriptor = data[PRIVATE_HEADER.size:]
+        if validate(descriptor) is not True:
+            raise ValueError('owner descriptor')
+        if index == 0:
+            baseline = versions
+        elif versions != baseline:
+            raise ValueError('peer disagreement')
+        public.append(descriptor)
+    return tuple(public)
+
+
 class JoinedOwnerProposal(unittest.TestCase):
     def setUp(self):
         self.keys = reviewed_columns()
@@ -187,6 +244,59 @@ class JoinedOwnerProposal(unittest.TestCase):
         rows = tuple((key, ((1, 1),), ('pg_attver=1',)) for key in self.keys)
         self.runtime = Observation(self.slots[0], 'runtime', b'stable', rows)
         self.migrator = Observation(self.slots[1], 'migrator', b'stable', rows[::-1])
+
+    def test_private_frames_bind_order_and_withhold_versions(self):
+        tables = sorted({key[0] for key in self.keys})
+        versions = {name: (1 << 64) - 1 - i for i, name in enumerate(tables)}
+        rows = tuple((key, bounds, (f'pg_attver={versions[key[0]]}',))
+                     for key, bounds, _ in self.runtime.rows)
+        first = private_frame(self.keys, self.runtime._replace(rows=rows))
+        second = private_frame(self.keys, self.migrator._replace(rows=rows[::-1]))
+        self.assertEqual(first[9:153], b''.join(n.to_bytes(8, 'big') for n in versions.values()))
+        self.assertEqual(first[:9], b'AV01\x00\x00\x00\x00\x06')
+        self.assertEqual(second[:5], b'AV01\x01')
+
+        def compare(a, b):
+            return private_pair(self.slots, tuple(zip(self.slots, (a, b))), lambda d: d == b'stable')
+
+        self.assertEqual(compare(first, second), (b'stable', b'stable'))
+        for offset in range(9, 153, 8):
+            with self.subTest(offset=offset):
+                for number, reason in ((0, 'owner header'), (1, 'peer disagreement')):
+                    changed = second[:offset] + int.to_bytes(number, 8, 'big') + second[offset + 8:]
+                    with self.assertRaisesRegex(ValueError, reason):
+                        compare(first, changed)
+        # Reordering two versions preserves the set of values.
+        swapped = second[:9] + second[17:25] + second[9:17] + second[25:]
+        with self.assertRaisesRegex(ValueError, 'peer disagreement'):
+            compare(first, swapped)
+        with self.assertRaisesRegex(ValueError, 'owner header'):
+            compare(first, second[:5] + bytes(4) + second[9:])
+        with self.assertRaisesRegex(ValueError, 'owner descriptor'):
+            compare(first[:-1] + b'x', second)
+        for bad in (first, b'stable', b'AV02' + second[4:], second + b'x',
+                    second + second, second[:-1] + b'x'):
+            with self.assertRaises(ValueError):
+                compare(first, bad)
+        for cut in range(len(second)):
+            with self.assertRaises(ValueError):
+                compare(first, second[:cut])
+        a, b = self.slots
+        for deliveries in ((), ((a, first),), ((a, first), (a, second)),
+                           ((b, first), (a, second)), ((a, first), (b, second), (b, second))):
+            with self.assertRaises(ValueError):
+                private_pair(self.slots, deliveries, lambda d: True)
+
+    def test_private_frame_shares_existing_owner_budget(self):
+        limit = OWNER_LIMIT - 153
+        first = private_frame(self.keys, self.runtime._replace(descriptor=b'x' * limit))
+        self.assertEqual(len(first), OWNER_LIMIT)
+        for invalid in (b'', b'x' * (limit + 1)):
+            with self.assertRaisesRegex(ValueError, 'owner size'):
+                private_frame(self.keys, self.runtime._replace(descriptor=invalid))
+        a, b = self.slots
+        with self.assertRaisesRegex(ValueError, 'owner size'):
+            private_pair(self.slots, ((a, first + b'x'), (b, first)), lambda d: True)
 
     def test_matching_descriptors_do_not_prove_version_agreement(self):
         pair = (self.runtime, self.migrator)
