@@ -60,3 +60,29 @@ to the worker. Keep version values private and require positive original
 cleanup. Review the changed projection, exact decoder widths, descriptor
 semantics and build receipts together. No SQL, driver, installed profile
 or admission rule changed. No database ran.
+
+## Offline projection controls
+
+The [test model](../../tools/tests/test_catalog_attribute_versions.py)
+represents a proposed conditional expression at field 19. Keep the
+original column row. Emit the original element only for a one-dimensional
+[1:1] array with exactly one non-null value. Check the exact ASCII prefix
+`pg_attver=` and one to twenty ASCII digits starting with a nonzero
+digit. At twenty digits require byte order at or below
+`18446744073709551615`. This bounds the emitted value to 11–30 bytes
+without an integer cast. Every other case yields a null cell. The decoder
+must reject null before comparison. Dropping a row, trimming the value
+or silently selecting one of several options loses evidence.
+
+The model substitutes an invalid array at each of 156 positions and
+checks rejection even when element one still matches. It also checks
+printable substitutions against the independent integer decoder.
+The [private record model](M2-private-attribute-evidence-2026-12-31.md)
+pins the sorted triples of qualified table, ordinal and column name as
+compact JSON. Matching version vectors alone cannot reveal a coordinated
+rename. The pin checks the encoder's reviewed input and cannot authenticate
+a producer or prove the origin of received bytes.
+
+This leaves SQL evaluation cost, collation, null handling in both actual
+transports and native observations open. The model bounds successful
+output only. The installed query still projects the boolean.
