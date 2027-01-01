@@ -108,3 +108,41 @@ Use the [stable GitHub roadmap index](github-roadmap-index.md) and
 [shared private Project](https://github.com/users/gonz0w/projects/4) for live status,
 priority and native dependencies. This document retains capability sequencing
 and requirements; detailed implementation slices are reviewed at phase entry.
+
+## Suite service reuse
+
+At milestone entry, check existing Suite services and planned capabilities before
+building a parallel implementation. Prefer qualified reuse. Record any gap, local
+fallback and recovery test in the owning issue. Preserve standalone operation and
+all native gates.
+
+- [#122](https://github.com/gonz0w/aervium-core/issues/122) Prefer Arxwall for commissioned edge policy (gonz0w/arxwall-core#70). Retain VPC, IPAM, routes, security groups and isolation here. Preview one bound flow without activation.
+- [#124](https://github.com/gonz0w/aervium-core/issues/124) Prefer Bootweave for repeatable install inputs. Verify image provenance and independent boot. Aervium owns AMI registration, scheduling and bhyve lifecycle.
+- [#126](https://github.com/gonz0w/aervium-core/issues/126) Evaluate Horvium before adding a storage manager. Prove block attachment, fencing, snapshot consistency and interrupted detach separately from file access.
+- [#128](https://github.com/gonz0w/aervium-core/issues/128) Evaluate an existing object engine before building one. Verify signed requests, multipart recovery, listing, versions and checksums. NAS capacity alone cannot satisfy S3.
+- [#130](https://github.com/gonz0w/aervium-core/issues/130) Prefer Nomvium for private records (gonz0w/nomvium#409) and evaluate Vectivium for listeners and target health. Check propagation and routing independently. Keep Aegvium inspection explicit.
+- [#132](https://github.com/gonz0w/aervium-core/issues/132) Exercise the unmodified Terraform AWS provider through plan, apply, refresh, an empty second plan and destroy of a disposable counterpart. Deploy the console through APIs and create a workload from it.
+- [#134](https://github.com/gonz0w/aervium-core/issues/134) Prefer a read-only telemetry consumer for incident correlation. Keep authoritative audit, access control and CloudWatch semantics here. Test missing signals separately from service outages.
+- [#136](https://github.com/gonz0w/aervium-core/issues/136) Measure controller and provider loss, stale ownership, fencing and restore across independent hosts. Preserve management access without tenant DNS, guests or a broker.
+- [#138](https://github.com/gonz0w/aervium-core/issues/138) Evaluate Horvium NFS exports (gonz0w/horvium#152) for EFS. Test client isolation, mount recovery and denied access independently of block snapshots.
+- [#140](https://github.com/gonz0w/aervium-core/issues/140) Evaluate an existing secrets engine separately from certificate issuance. Require scoped key use, rotation, revocation and independent recovery before claiming KMS or parameter support.
+- [#142](https://github.com/gonz0w/aervium-core/issues/142) Prefer a qualified PostgreSQL service controller. Keep RDS lifecycle and policy here. Verify independent restore, permissions and failover before advertising those operations.
+- [#144](https://github.com/gonz0w/aervium-core/issues/144) Evaluate a managed NATS and JetStream provider. Verify visibility timeouts, redelivery, fan-out and event routing separately. Isolate controller traffic from tenants and assess cache semantics separately.
+- [#146](https://github.com/gonz0w/aervium-core/issues/146) Reuse Codevium delivery intent (gonz0w/codevium#34) and a qualified private issuer where appropriate. Aervium alone manages delegated stack children and ACM resource status. Test interrupted reconciliation and certificate rotation.
+
+### AWS client acceptance
+
+Pin the Smithy model, endpoint and client versions per advertised operation.
+Keep SigV4, IAM, tenant policy, IDs, errors and lifecycle in Aervium for all
+backends. Record fields, defaults, filters, pagination, tags, retries, drift,
+waiters and deviations in a machine-readable support matrix. Require stock CLI
+and official SDK scenarios plus the standard Terraform AWS provider for each
+advertised resource. Record only sanitized endpoint, region and trust assumptions
+and the credential method. Exclude credentials, tokens, private keys and state.
+A custom provider cannot satisfy this gate. Keep reference comparisons and
+native acceptance separate from offline fixtures.
+
+Use versioned JSON over mutually authenticated HTTPS for remote provider
+management. Discovery, observation and preview are the only initial operations
+for the two DNS and edge studies. Require a separate reviewed contract for
+writes. Bind one writer per scope and stop changes on ambiguous ownership.
