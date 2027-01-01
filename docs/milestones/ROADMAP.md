@@ -159,3 +159,14 @@ Use versioned JSON over mutually authenticated HTTPS for remote provider
 management. Discovery, observation and preview are the only initial operations
 for the two DNS and edge studies. Require a separate reviewed contract for
 writes. Bind one writer per scope and stop changes on ambiguous ownership.
+
+## Optional agent access
+
+After M4 qualifies an instance description operation, evaluate one
+[read-only MCP mapping](../architecture/baseline.md#optional-mcp-tools).
+Compare two clients with the stock AWS CLI and independent inventory.
+Check tenant isolation, denied fields, pagination, stale credentials and
+outage with no fallback to AWS. At M15 consider change-set inspection
+only for admitted stack operations. Require separate review for execution.
+Neither study changes milestone order, AWS CLI, SDK or Terraform acceptance,
+or native qualification. A2A is deferred.
