@@ -283,7 +283,7 @@ jobs:
             test "$(git rev-parse "$HEAD_SHA^{tree}")" = "$(git rev-parse 'HEAD^{tree}')"
             git diff --exit-code --no-ext-diff --no-textconv "$BASE_SHA" HEAD -- tools .github
           fi
-          task_scope=$(python3 -B tools/ci-docs-scope.py)
+          task_scope=$(python3 -I -B tools/ci-docs-scope.py)
           if [ "${HOSTED_SOURCE:-false}" = true ] && [ "$task_scope" != docs ]; then
             echo 'Full verification or separate policy transition required. Hosted source refused.' >&2
             exit 1
@@ -1039,7 +1039,8 @@ jobs:
           set -eu
           if [ "$HOSTED_SOURCE" = true ]; then
             test "$(git rev-parse refs/remotes/origin/main)" = "$BASE_SHA"
-            git diff --exit-code --no-ext-diff --no-textconv "$BASE_SHA" HEAD -- tools/check-dco.py
+            git diff --exit-code --no-ext-diff --no-textconv "$BASE_SHA" HEAD -- tools .github
+            exec python3 -I -B tools/check-dco.py "$BASE_SHA" "$HEAD_SHA"
           fi
           python3 tools/check-dco.py "$BASE_SHA" "$HEAD_SHA"
       - name: Recheck finite bootstrap deadline

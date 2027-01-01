@@ -45,7 +45,7 @@ class HostedSource(unittest.TestCase):
         step = next(s for s in self.workflow['jobs']['hygiene']['steps'] if s.get('id') == 'docs_scope')
         classifier = Path('tools/ci-docs-scope.py').read_bytes()
         for path, accepted in [('README.md', True), ('console/README.md', False),
-                               ('tools/ci-docs-scope.py', False)]:
+                               ('tools/ci-docs-scope.py', False), ('tools/subprocess.py', False)]:
             with self.subTest(path=path), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
 
@@ -78,3 +78,13 @@ class HostedSource(unittest.TestCase):
                                                  CI_EXPECTED_SHA=git('rev-parse', 'HEAD')))
                 self.assertEqual(result.returncode == 0, accepted, result.stderr)
                 self.assertEqual(output.read_text() if output.exists() else '', 'scope=docs\n' if accepted else '')
+
+                if path == 'tools/subprocess.py':
+                    dco = next(s for s in self.workflow['jobs']['dco']['steps']
+                               if s['name'] == 'Verify author sign-offs')
+                    self.assertIn('python3 -I -B', dco['run'])
+                    rejected = subprocess.run(['bash', '-c', dco['run']], cwd=root, capture_output=True,
+                                              env=dict(PATH=os.environ['PATH'], HOSTED_SOURCE='true',
+                                                       BASE_SHA=base, HEAD_SHA=head))
+                    self.assertEqual(rejected.returncode, 1)
+                    self.assertIn(b'tools/subprocess.py', rejected.stdout)
