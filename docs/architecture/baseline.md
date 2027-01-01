@@ -74,3 +74,19 @@ The first flagship dogfood deployment is the Web Console:
 7. The console creates another VM through public APIs.
 
 That workflow is both a product demonstration and an end-to-end acceptance suite.
+
+## Optional MCP tools
+
+A future Model Context Protocol (MCP) adapter can offer a small catalog
+of qualified public operations. Derive candidate schemas from pinned Smithy
+models. Review each mapping for supported fields, output limits, IAM action,
+tenant, region and error behavior. Never publish an entire service model
+automatically. Exclude generic command execution and arbitrary endpoint selection.
+
+Authenticate the caller and use a scoped, signed request to the configured
+Aervium endpoint. Preserve the original principal in authorization and audit.
+Never forward an MCP token as an AWS credential. Route through the public API
+so provider bindings and appliance policy stay intact. A preview grants no
+write authority. Any later execution must preserve service idempotency and
+reconcile ambiguous outcomes before retry. Keep AWS clients and recovery
+independent of the adapter. Agent2Agent (A2A) is deferred.
