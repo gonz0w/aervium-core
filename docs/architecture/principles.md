@@ -101,7 +101,11 @@ Monitoring systems may correlate authorized observations with release
 references. An incident or recommendation supplies no permission to mutate
 infrastructure. A client proposing revised scaling limits must use a
 qualified API within its grant. Reconcile unknown operation outcomes against
-Core before retrying. Refuse stale ownership at the orchestration boundary.
+Core before retrying. Before execution the orchestrator must recheck
+ownership, binding generation and the current scaling policy revision.
+Even with the same owner, a changed limit invalidates the proposal. Refuse
+or re-plan against fresh state without writing stale limits. If a qualified
+operation cannot protect against a concurrent update, stop that change.
 Preserve the documented semantics of each public operation.
 
 Once admitted, Auto Scaling owns runtime capacity within accepted policy,
