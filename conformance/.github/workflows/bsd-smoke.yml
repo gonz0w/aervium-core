@@ -35,8 +35,8 @@ jobs:
           CORE_READ_TOKEN: ${{ secrets.AERVIUM_CORE_READ_TOKEN || secrets.BSDCLOUD_CORE_READ_TOKEN }}
         run: |
           set -eu
-          printf '%s\n' "$CORE_SHA" | grep -Eq '^[0-9a-f]{40}$'
-          printf '%s\n' "$PREVIOUS_CORE_SHA" | grep -Eq '^[0-9a-f]{40}$'
+          printf '%s\n' "$CORE_SHA" | grep -E '^[0-9a-f]{40}$' >/dev/null
+          printf '%s\n' "$PREVIOUS_CORE_SHA" | grep -E '^[0-9a-f]{40}$' >/dev/null
           test "$CORE_SHA" != "$PREVIOUS_CORE_SHA"
           test -n "$CORE_READ_TOKEN" || { echo 'Configure AERVIUM_CORE_READ_TOKEN for Core Contents: read.' >&2; exit 1; }
       - name: Checkout exact Conformance candidate
@@ -106,8 +106,8 @@ jobs:
           CORE_READ_TOKEN: ${{ secrets.AERVIUM_CORE_READ_TOKEN || secrets.BSDCLOUD_CORE_READ_TOKEN }}
         run: |
           set -eu
-          printf '%s\n' "$CORE_SHA" | grep -Eq '^[0-9a-f]{40}$'
-          printf '%s\n' "$PREVIOUS_CORE_SHA" | grep -Eq '^[0-9a-f]{40}$'
+          printf '%s\n' "$CORE_SHA" | grep -E '^[0-9a-f]{40}$' >/dev/null
+          printf '%s\n' "$PREVIOUS_CORE_SHA" | grep -E '^[0-9a-f]{40}$' >/dev/null
           test "$CORE_SHA" != "$PREVIOUS_CORE_SHA"
           test -n "$CORE_READ_TOKEN" || { echo 'Configure AERVIUM_CORE_READ_TOKEN for Core Contents: read.' >&2; exit 1; }
       - name: Checkout exact Conformance candidate
