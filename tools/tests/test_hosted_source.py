@@ -18,6 +18,7 @@ class HostedSource(unittest.TestCase):
             self.assertIn("vars.AERVIUM_HOSTED_SOURCE == 'v1'", route)
             self.assertIn("github.event_name == 'pull_request'", route)
         self.assertIn('foundation-v2-', self.workflow['concurrency']['group'])
+        self.assertIn('github.run_id', self.workflow['concurrency']['group'])
 
     def test_hosted_selector_stops_before_full(self):
         steps = self.workflow['jobs']['hygiene']['steps']
