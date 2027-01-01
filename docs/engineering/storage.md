@@ -68,7 +68,7 @@ backup fixture and Go recovery tests. The full aggregate still runs the
 original three module gates. Direct scripts, builds, standalone schema checks
 and native smoke workflows remain under their own controls.
 
-Keep the last three completed results per suite, host platform and
+Keep the last two completed results per suite, host platform and
 architecture across checkouts for the same account. Inside
 `$HOME/.temper-test-logs-v1/aervium-core`, each group has a private
 directory with a compact `cycles.json` report and individual logs. A failure
@@ -99,3 +99,32 @@ Check wiring with the disposable Make fixtures and runner tests in
 `tools/tests/test_make_retention.py` and `tools/tests/test_run_retained.py`.
 Verify each real entry point under its required gate before reporting
 operational acceptance. Recheck after an entry point or dependency changes.
+
+Before the first two-cycle run on a bound three-cycle store, coordinate
+all checkouts and stop new admissions for that suite. Confirm holds first.
+With owner approval and an idle group, run
+`python3 -B tools/run_retained.py --migrate SUITE` with the exact Make suite
+name under its normal account on the original host OS and architecture.
+Keep the receipt. This verifies limits, log contents, group and ledger
+under lock, updates the window and retires only expired unheld logs
+against a matching plan. A repeat rechecks the current state.
+Stop on refusal, partial removal or an unexpected writer. Preserve the
+ledger and all holds. Never edit the ledger or switch homes to avoid
+a refusal. Keep the compatible runner when rolling back other changes.
+Retired log detail cannot be restored from a digest.
+
+### Existing private CI store
+
+Stop new admissions and confirm the runner is offline and the suite is idle.
+Use the owner's normal account and unchanged home. The selector accepts only
+the project's existing private CI store under the OS account home. It cannot
+select a caller-supplied path or create a missing store.
+
+1. Run `python3 -B tools/run_retained.py --preview-ci SUITE` for the exact suite.
+   Compare the policy, eligible IDs and holds with the authorized transition.
+2. Apply only that preview with `python3 -B tools/run_retained.py --migrate-ci SUITE PLAN`.
+   Use its plan digest. Preserve the receipt and verify every report and hold.
+
+Stop on drift or partial retirement. Reconcile the actual state and obtain
+a fresh preview before any further action. The ordinary suite command and
+development migration stay unchanged.

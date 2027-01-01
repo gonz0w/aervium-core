@@ -50,7 +50,7 @@ class MakeRetentionTests(unittest.TestCase):
                 self.assertEqual(rows[0]["exit_code"], 17)
                 self.assertFalse(rows[0]["retired"])
             self.assertEqual([r["retired"] for r in reports["core-tools"]],
-                             [False, True, False, False, False])
+                             [False, True, True, False, False])
 
     def test_recipe_coverage(self):
         suites = set()

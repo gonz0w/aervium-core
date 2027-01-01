@@ -10,7 +10,7 @@ import unittest
 
 HERE = Path(__file__).resolve().parents[1]
 POLICY = """runner = "tools/run_retained.py"
-keep = 3
+keep = 2
 budget_bytes = 16000000
 peak_bytes = 1000000
 reserve_bytes = 1000000
@@ -52,6 +52,143 @@ class RunnerTests(unittest.TestCase):
         self.assertNotIn("private-argument", ledger.read_text())
         return json.loads(ledger.read_bytes())["state"]["reports"]
 
+    def seed_old_store(self, suite="reader"):
+        # Use the real store API with old limits, one hold and a prior retirement.
+        script = """
+import os, sys
+import run_retained as runner
+import retention as rt
+group = dict(suite='reader', platform=os.uname().sysname, arch=os.uname().machine,
+             command=runner.PROJECT + '/reader')
+policy = dict(keep=3, peak_bytes=1000000, budget_bytes=16000000, reserve_bytes=1000000)
+store = runner.prepare(group, policy)
+group['suite'] = sys.argv[1]
+for n, status in enumerate([17, 0, 0, 0, 0, 0, -15]):
+    def execute(log, scratch):
+        log.write(b"evidence")
+        return status
+    result = rt.run(store, execute, source="fixture", policy=policy, **group)
+    if n == 1:
+        rt.set_hold(store, result['id'], True, 'active review')
+rt.retire(store, rt.inspect(store)['plan'])
+"""
+        subprocess.run([sys.executable, "-B", "-c", script, suite], cwd=self.script.parent,
+                       env=self.options["env"], timeout=10, check=True)
+        return self.reports(suite)
+
+    def migrate(self, expected=0):
+        result = subprocess.run([sys.executable, "-B", str(self.script), "--migrate", "reader"],
+                                timeout=10, **self.options)
+        self.assertEqual(result.returncode, expected, result.stderr)
+        if expected == 0:
+            return json.loads(result.stderr.removeprefix(b"retention "))
+
+    def ci_fixture(self):
+        project = next(line.split("'")[1] for line in self.script.read_text().splitlines()
+                       if line.startswith("PROJECT = '"))
+        home = self.home / (".temper-ci-" + project + "-v1")
+        home.mkdir(mode=0o700)
+        self.options["env"]["HOME"] = str(home)
+        rows = self.seed_old_store()
+        self.options["env"]["HOME"] = str(self.home)
+        return home, rows
+
+    def ci(self, *args, expected=0):
+        # Mock the OS account lookup in this disposable copy only.
+        code = """
+from types import SimpleNamespace
+from unittest.mock import patch
+import runpy, sys
+with patch("pwd.getpwuid", return_value=SimpleNamespace(pw_dir=sys.argv.pop(1))):
+    sys.argv.pop(0)
+    runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+        p = subprocess.run([sys.executable, "-B", "-c", code, str(self.home),
+                            str(self.script), *args], cwd=self.script.parent, timeout=10,
+                           env=self.options["env"], capture_output=True)
+        self.assertEqual(p.returncode, expected, p.stderr)
+        if not expected:
+            return json.loads(p.stderr.removeprefix(b"retention "))
+
+    def test_ci_transition_uses_only_previewed_private_store(self):
+        home, rows = self.ci_fixture()
+        self.check()
+        normal = self.home / ".temper-test-logs-v1"
+        before = {p: p.read_bytes() for p in self.home.rglob("*") if p.is_file()}
+        preview = self.ci("--preview-ci", "reader")
+        self.assertEqual(preview["eligible"], [rows[3]["id"]])
+        self.assertEqual(preview["held"], [r["id"] for r in rows if r["hold"]])
+        self.assertEqual(before, {p: p.read_bytes() for p in self.home.rglob("*") if p.is_file()})
+        result = self.ci("--migrate-ci", "reader", preview["plan"])
+        self.assertEqual(result["retired"], preview["eligible"])
+        rows[3]["retired"] = True
+        self.assertEqual(json.loads((self.store / "cycles.json").read_bytes())["state"]["reports"], rows)
+        self.assertTrue(all(p.read_bytes() == v for p, v in before.items() if normal in p.parents))
+        self.ci("--migrate-ci", "reader", preview["plan"], expected=125)
+        fresh = self.ci("--preview-ci", "reader")
+        self.assertEqual(self.ci("--migrate-ci", "reader", fresh["plan"])["retired"], [])
+
+    def test_ci_stale_plan_cannot_rebind_policy(self):
+        self.ci_fixture()
+        plan = self.ci("--preview-ci", "reader")["plan"]
+        subprocess.run([sys.executable, "-B", "-c",
+                        "import retention as rt,sys; rt.set_hold(sys.argv[1],"
+                        "rt.inspect(sys.argv[1])['reports'][3]['id'],True,'new hold')",
+                        str(self.store)], cwd=self.script.parent, check=True, timeout=8)
+        ledger = self.store / "cycles.json"
+        before = ledger.read_bytes()
+        self.ci("--migrate-ci", "reader", plan, expected=125)
+        self.assertEqual(ledger.read_bytes(), before)
+        self.assertEqual(self.ci("--preview-ci", "reader")["eligible"], [])
+
+    def test_ci_rejects_redirects_and_extra_arguments(self):
+        home, _ = self.ci_fixture()
+        preview = self.ci("--preview-ci", "reader")
+        self.ci("--migrate-ci", "reader", expected=125)
+        self.ci("--migrate-ci", "reader", preview["plan"], str(self.home), expected=125)
+        self.ci("--preview-ci", "../reader", expected=125)
+        self.options["env"]["HOME"] = str(home)
+        self.ci("--preview-ci", "reader", expected=125)
+        self.options["env"]["HOME"] = str(self.home)
+        original = home.rename(self.base / "moved")
+        home.symlink_to(original, target_is_directory=True)
+        self.ci("--migrate-ci", "reader", preview["plan"], expected=125)
+
+    def test_transition_keeps_receipts_holds_and_interruptions(self):
+        rows = self.seed_old_store()
+        self.check("open('started','w').close()", 125)
+        self.assertFalse((self.base / "started").exists())
+        receipt = self.migrate()
+        self.assertEqual((receipt["previous_keep"], receipt["keep"]), (3, 2))
+        self.assertEqual(receipt["retired"], [rows[3]["id"]])
+        rows[3]["retired"] = True
+        self.assertEqual(self.reports(), rows)
+        self.assertEqual(self.migrate()["retired"], [])
+        self.check()
+        self.assertEqual([i for i, r in enumerate(self.reports()) if r["retired"]], [2, 3, 4])
+        for i in (0, 1, 6):
+            self.assertEqual((self.store / (rows[i]["id"] + ".log")).read_bytes(), b"evidence")
+
+    def test_transition_rejects_cross_suite(self):
+        rows = self.seed_old_store("writer")
+        self.migrate(125)
+        self.assertEqual(self.reports("writer"), rows)
+
+    def test_transition_refuses_unexpected_inputs(self):
+        self.migrate(125)
+        self.assertEqual(list(self.home.iterdir()), [])
+        rows = self.seed_old_store()
+        ledger = self.store / "cycles.json"
+        before = ledger.read_bytes()
+        self.policy.write_text(POLICY.replace("16000000", "18000000"))
+        self.migrate(125)
+        self.assertEqual(ledger.read_bytes(), before)
+        self.policy.write_text(POLICY)
+        (self.store / (rows[0]["id"] + ".log")).write_bytes(b"EVIDENCE")
+        self.migrate(125)
+        self.assertEqual(ledger.read_bytes(), before)
+        self.assertTrue((self.store / (rows[3]["id"] + ".log")).exists())
+
     def test_window_holds_and_cleanup(self):
         p = self.check("import os,sys; print(os.environ['FIXTURE']); "
                        "print('problem', file=sys.stderr); sys.exit(17)", 17)
@@ -62,9 +199,9 @@ class RunnerTests(unittest.TestCase):
             p = self.check()
         rows = self.reports()
         self.assertEqual(len(rows), 5)
-        self.assertEqual([i for i, r in enumerate(rows) if r["retired"]], [1])
+        self.assertEqual([i for i, r in enumerate(rows) if r["retired"]], [1, 2])
         self.assertEqual([r["exit_code"] for r in rows if r["hold"]], [17])
-        self.assertIn(rows[1]["id"].encode(), p.stderr)
+        self.assertIn(rows[2]["id"].encode(), p.stderr)
         self.assertEqual({p.name for p in self.store.iterdir()},
                          {"cycles.json"} | {r["id"] + ".log" for r in rows if not r["retired"]})
         self.assertIn(b"problem", (self.store / (rows[0]["id"] + ".log")).read_bytes())
@@ -74,7 +211,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_capacity_and_binding_stop_before_child(self):
         for policy in (POLICY.replace("16000000", "1000000"),
-                       POLICY.replace("keep = 3", "keep = 2"),
+                       POLICY.replace("keep = 2", "keep = 3"),
                        POLICY.replace("run_retained.py", "other.py")):
             self.policy.write_text(policy)
             self.check("open('started','w').close()", 125)
@@ -105,11 +242,11 @@ class RunnerTests(unittest.TestCase):
         self.check("raise SystemExit(130)", 130)
         rows = self.reports()
         self.assertEqual([r["result"] for r in rows if r["hold"]], ["interrupted"] * 2)
-        self.assertEqual(len(list(self.store.iterdir())), 6)
-        self.assertFalse(any(r["retired"] for r in rows))
+        self.assertEqual(len(list(self.store.iterdir())), 5)
+        self.assertEqual([i for i, r in enumerate(rows) if r["retired"]], [0])
 
     def test_changed_log_stops_retirement(self):
-        for _ in range(3):
+        for _ in range(2):
             self.check()
         first = self.reports()[0]["id"]
         log = self.store / (first + ".log")
@@ -155,7 +292,7 @@ class RunnerTests(unittest.TestCase):
             self.check()
         rows = self.reports()
         self.assertEqual([r["id"] for r in rows if r["hold"]], [first])
-        self.assertEqual([i for i, r in enumerate(rows) if r["retired"]], [1])
+        self.assertEqual([i for i, r in enumerate(rows) if r["retired"]], [1, 2])
 
     def test_shared_budget(self):
         self.check()
