@@ -77,6 +77,23 @@ func TestObserve(t *testing.T) {
 			}
 		})
 	}
+	// A known catalog mismatch must not hide uncertainty about another
+	// observation, even if the mismatch comes first in the input.
+	t.Run("unknown-with-catalog-mismatch", func(t *testing.T) {
+		for _, input := range []string{empty, full} {
+			mismatch := strings.Replace(input, "catalog=complete", "catalog=invalid", 1)
+			check(t, mismatch, 1, "", "offline observation=not-compatible\n")
+			for _, field := range []string{"installation", "bindings", "key", "registration", "account", "profile"} {
+				prefix := "\n" + field + "="
+				before, rest, found := strings.Cut(mismatch, prefix)
+				_, after, terminated := strings.Cut(rest, "\n")
+				if !found || !terminated {
+					t.Fatalf("missing observation field %s", field)
+				}
+				check(t, before+prefix+"unknown\n"+after, 1, "", "offline observation=recovery-required\n")
+			}
+		}
+	})
 	// Private evidence cannot stand in for the catalog classification.
 	t.Run("private-catalog-input", func(t *testing.T) {
 		const option = "pg_attver=18446744073709551615"
