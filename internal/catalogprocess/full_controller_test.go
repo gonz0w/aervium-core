@@ -212,34 +212,58 @@ func TestFullControllerPureCompleteOutput(t *testing.T) {
 	data := append(compact.Bytes(), '\n')
 	r := catalogroles.Result{Bytes: data, SHA256: sha256.Sum256(data)}
 	pair := [2]catalogroles.Result{r, r}
-	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
-	defer cancel()
-	var output bytes.Buffer
-	if writeFullController(ctx, &output, pair) != nil || bytes.Count(output.Bytes(), []byte{'\n'}) != 2 {
-		t.Fatal("fixed candidate order")
+	// In-memory validation time under race instrumentation is not a
+	// controller clock. Exercise expiry explicitly between the frames.
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+		defer cancel()
+		var output bytes.Buffer
+		if writeFullController(ctx, &output, pair) != nil || bytes.Count(output.Bytes(), []byte{'\n'}) != 2 {
+			t.Fatal("fixed candidate order")
+		}
+		lines := bytes.Split(bytes.TrimSuffix(output.Bytes(), []byte{'\n'}), []byte{'\n'})
+		for i, line := range lines {
+			var m struct {
+				Peer  string          `json:"peer"`
+				Slice json.RawMessage `json:"slice"`
+			}
+			if json.Unmarshal(line, &m) != nil || !bytes.Equal(append(m.Slice, '\n'), data) {
+				t.Fatal("exact canonical slice")
+			}
+			peer := "runtime"
+			if i == 1 {
+				peer = "migrator"
+			}
+			if m.Peer != peer {
+				t.Fatal("peer order")
+			}
+		}
+		bad := pair
+		bad[1].SHA256 = [32]byte{}
+		var rejected bytes.Buffer
+		if writeFullController(ctx, &rejected, bad) == nil || rejected.Len() != 0 || !fullEntryLive(ctx) {
+			t.Fatal("invalid second digest must refuse both frames under a live deadline")
+		}
+		writer := &controllerDeadlineWriter{first: output.Bytes()[:len(lines[0])+1]}
+		if writeFullController(ctx, writer, pair) == nil || writer.calls != 1 || !writer.matched || fullEntryLive(ctx) {
+			t.Fatal("second frame must stop at the original deadline")
+		}
+	})
+}
+
+type controllerDeadlineWriter struct {
+	calls   int
+	first   []byte
+	matched bool
+}
+
+func (w *controllerDeadlineWriter) Write(b []byte) (int, error) {
+	w.calls++
+	if w.calls == 1 {
+		w.matched = bytes.Equal(b, w.first)
+		time.Sleep(4 * time.Second)
 	}
-	lines := bytes.Split(bytes.TrimSuffix(output.Bytes(), []byte{'\n'}), []byte{'\n'})
-	for i, line := range lines {
-		var m struct {
-			Peer  string          `json:"peer"`
-			Slice json.RawMessage `json:"slice"`
-		}
-		if json.Unmarshal(line, &m) != nil || !bytes.Equal(append(m.Slice, '\n'), data) {
-			t.Fatal("exact canonical slice")
-		}
-		peer := "runtime"
-		if i == 1 {
-			peer = "migrator"
-		}
-		if m.Peer != peer {
-			t.Fatal("peer order")
-		}
-	}
-	pair[1].SHA256 = [32]byte{}
-	output.Reset()
-	if writeFullController(ctx, &output, pair) == nil || output.Len() != 0 {
-		t.Fatal("bad second candidate withheld both")
-	}
+	return len(b), nil
 }
 
 // Detached in-memory records only: no process method, pipe, signal or Wait.

@@ -21,6 +21,26 @@ The pre-fix code extended the deadline and accepted late buffered data.
 The same absolute deadline now covers descriptor capture, the pipe and parsing.
 The outer 30-second wall and any earlier host deadline still apply.
 
+## Controller output under the race detector
+
+[Main run 53168349909](https://github.com/gonz0w/aervium-core/actions/runs/53168349909/attempts/1)
+passed the ordinary output test and failed its first write assertion under
+the race detector. The assertion combined a write error and a frame count,
+so the cause cannot be determined from the 5.71-second total. A focused
+race run of the same source passed. The test shared a four-second wall
+clock across two independent validations of a large invented descriptor.
+Expiry could also make a bad second digest appear to be rejected for
+the expected reason.
+
+The [output test](../../internal/catalogprocess/full_controller_test.go)
+uses a virtual four-second deadline for the in-memory operations. Require
+two ordered canonical frames, then refuse a bad second digest with no
+output while the context is still live. A separate writer consumes exactly
+four virtual seconds on its first call. Only the original runtime frame
+may reach it and the controller must report failure. This checks deadline
+handling without measuring native throughput. The production controller
+and all native timing and cleanup requirements are unchanged.
+
 ## Synthetic SSH vector for review
 
 This is a falsifiable expectation for an unjailed launch without tracing,
