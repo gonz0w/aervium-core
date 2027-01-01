@@ -7,7 +7,7 @@ a role and check who the client is acting as, all on loopback.
 
 **Developer preview** · [Get started](docs/getting-started.md) · [Documentation](docs/README.md) · [Supported operations](docs/milestones/M1-compatibility-identity/operation-scope.md#exact-request-subset) · [Contribute](CONTRIBUTING.md)
 
-## What works today
+## Current capabilities
 
 The [M1 identity milestone](https://github.com/gonz0w/aervium-core/issues/1)
 covers **23 operations** across Identity and Access Management (IAM) and
