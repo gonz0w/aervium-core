@@ -104,6 +104,9 @@ Proceed only from demonstrated demand and stable prerequisites:
 
 ## Optional infrastructure providers
 
+Use the [pinned provider management standard](../providers/README.md) for
+this study. The local snapshot includes the schema and synthetic exchanges.
+
 Aervium owns the AWS-facing API, tenant authorization, resource bindings and
 change status. A local implementation or an explicitly enrolled provider may
 supply individual capabilities. Keep standalone operation and independent
@@ -114,7 +117,7 @@ The proposed remote management profile uses strict versioned JSON over HTTPS
 with mutual TLS. Version 1.0 covers scoped capability discovery, observation
 and generation-bound previews only. Require separate client and server trust,
 per-binding grants, bounded messages, explicit unsupported and stale outcomes,
-and independent service observations. Review a distributable schema and test
+and independent service observations. Review the pinned schema and test
 vectors before implementation. No new runtime dependency or M2 scope change.
 
 - [M3 entry](https://github.com/gonz0w/aervium-core/issues/122) evaluates an

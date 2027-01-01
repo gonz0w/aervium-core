@@ -1,0 +1,181 @@
+{
+  "cases": [
+    {
+      "request": {
+        "version": "1.0",
+        "request_id": "req-app",
+        "binding": "dns-lab",
+        "operation": "preview",
+        "resource": "app",
+        "generation": "g7",
+        "desired": {
+          "kind": "private-a",
+          "name": "app.lab.example.",
+          "address": "10.0.0.7",
+          "ttl": 60
+        }
+      },
+      "response": {
+        "version": "1.0",
+        "request_id": "req-app",
+        "binding": "dns-lab",
+        "outcome": "previewed",
+        "generation": "g7",
+        "current": null,
+        "change": "create",
+        "proposed": {
+          "kind": "private-a",
+          "name": "app.lab.example.",
+          "address": "10.0.0.7",
+          "ttl": 60
+        }
+      }
+    },
+    {
+      "request": {
+        "version": "1.0",
+        "request_id": "req-web",
+        "binding": "edge-lab",
+        "operation": "preview",
+        "resource": "web",
+        "generation": "g7",
+        "desired": {
+          "kind": "edge-tcp4",
+          "source": "client",
+          "destination": "web",
+          "port": 443
+        }
+      },
+      "response": {
+        "version": "1.0",
+        "request_id": "req-web",
+        "binding": "edge-lab",
+        "outcome": "previewed",
+        "generation": "g7",
+        "current": null,
+        "change": "create",
+        "proposed": {
+          "kind": "edge-tcp4",
+          "source": "client",
+          "destination": "web",
+          "port": 443
+        }
+      }
+    },
+    {
+      "request": {
+        "version": "1.0",
+        "request_id": "read-app",
+        "binding": "dns-lab",
+        "operation": "observe",
+        "resource": "app"
+      },
+      "response": {
+        "version": "1.0",
+        "request_id": "read-app",
+        "binding": "dns-lab",
+        "outcome": "observed",
+        "generation": "g7",
+        "current": null
+      }
+    },
+    {
+      "request": {
+        "version": "1.0",
+        "request_id": "discover",
+        "binding": "dns-lab",
+        "operation": "capabilities"
+      },
+      "response": {
+        "version": "1.0",
+        "request_id": "discover",
+        "binding": "dns-lab",
+        "outcome": "capabilities",
+        "kind": "private-a",
+        "preview": true
+      }
+    },
+    {
+      "request": {
+        "version": "1.0",
+        "request_id": "old",
+        "binding": "dns-lab",
+        "operation": "preview",
+        "resource": "app",
+        "generation": "g6",
+        "desired": {
+          "kind": "private-a",
+          "name": "app.lab.example.",
+          "address": "10.0.0.7",
+          "ttl": 60
+        }
+      },
+      "response": {
+        "version": "1.0",
+        "request_id": "old",
+        "binding": "dns-lab",
+        "outcome": "refused",
+        "code": "stale"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "version": "1.0",
+      "request_id": "req-app",
+      "binding": "dns-lab",
+      "operation": "apply",
+      "resource": "app",
+      "generation": "g7",
+      "desired": {
+        "kind": "private-a",
+        "name": "app.lab.example.",
+        "address": "10.0.0.7",
+        "ttl": 60
+      }
+    },
+    {
+      "version": "1.0",
+      "request_id": "req-web",
+      "binding": "edge-lab",
+      "operation": "preview",
+      "resource": "web",
+      "generation": "g7",
+      "desired": {
+        "kind": "edge-tcp4",
+        "source": "client",
+        "destination": "web",
+        "port": 443
+      },
+      "tenant": "other"
+    },
+    {
+      "version": "1.0",
+      "request_id": "req-app",
+      "binding": "dns-lab",
+      "operation": "preview",
+      "resource": "app",
+      "generation": "g7",
+      "desired": {
+        "kind": "private-a",
+        "name": "app.lab.example.",
+        "address": "10.0.0.7",
+        "ttl": 0
+      }
+    },
+    {
+      "version": "1.0",
+      "request_id": "req-web",
+      "binding": "edge-lab",
+      "operation": "preview",
+      "resource": "web",
+      "generation": "g7",
+      "desired": {
+        "kind": "edge-tcp4",
+        "source": "client",
+        "destination": "web",
+        "port": 65536
+      }
+    }
+  ]
+}
