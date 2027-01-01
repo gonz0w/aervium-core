@@ -86,3 +86,27 @@ Authentication and authorization are validated at ingress and enforced again whe
 - Adding a dependency that owns routing, persistence, auth, validation, UI state, and deployment together.
 - Implementing broad AWS API surface without compatibility tests.
 - Copying AWS durability/SLA claims rather than measuring our own.
+
+## Application delivery and runtime scaling
+
+[Future design #524](https://github.com/gonz0w/aervium-core/issues/524)
+keeps delivery intent separate from resource control. A factory may associate
+its application, environment, component and deployment revision with an
+authorized account and resource binding. Treat these as external references.
+Authorize by the authenticated principal, current account and resource
+ownership. A matching name or label never grants access.
+
+Core retains authoritative audit, request status and CloudWatch semantics.
+Monitoring systems may correlate authorized observations with release
+references. An incident or recommendation supplies no permission to mutate
+infrastructure. A client proposing revised scaling limits must use a
+qualified API within its grant. Reconcile unknown operation outcomes against
+Core before retrying. Refuse stale ownership at the orchestration boundary.
+Preserve the documented semantics of each public operation.
+
+Once admitted, Auto Scaling owns runtime capacity within accepted policy,
+including while the factory or notification service is unavailable. For
+example, a group allowed two to six instances may move from two to four
+without a factory rollout. A request to raise the maximum is a separate
+authorized change. Only the owning controller manages delegated children.
+Do not add client-specific request fields or require a factory for recovery.
