@@ -137,7 +137,8 @@ Keep SigV4, IAM, tenant policy, IDs, errors and lifecycle in Aervium for all
 backends. Record fields, defaults, filters, pagination, tags, retries, drift,
 waiters and deviations in a machine-readable support matrix. Require stock CLI
 and official SDK scenarios plus the standard Terraform AWS provider for each
-advertised resource. Record endpoint, credentials, region and trust settings.
+advertised resource. Record only sanitized endpoint, region and trust assumptions
+and the credential method. Exclude credentials, tokens, private keys and state.
 A custom provider cannot satisfy this gate. Keep reference comparisons and
 native acceptance separate from offline fixtures.
 

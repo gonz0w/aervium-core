@@ -120,3 +120,26 @@ ten-family projection, expected native profile, authentication/ownership/HBA/ide
 proof, shared-role/DDL/pre-use fence or startup permission. #110/#105–#109/#111–#119
 remain open. No database, VM, package, key, service, native or AWS operation runs
 in this slice. AWS comparison and measured AMD64 performance remain deferred.
+
+## Full catalog role checks for #110
+
+The [full collector](../../internal/catalogscope/full.go) validates roles
+separately from the standalone slice. Its [portable tests](../../internal/catalogscope/full_roles_test.go)
+start at query 12 with the preceding result already closed. They use
+literal column names and four out-of-order role records. The full role
+query must match the standalone R01 text except for the explicit bigint
+cast of the connection limit. The selected membership and setting
+queries must match R02 and R03 exactly in both modes.
+
+Run `sh tools/go.sh test -race ./internal/catalogscope -run '^TestFullPureRole' -count=1`.
+The clean cases check canonical record order and all eleven values for
+both query modes. For each of the 44 cells, substitute a different value
+and then null in separate cases. Require rejection without a partial
+result. Also remove or duplicate a role, add a fifth row, and supply a
+forbidden membership or setting. The three overflow cases must refuse
+before scanning the extra row. A failed result close must take precedence
+over an ordinary refusal. The enclosing session remains with its caller.
+
+This exercises the role helper with invented rows. It cannot establish
+actual login visibility, changes to protected role OIDs across installations
+or successful native session cleanup. No query or profile changes here.
