@@ -33,7 +33,7 @@ fallback. Cache attachment is explicit setup, never check success or executor
 admission. Never spoof `GITHUB_REPOSITORY` or link mutable sibling caches.
 
 The full root workflow runs `make monorepo-full` without profile narrowing. The
-unchanged closed root docs allowlist alone selects `make monorepo-source`, with
+closed root allowlist or the isolated pair below selects `make monorepo-source`, with
 exact source verification before and after. Component-prefixed docs/imports,
 unknown or mixed paths, deletions and mode changes remain full or fail closed.
 Nested workflows/Dependabot/templates remain inert. Existing focused helpers are
@@ -58,6 +58,35 @@ work and requires executor admission. Native qualification separately needs
 the exact repository commit, component prefix/tree and consistent transfers
 and inventories before cutover. Cross-builds and historical receipts cannot
 supply that evidence.
+
+## Isolated documentation run
+
+This is a proposed procedure. Leave `AERVIUM_DOCS_TARGET` absent outside
+an approved run. The variable selects a route. It cannot establish trust,
+grant access or move an existing queued job.
+
+1. After separate integration of the workflow, review the updated PR against
+   current main. Verify exact base, head, expected merge tree, workflow and
+   scripts, both changed documents and independent approval. Preserve all
+   required contexts. Obtain owner and Core lead admission for the host,
+   caches, runner identity, publisher, one run and its cleanup window.
+2. Keep the runner offline. Check that it has only the three platform labels
+   and `aervium-docs-pair`. Verify the pinned tools in the three separate caches.
+   Require a clean workspace and no competing jobs. Do not relabel a shared
+   runner. Record prior controls and stop if another binding is present.
+3. Bind the repository variable to `pr-<number>-<full-base-sha>-<full-head-sha>`
+   for one new pull request event. Confirm the actual ordered merge parents,
+   expected tree, job labels, attempt one and the complete eligible queue before
+   starting the listener. No rerun, push or manual event qualifies.
+4. Limit the listener externally to 20 minutes with two minutes for cleanup.
+   Hygiene has ten minutes and title and DCO have five each. Stop on drift,
+   unexpected jobs or expiry. Verify both source checks around
+   `make monorepo-source`, the title and sign-offs, and actual Actions results.
+   Never substitute local results for required checks.
+5. On every exit stop only the owned listener, verify offline and nonbusy
+   state, and remove only the unchanged binding. Verify the queue and controls
+   again. Record failures and cleanup in the issue. A new attempt requires
+   fresh admission. Keep the full execution route and native holds intact.
 
 ## Pre-consolidation CI routing (historical reference)
 

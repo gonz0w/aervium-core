@@ -18,6 +18,15 @@ jobs:
     name: repo-hygiene
     runs-on: >-
       ${{ fromJSON(
+        vars.TEMPER_CI_BOOTSTRAP == '' &&
+        github.repository == 'gonz0w/aervium-core' &&
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.base_ref == 'main' &&
+        github.run_attempt == 1 &&
+        vars.AERVIUM_DOCS_TARGET == format('pr-{0}-{1}-{2}', github.event.pull_request.number, github.event.pull_request.base.sha, github.event.pull_request.head.sha) &&
+        '["self-hosted","macOS","ARM64","aervium-docs-pair"]' ||
         vars.AERVIUM_PR393_HEAD != '' &&
         vars.TEMPER_CI_BOOTSTRAP == '' &&
         github.repository == 'gonz0w/aervium-core' &&
@@ -32,7 +41,17 @@ jobs:
         '["aervium-pr393-required"]' ||
         (vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '["ubuntu-24.04"]' || '["self-hosted","macOS","ARM64","aervium-local"]')
       ) }}
-    timeout-minutes: ${{ vars.TEMPER_CI_BOOTSTRAP != '' && 10 || 55 }}
+    timeout-minutes: >-
+      ${{ (vars.TEMPER_CI_BOOTSTRAP != '' || (
+        vars.TEMPER_CI_BOOTSTRAP == '' &&
+        github.repository == 'gonz0w/aervium-core' &&
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.base_ref == 'main' &&
+        github.run_attempt == 1 &&
+        vars.AERVIUM_DOCS_TARGET == format('pr-{0}-{1}-{2}', github.event.pull_request.number, github.event.pull_request.base.sha, github.event.pull_request.head.sha)
+      )) && 10 || 55 }}
     steps:
       - name: Validate finite bootstrap metadata
         timeout-minutes: 1
@@ -223,6 +242,15 @@ jobs:
       - name: Select documentation scope before composite effects
         id: docs_scope
         env:
+          CI_DOCS_PAIR: >-
+            ${{ vars.TEMPER_CI_BOOTSTRAP == '' &&
+                github.repository == 'gonz0w/aervium-core' &&
+                github.event_name == 'pull_request' &&
+                github.event.pull_request.head.repo.full_name == github.repository &&
+                github.event.pull_request.user.login == github.repository_owner &&
+                github.base_ref == 'main' &&
+                github.run_attempt == 1 &&
+                vars.AERVIUM_DOCS_TARGET == format('pr-{0}-{1}-{2}', github.event.pull_request.number, github.event.pull_request.base.sha, github.event.pull_request.head.sha) }}
           TEMPER_CI_BOOTSTRAP: ${{ vars.TEMPER_CI_BOOTSTRAP }}
           CI_REPOSITORY: ${{ github.repository }}
           CI_RUN_ID: ${{ github.run_id }}
@@ -236,6 +264,10 @@ jobs:
         run: |
           set -eu
           task_scope=$(python3 -B tools/ci-docs-scope.py)
+          if [ "${CI_DOCS_PAIR:-false}" = true ] && [ "$task_scope" != docs ]; then
+            echo 'Documentation runner refused unexpected scope.' >&2
+            exit 1
+          fi
           case "$task_scope" in
             docs|full|bootstrap) ;;
             *) echo 'Invalid documentation scope.' >&2; exit 1 ;;
@@ -330,6 +362,15 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ fromJSON(
+        vars.TEMPER_CI_BOOTSTRAP == '' &&
+        github.repository == 'gonz0w/aervium-core' &&
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.base_ref == 'main' &&
+        github.run_attempt == 1 &&
+        vars.AERVIUM_DOCS_TARGET == format('pr-{0}-{1}-{2}', github.event.pull_request.number, github.event.pull_request.base.sha, github.event.pull_request.head.sha) &&
+        '["self-hosted","macOS","ARM64","aervium-docs-pair"]' ||
         vars.AERVIUM_PR393_HEAD != '' &&
         vars.TEMPER_CI_BOOTSTRAP == '' &&
         github.repository == 'gonz0w/aervium-core' &&
@@ -715,6 +756,15 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ fromJSON(
+        vars.TEMPER_CI_BOOTSTRAP == '' &&
+        github.repository == 'gonz0w/aervium-core' &&
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == github.repository_owner &&
+        github.base_ref == 'main' &&
+        github.run_attempt == 1 &&
+        vars.AERVIUM_DOCS_TARGET == format('pr-{0}-{1}-{2}', github.event.pull_request.number, github.event.pull_request.base.sha, github.event.pull_request.head.sha) &&
+        '["self-hosted","macOS","ARM64","aervium-docs-pair"]' ||
         vars.AERVIUM_PR393_HEAD != '' &&
         vars.TEMPER_CI_BOOTSTRAP == '' &&
         github.repository == 'gonz0w/aervium-core' &&

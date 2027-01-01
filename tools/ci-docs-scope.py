@@ -35,6 +35,7 @@ DOC_PATHS = frozenset({'.agent-temper/' + name for name in PAYLOAD_PATHS} | {
     'docs/policy/execution.md', 'docs/policy/verification.md',
     'tools/temper/SOURCE.md',
 })
+DOC_PAIR = frozenset({'docs/architecture/baseline.md', 'docs/milestones/ROADMAP.md'})
 SHA = re.compile(r'[0-9a-f]{40}')
 
 
@@ -204,20 +205,23 @@ def source_identity(root, expected, run=git):
         raise ValueError('checkout changed or contains untracked inputs')
 
 
-def raw_scope(raw):
+def raw_scope(raw, *, pair_only=False):
     """Accept only complete, unique regular-file add/modify records."""
     try:
         fields = raw.decode('utf-8').split('\0')
         if not raw or fields[-1] or len(fields) % 2 != 1:
             return 'full'
+        allowed = DOC_PAIR if pair_only else DOC_PATHS
         seen = set()
         for metadata, name in zip(fields[:-1:2], fields[1:-1:2]):
             match = re.fullmatch(r':(000000|100644) 100644 ([0-9a-f]{40}) ([0-9a-f]{40}) ([AM])', metadata)
             if (not match or (match[4] == 'A') != (match[1] == '000000') or
                     (match[4] == 'A') != (match[2] == '0' * 40) or match[3] == '0' * 40 or
-                    name not in DOC_PATHS or name in seen):
+                    name not in allowed or name in seen or (pair_only and match[4] != 'M')):
                 return 'full'
             seen.add(name)
+        if pair_only and seen != DOC_PAIR:
+            return 'full'
         return 'docs' if seen else 'full'
     except UnicodeError:
         return 'full'
@@ -255,7 +259,7 @@ def select(root, event, base, head, expected, base_ref, run=git):
             raise ValueError('active bootstrap merged tree mismatch')
         return 'bootstrap'
     raw = run(['diff', '--raw', '--no-abbrev', '--no-renames', '-z', base, expected, '--'], root=root)
-    return raw_scope(raw)
+    return raw_scope(raw, pair_only=os.environ.get('CI_DOCS_PAIR') == 'true')
 
 
 def verify_bundle(root):
