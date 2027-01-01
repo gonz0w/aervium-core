@@ -56,7 +56,7 @@ class LocalCITests(unittest.TestCase):
         selector = next(step for step in jobs['hygiene']['steps'] if step.get('id') == 'docs_scope')
         self.assertEqual(' '.join(selector['env']['CI_DOCS_PAIR'].split()), '${{ ' + pair_gate + ' }}')
         timeout = ' '.join(jobs['hygiene']['timeout-minutes'].split())
-        self.assertEqual(timeout, "${{ (vars.TEMPER_CI_BOOTSTRAP != '' || ( " + pair_gate + " )) && 10 || 55 }}")
+        self.assertEqual(timeout, "${{ vars.AERVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.TEMPER_CI_BOOTSTRAP == '' && vars.AERVIUM_DOCS_TARGET == '' && vars.AERVIUM_PR393_HEAD == '' && 20 || (vars.TEMPER_CI_BOOTSTRAP != '' || ( " + pair_gate + " )) && 10 || 55 }}")
         isolated_route = (
             "vars.AERVIUM_PR393_HEAD != '' && "
             "vars.TEMPER_CI_BOOTSTRAP == '' && "
@@ -84,7 +84,7 @@ class LocalCITests(unittest.TestCase):
         for job in jobs.values():
             route = ' '.join(job['runs-on'].split())
             self.assertEqual(
-                route, '${{ fromJSON( ' + pair_route + isolated_route
+                route, '${{ fromJSON( vars.AERVIUM_HOSTED_SOURCE == \'v1\' && github.event_name == \'pull_request\' && vars.TEMPER_CI_BOOTSTRAP == \'\' && vars.AERVIUM_DOCS_TARGET == \'\' && vars.AERVIUM_PR393_HEAD == \'\' && \'["ubuntu-24.04"]\' || ' + pair_route + isolated_route
                 + '(' + legacy_route + ') ) }}',
             )
             self.assertEqual(job['steps'][0]['name'], 'Validate finite bootstrap metadata')

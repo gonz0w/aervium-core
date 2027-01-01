@@ -71,7 +71,7 @@ class WorkflowTests(unittest.TestCase):
                 script.write_text(source)
                 output.write_text('')
                 result = subprocess.run(['sh', '-c', step['run']], cwd=root,
-                                        env={**os.environ, 'GITHUB_OUTPUT': str(output),
+                                        env={**os.environ, 'HOSTED_SOURCE': 'false', 'GITHUB_OUTPUT': str(output),
                                              'PATH': str(Path(sys.executable).parent) + os.pathsep + os.environ['PATH']},
                                         capture_output=True, timeout=10)
                 self.assertEqual(result.returncode == 0, expected is not None)
@@ -152,7 +152,7 @@ class ScopeTests(unittest.TestCase):
                 (root / 'tools/ci-docs-scope.py').write_text(f'print("{scope}")')
                 output.write_text('')
                 result = subprocess.run(['sh', '-e', '-c', step['run']], cwd=root,
-                                        env={**os.environ, 'GITHUB_OUTPUT': str(output),
+                                        env={**os.environ, 'HOSTED_SOURCE': 'false', 'GITHUB_OUTPUT': str(output),
                                              'CI_DOCS_PAIR': 'true'}, timeout=10,
                                         capture_output=True)
                 self.assertEqual(result.returncode == 0, scope == 'docs')
@@ -573,7 +573,7 @@ class BootstrapTests(unittest.TestCase):
             self.assertIn('wait=False', jobs[name]['steps'][-1]['run'])
         gate = ' '.join(steps[selected]['env']['CI_DOCS_PAIR'].split())[4:-3]
         self.assertEqual(' '.join(jobs['hygiene']['timeout-minutes'].split()),
-                         "${{ (vars.TEMPER_CI_BOOTSTRAP != '' || ( " + gate + " )) && 10 || 55 }}")
+                         "${{ vars.AERVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.TEMPER_CI_BOOTSTRAP == '' && vars.AERVIUM_DOCS_TARGET == '' && vars.AERVIUM_PR393_HEAD == '' && 20 || (vars.TEMPER_CI_BOOTSTRAP != '' || ( " + gate + " )) && 10 || 55 }}")
         self.assertEqual(jobs['pr-title']['timeout-minutes'], 5)
         self.assertEqual(jobs['dco']['timeout-minutes'], 5)
 
@@ -598,7 +598,7 @@ class BootstrapTests(unittest.TestCase):
                 self.assertEqual(job['steps'][0]['name'], 'Validate finite bootstrap metadata')
                 cache = [step for step in job['steps'] if 'tools/ci-cache.py' in step.get('run', '')]
                 for step in cache:
-                    self.assertEqual(step['if'], "steps.docs_scope.outputs.scope != 'bootstrap'")
+                    self.assertEqual(step['if'], "env.HOSTED_SOURCE != 'true' && steps.docs_scope.outputs.scope != 'bootstrap'")
 
     def test_precheckout_guards_match_parser_and_bootstrap_is_bounded(self):
         import ast

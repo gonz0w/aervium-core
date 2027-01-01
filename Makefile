@@ -17,7 +17,7 @@ check:
 
 lint:
 	.tools/bin/shellcheck tools/check-repo.sh tools/bsd-foundation-smoke.sh tools/bsd-native-prepare.sh tools/go.sh tools/bootstrap-go-tools.sh tools/go-quality.sh tools/go-checks.sh .githooks/commit-msg .githooks/pre-commit
-	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/bsd-smoke.yml .github/workflows/dependency-review.yml .github/workflows/repository.yml
+	PATH="$(CURDIR)/.tools/bin:$$PATH" .tools/bin/actionlint -config-file .github/actionlint.yaml .github/workflows/bsd-smoke.yml .github/workflows/dependency-review.yml .github/workflows/repository.yml .github/workflows/source-audit.yml
 
 test:
 	python3 -B tools/run_retained.py core-tools -- .tools/venv/bin/python3 -m unittest discover -s tools/tests -v
