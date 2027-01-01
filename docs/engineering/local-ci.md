@@ -306,3 +306,34 @@ owner-authored PR, run the selected required checks, then close the superseded b
 PR with a replacement link. Do not allow bot-authored code to bypass the guard.
 The [October 8 dependency review](dependency-updates-2026-10-08.md) records the
 first such handoff. A replacement PR remains subject to maintainer review/merge.
+
+## Standing hosted source proposal
+
+Under [#319](https://github.com/gonz0w/aervium-core/issues/319), this change
+is dormant until the owner and Core lead approve standing source execution.
+The transition PR itself changes the verifier and cannot qualify itself.
+Keep the three previous temporary selectors absent. After approval set repository
+variable `AERVIUM_HOSTED_SOURCE` to `v1` once. Remove it to restore local routing
+for future events. Never start a listener to clear earlier runs.
+
+For a fresh owner PR to main, Ubuntu 24.04 checks title and author sign-offs,
+then hygiene independently checks the current base, exact preview, unchanged
+helpers and the existing closed root allowlist before any tool download.
+Only that allowlist can use this standing route. Each component prepares its
+own pinned tools from scratch. Hygiene runs the combined source aggregate
+and routing tests within 20 minutes. Metadata jobs have five minutes each.
+There is no per-PR runner registration, service or admission variable.
+The explicit two-document exception remains separately controlled.
+
+A full or unknown change stops hosted hygiene. Arrange full verification under
+the existing approval procedure with standing routing disabled before a fresh
+event. A manual dispatch cannot supply a PR result. Do not retry automatically.
+The additional signed integration audit on main records the PR and real check
+IDs. The existing main full obligation, dependency review, release and native
+holds remain separate. The new concurrency namespace keeps old pending groups
+separate. Never use a revert that restores a colliding group while work waits.
+
+Before rollout, verify an allowed cold-cache PR, changed verifier, stale base,
+component and mixed-path refusals, failed preparation, metadata failures and
+the signed squash audit. Compare pending run IDs and required app 15368 before
+and after. Preserve failure evidence and stop on any unexpected assignment.

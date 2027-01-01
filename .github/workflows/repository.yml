@@ -10,14 +10,19 @@ permissions:
   contents: read
 
 concurrency:
-  group: foundation-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: foundation-v2-${{ github.workflow }}-${{ github.ref }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+env:
+  HOSTED_SOURCE: >-
+    ${{ vars.AERVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.TEMPER_CI_BOOTSTRAP == '' && vars.AERVIUM_DOCS_TARGET == '' && vars.AERVIUM_PR393_HEAD == '' }}
 
 jobs:
   hygiene:
     name: repo-hygiene
     runs-on: >-
       ${{ fromJSON(
+        vars.AERVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.TEMPER_CI_BOOTSTRAP == '' && vars.AERVIUM_DOCS_TARGET == '' && vars.AERVIUM_PR393_HEAD == '' && '["ubuntu-24.04"]' ||
         vars.TEMPER_CI_BOOTSTRAP == '' &&
         github.repository == 'gonz0w/aervium-core' &&
         github.event_name == 'pull_request' &&
@@ -42,7 +47,7 @@ jobs:
         (vars.TEMPER_CI_BOOTSTRAP != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner && github.base_ref == 'main' && github.run_attempt == 1 && '["ubuntu-24.04"]' || '["self-hosted","macOS","ARM64","aervium-local"]')
       ) }}
     timeout-minutes: >-
-      ${{ (vars.TEMPER_CI_BOOTSTRAP != '' || (
+      ${{ vars.AERVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.TEMPER_CI_BOOTSTRAP == '' && vars.AERVIUM_DOCS_TARGET == '' && vars.AERVIUM_PR393_HEAD == '' && 20 || (vars.TEMPER_CI_BOOTSTRAP != '' || (
         vars.TEMPER_CI_BOOTSTRAP == '' &&
         github.repository == 'gonz0w/aervium-core' &&
         github.event_name == 'pull_request' &&
@@ -234,6 +239,14 @@ jobs:
             echo 'Review this candidate and create an owner-authored repository branch before local execution.' >&2
             exit 1
           }
+      - name: Require standing source authority
+        if: env.HOSTED_SOURCE == 'true'
+        env:
+          ADMITTED: >-
+            ${{ github.repository == 'gonz0w/aervium-core' && github.base_ref == 'main' &&
+                github.run_attempt == 1 && github.event.pull_request.head.repo.id == github.event.repository.id &&
+                github.event.pull_request.user.id == github.event.repository.owner.id }}
+        run: test "$ADMITTED" = true
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -263,7 +276,18 @@ jobs:
           CI_BASE_REF: ${{ github.base_ref }}
         run: |
           set -eu
-          task_scope=$(python3 -B tools/ci-docs-scope.py)
+          if [ "${HOSTED_SOURCE:-false}" = true ]; then
+            # No checkout helper runs until the classifier matches protected main.
+            test "$(git rev-parse refs/remotes/origin/main)" = "$BASE_SHA"
+            git merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA"
+            test "$(git rev-parse "$HEAD_SHA^{tree}")" = "$(git rev-parse 'HEAD^{tree}')"
+            git diff --exit-code --no-ext-diff --no-textconv "$BASE_SHA" HEAD -- tools .github
+          fi
+          task_scope=$(python3 -I -B tools/ci-docs-scope.py)
+          if [ "${HOSTED_SOURCE:-false}" = true ] && [ "$task_scope" != docs ]; then
+            echo 'Full verification or separate policy transition required. Hosted source refused.' >&2
+            exit 1
+          fi
           if [ "${CI_DOCS_PAIR:-false}" = true ] && [ "$task_scope" != docs ]; then
             echo 'Documentation runner refused unexpected scope.' >&2
             exit 1
@@ -274,7 +298,7 @@ jobs:
           esac
           printf 'scope=%s\n' "$task_scope" >> "$GITHUB_OUTPUT"
       - name: Attach verified local component tool caches
-        if: steps.docs_scope.outputs.scope != 'bootstrap'
+        if: env.HOSTED_SOURCE != 'true' && steps.docs_scope.outputs.scope != 'bootstrap'
         run: |
           set -eu
           python3 tools/ci-cache.py core
@@ -290,7 +314,24 @@ jobs:
       - name: Verify all components without profile narrowing
         if: steps.docs_scope.outputs.scope == 'full'
         run: make monorepo-full
-      - name: Verify documentation with admitted cached tools
+      - name: Prepare exact hosted Python
+        if: env.HOSTED_SOURCE == 'true' && steps.docs_scope.outputs.scope == 'docs'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14.7'
+          architecture: x64
+          check-latest: false
+      - name: Prepare separate pinned toolsets on the disposable host
+        id: hosted_tools
+        if: env.HOSTED_SOURCE == 'true' && steps.docs_scope.outputs.scope == 'docs'
+        timeout-minutes: 8
+        run: |
+          set -eu
+          for component in . console conformance; do
+            test ! -e "$component/.tools"
+            (cd "$component" && python3 -B tools/bootstrap-tools.py)
+          done
+      - name: Verify documentation with admitted tools
         if: steps.docs_scope.outputs.scope == 'docs'
         env:
           CI_EXPECTED_SHA: ${{ github.sha }}
@@ -303,6 +344,10 @@ jobs:
           .tools/venv/bin/python3 -B tools/ci-docs-scope.py --verify-source
           make monorepo-source
           .tools/venv/bin/python3 -B tools/ci-docs-scope.py --verify-source
+      - name: Exercise routing and exclusion regressions
+        if: env.HOSTED_SOURCE == 'true' && steps.docs_scope.outputs.scope == 'docs'
+        run: |
+          PYTHONPATH=tools/tests .tools/venv/bin/python3 -B -m unittest test_ci_docs_scope test_hosted_source
       - name: Prepare exact Python for finite hosted bootstrap
         if: steps.docs_scope.outputs.scope == 'bootstrap'
         timeout-minutes: 5
@@ -362,6 +407,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ fromJSON(
+        vars.AERVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.TEMPER_CI_BOOTSTRAP == '' && vars.AERVIUM_DOCS_TARGET == '' && vars.AERVIUM_PR393_HEAD == '' && '["ubuntu-24.04"]' ||
         vars.TEMPER_CI_BOOTSTRAP == '' &&
         github.repository == 'gonz0w/aervium-core' &&
         github.event_name == 'pull_request' &&
@@ -568,6 +614,14 @@ jobs:
             echo 'Review this candidate and create an owner-authored repository branch before local execution.' >&2
             exit 1
           }
+      - name: Require standing source authority
+        if: env.HOSTED_SOURCE == 'true'
+        env:
+          ADMITTED: >-
+            ${{ github.repository == 'gonz0w/aervium-core' && github.base_ref == 'main' &&
+                github.run_attempt == 1 && github.event.pull_request.head.repo.id == github.event.repository.id &&
+                github.event.pull_request.user.id == github.event.repository.owner.id }}
+        run: test "$ADMITTED" = true
       - name: Validate pull request title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -756,6 +810,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: >-
       ${{ fromJSON(
+        vars.AERVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.TEMPER_CI_BOOTSTRAP == '' && vars.AERVIUM_DOCS_TARGET == '' && vars.AERVIUM_PR393_HEAD == '' && '["ubuntu-24.04"]' ||
         vars.TEMPER_CI_BOOTSTRAP == '' &&
         github.repository == 'gonz0w/aervium-core' &&
         github.event_name == 'pull_request' &&
@@ -962,6 +1017,14 @@ jobs:
             echo 'Review this candidate and create an owner-authored repository branch before local execution.' >&2
             exit 1
           }
+      - name: Require standing source authority
+        if: env.HOSTED_SOURCE == 'true'
+        env:
+          ADMITTED: >-
+            ${{ github.repository == 'gonz0w/aervium-core' && github.base_ref == 'main' &&
+                github.run_attempt == 1 && github.event.pull_request.head.repo.id == github.event.repository.id &&
+                github.event.pull_request.user.id == github.event.repository.owner.id }}
+        run: test "$ADMITTED" = true
       - name: Checkout contributor commits
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -972,7 +1035,14 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: python3 tools/check-dco.py "$BASE_SHA" "$HEAD_SHA"
+        run: |
+          set -eu
+          if [ "$HOSTED_SOURCE" = true ]; then
+            test "$(git rev-parse refs/remotes/origin/main)" = "$BASE_SHA"
+            git diff --exit-code --no-ext-diff --no-textconv "$BASE_SHA" HEAD -- tools .github
+            exec python3 -I -B tools/check-dco.py "$BASE_SHA" "$HEAD_SHA"
+          fi
+          python3 tools/check-dco.py "$BASE_SHA" "$HEAD_SHA"
       - name: Recheck finite bootstrap deadline
         timeout-minutes: 1
         env:
