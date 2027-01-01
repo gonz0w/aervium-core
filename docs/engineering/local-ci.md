@@ -17,6 +17,15 @@ hooks only using root `make hooks`; component `make hooks` refuses safely. Every
 Actionlint invocation names its own config and three exact workflow files, with
 that component's pinned ShellCheck on PATH.
 
+All three components pin [ShellCheck 0.12.0](https://github.com/koalaman/shellcheck/releases/tag/v0.12.0).
+On macOS 27.4 build 26D5036l, the verified 0.11.0 Darwin ARM64 executable
+was killed at launch by OS execution policy, including on a fresh extraction.
+After updating an existing checkout, rerun the component tool preparation
+above to refresh the cached binaries. Verify each component with
+`.tools/bin/shellcheck --version` from its own directory and run
+`make monorepo-source` at the root. Keep the archive checks and OS
+protections in place.
+
 The root cache helper accepts an explicit `core`, `console` or `conformance`
 selector under the Core repository identity. Core retains its same-repository
 legacy alias; children have distinct destination namespaces and no sibling
