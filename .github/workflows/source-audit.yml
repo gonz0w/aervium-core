@@ -14,7 +14,6 @@ jobs:
       pull-requests: read
       checks: read
     name: Signed integration evidence
-    if: vars.AERVIUM_HOSTED_SOURCE == 'v1'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

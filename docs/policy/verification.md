@@ -53,6 +53,24 @@ implementation delegation; candidate/native execution, other-resource control
 and merging retain their existing gates. Self-review remains self-review;
 an agent review is not an independent human approval or a GitHub approving review.
 
+## Main integration
+
+Under the owner-approved [#319](https://github.com/gonz0w/aervium-core/issues/319)
+change, verify the applicable scope on the current PR before merge. Replace the
+automatic full rebuild on every main push with the hosted, read-only
+`Canonical source audit`. It runs independently of the PR routing switch.
+It checks the signed squash and sole parent against the push, one matching
+merged PR to main, identical reviewed and integrated trees, and successful
+GitHub Actions results for all three required checks on that head.
+
+Record the audit result for the exact integrated SHA. Missing, skipped or
+failed evidence blocks integration sign-off after merge. Investigate and
+resolve the discrepancy before accepting the revision. For a full checkpoint,
+obtain executor approval, dispatch Repository foundation and verify the run
+SHA against the intended commit. A dispatch cannot replace missing PR or
+signature evidence. The audit preserves the PR's actual scope. A docs or
+bootstrap result supplies no full, native or release qualification.
+
 ## Manual policy selection inspection
 
 The unchanged optional helper and its rights/source record are retained in
