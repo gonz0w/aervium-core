@@ -85,11 +85,24 @@ implementation; the broader scope below requires later design approval.
 
 **Candidate scope:** API audit stream, metrics, logs, alarms, health, customer-visible events, basic usage meters.
 
+At [M9 entry](https://github.com/gonz0w/aervium-core/issues/134), review
+[delivery evidence and ownership](../architecture/principles.md#application-delivery-and-runtime-scaling).
+Check reused names across accounts, late release markers, revoked access
+and missing samples. Preserve Core audit authority and independent clients.
+
 ## M10 — HA, recovery, and Auto Scaling
 
 **Goal:** Validate failure behavior rather than merely happy-path orchestration.
 
 **Candidate scope:** control-plane HA, instance recovery, storage failover, edge failover, launch templates, ASG behavior, chaos/fault injection.
+
+For [M10 qualification](https://github.com/gonz0w/aervium-core/issues/135),
+exercise scaling with the delivery client offline, a concurrent limit change
+and a lost operation response. Compare actual capacity and audit receipts
+against the accepted policy. Keep the owner unchanged and require the
+newer limit to survive a stale proposal. Reconcile the lost response
+without a duplicate action. Verify a stale client cannot become a second
+controller. Retain independent API compatibility and recovery gates.
 
 ## M11–M16
 
