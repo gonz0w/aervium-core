@@ -123,6 +123,41 @@ class ScopeTests(unittest.TestCase):
                     self.record(new='160000'), self.record('README.md\nunsafe')):
             self.assertEqual(self.scope.raw_scope(raw), 'full', repr(raw))
 
+    def test_bound_pair_requires_both_regular_modifications_only(self):
+        first = 'docs/architecture/baseline.md'
+        second = 'docs/milestones/ROADMAP.md'
+        pair = self.record(first) + self.record(second)
+        self.assertEqual(self.scope.raw_scope(pair), 'full')
+        self.assertEqual(self.scope.raw_scope(pair, pair_only=True), 'docs')
+        for raw in (b'', self.record(), self.record(first), pair + self.record(),
+                    pair + self.record('tools/ci-docs-scope.py'), pair[:-1],
+                    self.record(first) * 2, self.record(first) + self.record('console/' + second),
+                    self.record(first) + self.record(second, status='A', old='000000'),
+                    self.record(first) + self.record(second, new='100755'),
+                    self.record(first) + self.record(second, new='120000'),
+                    self.record(first) + self.record(second, status='D', new='000000')):
+            with self.subTest(raw=raw):
+                self.assertEqual(self.scope.raw_scope(raw, pair_only=True), 'full')
+
+    def test_bound_runner_stops_before_cache_on_wrong_scope(self):
+        import os
+        import tempfile
+        step = next(step for step in workflow()['jobs']['hygiene']['steps']
+                    if step.get('id') == 'docs_scope')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'tools').mkdir()
+            output = root / 'output'
+            for scope in ('full', 'bootstrap', 'docs'):
+                (root / 'tools/ci-docs-scope.py').write_text(f'print("{scope}")')
+                output.write_text('')
+                result = subprocess.run(['sh', '-e', '-c', step['run']], cwd=root,
+                                        env={**os.environ, 'GITHUB_OUTPUT': str(output),
+                                             'CI_DOCS_PAIR': 'true'}, timeout=10,
+                                        capture_output=True)
+                self.assertEqual(result.returncode == 0, scope == 'docs')
+                self.assertEqual(output.read_text(), 'scope=docs\n' if scope == 'docs' else '')
+
     def test_event_identity_and_range_refusal(self):
         base, head, merge = 'a' * 40, 'b' * 40, 'c' * 40
         calls = []
@@ -136,6 +171,19 @@ class ScopeTests(unittest.TestCase):
             elif args[0] == 'diff': value = self.record()
             return value
         self.assertEqual(self.scope.select(ROOT, 'pull_request', base, head, merge, 'main', run), 'docs')
+        import os
+        from unittest.mock import patch
+
+        def pair(args, **kwargs):
+            if args[0] == 'diff':
+                return self.record('docs/architecture/baseline.md') + self.record('docs/milestones/ROADMAP.md')
+            return run(args, **kwargs)
+
+        self.assertEqual(self.scope.select(ROOT, 'pull_request', base, head, merge, 'main', pair), 'full')
+        with patch.dict(os.environ, {'CI_DOCS_PAIR': 'true'}):
+            self.assertEqual(self.scope.select(ROOT, 'pull_request', base, head, merge, 'main', pair), 'docs')
+            self.assertEqual(self.scope.select(ROOT, 'pull_request', base, head, merge, 'main', run), 'full')
+            self.assertEqual(self.scope.select(ROOT, 'push', base, head, merge, 'main', pair), 'full')
         for event in ('push', 'workflow_dispatch', 'unknown'):
             self.assertEqual(self.scope.select(ROOT, event, base, head, merge, 'main', run), 'full')
         self.assertEqual(self.scope.select(ROOT, 'pull_request', 'bad', head, merge, 'main', run), 'full')
@@ -523,8 +571,9 @@ class BootstrapTests(unittest.TestCase):
         for name in ('pr-title', 'dco'):
             self.assertEqual(jobs[name]['steps'][-1]['name'], 'Recheck finite bootstrap deadline')
             self.assertIn('wait=False', jobs[name]['steps'][-1]['run'])
-        self.assertEqual(jobs['hygiene']['timeout-minutes'],
-                         "${{ vars.TEMPER_CI_BOOTSTRAP != '' && 10 || 55 }}")
+        gate = ' '.join(steps[selected]['env']['CI_DOCS_PAIR'].split())[4:-3]
+        self.assertEqual(' '.join(jobs['hygiene']['timeout-minutes'].split()),
+                         "${{ (vars.TEMPER_CI_BOOTSTRAP != '' || ( " + gate + " )) && 10 || 55 }}")
         self.assertEqual(jobs['pr-title']['timeout-minutes'], 5)
         self.assertEqual(jobs['dco']['timeout-minutes'], 5)
 
