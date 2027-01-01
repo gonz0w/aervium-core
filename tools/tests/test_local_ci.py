@@ -42,6 +42,21 @@ class LocalCITests(unittest.TestCase):
         self.assertNotIn('paths', event['pull_request'] or {})
         jobs = workflow['jobs']
         self.assertEqual({job['name'] for job in jobs.values()}, {'repo-hygiene', 'pr-title', 'dco'})
+        pair_gate = (
+            "vars.TEMPER_CI_BOOTSTRAP == '' && "
+            "github.repository == 'gonz0w/aervium-core' && "
+            "github.event_name == 'pull_request' && "
+            'github.event.pull_request.head.repo.full_name == github.repository && '
+            'github.event.pull_request.user.login == github.repository_owner && '
+            "github.base_ref == 'main' && github.run_attempt == 1 && "
+            "vars.AERVIUM_DOCS_TARGET == format('pr-{0}-{1}-{2}', github.event.pull_request.number, "
+            "github.event.pull_request.base.sha, github.event.pull_request.head.sha)"
+        )
+        pair_route = pair_gate + """ && '["self-hosted","macOS","ARM64","aervium-docs-pair"]' || """
+        selector = next(step for step in jobs['hygiene']['steps'] if step.get('id') == 'docs_scope')
+        self.assertEqual(' '.join(selector['env']['CI_DOCS_PAIR'].split()), '${{ ' + pair_gate + ' }}')
+        timeout = ' '.join(jobs['hygiene']['timeout-minutes'].split())
+        self.assertEqual(timeout, "${{ vars.AERVIUM_HOSTED_SOURCE == 'v1' && github.event_name == 'pull_request' && vars.TEMPER_CI_BOOTSTRAP == '' && vars.AERVIUM_DOCS_TARGET == '' && vars.AERVIUM_PR393_HEAD == '' && 20 || (vars.TEMPER_CI_BOOTSTRAP != '' || ( " + pair_gate + " )) && 10 || 55 }}")
         isolated_route = (
             "vars.AERVIUM_PR393_HEAD != '' && "
             "vars.TEMPER_CI_BOOTSTRAP == '' && "
@@ -69,7 +84,7 @@ class LocalCITests(unittest.TestCase):
         for job in jobs.values():
             route = ' '.join(job['runs-on'].split())
             self.assertEqual(
-                route, '${{ fromJSON( ' + isolated_route
+                route, '${{ fromJSON( vars.AERVIUM_HOSTED_SOURCE == \'v1\' && github.event_name == \'pull_request\' && vars.TEMPER_CI_BOOTSTRAP == \'\' && vars.AERVIUM_DOCS_TARGET == \'\' && vars.AERVIUM_PR393_HEAD == \'\' && \'["ubuntu-24.04"]\' || ' + pair_route + isolated_route
                 + '(' + legacy_route + ') ) }}',
             )
             self.assertEqual(job['steps'][0]['name'], 'Validate finite bootstrap metadata')

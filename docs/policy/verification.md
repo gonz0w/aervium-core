@@ -32,8 +32,8 @@ under the execution policy. Missing tools or a component failure stops success;
 no automatic installation occurs inside these aggregates. Root Go `./...` omits
 nested modules. Local focused helpers do not narrow this required full route.
 
-Only the unchanged root closed documentation allowlist can select the docs
-route. Prefixed component docs, imports, mixed/unknown paths, removals and mode
+Only the closed root allowlist or the [explicitly bound pair](#bounded-architecture-and-roadmap-review)
+can select the docs route. Prefixed component docs, imports, mixed/unknown paths, removals and mode
 changes select full or fail closed. Required `repo-hygiene`, `pr-title`, `dco`,
 signatures, DCO, resolved conversations and separate review remain binding.
 
@@ -98,6 +98,23 @@ do not lift executor, publication or native holds. Publication needs an availabl
 admitted executor and exact effects authority, or a separately reviewed explicit
 bootstrap-gate disposition. Required provider checks, signatures, actual-author
 DCO, separate review and per-PR maintainer merge authority remain binding.
+
+## Bounded architecture and roadmap review
+
+The separate source route is inactive by default. It requires an externally
+reviewed PR number, exact base and head, a trusted owner-authored same-repository
+PR to main, attempt one and no hosted bootstrap. On that route the complete
+merge diff must contain exactly two regular 100644 file modifications,
+`docs/architecture/baseline.md` and `docs/milestones/ROADMAP.md`. No additions,
+other paths or mode changes qualify. A scope other than docs fails hygiene
+before cache attachment. The normal allowlist is unchanged.
+
+All three required jobs retain their existing names and checks. The dedicated
+runner must have no general execution label such as `aervium-local`. Require
+[explicit admission and teardown](../engineering/local-ci.md#isolated-documentation-run)
+before any use. This workflow change itself requires full verification or a
+separately approved bootstrap transition under [#319](https://github.com/gonz0w/aervium-core/issues/319).
+It cannot qualify itself. No native, registration or publication authority follows.
 
 ## Inactive finite bootstrap proposal
 
