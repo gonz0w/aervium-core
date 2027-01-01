@@ -174,9 +174,10 @@ integration suites, native BSD verification and the extended fuzz checkpoint.
 Batch these checks at those boundaries; historical evidence does not transfer to
 new revisions. AWS reference and dedicated AMD64 performance remain deferred.
 
-Protected-main pushes repeat foundation checks; the selected Go lane already
-passed on the PR. Console retains foundation checks until its product milestone
-adds an approved test plan. Dependency review remains conditional on the existing
+Each push to main runs the [signed integration audit](../policy/verification.md#main-integration).
+Repository foundation runs on pull requests and explicit full dispatches only.
+Console retains foundation checks until its product milestone adds an approved
+test plan. Dependency review remains conditional on the existing
 API capability setting and uses the local runner when enabled.
 
 ## Runner operations
@@ -328,9 +329,10 @@ The explicit two-document exception remains separately controlled.
 A full or unknown change stops hosted hygiene. Arrange full verification under
 the existing approval procedure with standing routing disabled before a fresh
 event. A manual dispatch cannot supply a PR result. Do not retry automatically.
-The additional signed integration audit on main records the PR and real check
-IDs. The existing main full obligation, dependency review, release and native
-holds remain separate. The new concurrency namespace keeps old pending groups
+The signed integration audit on main records the PR and real check IDs even
+when the PR routing variable is absent. Disabling hosted PR routing leaves this
+read-only audit enabled. Dependency review, release and native holds remain
+separate. The new concurrency namespace keeps old pending groups
 separate. Never use a revert that restores a colliding group while work waits.
 
 Before rollout, verify an allowed cold-cache PR, changed verifier, stale base,

@@ -16,6 +16,26 @@ def workflow():
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_foundation_runs_only_for_pr_and_explicit_checkpoint(self):
+        foundation = workflow()
+        self.assertEqual(foundation.get('on', foundation.get(True)),
+                         {'pull_request': None, 'workflow_dispatch': None})
+        hygiene = foundation['jobs']['hygiene']
+        self.assertNotIn('if', hygiene)
+        full, = [step for step in hygiene['steps'] if step.get('run') == 'make monorepo-full']
+        self.assertEqual(full['if'], FULL)
+
+    def test_main_audit_is_independent_of_pr_routing(self):
+        audit = yaml.safe_load((ROOT / '.github/workflows/source-audit.yml').read_text())
+        self.assertEqual(audit.get('on', audit.get(True)), {'push': {'branches': ['main']}})
+        job = audit['jobs']['audit']
+        self.assertEqual(job['runs-on'], 'ubuntu-24.04')
+        self.assertNotIn('if', job)
+        self.assertTrue(job['steps'])
+        for step in job['steps']:
+            self.assertNotIn('if', step)
+        self.assertNotIn('AERVIUM_HOSTED_SOURCE', str(audit))
+
     def test_full_checks_keep_synthetic_merge_checkout(self):
         checkout = next(step for step in workflow()['jobs']['hygiene']['steps']
                         if step.get('uses', '').startswith('actions/checkout@'))
