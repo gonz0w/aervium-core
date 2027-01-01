@@ -42,8 +42,17 @@ cleanup, or grants permission to retry or start a service.
 The [observation tests](../../tools/bootstrap-check/observe_test.go) vary
 installation, binding and catalog evidence across all five phases from
 installed-empty through complete-profile. Unconfirmed cleanup or a retained
-failure takes precedence over a known incompatibility. For both zero-exit
-states the checker rejects duplicate catalog fields and a private
+failure takes precedence over a known incompatibility. Starting from each
+zero-exit state, an invalid catalog alone yields `not-compatible`. Making
+any one of the other six presence fields unknown must instead yield
+`recovery-required`, including when the field follows the catalog in the
+input. Neither outcome permits a retry or produces success output.
+A temporary Go overlay moved the installation compatibility check ahead
+of the unknown-state check in [Classify](../../internal/operatorprotocol/observation.go).
+The mixed observation test failed on the resulting diagnostic. Both
+package race suites passed with the unchanged classifier.
+
+For both zero-exit states the checker rejects duplicate catalog fields and a private
 `pg_attver` option supplied as a field or as the catalog value. Only the
 fixed input diagnostic is emitted. The detached checker cannot establish
 that a producer actually compared the private versions.
