@@ -71,3 +71,21 @@ name changes OID, both actual peers agree on each installation and public
 artifacts match across installations. Keep identifiers out of public bytes
 and failures. Require positive session and fixture teardown. This review
 authorizes no execution or change to the admitted design.
+
+## Installed role pair controls
+
+The [installed reader test](../../internal/catalogprocess/installed_role_profile_test.go)
+starts with the admitted synthetic runtime vector and a matching migrator
+frame. It recomputes each inner digest from the supplied slice, including
+for rejected frames. Change the profile to an invented 18.7 label or the
+18.6 scope label, or change the role contract from one to zero or two.
+Apply each change to the first peer, the second peer and both together.
+All twelve cases require a fixed refusal with no bytes or digest returned
+for either peer. Agreement on an unapproved profile is insufficient.
+
+Run `sh tools/go.sh test -race ./internal/catalogprocess -run '^TestInstalledRoleProfilePairs$' -count=1`.
+Two temporary overlays removed one check at a time. Removing the profile
+comparison failed exactly the six profile cases. Removing the contract
+comparison failed exactly the six contract cases. The original reader
+passed with both checks present. This exercises the detached role stream
+only. No 18.7 profile is admitted and no server or installation is used.

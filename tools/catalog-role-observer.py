@@ -71,6 +71,7 @@ CORE = (
     'internal/catalogprocess/inherited_packet_unsupported.go',
     'internal/catalogprocess/inherited_packet_unsupported_test.go',
     'internal/catalogprocess/installed_bytes.go',
+    'internal/catalogprocess/installed_role_profile_test.go',
     'internal/catalogprocess/installed_seed.go',
     'internal/catalogprocess/installed_sources.go',
     'internal/catalogprocess/installed_sources_freebsd_amd64.go',
@@ -246,8 +247,8 @@ def verify(workspace, output):
     result = subprocess.run([str(ROOT / ".tools/go/bin/gofmt"), "-l", *map(str, files)], check=True, text=True, capture_output=True)
     if result.stdout:
         raise ValueError("observer formatting mismatch")
-    invoke(workspace, "test", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild|TestChildObserver|TestChildPGX|TestObserverSocket|TestFDTable|TestFDMeasurement|TestFull)")
-    invoke(workspace, "test", "-race", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild|TestChildObserver|TestChildPGX|TestObserverSocket|TestFDTable|TestFDMeasurement|TestFull)", extra={"CGO_ENABLED": "1"})
+    invoke(workspace, "test", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild|TestChildObserver|TestChildPGX|TestObserverSocket|TestFDTable|TestFDMeasurement|TestFull|TestInstalledRoleProfilePairs)")
+    invoke(workspace, "test", "-race", "./internal/roleobserver", "./internal/catalogprocess", "-count=1", "-v", "-timeout=3m", "-run=^(TestObserver|TestFixtureObserverDriver|TestDriverObserverChild|TestChildObserver|TestChildPGX|TestObserverSocket|TestFDTable|TestFDMeasurement|TestFull|TestInstalledRoleProfilePairs)", extra={"CGO_ENABLED": "1"})
     invoke(workspace, "vet", "./internal/roleobserver", "./internal/catalogprocess")
     for tool, args in (("staticcheck", ["./internal/roleobserver", "./internal/catalogprocess"]),
                        ("gosec", ["-quiet", "./internal/roleobserver", "./internal/catalogprocess"]),
