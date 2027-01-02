@@ -204,6 +204,28 @@ class CollectionPure(unittest.TestCase):
         with patch.object(C, 'OUTPUT_CAP', len(raw)-1), self.assertRaises(ValueError): C._candidates(raw)
         with self.assertRaises(ValueError): C._object(b'{"a":'+b'['*20+b']'*20+b'}', 100)
 
+    def test_full_profile_and_contract_required_on_each_peer(self):
+        current = dict(profile='pg18.6-complete-catalog-source-v1', projection_contract=1,
+                       families={k: [] for k in C.FAMILIES})
+        valid = candidate('runtime', current) + candidate('migrator', current)
+        self.assertEqual(C._candidates(valid), (C._wire(current), C._wire(current)))
+        for change in (
+            dict(profile='pg18.7-complete-catalog-source-v1'),
+            dict(profile='pg18.6-initial-four-role-v1'),
+            dict(projection_contract=0), dict(projection_contract=2),
+            dict(projection_contract=True), dict(projection_contract=1.0),
+        ):
+            altered = dict(current, **change)
+            # Recompute each envelope digest so a stale hash cannot mask a
+            # missing version check, including when both peers agree.
+            for peers, left, right in (('runtime', altered, current),
+                                       ('migrator', current, altered),
+                                       ('both', altered, altered)):
+                with self.subTest(change=change, peers=peers):
+                    raw = candidate('runtime', left) + candidate('migrator', right)
+                    with self.assertRaises(ValueError):
+                        C._candidates(raw)
+
     def test_fixed_setup_has_no_process_recovery_or_hidden_product_install(self):
         self.assertIn('server=$!', C.SETUP)
         self.assertIn('kill -INT "$server"; wait "$server"', C.SETUP)
