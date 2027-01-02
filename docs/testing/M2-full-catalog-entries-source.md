@@ -5,6 +5,33 @@ and [peer entries](../milestones/M2-bootstrap-control-plane/catalog-full-peer-en
 connect the original foreground PostgreSQL owner, fixed native controller,
 owners and observers to both complete catalog candidates.
 
+## Installed role pairs and controller output, January 1, 2027
+
+Signed source `bc2c3e2e8edd51c90e2ea48a5240fb80cac590df` includes the
+[installed role checks](M2-postgresql-18.7-role-review.md) and
+[deterministic deadline tests](M2-controller-admission-2026-12-27.md).
+Two independent offline builds agreed on all
+[211 entry inputs](M2-full-catalog-entries-source-build-2027-01-01-output.json)
+and [73 worker inputs](M2-full-catalog-qualifier-worker-source-build-2027-01-01-output.json).
+The observer module adds `installed_role_profile_test.go` and updates
+`full_controller_test.go`. All four executable sizes and hashes match
+the December 27 refusal receipts.
+
+An earlier controller-only check rejected the stale observer inventory.
+Its first descriptor comparison also missed the role test added by #518.
+The combined [descriptor build](../milestones/M2-bootstrap-control-plane/native-fd-measurement-candidate-v1.json)
+now includes both new role tests, for 215 inputs. Of the previous 213,
+the controller test, worker test and observer preparation script changed.
+The new catalogprocess test changes the generated test main. Two fresh
+builds agreed on the generated main and the 10,249,236-byte
+test executable with SHA-256
+`555b5ba2c111ce9f99c9b28a825e757c26a31a62cbe3bca511c6597dca00dd69`.
+
+No FreeBSD binary ran. Historical measurements do not qualify this build.
+The signed source must remain an ancestor at measurement time. A squash
+requires rebinding the receipts before use. The entry profile, native
+baseline and execution remain unapproved.
+
 ## Admission stream controls, December 27, 2026
 
 Signed source `f05e17cb5c6ad45572973917cfb1d05c82b4bdcc` includes

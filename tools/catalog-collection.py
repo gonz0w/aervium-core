@@ -18,8 +18,8 @@ import time
 from collections import namedtuple
 
 ROOT = Path(__file__).resolve().parents[1]
-ENTRIES = 'docs/testing/M2-full-catalog-entries-source-build-2026-12-27-refusal.json'
-WORKER = 'docs/testing/M2-full-catalog-qualifier-worker-source-build-2026-12-27-refusal.json'
+ENTRIES = 'docs/testing/M2-full-catalog-entries-source-build-2027-01-01-output.json'
+WORKER = 'docs/testing/M2-full-catalog-qualifier-worker-source-build-2027-01-01-output.json'
 SQL = 'docs/milestones/M2-bootstrap-control-plane/schema-native-fixture-v1/install.psql'
 DEPS = 'docs/milestones/M2-bootstrap-control-plane/dependency-native-receipt-2026-10-10.json'
 PGDATA = '/var/db/aervium-schema-fixture'
