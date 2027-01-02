@@ -115,6 +115,38 @@ Proceed only from demonstrated demand and stable prerequisites:
 - M15 CloudFormation/API Gateway/Step Functions/ACM/account hierarchy/billing breadth.
 - M16 Linux guest compatibility islands for EKS/ECS/Fargate/Lambda-like products.
 
+## Optional infrastructure providers
+
+Use the [pinned provider management standard](../providers/README.md) for
+this study. The local snapshot includes the schema and synthetic exchanges.
+
+Aervium owns the AWS-facing API, tenant authorization, resource bindings and
+change status. A local implementation or an explicitly enrolled provider may
+supply individual capabilities. Keep standalone operation and independent
+bootstrap. A disconnected provider leaves observed state unavailable. Never
+silently transfer ownership or redirect a pending change.
+
+The proposed remote management profile uses strict versioned JSON over HTTPS
+with mutual TLS. Version 1.0 covers scoped capability discovery, observation
+and generation-bound previews only. Require separate client and server trust,
+per-binding grants, bounded messages, explicit unsupported and stale outcomes,
+and independent service observations. Review the pinned schema and test
+vectors before implementation. No new runtime dependency or M2 scope change.
+
+- [M3 entry](https://github.com/gonz0w/aervium-core/issues/122) evaluates an
+  [Arxwall edge preview](https://github.com/gonz0w/arxwall-core/issues/70)
+  for one TCP/IPv4 flow on an existing commissioned segment. Keep IPAM,
+  routes and security groups in Aervium. Reject stale or overlapping bindings.
+  Preserve independent confirmation and recovery at the edge.
+- [M7 entry](https://github.com/gonz0w/aervium-core/issues/130) evaluates a
+  [Nomvium private record](https://github.com/gonz0w/nomvium/issues/409)
+  in a pre-bound isolated zone. Keep hosted-zone identity, VPC association
+  and change tracking in Aervium. Require independent DNS answers before
+  claiming propagation. Public authority needs separate qualification.
+
+Neither study grants write authority or replaces native gates, independent
+conformance, client compatibility or the M8 Terraform proof.
+
 ## Live work tracking
 
 Use the [stable GitHub roadmap index](github-roadmap-index.md) and

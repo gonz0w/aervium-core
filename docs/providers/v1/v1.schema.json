@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Suite provider management 1.0",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/response"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$",
+      "maxLength": 32
+    },
+    "generation": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$",
+      "maxLength": 64
+    },
+    "kind": {
+      "enum": [
+        "private-a",
+        "edge-tcp4"
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "name",
+        "address",
+        "ttl"
+      ],
+      "properties": {
+        "kind": {
+          "const": "private-a"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.){2,}$",
+          "maxLength": 253
+        },
+        "address": {
+          "type": "string",
+          "pattern": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$",
+          "maxLength": 15
+        },
+        "ttl": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "source",
+        "destination",
+        "port"
+      ],
+      "properties": {
+        "kind": {
+          "const": "edge-tcp4"
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "destination": {
+          "$ref": "#/$defs/id"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        }
+      }
+    },
+    "intent": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/record"
+        },
+        {
+          "$ref": "#/$defs/flow"
+        }
+      ]
+    },
+    "state": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/intent"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "request_id",
+            "binding",
+            "operation"
+          ],
+          "properties": {
+            "version": {
+              "const": "1.0"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "binding": {
+              "$ref": "#/$defs/id"
+            },
+            "operation": {
+              "const": "capabilities"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "request_id",
+            "binding",
+            "operation",
+            "resource"
+          ],
+          "properties": {
+            "version": {
+              "const": "1.0"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "binding": {
+              "$ref": "#/$defs/id"
+            },
+            "operation": {
+              "const": "observe"
+            },
+            "resource": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "request_id",
+            "binding",
+            "operation",
+            "resource",
+            "generation",
+            "desired"
+          ],
+          "properties": {
+            "version": {
+              "const": "1.0"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "binding": {
+              "$ref": "#/$defs/id"
+            },
+            "operation": {
+              "const": "preview"
+            },
+            "resource": {
+              "$ref": "#/$defs/id"
+            },
+            "generation": {
+              "$ref": "#/$defs/generation"
+            },
+            "desired": {
+              "$ref": "#/$defs/intent"
+            }
+          }
+        }
+      ]
+    },
+    "response": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "request_id",
+            "binding",
+            "outcome",
+            "kind",
+            "preview"
+          ],
+          "properties": {
+            "version": {
+              "const": "1.0"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "binding": {
+              "$ref": "#/$defs/id"
+            },
+            "outcome": {
+              "const": "capabilities"
+            },
+            "kind": {
+              "$ref": "#/$defs/kind"
+            },
+            "preview": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "request_id",
+            "binding",
+            "outcome",
+            "generation",
+            "current"
+          ],
+          "properties": {
+            "version": {
+              "const": "1.0"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "binding": {
+              "$ref": "#/$defs/id"
+            },
+            "outcome": {
+              "const": "observed"
+            },
+            "generation": {
+              "$ref": "#/$defs/generation"
+            },
+            "current": {
+              "$ref": "#/$defs/state"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "request_id",
+            "binding",
+            "outcome",
+            "generation",
+            "current",
+            "change",
+            "proposed"
+          ],
+          "properties": {
+            "version": {
+              "const": "1.0"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "binding": {
+              "$ref": "#/$defs/id"
+            },
+            "outcome": {
+              "const": "previewed"
+            },
+            "generation": {
+              "$ref": "#/$defs/generation"
+            },
+            "current": {
+              "$ref": "#/$defs/state"
+            },
+            "change": {
+              "enum": [
+                "create",
+                "update",
+                "unchanged"
+              ]
+            },
+            "proposed": {
+              "$ref": "#/$defs/intent"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "request_id",
+            "binding",
+            "outcome",
+            "code"
+          ],
+          "properties": {
+            "version": {
+              "const": "1.0"
+            },
+            "request_id": {
+              "$ref": "#/$defs/id"
+            },
+            "binding": {
+              "$ref": "#/$defs/id"
+            },
+            "outcome": {
+              "const": "refused"
+            },
+            "code": {
+              "enum": [
+                "invalid",
+                "denied",
+                "unsupported",
+                "stale",
+                "conflict",
+                "unavailable",
+                "unknown"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
