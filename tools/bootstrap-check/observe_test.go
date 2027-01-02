@@ -43,8 +43,26 @@ func TestObserve(t *testing.T) {
 	check(t, registered, 1, "", "offline observation=registered-only\n")
 	keyOnly := strings.NewReplacer("registration=complete", "registration=absent", "lifetime_count=1", "lifetime_count=0", "attempt_rows=1", "attempt_rows=0", "attempt_count=4", "attempt_count=0", "1760000000", "0").Replace(registered)
 	check(t, keyOnly, 1, "", "offline observation=key-only\n")
-	empty := strings.NewReplacer("key=complete", "key=absent", "101112131415161718191a1b1c1d1e1f", "").Replace(keyOnly)
+	withoutKey := strings.NewReplacer("key=complete", "key=absent", "101112131415161718191a1b1c1d1e1f", "")
+	empty := withoutKey.Replace(keyOnly)
 	check(t, empty, 0, success+"installed-empty\n", "")
+	// Keep key IDs and reservation metadata consistent with their own
+	// phases so that only the gap in the provisioning sequence is at issue.
+	t.Run("noncontiguous-phases", func(t *testing.T) {
+		const recovery = "offline observation=recovery-required\n"
+		for _, input := range []string{registered, missing, full} {
+			check(t, withoutKey.Replace(input), 1, "", recovery)
+		}
+		for _, input := range []string{empty, keyOnly, registered, withoutKey.Replace(registered)} {
+			profileOnly := strings.Replace(input, "profile=absent", "profile=complete", 1)
+			check(t, profileOnly, 1, "", recovery)
+		}
+		for _, input := range []string{empty, keyOnly} {
+			accountOnly := strings.Replace(input, "account=absent", "account=complete", 1)
+			check(t, accountOnly, 1, "", recovery)
+			check(t, strings.Replace(accountOnly, "profile=absent", "profile=complete", 1), 1, "", recovery)
+		}
+	})
 	// Reservations survive outer rollback. A detached registration can have
 	// zero through four, but an account requires all four even before delivery.
 	for _, count := range []string{"0", "1", "2", "3", "5"} {
